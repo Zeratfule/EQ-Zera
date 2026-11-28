@@ -167,11 +167,6 @@ The in-game client draws the **base layer always**, plus **at most one** of `_1`
 time (max 3 custom layers). Our viewer is not bound by that limit and should allow independent
 toggles, with these defaults:
 
-> **CORRECTED 2026-11-28.** The "at most one" is the client's ACTIVE (editing) layer, not what it
-> draws: the map window has a per-layer "Visible" checkbox for Base, 1, 2 and 3 and a separate
-> one-of-three "Active" radio group (`EQUI_MapViewWnd.xml`; evidence in the §9 correction, which is
-> also where the in-game map labels feature that relies on this is described).
-
 | File | Conventional content | Default |
 |---|---|---|
 | `zone.txt` | Zone geometry | **ON**, always |
@@ -761,51 +756,6 @@ So:
   Note also that Brewall's own site advises against installing packs into the main `maps` folder
   ("every time EverQuest starts, it overwrites 100 zones with default maps"), which is a second
   reason for `<userData>` over the game dir: **we must never write into `<eqRoot>`.**
-
-> **CORRECTED 2026-11-28 — superseded for ONE opt-in feature: the in-game map labels.** The owner
-> asked for "an injectable map pack with notable mobs and areas for the game", i.e. labels the
-> GAME's own map window draws, which by definition means files in `<eqRoot>\maps`. The rule above
-> (and the §8 wave note and §13 risk row that repeat it) still governs the VIEWER, which stays
-> read-only; the map-labels feature (`shared/mapPack.ts`, `src/main/mapPack/`, Preferences → Game →
-> "In-game map labels") is the one writer, under the owner's game-file rules: OFF by default, the
-> shared use-at-your-own-risk + no-liability notice accepted in page before the first write and
-> enforced again in main, nothing written while an EverQuest client runs, files only.
-> **What it writes and why that is safe, measured 2026-11-28 on the owner's install** (1,719 files
-> directly in `maps`, no subfolders: 573 base, 566 `_1`, 577 `_2`, 3 `_3`):
-> - **Layers are independent, not one-at-a-time** — this also corrects §2.3's "at most one of
->   `_1`/`_2`/`_3`". `uifiles\default\EQUI_MapViewWnd.xml` gives the window a "Visible" row of four
->   `Style_Checkbox` buttons (`MVW_Layer0Button` "Base", `MVW_Layer1Button`..`MVW_Layer3Button`)
->   and a separate "Active" row whose three buttons share `<RadioGroup>MVW_ActiveLayer</RadioGroup>`.
->   Exclusivity is the ACTIVE layer, the one the in-game map editor writes to; visibility is per
->   layer. The Allakhazam EQ wiki's Map Window page says the same ("Visible: This determines which
->   base and custom layers are visible"; "You may only have 1 active layer at a time").
-> - **So the pack is `<zone>_3.txt`**, drawn beside the shipped `_1` labels when the player ticks
->   Visible 3. No file the game ships is modified, so the patcher's start-up overwrite of default
->   maps (the reason for the rule above) has nothing of ours to clobber. The three `_3` files that
->   exist (`ecommons_3`, `freporte_3`, `rathemtn_3`) are all ZERO bytes, dated apart from every
->   patch batch — left by the map editor; an empty one is ADOPTED (backed up to
->   `<userData>\map-pack\backups` first, restored byte-for-byte on Remove). A `_3` holding anyone
->   else's labels is skipped and named on the card: the format has no comment syntax (§2), so an
->   appended block could not be delimited and taken back out exactly.
-> - **A named subfolder was considered and rejected.** The window also has a map-set picker
->   (`MVW_MapsDirCombobox`, top left), and a subfolder is what the install PDF recommends against
->   patcher overwrites. But a picked folder is a whole map set: no source we found says it falls
->   back to the root for missing layers, so a labels-only folder would need copies of every base map
->   (Brewall's, unlicensed — §9.1) and the player would lose the root set while it is picked.
-> - **Uninstall is exact**: `<userData>\map-pack\manifest.json` records each file's SHA-256; Remove
->   deletes only files still holding our bytes, restores adopted ones, and leaves a file something
->   else changed since (the editor saving layer 3) in place. A file a game patch removed is noticed
->   on the card and Update puts it back. Credit lives in the manifest and on the card, since the
->   format cannot carry it. An update JOURNALS (each entry keeps its old and new hash until the last
->   write lands), so a failure part-way never orphans a file; manifest entries are validated
->   (`<stem>_3.txt` names only) and never acted on otherwise, and Remove keeps the record while any
->   entry is unresolved.
-> - **Notable, not everything** (review of the first cut: 5,941 labels, 412 in Kael): named mobs
->   only when rare (a stated spawn chance below 100%) or with loot, never guards / merchants /
->   bankers unless a quest names them; quest NPCs with proper names the bestiary knows (or the
->   quest's giver); one label per name per 150-unit cluster; different names at one spot merged
->   into one label. Each kind is a switch on the card. Measured read-only on the owner's install
->   2026-11-28: 2,254 labels in 121 zones, max 89 (Kael, Skyshrine), median 14.
 
 ---
 

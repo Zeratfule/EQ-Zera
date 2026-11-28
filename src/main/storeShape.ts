@@ -25,7 +25,6 @@ import type { DiscordChannel } from '../shared/discordChannels'
 import type { CelebrationPostPrefs } from '../shared/celebrationPost'
 import type { AwayAlertsPrefs } from '../shared/awayAlerts'
 import type { LuclinPrefs } from '../shared/luclinModels'
-import type { MapPackPrefs } from '../shared/mapPack'
 import type { StoredBaseline } from '../shared/questStepsSig'
 import type { WindowBounds } from './store'
 
@@ -450,13 +449,6 @@ export interface StoreShape {
    * "not yet", which is exactly what every store written before this key existed means.
    */
   uiSkinAccepted?: boolean
-  /**
-   * THE IN-GAME MAP PACK (src/main/storeMapPack.ts, shared/mapPack.ts): whether the player accepted
-   * the use-at-your-own-risk notice, and which kinds of label they want. ADDITIVE + OPTIONAL:
-   * `mergeMapPackPrefs` defaults every field (not accepted, every kind on). What is installed lives
-   * in <userData>\map-pack, not here.
-   */
-  mapPack?: MapPackPrefs
   /**
    * EVERQUEST LEGENDS PATCH NOTES (src/main/patchNotes.ts): whether a launch asks
    * www.everquestlegends.com for new notes. `{ enabled }`.
