@@ -1355,6 +1355,20 @@ export const IPC = {
   uiSkinRemove: 'uiSkin:remove',
   // main -> renderer, PUSH to the asking window during a build: UiSkinProgress.
   onUiSkinProgress: 'uiSkin:progress',
+  // ---- the in-game map pack (src/main/mapPack/, shared/mapPack.ts) -------------------------
+  // No path crosses any of these: main resolves <EQ root>/maps and <userData>/map-pack itself.
+  // renderer -> main: MapPackView (state, planned counts, accepted, running).
+  mapPackStatus: 'mapPack:status',
+  // renderer -> main: remember the accepted use-at-your-own-risk notice. Returns MapPackView.
+  mapPackAccept: 'mapPack:accept',
+  // renderer -> main: which kinds of label to write ({ loot?, rare?, quest?, ground? } booleans,
+  // re-validated in main). Stored; the next Install / Update writes accordingly. Returns MapPackView.
+  mapPackSetCategories: 'mapPack:setCategories',
+  // renderer -> main: write or update the <zone>_3.txt label files; refused before acceptance and
+  // while EverQuest runs. Returns MapPackResult.
+  mapPackInstall: 'mapPack:install',
+  // renderer -> main: take back exactly the files the manifest says we wrote. Returns MapPackResult.
+  mapPackRemove: 'mapPack:remove',
   // ---- EverQuest Legends patch notes (src/main/patchNotes; shared/patchNotes.ts) ----
   // renderer -> main: the whole PatchNotesView (list, unread count, notice, switch state).
   patchNotesGet: 'patchNotes:get',
