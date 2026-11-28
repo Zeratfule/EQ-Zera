@@ -25,6 +25,7 @@ import type { DiscordChannel } from '../shared/discordChannels'
 import type { CelebrationPostPrefs } from '../shared/celebrationPost'
 import type { AwayAlertsPrefs } from '../shared/awayAlerts'
 import type { LuclinPrefs } from '../shared/luclinModels'
+import type { MapPackPrefs } from '../shared/mapPack'
 import type { StoredBaseline } from '../shared/questStepsSig'
 import type { WindowBounds } from './store'
 
@@ -450,11 +451,12 @@ export interface StoreShape {
    */
   uiSkinAccepted?: boolean
   /**
-   * THE IN-GAME MAP PACK's one remembered answer (src/main/storeMapPack.ts): the player accepted the
-   * use-at-your-own-risk notice before their first install. ADDITIVE + OPTIONAL, like
-   * `uiSkinAccepted`: absent reads as "not yet". What is installed lives in <userData>\map-pack.
+   * THE IN-GAME MAP PACK (src/main/storeMapPack.ts, shared/mapPack.ts): whether the player accepted
+   * the use-at-your-own-risk notice, and which kinds of label they want. ADDITIVE + OPTIONAL:
+   * `mergeMapPackPrefs` defaults every field (not accepted, every kind on). What is installed lives
+   * in <userData>\map-pack, not here.
    */
-  mapPackAccepted?: boolean
+  mapPack?: MapPackPrefs
   /**
    * EVERQUEST LEGENDS PATCH NOTES (src/main/patchNotes.ts): whether a launch asks
    * www.everquestlegends.com for new notes. `{ enabled }`.

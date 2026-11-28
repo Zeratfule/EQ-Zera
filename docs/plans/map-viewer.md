@@ -796,7 +796,16 @@ So:
 >   deletes only files still holding our bytes, restores adopted ones, and leaves a file something
 >   else changed since (the editor saving layer 3) in place. A file a game patch removed is noticed
 >   on the card and Update puts it back. Credit lives in the manifest and on the card, since the
->   format cannot carry it.
+>   format cannot carry it. An update JOURNALS (each entry keeps its old and new hash until the last
+>   write lands), so a failure part-way never orphans a file; manifest entries are validated
+>   (`<stem>_3.txt` names only) and never acted on otherwise, and Remove keeps the record while any
+>   entry is unresolved.
+> - **Notable, not everything** (review of the first cut: 5,941 labels, 412 in Kael): named mobs
+>   only when rare (a stated spawn chance below 100%) or with loot, never guards / merchants /
+>   bankers unless a quest names them; quest NPCs with proper names the bestiary knows (or the
+>   quest's giver); one label per name per 150-unit cluster; different names at one spot merged
+>   into one label. Each kind is a switch on the card. Measured read-only on the owner's install
+>   2026-11-28: 2,254 labels in 121 zones, max 89 (Kael, Skyshrine), median 14.
 
 ---
 

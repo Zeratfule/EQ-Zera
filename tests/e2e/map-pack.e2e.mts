@@ -30,6 +30,7 @@ import { openPrefs, openSection } from './prefsFirstPaintSteps.mjs'
 import mobsJson from '../../src/renderer/src/data/eqlegends/mobs.json'
 import questsJson from '../../src/renderer/src/data/eqlegends/quests.json'
 import { MAP_PACK_DISCLAIMER } from '../../src/shared/gameModsDisclaimer'
+import { DEFAULT_MAP_PACK_CATEGORIES } from '../../src/shared/mapPack'
 import { candidateLabels } from '../../src/shared/mapPackLabels'
 import { planPack, type Plan } from '../../src/main/mapPack/files'
 import { ZONES } from '../../src/shared/zones'
@@ -64,8 +65,11 @@ function stageMaps(installDir: string): string {
 
 function expectedPlan(maps: string): Plan {
   const all = candidateLabels({ zones: ZONES, mobs: (mobsJson as unknown as MobData).mobs, quests: (questsJson as unknown as QuestData).quests })
-  return planPack(maps, new Map(STEMS.map((s) => [s, all.get(s) ?? []])), null)
+  return planPack(maps, new Map(STEMS.map((s) => [s, all.get(s) ?? []])), null, DEFAULT_MAP_PACK_CATEGORIES)
 }
+
+/** The quest-NPC colour as the file writes it (mapPackLayout PACK_STYLE.quest). */
+const QUEST_RGB = ',  0, 127, 127,'
 
 const read = (maps: string, name: string): string | null => (existsSync(join(maps, name)) ? readFileSync(join(maps, name), 'latin1') : null)
 
@@ -114,6 +118,26 @@ async function stepReapply(page: Page, maps: string): Promise<void> {
   check('Update puts it back without asking again', back.startsWith('Installed') && read(maps, 'ecommons_3.txt') !== null, back)
 }
 
+async function stepCategories(page: Page, maps: string, plan: Plan): Promise<void> {
+  const questCount = plan.counts.byCategory.quest
+  const label = await textOf(page, 'map-pack-cat-quest')
+  check('each kind is a switch, on by default, with its count', label.includes(`Quest NPCs (${String(questCount)})`), label)
+  const before = await textOf(page, 'map-pack-counts')
+  await page.click('[data-testid="map-pack-cat-quest"] input')
+  const state = await stateIs(page, 'Installed, but your choices')
+  check('switching quest NPCs off marks the install out of date', state.startsWith('Installed, but your choices'), state)
+  const after = await textOf(page, 'map-pack-counts')
+  check('and the planned count changes', after !== before, `${before} -> ${after}`)
+  const stored = await page.evaluate(() =>
+    (window as unknown as { eq: { getMapPack: () => Promise<{ categories: { quest: boolean } }> } }).eq.getMapPack().then((v) => v.categories.quest)
+  )
+  check('the choice is stored', !stored)
+  await page.click('[data-testid="map-pack-install"]')
+  await stateIs(page, 'Installed and up to date.')
+  const files = STEMS.map((s) => read(maps, `${s}_3.txt`) ?? '')
+  check('Update rewrites the files without quest NPCs', questCount > 0 && files.every((t) => !t.includes(QUEST_RGB)), files.map((t) => t.length).join(','))
+}
+
 async function stepRemove(page: Page, maps: string): Promise<void> {
   await page.click('[data-testid="map-pack-remove"]')
   await page.waitForSelector('[data-testid="map-pack-remove-confirm"]', { timeout: 10_000 })
@@ -140,6 +164,7 @@ async function main(): Promise<void> {
     await stepOpen(page, maps, plan)
     await stepInstall(page, maps, plan)
     await stepReapply(page, maps)
+    await stepCategories(page, maps, plan)
     await stepRemove(page, maps)
     if (failures.length) await dumpArtifacts(page, 'map-pack-FAIL')
   } finally {

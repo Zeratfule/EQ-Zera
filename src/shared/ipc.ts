@@ -1361,6 +1361,9 @@ export const IPC = {
   mapPackStatus: 'mapPack:status',
   // renderer -> main: remember the accepted use-at-your-own-risk notice. Returns MapPackView.
   mapPackAccept: 'mapPack:accept',
+  // renderer -> main: which kinds of label to write ({ loot?, rare?, quest?, ground? } booleans,
+  // re-validated in main). Stored; the next Install / Update writes accordingly. Returns MapPackView.
+  mapPackSetCategories: 'mapPack:setCategories',
   // renderer -> main: write or update the <zone>_3.txt label files; refused before acceptance and
   // while EverQuest runs. Returns MapPackResult.
   mapPackInstall: 'mapPack:install',

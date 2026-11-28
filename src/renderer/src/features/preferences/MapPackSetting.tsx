@@ -11,12 +11,12 @@
 // ONE BORDER: PreferencesView wraps each item in an outlined Paper, so this renders bare Stacks.
 
 import { type JSX, useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Stack, Typography } from '@mui/material'
-import type { MapPackResult, MapPackState, MapPackView } from '@shared/mapPack'
+import { Alert, Box, Button, Checkbox, FormControlLabel, Stack, Typography } from '@mui/material'
+import { MAP_PACK_CATEGORIES, type MapPackCategory, type MapPackResult, type MapPackState, type MapPackView } from '@shared/mapPack'
 import { MAP_PACK_DISCLAIMER } from '@shared/gameModsDisclaimer'
 
 const WHAT_IT_DOES =
-  'Adds EQ Zera labels to the map window inside EverQuest: named mobs (where the wiki says they stand), quest givers and quest NPCs, and quest ground spawns. ' +
+  'Adds EQ Zera labels to the map window inside EverQuest: notable named mobs (rare spawns and named mobs with loot, where the wiki says they stand), quest NPCs and quest ground spawns. Guards, merchants and other town NPCs are left out. ' +
   'It only adds new label files to the game\'s maps folder and never changes a map the game ships. Nothing in memory, nothing on the network.'
 
 const HOW_TO_VIEW =
@@ -29,7 +29,15 @@ const STATE_TEXT: Record<MapPackState, string> = {
   'not-installed': 'Not installed.',
   installed: 'Installed and up to date.',
   'needs-reapply': 'Some label files are gone or were changed, probably by a game patch. Update to put them back.',
-  outdated: 'Installed. EQ Zera now has newer labels: Update to write them.'
+  outdated: 'Installed, but your choices or EQ Zera\'s data now make different labels: Update to write them.',
+  'manifest-problem': 'Nothing will be changed:'
+}
+
+const CATEGORY_LABEL: Record<MapPackCategory, string> = {
+  loot: 'Named mobs with loot',
+  rare: 'Rare spawns',
+  quest: 'Quest NPCs',
+  ground: 'Quest ground spawns'
 }
 
 interface PackActions {
@@ -39,6 +47,7 @@ interface PackActions {
   install: () => void
   accept: () => void
   remove: () => void
+  setCategory: (c: MapPackCategory, on: boolean) => void
 }
 
 function useMapPack(): PackActions {
@@ -72,18 +81,44 @@ function useMapPack(): PackActions {
     })
   }, [install])
   const remove = useCallback(() => run(() => window.eq.removeMapPack()), [run])
-  return { view, busy, message, install, accept, remove }
+  const setCategory = useCallback((c: MapPackCategory, on: boolean) => {
+    setView((v) => (v ? { ...v, categories: { ...v.categories, [c]: on } } : v))
+    void window.eq.setMapPackCategories({ [c]: on }).then(setView)
+  }, [])
+  return { view, busy, message, install, accept, remove, setCategory }
 }
 
-/** "1,234 labels in 98 zones: ..." — what an install writes, before it is pressed. */
+const n = (x: number): string => x.toLocaleString('en-US')
+
+/** "1,234 labels in 98 zones." — what an install writes with the chosen kinds, before it is pressed. */
 export function plannedText(v: MapPackView): string {
   const p = v.planned
-  if (p.labels === 0) return 'There are no labels to add for the maps in this install.'
-  const n = (x: number): string => x.toLocaleString('en-US')
+  if (p.labels === 0) return 'With these choices there are no labels to add for the maps in this install.'
   const left = p.alreadyOnMap > 0 ? ` ${n(p.alreadyOnMap)} already on the game's own map are left out.` : ''
+  return `${n(p.labels)} labels in ${n(p.zones)} zones.${left}`
+}
+
+function CategoryToggles({ s }: { s: PackActions }): JSX.Element | null {
+  const v = s.view
+  if (!v || v.state === 'no-game') return null
   return (
-    `${n(p.labels)} labels in ${n(p.zones)} zones: ${n(p.mobs)} named mobs, ${n(p.questNpcs)} quest NPCs and ` +
-    `${n(p.groundSpawns)} quest ground spawns.${left}`
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+      {MAP_PACK_CATEGORIES.map((c) => (
+        <FormControlLabel
+          key={c}
+          data-testid={`map-pack-cat-${c}`}
+          control={
+            <Checkbox
+              size="small"
+              checked={v.categories[c]}
+              disabled={s.busy}
+              onChange={(e) => s.setCategory(c, e.target.checked)}
+            />
+          }
+          label={<Typography variant="body2">{`${CATEGORY_LABEL[c]} (${n(v.planned.byCategory[c])})`}</Typography>}
+        />
+      ))}
+    </Box>
   )
 }
 
@@ -115,12 +150,14 @@ function PackButtons({ s, confirm }: { s: PackActions; confirm: (c: Confirming) 
   if (!v || v.state === 'no-game') return null
   const installed = v.installedFiles > 0
   const blocked = s.busy || v.eqRunning
+  // Remove stays possible with a manifest problem: it resolves what it can and keeps the record.
+  const noInstall = v.state === 'manifest-problem' || (v.planned.labels === 0 && !installed)
   return (
     <Stack direction="row" spacing={1}>
       <Button
         size="small"
         variant="contained"
-        disabled={blocked || (v.planned.labels === 0 && !installed)}
+        disabled={blocked || noInstall}
         data-testid="map-pack-install"
         onClick={() => (v.accepted ? s.install() : confirm('accept'))}
       >
@@ -167,6 +204,7 @@ function StateLines({ view }: { view: MapPackView | null }): JSX.Element {
     <Stack spacing={0.5}>
       <Typography variant="body2" data-testid="map-pack-state" color={view.state === 'needs-reapply' ? 'warning.main' : 'text.primary'}>
         {STATE_TEXT[view.state]}
+        {view.problem === undefined ? '' : ` ${view.problem}`}
         {when}
       </Typography>
       {view.state !== 'no-game' && (
@@ -197,6 +235,7 @@ export function MapPackSetting(): JSX.Element {
         {MAP_PACK_DISCLAIMER}
       </Alert>
       <StateLines view={s.view} />
+      <CategoryToggles s={s} />
       <PackControls s={s} />
       {s.message && (
         <Typography variant="body2" color={s.message.bad ? 'error' : 'success.main'} data-testid="map-pack-message">

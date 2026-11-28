@@ -4,52 +4,38 @@
 // WHAT IS WRITTEN: one `<zone>_3.txt` per zone with labels, in `<EQ root>\maps`, and nothing else
 // in the game folder. Nothing the game ships is ever modified:
 //   * a zone whose `_3.txt` does not exist gets a new file;
-//   * a zone whose `_3.txt` exists and is EMPTY (the zero-byte files the in-game map editor leaves
+//   * a zone whose `_3.txt` exists and is BLANK (the zero-byte files the in-game map editor leaves
 //     behind - three on the owner's install) is ADOPTED: its bytes are backed up first, and Remove
 //     puts them back;
 //   * a zone whose `_3.txt` holds somebody else's labels is SKIPPED and named on the card. Merging
 //     into it would need a delimiter, and the map format has no comment syntax to carry one.
 //
-// THE MANIFEST (`<userData>\map-pack\manifest.json`) records every file with the SHA-256 of what we
-// wrote, so Remove deletes exactly our bytes: a file something else changed since (the in-game map
-// editor saving layer 3, say) is left where it is and counted, never deleted. The manifest is
-// written BEFORE the files, so a crash part-way leaves files the next Install or Remove still owns.
-// Every write is atomic (temp file + rename), like the Luclin GlobalLoad.txt edit.
+// OWNERSHIP is ./manifest.ts's: by content hash, journalled across an update so a failure part-way
+// never orphans a file. Remove deletes exactly our bytes, restores adopted originals, leaves a file
+// something else changed since, and keeps the manifest and backups while ANY entry is unresolved.
+// Every write is atomic (temp file + rename); a temp file of ours left by a crash is swept.
 
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseMapText } from '../maps/parseMap'
-import { EMPTY_MAP_PACK_COUNTS, MAP_PACK_LAYER, type MapPackCounts } from '../../shared/mapPack'
-import { fitToMap, packFileText, runSteps, type PackBounds, type PackLabel, type ShippedPoint } from '../../shared/mapPackLabels'
+import { MAP_PACK_LAYER, emptyMapPackCounts, type MapPackCategories, type MapPackCounts } from '../../shared/mapPack'
+import { runSteps, type PackLabel } from '../../shared/mapPackLabels'
+import { layoutZone, packFileText, type PackBounds, type ShippedPoint } from '../../shared/mapPackLayout'
 import type { MapLayer, ZoneShort } from '../../shared/maps'
-
-export const USERDATA_DIR = 'map-pack'
-export const MANIFEST_FILE = 'manifest.json'
-export const BACKUP_DIR = 'backups'
-/** Who made the labels, recorded with them (the map format cannot carry a comment). */
-export const CREDIT =
-  'EQ Zera in-game map labels. Named mobs from the EverQuest Legends wiki bestiary; quest NPCs and ground spawns from its quest pages. Colours follow the eqmaps.info mapping standards.'
-
-export interface ManifestFile {
-  /** File name in the maps folder, as written. */
-  name: string
-  sha256: string
-  labels: number
-  /** The file existed (empty) before we wrote it; Remove restores `backups/<name>` instead of deleting. */
-  adopted: boolean
-}
-
-export interface Manifest {
-  version: 1
-  credit: string
-  installedAt: string
-  /** The maps folder these files are in. */
-  mapsDir: string
-  /** Hash of everything written: what "outdated" is judged against. */
-  packHash: string
-  files: ManifestFile[]
-}
+import {
+  BACKUP_DIR,
+  CREDIT,
+  USERDATA_DIR,
+  backupPath,
+  owns,
+  readManifest,
+  sameDir,
+  sha256,
+  writeAtomically,
+  writeManifest,
+  type Manifest,
+  type ManifestFile
+} from './manifest'
 
 export interface PlannedFile {
   stem: ZoneShort
@@ -65,8 +51,6 @@ export interface Plan {
   packHash: string
 }
 
-export const sha256 = (text: string): string => createHash('sha256').update(text, 'latin1').digest('hex')
-
 export const mapsDirOf = (root: string): string => join(root, 'maps')
 
 function readText(path: string): string | null {
@@ -75,18 +59,6 @@ function readText(path: string): string | null {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null
     throw err
-  }
-}
-
-/** Replace the file in one step where the OS allows it; a direct write where it does not. */
-function writeAtomically(path: string, text: string): void {
-  const tmp = `${path}.eqzera-tmp`
-  writeFileSync(tmp, text, 'latin1')
-  try {
-    renameSync(tmp, path)
-  } catch {
-    writeFileSync(path, text, 'latin1')
-    rmSync(tmp, { force: true })
   }
 }
 
@@ -106,39 +78,13 @@ function listing(mapsDir: string): Map<string, string> {
   return out
 }
 
-// ---- the manifest ------------------------------------------------------------------------
-
-const manifestPath = (userData: string): string => join(userData, USERDATA_DIR, MANIFEST_FILE)
-const backupPath = (userData: string, name: string): string => join(userData, USERDATA_DIR, BACKUP_DIR, name)
-
-function isManifest(v: unknown): v is Manifest {
-  if (typeof v !== 'object' || v === null) return false
-  const m = v as Partial<Manifest>
-  return m.version === 1 && typeof m.mapsDir === 'string' && typeof m.packHash === 'string' && Array.isArray(m.files)
+/** The entries of `m` that are about THIS maps folder (none, for a manifest of another folder). */
+export function entriesHere(m: Manifest | null, mapsDir: string): ManifestFile[] {
+  return m !== null && sameDir(m.mapsDir, mapsDir) ? m.files : []
 }
 
-/** The manifest, or null when there is none (or it is unreadable: then nothing is ours to touch). */
-export function readManifest(userData: string): Manifest | null {
-  const text = readText(manifestPath(userData))
-  if (text === null) return null
-  try {
-    const v: unknown = JSON.parse(text)
-    return isManifest(v) ? v : null
-  } catch {
-    return null
-  }
-}
-
-function writeManifest(userData: string, m: Manifest): void {
-  mkdirSync(join(userData, USERDATA_DIR), { recursive: true })
-  writeAtomically(manifestPath(userData), JSON.stringify(m, null, 2))
-}
-
-/** A file is ours when it holds exactly the bytes we wrote. */
-function entryFor(m: Manifest | null, mapsDir: string, name: string): ManifestFile | undefined {
-  if (m?.mapsDir !== mapsDir) return undefined
-  return m.files.find((f) => f.name.toLowerCase() === name.toLowerCase())
-}
+const entryNamed = (files: readonly ManifestFile[], name: string): ManifestFile | undefined =>
+  files.find((f) => f.name.toLowerCase() === name.toLowerCase())
 
 // ---- planning ----------------------------------------------------------------------------
 
@@ -177,36 +123,27 @@ function boundsOf(coords: readonly number[]): PackBounds | null {
   return b
 }
 
-/** Can we write `<stem>_3.txt`? Ours, absent and empty are writable; somebody else's labels are not. */
-function writable(mapsDir: string, name: string | undefined, prev: Manifest | null): boolean {
+/** Can we write `<stem>_3.txt`? Ours, absent and blank are writable; somebody else's labels are not. */
+function writable(mapsDir: string, name: string | undefined, ours: readonly ManifestFile[]): boolean {
   if (name === undefined) return true
   const current = readText(join(mapsDir, name))
   if (current === null || current.trim() === '') return true
-  return entryFor(prev, mapsDir, name)?.sha256 === sha256(current)
+  const entry = entryNamed(ours, name)
+  return entry !== undefined && owns(entry, current)
 }
 
-function tally(counts: MapPackCounts, labels: readonly PackLabel[]): void {
-  counts.zones += 1
-  counts.labels += labels.length
-  for (const l of labels) {
-    if (l.kind === 'mob') counts.mobs += 1
-    else if (l.kind === 'quest') counts.questNpcs += 1
-    else counts.groundSpawns += 1
-  }
+export function planPack(mapsDir: string, candidates: ReadonlyMap<ZoneShort, readonly PackLabel[]>, prev: Manifest | null, categories: MapPackCategories): Plan {
+  return runSteps(planSteps(mapsDir, candidates, prev, categories))
 }
 
 /**
- * What an install would write now: for every stem with a base map, the candidates that are not
- * already on the shipped map and not off it. Reads, never writes.
+ * What an install would write now, one zone per step: for every stem with a base map, the chosen
+ * kinds of candidate that are not already on the shipped map and not off it. Reads, never writes.
  */
-export function planPack(mapsDir: string, candidates: ReadonlyMap<ZoneShort, readonly PackLabel[]>, prev: Manifest | null): Plan {
-  return runSteps(planSteps(mapsDir, candidates, prev))
-}
-
-/** `planPack`, one zone per step (shared/mapPackLabels.ts `runSteps`). */
-export function* planSteps(mapsDir: string, candidates: ReadonlyMap<ZoneShort, readonly PackLabel[]>, prev: Manifest | null): Generator<void, Plan> {
+export function* planSteps(mapsDir: string, candidates: ReadonlyMap<ZoneShort, readonly PackLabel[]>, prev: Manifest | null, categories: MapPackCategories): Generator<void, Plan> {
   const names = listing(mapsDir)
-  const counts: MapPackCounts = { ...EMPTY_MAP_PACK_COUNTS }
+  const ours = entriesHere(prev, mapsDir)
+  const counts = emptyMapPackCounts()
   const files: PlannedFile[] = []
   const skippedZones: string[] = []
   for (const stem of [...candidates.keys()].sort()) {
@@ -214,17 +151,19 @@ export function* planSteps(mapsDir: string, candidates: ReadonlyMap<ZoneShort, r
     const base = names.get(`${stem}.txt`)
     if (base === undefined) continue
     const shipped = shippedMap(mapsDir, names, stem, base)
-    const fit = fitToMap(candidates.get(stem) ?? [], shipped.points, shipped.bounds)
-    counts.alreadyOnMap += fit.alreadyOnMap
-    counts.offMap += fit.offMap
-    if (fit.kept.length === 0) continue
+    const zone = layoutZone(candidates.get(stem) ?? [], shipped.points, shipped.bounds, categories)
+    counts.alreadyOnMap += zone.alreadyOnMap
+    counts.offMap += zone.offMap
+    for (const [k, n] of Object.entries(zone.byCategory)) counts.byCategory[k as keyof typeof zone.byCategory] += n
+    if (zone.labels.length === 0) continue
     const existing = names.get(`${stem}_${String(MAP_PACK_LAYER)}.txt`)
-    if (!writable(mapsDir, existing, prev)) {
+    if (!writable(mapsDir, existing, ours)) {
       skippedZones.push(stem)
       continue
     }
-    tally(counts, fit.kept)
-    files.push({ stem, name: existing ?? `${stem}_${String(MAP_PACK_LAYER)}.txt`, text: packFileText(fit.kept), labels: fit.kept })
+    counts.zones += 1
+    counts.labels += zone.labels.length
+    files.push({ stem, name: existing ?? `${stem}_${String(MAP_PACK_LAYER)}.txt`, text: packFileText(zone.labels), labels: zone.labels })
   }
   const packHash = sha256(files.map((f) => `${f.name}\n${f.text}`).join('\n'))
   return { files, counts, skippedZones, packHash }
@@ -244,35 +183,32 @@ export function inspectInstalled(m: Manifest): Inspection {
   for (const f of m.files) {
     const current = readText(join(m.mapsDir, f.name))
     if (current === null) missing += 1
-    else if (sha256(current) !== f.sha256) changed += 1
+    else if (!owns(f, current)) changed += 1
   }
   return { missing, changed }
 }
 
 // ---- install / remove --------------------------------------------------------------------
 
+type TakeBack = 'removed' | 'restored' | 'kept' | 'absent'
+
 /** Take one of our files back out: restore the adopted original, or delete. Changed files stay. */
-function takeBack(userData: string, mapsDir: string, f: ManifestFile): 'removed' | 'restored' | 'kept' | 'absent' {
+function takeBack(userData: string, mapsDir: string, f: ManifestFile): TakeBack {
   const path = join(mapsDir, f.name)
   const current = readText(path)
   if (current === null) return 'absent'
-  if (sha256(current) !== f.sha256) return 'kept'
-  if (f.adopted) {
-    writeAtomically(path, readText(backupPath(userData, f.name)) ?? '')
+  const original = f.adopted ? (readText(backupPath(userData, f.name)) ?? '') : null
+  if (original !== null && current === original) return 'restored'
+  if (!owns(f, current)) return 'kept'
+  if (original !== null) {
+    writeAtomically(path, original)
     return 'restored'
   }
   unlinkSync(path)
   return 'removed'
 }
 
-export interface InstallOutcome {
-  written: number
-  unchanged: number
-  /** Files of a previous install the new plan no longer has, taken back out. */
-  retired: number
-}
-
-/** Back up a file we are about to adopt, once: the first backup is the original. */
+/** Back up a blank file we are about to adopt, once: the first backup is the original. */
 function backUp(userData: string, mapsDir: string, name: string): boolean {
   const current = readText(join(mapsDir, name))
   if (current === null) return false
@@ -284,37 +220,62 @@ function backUp(userData: string, mapsDir: string, name: string): boolean {
   return true
 }
 
+/** A temp file of ours a crash left behind, for these names only. */
+function sweepTemps(mapsDir: string, names: Iterable<string>): void {
+  for (const n of names) rmSync(join(mapsDir, `${n}.eqzera-tmp`), { force: true })
+}
+
+export interface InstallOutcome {
+  written: number
+  unchanged: number
+  /** Files of a previous install the new plan no longer has, taken back out. */
+  retired: number
+}
+
+export interface InstallOptions {
+  now: Date
+  /** The file write; replaceable so a test can fail one mid-update. */
+  write?: (path: string, text: string) => void
+}
+
+/** The manifest an install starts from; a corrupt one, or one for another folder, is refused by the caller. */
+function previousHere(userData: string, mapsDir: string): ManifestFile[] {
+  const read = readManifest(userData)
+  if (read.kind === 'corrupt') throw new Error('the map-pack manifest is unreadable')
+  if (read.kind === 'none') return []
+  if (read.manifest.files.length > 0 && !sameDir(read.manifest.mapsDir, mapsDir)) throw new Error('the map pack is installed in another maps folder')
+  return read.manifest.files
+}
+
 /**
- * Write the plan. Idempotent: a file already holding the planned bytes is not rewritten. Files of
- * a previous install the plan no longer carries are taken back out (or left, when changed).
+ * Write the plan. Idempotent: a file already holding the planned bytes is not rewritten. Files of a
+ * previous install the plan no longer carries are taken back out (or left, when changed). JOURNAL:
+ * the manifest is written first with every file's old AND new hash, committed after the last write.
  */
-export function installPack(mapsDir: string, userData: string, plan: Plan, now: Date): InstallOutcome {
-  const prev = readManifest(userData)
-  const files: ManifestFile[] = plan.files.map((p) => {
-    const before = entryFor(prev, mapsDir, p.name)
+export function installPack(mapsDir: string, userData: string, plan: Plan, opts: InstallOptions): InstallOutcome {
+  const prev = previousHere(userData, mapsDir)
+  sweepTemps(mapsDir, [...prev.map((f) => f.name), ...plan.files.map((p) => p.name)])
+  const entries: ManifestFile[] = plan.files.map((p) => {
+    const before = entryNamed(prev, p.name)
     const adopted = before ? before.adopted : backUp(userData, mapsDir, p.name)
-    return { name: p.name, sha256: sha256(p.text), labels: p.labels.length, adopted }
+    const accept = before ? [...new Set([before.sha256, ...before.accept])] : []
+    return { name: p.name, sha256: sha256(p.text), accept, labels: p.labels.length, adopted }
   })
-  const planned = new Set(files.map((f) => f.name.toLowerCase()))
+  const retiring = prev.filter((f) => entryNamed(entries, f.name) === undefined)
+  const header = { version: 1 as const, credit: CREDIT, installedAt: opts.now.toISOString(), mapsDir, packHash: plan.packHash }
+  writeManifest(userData, { ...header, files: [...entries, ...retiring] })
   let retired = 0
-  for (const f of prev?.files ?? []) {
-    if (prev === null || (prev.mapsDir === mapsDir && planned.has(f.name.toLowerCase()))) continue
-    if (takeBack(userData, prev.mapsDir, f) !== 'absent') retired += 1
-  }
-  // The manifest first: from here on, a crash leaves files the next Install or Remove still owns.
-  writeManifest(userData, { version: 1, credit: CREDIT, installedAt: now.toISOString(), mapsDir, packHash: plan.packHash, files })
+  for (const f of retiring) if (takeBack(userData, mapsDir, f) !== 'absent') retired += 1
+  const write = opts.write ?? writeAtomically
   let written = 0
-  let unchanged = 0
   for (const p of plan.files) {
     const path = join(mapsDir, p.name)
-    if (readText(path) === p.text) {
-      unchanged += 1
-      continue
-    }
-    writeAtomically(path, p.text)
+    if (readText(path) === p.text) continue
+    write(path, p.text)
     written += 1
   }
-  return { written, unchanged, retired }
+  writeManifest(userData, { ...header, files: entries.map((e) => ({ ...e, accept: [] })) })
+  return { written, unchanged: plan.files.length - written, retired }
 }
 
 export interface RemoveOutcome {
@@ -322,19 +283,30 @@ export interface RemoveOutcome {
   restored: number
   /** Files something else changed since we wrote them: left in place. */
   kept: number
+  /** Entries that could not be acted on (malformed, another folder, or an error). Manifest kept. */
+  unresolved: number
 }
 
-/** Take every file of ours back out, then forget the manifest and the backups. */
-export function removePack(userData: string): RemoveOutcome {
-  const m = readManifest(userData)
-  const out: RemoveOutcome = { removed: 0, restored: 0, kept: 0 }
-  if (m === null) return out
+/**
+ * Take every file of ours in THIS maps folder back out. The manifest and backups are forgotten only
+ * when every entry was resolved; otherwise they stay, so nothing EQ Zera wrote is ever orphaned.
+ */
+export function removePack(userData: string, mapsDir: string): RemoveOutcome {
+  const out: RemoveOutcome = { removed: 0, restored: 0, kept: 0, unresolved: 0 }
+  const read = readManifest(userData)
+  if (read.kind === 'none') return out
+  if (read.kind === 'corrupt') return { ...out, unresolved: 1 }
+  const m = read.manifest
+  out.unresolved = read.invalid
+  if (!sameDir(m.mapsDir, mapsDir)) return { ...out, unresolved: out.unresolved + m.files.length }
   for (const f of m.files) {
-    const r = takeBack(userData, m.mapsDir, f)
-    if (r === 'removed') out.removed += 1
-    else if (r === 'restored') out.restored += 1
-    else if (r === 'kept') out.kept += 1
+    try {
+      const r = takeBack(userData, mapsDir, f)
+      if (r !== 'absent') out[r] += 1
+    } catch {
+      out.unresolved += 1
+    }
   }
-  rmSync(join(userData, USERDATA_DIR), { recursive: true, force: true })
+  if (out.unresolved === 0) rmSync(join(userData, USERDATA_DIR), { recursive: true, force: true })
   return out
 }
