@@ -2,12 +2,15 @@
 // the description on demand, and the two controls — the rank to plan to, and the rank the user
 // says they hold that the log never saw.
 
-import { type JSX, useState } from 'react'
+import { type JSX, useMemo, useState } from 'react'
 import { Box, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material'
 import type { AaCatalogEntry } from '@shared/aaCatalog'
 import type { AaHeld } from '@shared/aaPlanner'
 import type { AaRankCap } from '@shared/aaRankCaps'
 import { nextRankCost } from '../../../../shared/aaPlanner'
+import { aaPotency, type AaPotency } from '../../../../shared/aaPotency'
+import { plannedRank } from '../../../../shared/aaPotencyText'
+import { PotencyLine, PotencyTable } from './AaPotency'
 
 const GRANT_LABEL: Record<NonNullable<AaCatalogEntry['granted']>, string> = {
   reincarnation: 'granted by reincarnation',
@@ -99,6 +102,8 @@ export default function AaRow({ entry, held, cap, target, onTarget, onStated }: 
   const [open, setOpen] = useState(false)
   const rank = held?.rank ?? 0
   const plannable = entry.granted === undefined && rank < cap.cap
+  const potency = useMemo(() => aaPotency(entry), [entry])
+  const plan = plannedRank(plannable, target, rank, cap.cap)
   return (
     <Paper
       variant="outlined"
@@ -129,16 +134,24 @@ export default function AaRow({ entry, held, cap, target, onTarget, onStated }: 
       <Typography variant="caption" color="text.secondary" data-testid="aa-planner-req" sx={{ display: 'block' }}>
         {reqText(entry)}
       </Typography>
-      {open && <Description entry={entry} />}
+      {potency && <PotencyLine entry={entry} potency={potency} held={rank} plan={plan} />}
+      {open && <Description entry={entry} potency={potency} table={{ held: rank, plan, cap: cap.cap }} />}
     </Paper>
   )
 }
 
-function Description({ entry }: { entry: AaCatalogEntry }): JSX.Element {
+interface TableState {
+  held: number
+  plan: number | null
+  cap: number
+}
+
+function Description({ entry, potency, table }: { entry: AaCatalogEntry; potency: AaPotency | null; table: TableState }): JSX.Element {
   return (
     <Box data-testid="aa-planner-desc" sx={{ mt: 0.5 }}>
       <Typography variant="body2">{entry.description}</Typography>
-      {entry.rankValues && (
+      {potency && <PotencyTable entry={entry} potency={potency} {...table} />}
+      {entry.rankValues && !potency && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
           Per rank: {entry.rankValues.join(' / ')}
         </Typography>
