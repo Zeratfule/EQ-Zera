@@ -9,9 +9,9 @@
 // `app.getPath('userData')`, `logError` — lives one file over in `./index.ts`.
 //
 // <eqRoot> IS READ-ONLY, ALWAYS. Nothing in this file opens a handle for writing, creates a
-// directory, or renames anything. Brewall's own site warns that EverQuest rewrites ~100 default
-// maps on every launch, so a future pack INSTALL goes to `<userData>/mappacks` (already a
-// discovered root below) and never into the game directory.
+// directory, or renames anything. The one writer of map files is the opt-in Brewall downloader
+// (src/main/mapPack), which installs `<eqRoot>\maps\Brewall` — discovered below like any subfolder
+// pack — because that named set is what the GAME's map window can choose (map-viewer.md §9 note).
 //
 // WHAT MAKES THE RESOLUTION NON-TRIVIAL, all measured against the real 1,900-file corpus:
 //

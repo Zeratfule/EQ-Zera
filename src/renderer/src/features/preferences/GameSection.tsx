@@ -1,10 +1,12 @@
-// GameSection - Preferences -> Game: the EverQuest install folder and the Luclin character models.
+// GameSection - Preferences -> Game: the EverQuest install folder, the Luclin character models and
+// the Brewall map pack.
 // The descriptor lives here rather than in PreferencesView for the same reason the other sections'
 // do: that file is at the 400-code-line factoring ceiling.
 
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports'
 import { EqFolderSetting } from './EqFolderSetting'
 import { LuclinModelsSetting } from './LuclinModelsSetting'
+import { MapPackSetting } from './MapPackSetting'
 import type { PrefSection } from './PreferencesView'
 
 export function gameSection(): PrefSection {
@@ -25,6 +27,12 @@ export function gameSection(): PrefSection {
         keywords:
           'luclin models skins character player race races new old classic globalload globalload.txt patchme launcher launchpad play shortcut ogre iksar',
         content: <LuclinModelsSetting />
+      },
+      {
+        id: 'map-pack',
+        label: 'Map pack (Brewall)',
+        keywords: 'map maps pack brewall eqmaps in game ingame map window download install update named mobs quest npcs zone lines labels',
+        content: <MapPackSetting />
       }
     ]
   }

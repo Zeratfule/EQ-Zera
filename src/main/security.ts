@@ -89,7 +89,10 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   // The EverQuest Legends patch notes tab's "Open on everquestlegends.com" link, and any link in a
   // note's body that points at another note (src/main/patchNotes.ts). Only the patch-notes subtree:
   // the rest of the developer's site is not something this app links to.
-  { host: 'www.everquestlegends.com', pathPrefix: '/patch-notes' }
+  { host: 'www.everquestlegends.com', pathPrefix: '/patch-notes' },
+  // The Brewall map pack card's credit link (shared/mapPack.ts BREWALL_PAGE_URL): the author's own
+  // map-files page, and nothing else on his site.
+  { host: 'www.eqmaps.info', pathPrefix: '/eq-map-files' }
 ]
 
 /**
