@@ -1,0 +1,461 @@
+{
+  "Adamant Will": [
+    "list",
+    "{} chance to resist charm :: 20% / 40% / 60% / 80%",
+    "{} chance to resist mesmerization spells :: 15% / 30% / 45% / 60%"
+  ],
+  "Alchemy Mastery": [
+    "list",
+    "-{} chance of failing Alchemy recipes :: 10% / 25% / 50%"
+  ],
+  "Baking Mastery": [
+    "list",
+    "-{} chance of failing Baking recipes :: 10% / 25% / 50%"
+  ],
+  "Blacksmithing Mastery": [
+    "list",
+    "-{} chance of failing Blacksmithing recipes :: 10% / 25% / 50%"
+  ],
+  "Brewing Mastery": [
+    "list",
+    "-{} chance of failing Brewing recipes :: 10% / 25% / 50%"
+  ],
+  "Circular Breathing": [
+    "list",
+    "+{} endurance regeneration :: 1 / 2 / 3 / 4"
+  ],
+  "Combat Agility": [
+    "list",
+    "+{} melee avoidance :: 2% / 5% / 10%"
+  ],
+  "Combat Fury": [
+    "list",
+    "+{} chance of performing a critical melee hit with all skills :: 1% / 2% / 3% / 5%"
+  ],
+  "Combat Stability": [
+    "list",
+    "+{} armor class soft cap of your class :: 2% / 5% / 10%"
+  ],
+  "Crafting Mastery": [
+    "list",
+    "{} additional standard tradeskill :: 1 / 2 / 3 / 4 / 5 / 6"
+  ],
+  "Fear Resistance": [
+    "list",
+    "{} chance to resist most fear spells :: 25% / 50% / 75% / 100%"
+  ],
+  "First Aid": [
+    "list",
+    "{} maximum health Bind Wound can heal to :: 80% / 90% / 100% / 100% / 100% / 100%",
+    "+{} healing per bandage :: 0% / 0% / 0% / 10% / 25% / 50%"
+  ],
+  "Fletching Mastery": [
+    "list",
+    "-{} chance of failing Fletching recipes :: 10% / 25% / 50%"
+  ],
+  "Innate Eminence": [
+    "list",
+    "+{} strength, stamina, agility, dexterity, wisdom, intelligence, and charisma :: 2 / 4 / 6 / 8 / 10"
+  ],
+  "Innate Lung Capacity": [
+    "list",
+    "+{} air you can hold in your lungs :: 10% / 25% / 50%"
+  ],
+  "Innate Metabolism": [
+    "list",
+    "{} food and drink consumption reduction, as the wiki lists it :: 110% / 125% / 150%"
+  ],
+  "Innate Regeneration": [
+    "list",
+    "+{} health regeneration :: 1 / 2 / 3 / 4 / 5 / 6 / 7"
+  ],
+  "Innate Spell Resistance": [
+    "list",
+    "+{} cold, disease, fire, magic, and poison resistances :: 2 / 4 / 6 / 8 / 10"
+  ],
+  "Jewel Craft Mastery": [
+    "list",
+    "-{} chance of failing Jewelcrafting recipes :: 10% / 25% / 50%"
+  ],
+  "Natural Durability": [
+    "list",
+    "+{} maximum base health :: 2% / 5% / 10% / 12%"
+  ],
+  "Packrat": [
+    "list",
+    "-{} weight of all equipped and carried items :: 5% / 10% / 15% / 20% / 25% / 30% / 35% / 40% / 45% / 50%"
+  ],
+  "Pottery Mastery": [
+    "list",
+    "-{} chance of failing Pottery recipes :: 10% / 25% / 50%"
+  ],
+  "Steadfast Will": [
+    "list",
+    "{} chance to endure stunning melee attack :: 15% / 30% / 50% / 60% / 70% / 80% / 90% / 100%"
+  ],
+  "Stoicism": [
+    "list",
+    "-{} how far incoming melee attacks push you backward :: 10% / 20% / 30% / 40% / 50%"
+  ],
+  "Tailoring Mastery": [
+    "list",
+    "-{} chance of failing Tailoring recipes :: 10% / 25% / 50%"
+  ],
+  "Acrobatics": [
+    "list",
+    "+{} effectiveness of your safe fall skill :: 10% / 20% / 30%"
+  ],
+  "Burst of Power": [
+    "list",
+    "+{} flurry chance :: 7% / 11% / 15%"
+  ],
+  "Critical Affliction": [
+    "list",
+    "+{} chance your damage over time spells will deal critical damage :: 3% / 6% / 9%"
+  ],
+  "Destructive Cascade": [
+    "list",
+    "+{} damage dealt by your critical damage over time spells :: 125% / 150% / 175%"
+  ],
+  "Destructive Fury": [
+    "list",
+    "+{} damage dealt by your critical direct damage spells :: 30% / 60% / 100%"
+  ],
+  "Double Riposte": [
+    "list",
+    "{} chance to perform a double riposte :: 5% / 10% / 15%"
+  ],
+  "Finishing Blow": [
+    "list",
+    "{} damage :: 100% / 200% / 300%",
+    "level {} and lower NPC targets :: 50 / 53 / 55",
+    "{} or less health :: 10% / 12% / 15%"
+  ],
+  "Fury of Magic": [
+    "list",
+    "+{} chance to land a critical hit with your direct damage spells :: 2% / 4% / 7% / 10%"
+  ],
+  "Healing Adept": [
+    "list",
+    "+{} effectiveness of your instant-duration healing spells :: 2% / 5% / 10%"
+  ],
+  "Healing Boon": [
+    "list",
+    "+{} chance that your heal-over-time spells will exceptionally heal their target :: 3% / 6% / 10%"
+  ],
+  "Healing Gift": [
+    "list",
+    "{} chance to score an exceptional heal :: 3% / 6% / 10%"
+  ],
+  "Mastery of the Past": [
+    "list",
+    "level {} or lower spells :: 20 / 40 / 52"
+  ],
+  "Mental Clarity": [
+    "perRank",
+    "+{} mana regeneration :: 1 / 2 / 3 / 4"
+  ],
+  "Mnemonic Retention": [
+    "list",
+    "{} additional spell :: 1 / 2 / 3 / 4 / 5 / 6"
+  ],
+  "Persistent Casting": [
+    "perRank",
+    "{} chance to regain your concentration :: 11% / 22% / 33% / 44% / 55% / 66%"
+  ],
+  "Quick Damage": [
+    "list",
+    "-{} base cast time of direct damage spells :: 2% / 5% / 10%"
+  ],
+  "Spell Casting Deftness": [
+    "list",
+    "-{} cast time of beneficial spells :: 10% / 25% / 50%"
+  ],
+  "Spell Casting Mastery": [
+    "list",
+    "-{} mana cost of all spells :: 2% / 5% / 10%"
+  ],
+  "Spell Casting Reinforcement": [
+    "list",
+    "+{} duration of beneficial spells that you cast :: 5% / 15% / 30% / 50%"
+  ],
+  "Spell Casting Subtlety": [
+    "list",
+    "-{} hate generated by your attacks and spells :: 5% / 10% / 20%"
+  ],
+  "Thief's Intuition": [
+    "list",
+    "-{} reuse time of your Sense Traps and Disarm Traps skills :: 1 sec / 3 sec / 5 sec / 5 sec"
+  ],
+  "Instrument Mastery": [
+    "list",
+    "+{} instrument bonus of your songs :: 20% / 40% / 60%"
+  ],
+  "Jam Fest": [
+    "list",
+    "+{} effective casting level of your songs :: 1 / 3 / 5"
+  ],
+  "Reaching Notes": [
+    "list",
+    "+{} radius of your beneficial area songs :: 10% / 15% / 25%"
+  ],
+  "Singing Mastery": [
+    "list",
+    "+{} singing bonus of your songs :: 20% / 40% / 60%"
+  ],
+  "Symphonic Aura": [
+    "list",
+    "{} Bard songs to auto pulse :: 1 / 2 / 3 / 4 / 5"
+  ],
+  "Unbound Versatility": [
+    "list",
+    "{} chance for you to continue casting through a stun :: 5% / 10% / 15%"
+  ],
+  "Unbound Ferocity": [
+    "list",
+    "{} chance for your pet to flurry :: 3% / 6% / 9%"
+  ],
+  "Blood Rune": [
+    "list",
+    "{} of the damage done as an absorption shield :: 5% / 10% / 15%",
+    "{} of your max hitpoints :: 5% / 8% / 10%"
+  ],
+  "Unbound Fury": [
+    "list",
+    "+{} chance to land a critical hit with your melee attacks and abilities :: 2% / 4% / 6%"
+  ],
+  "Unbound Boon": [
+    "list",
+    "{} chance to score an exceptional heal :: 2% / 4% / 6%"
+  ],
+  "Quick Evacuation": [
+    "override | From eqlwiki.com (Wizard section), eqprogression.com and the eql-aa-calculator project",
+    "{} less cast time on evacuation and succor :: 10% / 25% / 50%"
+  ],
+  "Unbound Nature": [
+    "list",
+    "+{} chance that you will land a critical hit with a spell :: 2% / 3% / 4%"
+  ],
+  "Unbound Clarity": [
+    "list",
+    "+{} Enchanters mana regeneration :: 2 / 4 / 6"
+  ],
+  "Conjurer's Efficiency": [
+    "rankText",
+    "{}  :: This passive ability prevents components used in the summoning of pets from being expended / Reduces cast time of your summon item, summon pet and summon target spells by 10% and of your summon swarm pet spells and abilities by 2% / Reduces cast time of your summon item, summon pet and summon target spells by 25% and of your summon swarm pet spells and abilities by 5% / Reduces cast time of your summon item, summon pet and summon target spells by 50% and of your summon swarm pet spells and abilities by 10% / Allows reclaim energy to return 95% of the base mana cost of your current pet"
+  ],
+  "Turn Summoned": [
+    "override | From the game's spell files",
+    "{} damage to an elemental target :: 400 / 800 / 1200"
+  ],
+  "Unbound Companion": [
+    "override | From eqprogression.com, not yet confirmed in game",
+    "{} chance for pet to land a critical hit :: 2% / 4% / 6%"
+  ],
+  "Improved Mend": [
+    "list",
+    "{} chance to perform a superior mend :: 10% / 20% / 30%"
+  ],
+  "Rapid Feign": [
+    "list",
+    "-{} reuse time of your Feign Death skill :: 1 sec / 3 sec / 5 sec"
+  ],
+  "Unbound Alacrity": [
+    "list",
+    "{} increase in your current and maximum haste value :: 3% / 6% / 10%"
+  ],
+  "Unbound Affliction": [
+    "list",
+    "+{} chance your damage over time spells will deal critical damage :: 2% / 4% / 6%"
+  ],
+  "Lay on Hands": [
+    "override | From the game's spell files",
+    "{} heal at level 50 (scales with level) :: 5001 / 6251 / 7501 / 8751 / 10001 / 11251 / 12501 / 13751 / 15001 / 16251"
+  ],
+  "Slay Undead": [
+    "list",
+    "{} chance per melee hit to deal bonus damage :: 2.25% / 2.35% / 2.4%",
+    "{} damage against undead and vampiric targets :: 445% / 850% / 1250%"
+  ],
+  "Unbound Life": [
+    "list",
+    "{} increase to your direct healing spells :: 2% / 4% / 6%"
+  ],
+  "Hunter's Attack Power": [
+    "perRank",
+    "+{} attack power :: 4 / 8 / 12 / 16 / 20 / 24 / 28 / 32 / 36 / 40 / 44 / 48 / 52 / 56 / 60 / 64 / 68 / 72 / 76 / 80 / 84 / 88 / 92 / 96 / 100 / 104"
+  ],
+  "Unbound Strikethrough": [
+    "list",
+    "+{} chance you will strike through your opponent's active defenses :: 10% / 20% / 30%"
+  ],
+  "Weapon Mastery of the Scout": [
+    "list",
+    "+{} base damage of your archery attacks :: 20% / 40% / 60%"
+  ],
+  "Unbound Lethality": [
+    "list",
+    "{} bonus to the duration of all poisons :: 10% / 15% / 20%",
+    "-{} resist value of all poisons :: 25 / 50 / 75"
+  ],
+  "Harm Touch": [
+    "override | Best reading of the game's spell files, not yet confirmed in game",
+    "{} damage at level 50 (scales with level) :: 751 / 751 / 801 / 801 / 851 / 851 / 901 / 901 / 1001 / 1001"
+  ],
+  "Soul Abrasion": [
+    "list",
+    "+{} base damage of lifetaps :: 50% / 100% / 200%"
+  ],
+  "Unbound Drain": [
+    "list",
+    "{} increase in damage for lifetap spells :: 2% / 4% / 6%"
+  ],
+  "Unbound Cascade": [
+    "list",
+    "+{} damage dealt by your critical damage over time spells :: 10% / 20% / 30%"
+  ],
+  "Unbound Wrath": [
+    "list",
+    "+{} melee critical hit damage :: 10% / 20% / 30%"
+  ],
+  "Unbound Destruction": [
+    "list",
+    "+{} chance to land a critical hit with your direct damage spells :: 2% / 4% / 6%"
+  ],
+  "Banestrike": [
+    "override | From eqlwiki.com",
+    "{} melee damage and ability power :: 2% / 4% / 7% / 10%"
+  ],
+  "Class Reincarnation: Bard": [
+    "granted",
+    "+{} movement speed :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Beastlord": [
+    "granted",
+    "-{} pet's attack delay :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Berserker": [
+    "granted",
+    "-{} endurance costs :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Cleric": [
+    "granted",
+    "-{} mana cost of all healing spells :: 2% / 4% / 6%"
+  ],
+  "Class Reincarnation: Druid": [
+    "granted",
+    "-{} cast time of all spells :: 2% / 4% / 6%"
+  ],
+  "Class Reincarnation: Enchanter": [
+    "granted",
+    "-{} mana cost of any non-damaging detrimental spell :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Magician": [
+    "granted",
+    "+{} damage of your pets :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Monk": [
+    "granted",
+    "+{} chance to dodge :: 2% / 4% / 6%"
+  ],
+  "Class Reincarnation: Necromancer": [
+    "granted",
+    "-{} cost of damage over time spells :: 2% / 4% / 6%"
+  ],
+  "Class Reincarnation: Paladin": [
+    "granted",
+    "+{} effectiveness of incoming instant duration healing spells :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Ranger": [
+    "granted",
+    "+{} chance to hit :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Rogue": [
+    "granted",
+    "+{} damage of activated skill abilities :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Shadow Knight": [
+    "granted",
+    "+{} damage of your casted instant duration lifetap spells :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Shaman": [
+    "granted",
+    "-{} mana cost of all beneficial spells that do not contain a heal component :: 3% / 6% / 9%"
+  ],
+  "Class Reincarnation: Warrior": [
+    "granted",
+    "-{} incoming melee damage :: 2% / 4% / 6%"
+  ],
+  "Class Reincarnation: Wizard": [
+    "granted",
+    "-{} mana cost of direct damage spells :: 2% / 4% / 6%"
+  ],
+  "Race Reincarnation: Barbarian": [
+    "granted",
+    "-{} incoming cold damage :: 3% / 6% / 9%"
+  ],
+  "Race Reincarnation: Dark Elf": [
+    "granted",
+    "-{} incoming fire damage :: 3% / 6% / 9%"
+  ],
+  "Race Reincarnation: Dwarf": [
+    "granted",
+    "+{} chance to resist fear spells :: 10% / 20% / 30%"
+  ],
+  "Race Reincarnation: Erudite": [
+    "granted",
+    "{}  :: +2 Mana gen / +4 Mana gen / +6 Mana gen"
+  ],
+  "Race Reincarnation: Froglok": [
+    "granted",
+    "{}  :: +1 HP gen + 10% Jump Power / +2 HP gen + 20% Jump Power / +3 HP gen + 30% Jump Power"
+  ],
+  "Race Reincarnation: Gnome": [
+    "granted",
+    "{} chance to resist charm and mesmerization spells :: 10% / 20% / 30%"
+  ],
+  "Race Reincarnation: Half Dark Elf": [
+    "granted",
+    "+{} range of your tracking and map awareness :: 10% / 20% / 30%"
+  ],
+  "Race Reincarnation: Half Elf": [
+    "granted",
+    "+{} base stat caps and all resists :: 3 / 6 / 9"
+  ],
+  "Race Reincarnation: Halfling": [
+    "granted",
+    "-{} effects of any negative movement speed effect :: 15% / 30% / 45%"
+  ],
+  "Race Reincarnation: High Elf": [
+    "granted",
+    "-{} incoming magic damage :: 3% / 6% / 9%"
+  ],
+  "Race Reincarnation: Human": [
+    "granted",
+    "+{} base stat caps :: 5 / 10 / 15"
+  ],
+  "Race Reincarnation: Iksar": [
+    "granted",
+    "{}  :: +2 HP Gen +5 AC / +4 HP Gen +10 AC / +6 HP Gen +15 AC"
+  ],
+  "Race Reincarnation: Kerran": [
+    "granted",
+    "{}  :: +2 END gen +10 Safe Fall / +4 END gen +20 Safe Fall / +6 END gen +30 Safe Fall"
+  ],
+  "Race Reincarnation: Ogre": [
+    "granted",
+    "+{} chance to resist any stun :: 10% / 20% / 30%"
+  ],
+  "Race Reincarnation: Troll": [
+    "granted",
+    "{}  :: +3 HP gen / +6 HP gen / +9 HP gen"
+  ],
+  "Race Reincarnation: Wood Elf": [
+    "granted",
+    "+{} range of your spells and ranged attacks :: 10 units / 20 units / 30 units"
+  ],
+  "Reincarnation: Completionist": [
+    "granted",
+    "+{} damage of your melee :: 1% / 2% / 3%"
+  ]
+}

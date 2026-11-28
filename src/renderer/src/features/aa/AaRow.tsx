@@ -9,6 +9,7 @@ import type { AaHeld } from '@shared/aaPlanner'
 import type { AaRankCap } from '@shared/aaRankCaps'
 import { nextRankCost } from '../../../../shared/aaPlanner'
 import { aaPotency, type AaPotency } from '../../../../shared/aaPotency'
+import { plannedRank } from '../../../../shared/aaPotencyText'
 import { PotencyLine, PotencyTable } from './AaPotency'
 
 const GRANT_LABEL: Record<NonNullable<AaCatalogEntry['granted']>, string> = {
@@ -87,12 +88,6 @@ function CapChip({ cap }: { cap: AaRankCap }): JSX.Element | null {
   return <Chip size="small" variant="outlined" color={cap.limited ? 'warning' : 'default'} label={label} title={cap.evidence} data-testid="aa-planner-cap" data-cap={cap.cap} />
 }
 
-/** The rank the plan reaches, only when it is above the rank held (capped at the class cap). */
-function plannedRank(plannable: boolean, target: number, held: number, cap: number): number | null {
-  const planned = Math.min(Math.max(target, held), cap)
-  return plannable && planned > held ? planned : null
-}
-
 export interface AaRowProps {
   entry: AaCatalogEntry
   held: AaHeld | undefined
@@ -139,7 +134,7 @@ export default function AaRow({ entry, held, cap, target, onTarget, onStated }: 
       <Typography variant="caption" color="text.secondary" data-testid="aa-planner-req" sx={{ display: 'block' }}>
         {reqText(entry)}
       </Typography>
-      {potency && <PotencyLine potency={potency} held={rank} plan={plan} />}
+      {potency && <PotencyLine entry={entry} potency={potency} held={rank} plan={plan} />}
       {open && <Description entry={entry} potency={potency} table={{ held: rank, plan, cap: cap.cap }} />}
     </Paper>
   )

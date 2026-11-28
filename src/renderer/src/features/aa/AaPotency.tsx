@@ -8,18 +8,11 @@ import { Box, Tooltip, Typography } from '@mui/material'
 import type { AaCatalogEntry } from '@shared/aaCatalog'
 import type { AaPotency as Potency } from '@shared/aaPotency'
 import { rankCost } from '../../../../shared/aaCatalog'
-import { effectTextAt, effectValueAt } from '../../../../shared/aaPotency'
+import { effectValueAt } from '../../../../shared/aaPotency'
+import { potencyLineText } from '../../../../shared/aaPotencyText'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
 
 const PLAN_COLOR = EQ_ITEM_COLORS.projected
-
-function allText(p: Potency, rank: number): string {
-  return p.effects.map((e) => effectTextAt(e, rank)).join(', ')
-}
-
-function valuesOnly(p: Potency, rank: number): string {
-  return p.effects.map((e) => effectValueAt(e, rank)).join(', ')
-}
 
 /**
  * Where a curated value came from, on hover. Plain text rather than a link: several sources are
@@ -38,6 +31,7 @@ function Source({ source }: { source: Potency['source'] }): JSX.Element | null {
 }
 
 export interface PotencyLineProps {
+  entry: AaCatalogEntry
   potency: Potency
   /** the rank held (0 = none) */
   held: number
@@ -45,12 +39,11 @@ export interface PotencyLineProps {
   plan: number | null
 }
 
-/** "Rank 2: 40% chance to resist charm → Rank 4: 80%", or "None held → Rank 1: …". */
-export function PotencyLine({ potency, held, plan }: PotencyLineProps): JSX.Element {
+/** "Rank 2: 40% chance to resist charm → Rank 4: 80%"; the words are shared/aaPotencyText.ts's. */
+export function PotencyLine({ entry, potency, held, plan }: PotencyLineProps): JSX.Element {
   const long = potency.kind === 'rankText'
   const clip = long ? ({ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const) : ({ overflowWrap: 'anywhere' } as const)
-  const heldText = held > 0 ? `Rank ${String(held)}: ${allText(potency, held)}` : plan === null ? `None held. Rank 1: ${allText(potency, 1)}` : 'None held'
-  const planText = plan === null ? null : `Rank ${String(plan)}: ${held > 0 && !long ? valuesOnly(potency, plan) : allText(potency, plan)}`
+  const { held: heldText, plan: planText } = potencyLineText(entry, potency, held, plan)
   return (
     <Typography variant="caption" component="div" data-testid="aa-planner-potency" sx={{ display: 'block', minWidth: 0, ...clip }}>
       <span data-testid="aa-planner-potency-held">{heldText}</span>
@@ -90,16 +83,50 @@ export interface PotencyTableProps {
   cap: number
 }
 
-function rankMark(rank: number, held: number, plan: number | null): string {
-  if (rank === held) return ' held'
-  if (rank === plan) return ' plan'
-  return ''
+function rankMark(rank: number, t: PotencyTableProps): string {
+  const beyond = rank > t.entry.maxRank ? ' (beyond the listed ranks)' : ''
+  if (rank === t.held) return ` held${beyond}`
+  if (rank === t.plan) return ` plan${beyond}`
+  return beyond
+}
+
+function RankRow({ r, t }: { r: number; t: PotencyTableProps }): JSX.Element {
+  const { entry, potency, held, plan, cap } = t
+  // a rank past the catalog's (an override's extra) is not a class-cap question
+  const capped = r <= entry.maxRank && r > cap
+  return (
+    <Box
+      component="tr"
+      data-testid="aa-planner-potency-rank"
+      data-rank={r}
+      data-held={r === held ? 'true' : 'false'}
+      data-plan={r === plan ? 'true' : 'false'}
+      data-capped={capped ? 'true' : 'false'}
+      sx={{ opacity: capped ? 0.45 : 1, bgcolor: r === held ? 'action.selected' : undefined, color: r === plan ? PLAN_COLOR : undefined }}
+    >
+      <Box component="td" sx={{ ...CELL, fontWeight: r === held || r === plan ? 600 : 400 }}>
+        {r}
+        {rankMark(r, t)}
+      </Box>
+      {potency.effects.map((e, i) => (
+        <Box component="td" key={i} sx={CELL}>
+          {effectValueAt(e, r)}
+        </Box>
+      ))}
+      {entry.granted === undefined && (
+        <Box component="td" sx={CELL}>
+          {costCell(entry, r)}
+        </Box>
+      )}
+    </Box>
+  )
 }
 
 /** Every rank: what it gives and what it costs; held and planned ranks marked, ranks past the cap muted. */
-export function PotencyTable({ entry, potency, held, plan, cap }: PotencyTableProps): JSX.Element {
+export function PotencyTable(t: PotencyTableProps): JSX.Element {
+  const { entry, potency } = t
   const showCost = entry.granted === undefined
-  const ranks = Array.from({ length: entry.maxRank }, (_, i) => i + 1)
+  const ranks = Array.from({ length: potency.ranks }, (_, i) => i + 1)
   return (
     <Box sx={{ mt: 0.5, maxHeight: 260, overflow: 'auto' }}>
       <Box component="table" data-testid="aa-planner-potency-table" sx={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', typography: 'caption' }}>
@@ -122,31 +149,7 @@ export function PotencyTable({ entry, potency, held, plan, cap }: PotencyTablePr
         </thead>
         <tbody>
           {ranks.map((r) => (
-            <Box
-              component="tr"
-              key={r}
-              data-testid="aa-planner-potency-rank"
-              data-rank={r}
-              data-held={r === held ? 'true' : 'false'}
-              data-plan={r === plan ? 'true' : 'false'}
-              data-capped={r > cap ? 'true' : 'false'}
-              sx={{ opacity: r > cap ? 0.45 : 1, bgcolor: r === held ? 'action.selected' : undefined, color: r === plan ? PLAN_COLOR : undefined }}
-            >
-              <Box component="td" sx={{ ...CELL, fontWeight: r === held || r === plan ? 600 : 400 }}>
-                {r}
-                {rankMark(r, held, plan)}
-              </Box>
-              {potency.effects.map((e, i) => (
-                <Box component="td" key={i} sx={CELL}>
-                  {effectValueAt(e, r)}
-                </Box>
-              ))}
-              {showCost && (
-                <Box component="td" sx={CELL}>
-                  {costCell(entry, r)}
-                </Box>
-              )}
-            </Box>
+            <RankRow key={r} r={r} t={t} />
           ))}
         </tbody>
       </Box>
