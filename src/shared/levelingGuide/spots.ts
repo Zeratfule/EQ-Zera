@@ -29,9 +29,9 @@ import type { Confidence, GuideSource, LevelingSpot } from './types'
 export const SPOTS_VERIFIED = '2026-11-29'
 
 const itemlevel: GuideSource = { label: 'itemlevel.net guide', url: 'https://itemlevel.net/everquest-legends-leveling-guide/' }
-const ytWhere: GuideSource = { label: 'YouTube: where players level', url: 'https://www.youtube.com/watch?v=0jByV2L0SMc' }
-const ytHole: GuideSource = { label: 'YouTube: Guk vs The Hole', url: 'https://www.youtube.com/watch?v=NPXjQQitVQo' }
-const ytHate: GuideSource = { label: 'YouTube: leveling in Hate', url: 'https://www.youtube.com/watch?v=Up9yqGVei-4' }
+const ytWhere: GuideSource = { label: 'YouTube: where players level', url: 'https://youtu.be/0jByV2L0SMc' }
+const ytHole: GuideSource = { label: 'YouTube: Guk vs The Hole', url: 'https://youtu.be/NPXjQQitVQo' }
+const ytHate: GuideSource = { label: 'YouTube: leveling in Hate', url: 'https://youtu.be/Up9yqGVei-4' }
 const perLevel: GuideSource = { label: 'eqlwiki hunting guide', url: 'https://eqlwiki.com/Per-Level_Hunting_Guide' }
 const eqlsource: GuideSource = { label: 'eqlsource.com', url: 'https://eqlsource.com/dungeons' }
 const tools: GuideSource = { label: 'eqlegendstools.com', url: 'https://eqlegendstools.com/zones/' }
@@ -98,10 +98,10 @@ export const SPOTS: readonly LevelingSpot[] = [
   },
   {
     id: 'unrest', zone: 'The Estate of Unrest', label: 'Unrest', lo: 10, hi: 30, mode: 'both',
-    traits: ['trainRisk'], zem: 113, why: 'A 7:30 respawn, and the wiki calls it a great XP zone.',
+    traits: ['trainRisk'], zem: 113, zemStatedPct: 150, why: 'A 7:30 respawn, and the wiki calls it a great XP zone.',
     watch: 'Trains are the main danger. Pacify or harmony makes pulls safer.',
     independentSources: 3, sources: [wiki('The_Estate_of_Unrest', 'Unrest'), tools, itemlevel],
-    disagreements: 'Some put it first for 10-20; itemlevel ranks Befallen ahead.', lastVerified: V
+    lastVerified: V
   },
   {
     id: 'najena', zone: 'Najena', label: 'Najena', lo: 15, hi: 30, mode: 'solo',
@@ -159,13 +159,11 @@ export const SPOTS: readonly LevelingSpot[] = [
     traits: ['ccFriendly'], zem: 128, why: 'A high ZEM, a 7:48 respawn and mobs around 50 in the city and castle.',
     watch: 'Levitate fails past the first ledge. Entry needs lockpicking or an evil-race key.',
     independentSources: 3, sources: [wiki('The_Hole', 'The Hole'), eqlsource, tools, ytHole, patchWiki],
-    disagreements: 'On solo: some say it works, the wiki text says bring a full group of 50s.',
     lastVerified: V
   },
   {
     id: 'fear', zone: 'The Plane of Fear', label: 'Plane of Fear', lo: 46, hi: 50, mode: 'both',
     traits: ['needsCC', 'needsHealer'], zem: 82.5, why: 'Mobs have less HP than in Hate, and planar gear drops from the same kills.',
-    watch: 'Solo at higher tiers needs strong gear and CC.',
     independentSources: 2,
     sources: [itemlevel, eqlsource, tools, official('eql-update-notes-11-10-2026', '11/10')],
     disagreements: 'itemlevel prefers Fear; the players who wrote up their runs leveled in Hate.', lastVerified: V
@@ -174,9 +172,9 @@ export const SPOTS: readonly LevelingSpot[] = [
     id: 'hate', zone: 'The Plane of Hate', label: 'Plane of Hate', lo: 46, hi: 50, mode: 'solo',
     traits: ['petFriendly'], zem: 86,
     why: 'The best-documented 46-50 spot: two players leveled through it solo, with planar gear on the way.',
-    watch: 'Pull into rooms, not hallways. Raid bosses are too hard solo at 47-48.',
+    watch: 'Pull into rooms, not hallways. One player ran D1 because higher tiers killed too slowly.',
     independentSources: 4, sources: [hammackHate, necroBlog, ytHate, itemlevel],
-    disagreements: 'Tier choice: one player ran D1 because higher tiers killed too slowly.', lastVerified: V
+    lastVerified: V
   },
   {
     id: 'sky', zone: 'The Plane of Sky', label: 'Plane of Sky', lo: 46, hi: 50, mode: 'solo',
@@ -201,6 +199,16 @@ export function confidenceOf(spot: Pick<LevelingSpot, 'independentSources'>): Co
 /** ZEM as the percent players quote: 119 -> 159 (75 is 100%). */
 export function zemPercent(zem: number): number {
   return Math.round((zem / 75) * 100)
+}
+
+/**
+ * The percent a spot card shows: the wiki's own stated percent when the row carries one, else the
+ * arithmetic. Unrest is the one case: its page reads `113 (150%)` verbatim, and 113/75 rounds to
+ * 151, so the displayed value is probably rounded from 112.5. Neither number is guessed over.
+ */
+export function spotZemPercent(spot: Pick<LevelingSpot, 'zem' | 'zemStatedPct'>): number | null {
+  if (spot.zem === null) return null
+  return spot.zemStatedPct ?? zemPercent(spot.zem)
 }
 
 /**

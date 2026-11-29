@@ -28,7 +28,8 @@ export type RoleStrength = 'full' | 'weak' | 'none'
  *             as a full tank for leveling, and the trio read says "pet tank" so it is not mistaken
  *             for plate armor.
  *   healer    CLR / DRU / SHM. PAL is a WEAK healer: it can patch, it cannot carry a group.
- *   pet       MAG / NEC / BST have a real pet. ENC / SHM / DRU have a minor one (WEAK).
+ *   pet       MAG / NEC / BST have a real pet. ENC / SHM / SHD have a minor one (WEAK); a druid
+ *             has none worth counting.
  *   cc        ENC / BRD: mez and charm, the camps that "need CC" (Plane of Fear, crowded rooms).
  *   ae        WIZ / MAG / ENC / BRD: area damage that pays off on dense indoor pulls.
  *   breathing SHM / ENC / BRD carry a water breathing spell or song (Enduring Breath and the bard
@@ -37,9 +38,9 @@ export type RoleStrength = 'full' | 'weak' | 'none'
 export const CLASS_ROLES: Readonly<Record<ClassAbbr, Partial<Record<Role, RoleStrength>>>> = {
   WAR: { tank: 'full' },
   PAL: { tank: 'full', healer: 'weak' },
-  SHD: { tank: 'full' },
+  SHD: { tank: 'full', pet: 'weak' },
   CLR: { healer: 'full' },
-  DRU: { healer: 'full', pet: 'weak' },
+  DRU: { healer: 'full' },
   SHM: { healer: 'full', pet: 'weak', breathing: 'full' },
   MAG: { tank: 'full', pet: 'full', ae: 'full' },
   NEC: { tank: 'full', pet: 'full' },
@@ -60,7 +61,7 @@ export const PET_TANKS: readonly ClassAbbr[] = ['MAG', 'NEC', 'BST']
 export const MELEE_CLASSES: readonly ClassAbbr[] = ['WAR', 'PAL', 'SHD', 'MNK', 'ROG', 'RNG', 'BER', 'BST', 'BRD']
 
 /** Classes whose main damage is fire nukes - what a fire-resistant camp punishes. */
-export const FIRE_NUKERS: readonly ClassAbbr[] = ['WIZ', 'MAG']
+export const FIRE_NUKERS: readonly ClassAbbr[] = ['WIZ', 'MAG', 'DRU']
 
 export const ROLES: readonly Role[] = ['tank', 'healer', 'pet', 'cc', 'ae', 'breathing']
 
@@ -124,4 +125,9 @@ export function coverageText(cov: RoleCoverage): string {
   if (hasRole(cov, 'ae')) words.push('AE')
   if (hasRole(cov, 'breathing')) words.push('water breathing')
   return words.length > 0 ? words.join(', ') : 'no tank, healer, pet, CC or AE'
+}
+
+/** "1 class slot unknown" / "2 class slots unknown". */
+export function unknownSlotsText(n: number): string {
+  return `${String(n)} class ${n === 1 ? 'slot' : 'slots'} unknown`
 }

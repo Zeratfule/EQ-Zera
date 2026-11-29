@@ -87,7 +87,7 @@ async function stepDefaults(page: Page, log: FixtureLog): Promise<void> {
   // single-candidate slots are taken; an ambiguous one reads Unknown). A live `/who` is how a
   // player states the loadout, and the guide must follow it.
   const before = await slotValues(page)
-  check('with no resolved loadout the slots read Unknown, never a guess', before.every((v) => v === '' || ['PAL', 'MNK', 'ENC'].includes(v)), before.join('/'))
+  check('with no resolved loadout every slot reads Unknown, never a guess', before.length === 3 && before.every((v) => v === ''), before.join('/'))
   log.append('[50 PAL/MNK/ENC] Primitive (Dark Elf)  ZONE: East Freeport (freporte)  ')
   const slots = await settle(() => slotValues(page), (s) => s.join('/') === 'PAL/MNK/ENC', { timeoutMs: 30_000 })
   check('the trio defaults to the /who loadout', slots.join('/') === 'PAL/MNK/ENC', slots.join('/'))
@@ -126,6 +126,28 @@ async function stepLinks(page: Page): Promise<void> {
   check('the spot cards carry source links', hrefs.length > 5, String(hrefs.length))
   check('…every one https', hrefs.every((h) => h.startsWith('https://')), hrefs.filter((h) => !h.startsWith('https://')).join(' '))
   check('…and none to a seller or SEO site', hrefs.every((h) => !/ggwtb|iggm|everquestlegends\.wiki/.test(h)))
+}
+
+/** The level box can be emptied with Backspace while typing, and leaving it empty puts the level back. */
+async function stepClearLevel(page: Page): Promise<void> {
+  await page.click(LEVEL)
+  await page.keyboard.press('End')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  const empty = await settle(() => page.inputValue(LEVEL), (v) => v === '', { timeoutMs: 5_000 })
+  check('Backspace empties the level box without it snapping back', empty === '', empty)
+  await page.keyboard.type('35')
+  const typed = await settle(() => page.inputValue(LEVEL), (v) => v === '35', { timeoutMs: 5_000 })
+  check('…and a new level can be typed in', typed === '35', typed)
+  const rows = await settle(() => spots(page), (r) => r.some((s) => s.id === 'lowerguk') && !r.some((s) => s.id === 'befallen'), { timeoutMs: 15_000 })
+  check('…which re-ranks for 35', rows.some((r) => r.id === 'lowerguk') && !rows.some((r) => r.id === 'befallen'))
+  // Select-all then one Backspace: no single digit is left behind to commit, so the box is empty.
+  await page.keyboard.press('Control+A')
+  await page.keyboard.press('Backspace')
+  check('the box can be left empty', (await page.inputValue(LEVEL)) === '')
+  await page.keyboard.press('Tab')
+  const back = await settle(() => page.inputValue(LEVEL), (v) => v === '35', { timeoutMs: 5_000 })
+  check('leaving the box empty puts the last good level back', back === '35', back)
 }
 
 async function stepLevel(page: Page): Promise<void> {
@@ -167,8 +189,10 @@ async function stepRemembered(page: Page): Promise<void> {
   await settle(() => countOf(page, VIEW), (n) => n === 0, { timeoutMs: 10_000 })
   await page.click(NAV)
   await appears(page, VIEW)
-  check('leaving and returning keeps the typed level', (await page.inputValue(LEVEL)) === '30')
-  const slots = await slotValues(page)
+  // The override is read once the active character's log path is known (it is keyed by it).
+  const kept = await settle(() => page.inputValue(LEVEL), (v) => v === '30', { timeoutMs: 10_000 })
+  check('leaving and returning keeps the typed level', kept === '30', kept)
+  const slots = await settle(() => slotValues(page), (s) => s.join('/') === 'WAR/MNK/ENC', { timeoutMs: 10_000 })
   check('…the changed trio', slots.join('/') === 'WAR/MNK/ENC', slots.join('/'))
   check('…and the gear', (await textOf(page, '[data-testid="levelguide-tier"]')).includes('D3-D4'))
   await page.click('[data-testid="levelguide-reset"]')
@@ -253,6 +277,7 @@ async function main(): Promise<void> {
       await stepLinks(page)
       await stepNarrow(app, page)
       await stepLevel(page)
+      await stepClearLevel(page)
       await stepTrio(page)
       await stepGear(page)
       await stepRemembered(page)

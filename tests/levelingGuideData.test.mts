@@ -7,13 +7,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EXTERNAL_LINK_ALLOWLIST, allowedExternalUrl } from '../src/main/security'
 import { zoneEntryFor } from '../src/shared/zones'
-import { SPOTS, SPOTS_VERIFIED, confidenceOf, zemPercent } from '../src/shared/levelingGuide/spots'
+import { SPOTS, SPOTS_VERIFIED, confidenceOf, spotZemPercent, zemPercent } from '../src/shared/levelingGuide/spots'
 import { COMMUNITY_MECHANICS, MECHANICS, OFFICIAL_MECHANICS } from '../src/shared/levelingGuide/mechanics'
 import { SPOT_TRAITS, type GuideSource } from '../src/shared/levelingGuide/types'
-import { GEAR_TIERS, kunarkApplies, tierText } from '../src/shared/levelingGuide/advice'
+import { GEAR_TIERS, KUNARK_DATE, kunarkApplies, kunarkNote, tierText } from '../src/shared/levelingGuide/advice'
 import {
   DEFAULT_GUIDE_PREFS,
   EMPTY_GUIDE_OVERRIDE,
+  NO_CHARACTER_KEY,
+  overrideFor,
   sanitizeGuideOverride,
   sanitizeGuidePrefs
 } from '../src/shared/levelingGuide/form'
@@ -83,7 +85,7 @@ test('each host the guide added to the allowlist is one the guide actually links
     'thefriendlynecromancer.blogspot.com',
     'eqlsource.com',
     'eqlegendstools.com',
-    'www.youtube.com'
+    'youtu.be'
   ]
   const linked = new Set(allSources().flatMap((s) => (s.url ? [new URL(s.url).hostname] : [])))
   for (const host of added) {
@@ -102,12 +104,48 @@ test('ZEM reads as the percent players quote, with 75 as 100%', () => {
   assert.equal(zemPercent(139), 185)
   assert.equal(zemPercent(82.5), 110)
   assert.equal(zemPercent(128), 171)
-  // Spot-check the research table against the committed rows.
-  const zem = (id: string): number | null | undefined => SPOTS.find((s) => s.id === id)?.zem
-  assert.equal(zem('kedge'), 139)
-  assert.equal(zem('lowerguk'), 86)
-  assert.equal(zem('fear'), 82.5)
-  assert.equal(zem('sola'), null)
+})
+
+test('every spot carries the research ZEM and shows the percent the research quotes', () => {
+  // The research file's ZEM table (eqlwiki infoboxes, 2026-11-29), value and quoted percent, for
+  // EVERY committed spot. null = no ZEM published. Unrest's page reads `113 (150%)` verbatim.
+  const RESEARCH: Record<string, [number | null, number | null]> = {
+    newsebilis: [null, null],
+    crushbone: [119, 159],
+    warrens: [128, 171],
+    blackburrow: [119, 159],
+    befallen: [119, 159],
+    upperguk: [119, 159],
+    unrest: [113, 150],
+    najena: [119, 159],
+    sola: [null, null],
+    mistmoore: [97, 129],
+    splitpaw: [128, 171],
+    lowerguk: [86, 115],
+    kedge: [139, 185],
+    solb: [86, 115],
+    hole: [128, 171],
+    fear: [82.5, 110],
+    hate: [86, 115],
+    sky: [null, null]
+  }
+  assert.deepEqual(SPOTS.map((s) => s.id).sort(), Object.keys(RESEARCH).sort())
+  for (const s of SPOTS) {
+    const [zem, pct] = RESEARCH[s.id]
+    assert.equal(s.zem, zem, `${s.id} ZEM`)
+    assert.equal(spotZemPercent(s), pct, `${s.id} percent`)
+  }
+})
+
+test('no spot or mechanic repeats a claim that traces only to a low-weight or seller site', () => {
+  // Phrases from the excluded sources: the seller's solo-D4 and levels-per-hour figures, the SEO
+  // wikis' linear +20%/tier and 2-3x group claims, and their "best 10-20 zone" ranking of Unrest.
+  const tells = [/strong gear/i, /solo d4/i, /d4 solo/i, /level an hour/i, /\+20%/, /2-3x/i, /best 10-20/i, /first for 10-20/i, /some say it works/i]
+  const copy = [
+    ...SPOTS.flatMap((s) => [s.why, s.watch ?? '', s.disagreements ?? '']),
+    ...MECHANICS.map((m) => m.text)
+  ]
+  for (const text of copy) for (const t of tells) assert.ok(!t.test(text), `${t.source}: ${text}`)
 })
 
 test('confidence comes from the independent-source count', () => {
@@ -126,6 +164,19 @@ test('the mechanics panel splits official from community, and every fact cites s
   const official = new Set(OFFICIAL_MECHANICS.map((m) => m.id))
   for (const id of ['hell', 'mods', 'cap', 'groupBonus', 'charges', 'crawl']) assert.ok(official.has(id), id)
   assert.ok(!official.has('zem'), 'ZEMs are community-reported')
+  // The ZEM fact cites the eqlwiki pages the values come from, not the patch notes.
+  const zem = MECHANICS.find((m) => m.id === 'zem')
+  assert.ok(zem?.sources.every((s) => s.url?.startsWith('https://eqlwiki.com/') && !s.url.includes('Patch_Notes')))
+  assert.equal(MECHANICS.find((m) => m.id === 'hotZones')?.text, 'No hot zone system appears in the patch notes or the FAQ.')
+})
+
+test('the Kunark note depends on the date: coming before December 8, out on and after it', () => {
+  const at = (y: number, m: number, d: number, h = 12): number => new Date(y, m - 1, d, h).getTime()
+  assert.match(kunarkNote(at(2026, 11, 29)), /arrives December 8, 2026/)
+  assert.match(kunarkNote(at(2026, 12, 7, 23)), /arrives December 8, 2026/)
+  assert.match(kunarkNote(at(2026, 12, 8, 0)), /is out, so the 35-50 picks here may be out of date/)
+  assert.match(kunarkNote(at(2027, 1, 15)), /is out/)
+  assert.equal(KUNARK_DATE, '2026-12-08')
 })
 
 test('gear maps to the community tier advice, and Kunark applies from 30 up', () => {
@@ -143,9 +194,24 @@ test('stored inputs degrade to the defaults, never throw', () => {
     assert.deepEqual(sanitizeGuidePrefs(junk), DEFAULT_GUIDE_PREFS)
   }
   assert.deepEqual(sanitizeGuidePrefs({ gear: 'planar', mode: 'group' }), { gear: 'planar', mode: 'group' })
-  for (const junk of [null, 'x', [], { level: 'ten', trio: ['WAR'] }]) {
+  for (const junk of [null, 'x', [], { level: 'ten', trio: ['WAR'] }, { level: 20, trio: null }, { logPath: '', level: 20 }]) {
     assert.deepEqual(sanitizeGuideOverride(junk), EMPTY_GUIDE_OVERRIDE)
   }
-  assert.deepEqual(sanitizeGuideOverride({ level: 99, trio: ['WAR', 'XYZ', null] }), { level: 50, trio: ['WAR', null, null] })
-  assert.deepEqual(sanitizeGuideOverride({ level: 0.4, trio: null }), { level: 1, trio: null })
+  const log = 'C:/EQ/Logs/eqlog_Primitive_freeport.txt'
+  assert.deepEqual(sanitizeGuideOverride({ logPath: log, level: 99, trio: ['WAR', 'XYZ', null] }), {
+    logPath: log,
+    level: 50,
+    trio: ['WAR', null, null]
+  })
+  assert.deepEqual(sanitizeGuideOverride({ logPath: log, level: 0.4, trio: null }), { logPath: log, level: 1, trio: null })
+})
+
+test('an override written for one character does not follow a character switch', () => {
+  const mine = { logPath: 'C:/EQ/Logs/eqlog_Primitive_freeport.txt', level: 20, trio: null }
+  assert.deepEqual(overrideFor(mine, mine.logPath), mine)
+  assert.deepEqual(overrideFor(mine, 'C:/EQ/Logs/eqlog_Altoon_freeport.txt'), EMPTY_GUIDE_OVERRIDE)
+  assert.deepEqual(overrideFor(mine, NO_CHARACTER_KEY), EMPTY_GUIDE_OVERRIDE)
+  // With no character active the guide still works as a planner, under its own key.
+  const planner = { logPath: NO_CHARACTER_KEY, level: 30, trio: null }
+  assert.deepEqual(overrideFor(planner, NO_CHARACTER_KEY), planner)
 })

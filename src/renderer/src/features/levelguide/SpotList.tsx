@@ -5,7 +5,7 @@
 import type { JSX } from 'react'
 import { Alert, Chip, Paper, Stack, Typography } from '@mui/material'
 import type { RankedSpot } from '@shared/levelingGuide/rank'
-import { zemPercent } from '@shared/levelingGuide/spots'
+import { spotZemPercent } from '@shared/levelingGuide/spots'
 import type { PaceRow } from '@shared/levelingGuide/pace'
 import type { Confidence, SpotMode } from '@shared/levelingGuide/types'
 import { formatLevelRate } from '../../lib/formatRate'
@@ -42,7 +42,7 @@ function Header({ r, measured }: { r: RankedSpot; measured: PaceRow | undefined 
       <Chip
         size="small"
         variant="outlined"
-        label={spot.zem === null ? 'no ZEM reported' : `ZEM ${String(zemPercent(spot.zem))}% reported`}
+        label={spot.zem === null ? 'no ZEM reported' : `ZEM ${String(spotZemPercent(spot))}% reported`}
         data-testid="levelguide-spot-zem"
       />
       <Chip size="small" color={CONFIDENCE_COLOR[r.confidence]} label={CONFIDENCE_LABEL[r.confidence]} />

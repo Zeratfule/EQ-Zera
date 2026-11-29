@@ -449,3 +449,17 @@ test('isSafeSourcePath accepts `.`/relative subpaths and rejects escape shapes',
   assert.equal(isSafeSourcePath(null), false)
   assert.equal(isSafeSourcePath(1), false)
 })
+
+test('YouTube is admitted video by video, never by a bare section like /watch (Level Guide)', () => {
+  // The id of a /watch link rides in the QUERY, so a `/watch` prefix would admit every video on the
+  // site. The guide links `youtu.be/<id>` and each rule names exactly one id.
+  for (const rule of EXTERNAL_LINK_ALLOWLIST) {
+    assert.notEqual(rule.pathPrefix, '/watch', `${rule.host} is scoped to a bare section`)
+    assert.notEqual(rule.pathPrefix, '/', `${rule.host} is scoped to the root`)
+    if (rule.host === 'youtu.be') assert.match(rule.pathPrefix ?? '', /^\/[A-Za-z0-9_-]{11}$/)
+  }
+  assert.equal(EXTERNAL_LINK_ALLOWLIST.some((r) => r.host === 'www.youtube.com' || r.host === 'youtube.com'), false)
+  assert.equal(allowedExternalUrl('https://youtu.be/0jByV2L0SMc'), 'https://youtu.be/0jByV2L0SMc')
+  assert.equal(allowedExternalUrl('https://youtu.be/dQw4w9WgXcQ'), null)
+  assert.equal(allowedExternalUrl('https://www.youtube.com/watch?v=0jByV2L0SMc'), null)
+})

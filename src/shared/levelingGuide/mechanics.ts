@@ -64,7 +64,10 @@ export const MECHANICS: readonly MechanicFact[] = [
     id: 'zem',
     official: false,
     text: 'Zone XP modifiers (ZEM, 75 = 100%) come from eqlwiki zone pages. The team chose not to publish them.',
-    sources: [patchWiki]
+    sources: [
+      { label: 'eqlwiki: ZEM list', url: 'https://eqlwiki.com/Recommended_Levels_and_ZEM_List' },
+      { label: 'eqlwiki: Kedge Keep', url: 'https://eqlwiki.com/Kedge_Keep' }
+    ]
   },
   {
     id: 'tierXp',
@@ -96,7 +99,7 @@ export const MECHANICS: readonly MechanicFact[] = [
     text: 'Stay at D0-D2 on a first run and move to D3-D4 once you have planar gear.',
     sources: [itemlevel, hammack]
   },
-  { id: 'hotZones', official: false, text: 'Nobody has found a hot zone system in EQ Legends.', sources: [patchWiki] }
+  { id: 'hotZones', official: false, text: 'No hot zone system appears in the patch notes or the FAQ.', sources: [patchWiki, faq] }
 ]
 
 /** The two halves the panel lists, developers first. */

@@ -7,13 +7,15 @@
 //      way it is off).
 //   2. NOTHING IS HIDDEN FOR A MISSING ROLE. A spot whose needs the trio lacks (needsTank,
 //      needsHealer, needsCC, needsWaterBreathing) stays in the list, ranks below every spot the
-//      trio CAN run, and says what is missing ("Needs a healer"). Grouped, a missing tank, healer
-//      or CC becomes a "bring one" note instead, because a groupmate can fill it; water breathing
-//      stays a gap either way, since an item or a spell has to be on YOU.
+//      trio CAN run, and says what is missing ("Needs a healer"). Grouped, every missing need
+//      becomes a "bring one" note instead, because a groupmate can fill it (water breathing too: a
+//      SHM, ENC or BRD in the group can cast it). An unknown slot hedges every such warning.
 //   3. SOFT DEMOTIONS. A solo player looking at a group camp (or the reverse), or fresh gear at the
 //      very bottom of a band, keeps the spot in the fitting tier but behind the clean fits.
-//   4. WITHIN A TIER: fewer gaps first, then higher ZEM (no ZEM published sorts last), then higher
-//      confidence, then a community pick for the trio's shape, then more reasons it fits, then name.
+//   4. WITHIN A TIER: fewer gaps first, then CONFIDENCE (strong, moderate, thin), then higher ZEM
+//      inside a confidence level (no ZEM published sorts last), then a community pick for the
+//      trio's shape, then more reasons it fits, then name. Agreement leads because a high ZEM on
+//      one source is a weaker claim than a camp several players independently leveled in.
 //
 // Gear does not change the ZEM order: it picks the difficulty tier to run (advice.ts) and flags the
 // stretch in rule 3. ZEM is a per-kill multiplier the community reports, not a rate; the guide
@@ -23,6 +25,7 @@ import type { Confidence, GearTier, LevelingSpot, PlayMode, SpotTrait } from './
 import { hasRole, roleCoverage, type RoleCoverage, type TrioSlot } from './roles'
 import { trioArchetype, type TrioArchetype } from './advice'
 import { SPOTS, confidenceOf } from './spots'
+import { clampLevel } from './pace'
 
 /** How far outside a band a spot still shows, as a "near" row. */
 export const NEAR_LEVELS = 3
@@ -71,15 +74,18 @@ interface Needs {
 }
 
 /** The unknown-slot hedge: a missing role might be the class nobody has stated. */
-function hedge(cov: RoleCoverage, text: string): string {
-  return cov.unknownSlots > 0 ? `${text}, unless your unknown class is one` : text
+function hedge(cov: RoleCoverage, text: string, tail = 'unless your unknown class is one'): string {
+  return cov.unknownSlots > 0 ? `${text}, ${tail}` : text
 }
 
-/** Requirement 2 for the three roles a groupmate can fill. */
-function roleNeed(o: { cov: RoleCoverage; mode: PlayMode; met: boolean; gap: string; bring: string }, out: Needs): void {
+/** Requirement 2: solo, a missing need is a gap; grouped, a groupmate can bring it. */
+function roleNeed(
+  o: { cov: RoleCoverage; mode: PlayMode; met: boolean; gap: string; bring: string; tail?: string },
+  out: Needs
+): void {
   if (o.met) return
   if (o.mode === 'group') out.cautions.push(o.bring)
-  else out.gaps.push(hedge(o.cov, o.gap))
+  else out.gaps.push(hedge(o.cov, o.gap, o.tail))
 }
 
 function needsOf(spot: LevelingSpot, cov: RoleCoverage, mode: PlayMode): Needs {
@@ -102,8 +108,19 @@ function needsOf(spot: LevelingSpot, cov: RoleCoverage, mode: PlayMode): Needs {
     if (met) out.reasons.push('you bring the CC')
   }
   if (t.has('needsWaterBreathing')) {
-    if (hasRole(cov, 'breathing')) out.reasons.push('you can breathe underwater')
-    else out.gaps.push(hedge(cov, 'Needs water breathing: bring an item'))
+    const met = hasRole(cov, 'breathing')
+    roleNeed(
+      {
+        cov,
+        mode,
+        met,
+        gap: 'Needs water breathing: bring an item',
+        bring: 'Bring water breathing (an item, or a SHM/ENC/BRD in the group)',
+        tail: 'unless one of your unknown classes can cast it'
+      },
+      out
+    )
+    if (met) out.reasons.push('you can breathe underwater')
   }
   return out
 }
@@ -114,15 +131,18 @@ const HINTS: readonly { trait: SpotTrait; when: (cov: RoleCoverage) => boolean; 
   { trait: 'aeFriendly', when: (cov) => hasRole(cov, 'ae'), reason: 'AE pays off on the dense pulls' },
   { trait: 'meleeFriendly', when: (cov) => cov.melee, reason: 'good for melee' },
   { trait: 'ccFriendly', when: (cov) => hasRole(cov, 'cc'), reason: 'your CC helps here' },
-  { trait: 'fireResistantMobs', when: (cov) => cov.fireNuker, caution: 'the mobs resist fire' },
-  { trait: 'trainRisk', when: (cov) => !hasRole(cov, 'cc'), caution: 'trains happen and you have no CC' }
+  { trait: 'fireResistantMobs', when: (cov) => cov.fireNuker, caution: 'the mobs resist fire' }
 ]
 
-function fitHints(spot: LevelingSpot, cov: RoleCoverage, out: Needs): void {
+function fitHints(spot: LevelingSpot, cov: RoleCoverage, out: Needs, mode: PlayMode): void {
   for (const h of HINTS) {
     if (!spot.traits.includes(h.trait) || !h.when(cov)) continue
     if (h.reason) out.reasons.push(h.reason)
     if (h.caution) out.cautions.push(h.caution)
+  }
+  // Trains: the same hedge as every other missing role, and grouped a groupmate can bring the CC.
+  if (spot.traits.includes('trainRisk') && !hasRole(cov, 'cc')) {
+    out.cautions.push(mode === 'group' ? 'bring CC in the group for the trains' : hedge(cov, 'trains happen and you have no CC'))
   }
 }
 
@@ -181,7 +201,7 @@ function scoreSpot(spot: LevelingSpot, input: GuideInput, ctx: { cov: RoleCovera
   const band = bandOf(spot, input.level)
   if (band === null) return null
   const n = needsOf(spot, ctx.cov, input.mode)
-  fitHints(spot, ctx.cov, n)
+  fitHints(spot, ctx.cov, n, input.mode)
   const archetypePick = ctx.arch?.picks.includes(spot.id) === true
   if (archetypePick && ctx.arch) n.reasons.push(`a community pick for ${ctx.arch.label.toLowerCase()} trios`)
   const near = nearCaution(spot, input.level)
@@ -208,8 +228,8 @@ function compare(a: Scored, b: Scored): number {
   return (
     a.tier - b.tier ||
     x.gaps.length - y.gaps.length ||
-    (y.spot.zem ?? -1) - (x.spot.zem ?? -1) ||
     CONFIDENCE_ORDER[x.confidence] - CONFIDENCE_ORDER[y.confidence] ||
+    (y.spot.zem ?? -1) - (x.spot.zem ?? -1) ||
     Number(y.archetypePick) - Number(x.archetypePick) ||
     y.reasons.length - x.reasons.length ||
     x.spot.label.localeCompare(y.spot.label)
@@ -217,7 +237,9 @@ function compare(a: Scored, b: Scored): number {
 }
 
 /** The whole ranking for one set of inputs. */
-export function rankSpots(input: GuideInput, spots: readonly LevelingSpot[] = SPOTS): GuideRanking {
+export function rankSpots(raw: GuideInput, spots: readonly LevelingSpot[] = SPOTS): GuideRanking {
+  // The level is clamped to 1-50 here too, so a misread 55 ranks as 50 rather than as nothing.
+  const input = { ...raw, level: clampLevel(raw.level) ?? 1 }
   const coverage = roleCoverage(input.trio)
   const archetype = trioArchetype(coverage, input.mode)
   const scored: Scored[] = []

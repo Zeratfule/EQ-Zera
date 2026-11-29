@@ -1,7 +1,7 @@
 // GuideInputs — the Level Guide's controls: level, three class slots, gear, solo/group, and a
 // Reset that returns the level and trio to what the log says.
 
-import type { JSX } from 'react'
+import { type JSX, useState } from 'react'
 import { Button, MenuItem, Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { CLASS_ABBRS, isClassAbbr } from '@shared/classCombo'
 import { classDisplayName } from '@shared/spellLevels'
@@ -39,15 +39,51 @@ function ClassSlot(p: { index: number; value: TrioSlot; onPick: (index: number, 
   )
 }
 
+/**
+ * The level box keeps its OWN text, so it can be emptied while typing. A text that parses to a level
+ * commits at once (clamped to 1-50); leaving the box with anything else puts the last good level
+ * back. A level changed from outside (Reset, the log) replaces the text.
+ */
+function LevelField({ level, onCommit }: { level: number; onCommit: (n: number) => void }): JSX.Element {
+  const [text, setText] = useState(String(level))
+  const [shown, setShown] = useState(level)
+  if (shown !== level) {
+    setShown(level)
+    setText(String(level))
+  }
+  return (
+    <TextField
+      size="small"
+      type="number"
+      label="Level"
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        const n = clampLevel(Number.parseInt(e.target.value, 10))
+        if (n !== null) onCommit(n)
+      }}
+      onBlur={() => setText(String(level))}
+      slotProps={{ htmlInput: { min: 1, max: 50, 'data-testid': 'levelguide-level' } }}
+      sx={{ width: 90 }}
+    />
+  )
+}
+
+/** "Following your level 50 and your detected classes." - or, with no level in the log yet, says so. */
+function followingText(level: number | null): string {
+  return level === null
+    ? 'Following your detected classes. Your log has not stated a level yet, so this starts at 1.'
+    : `Following your level ${String(level)} and your detected classes.`
+}
+
 /** Where the level and trio defaults came from, and the Reset when either is overridden. */
 function Provenance({ inputs }: { inputs: Inputs }): JSX.Element {
   const { stated, override, reset } = inputs
-  const levelWord = stated.level === null ? 'no level in your log yet' : `your level ${String(stated.level)}`
   const changed = override.level !== null || override.trio !== null
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
       <Typography variant="caption" color="text.secondary" data-testid="levelguide-provenance">
-        {changed ? 'Showing your own picks.' : `Following ${levelWord} and your detected classes.`}
+        {changed ? 'Showing your own picks.' : followingText(stated.level)}
       </Typography>
       {changed && (
         <Button size="small" onClick={reset} data-testid="levelguide-reset">
@@ -65,18 +101,7 @@ export default function GuideInputs({ inputs }: { inputs: Inputs }): JSX.Element
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="levelguide-inputs">
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', alignItems: 'center' }} useFlexGap>
-        <TextField
-          size="small"
-          type="number"
-          label="Level"
-          value={level}
-          onChange={(e) => {
-            const n = clampLevel(Number.parseInt(e.target.value, 10))
-            if (n !== null) setLevel(n)
-          }}
-          slotProps={{ htmlInput: { min: 1, max: 50, 'data-testid': 'levelguide-level' } }}
-          sx={{ width: 90 }}
-        />
+        <LevelField level={level} onCommit={setLevel} />
         {trio.map((slot, i) => (
           <ClassSlot key={i} index={i} value={slot} onPick={onPick} />
         ))}

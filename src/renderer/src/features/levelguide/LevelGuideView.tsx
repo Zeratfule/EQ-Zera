@@ -14,10 +14,10 @@
 
 import { type JSX, useMemo } from 'react'
 import { Alert, Paper, Stack, Typography } from '@mui/material'
-import { KUNARK_NOTE, kunarkApplies } from '@shared/levelingGuide/advice'
+import { kunarkApplies, kunarkNote } from '@shared/levelingGuide/advice'
 import { measuredBySpot, paceBand, paceRows } from '@shared/levelingGuide/pace'
 import { rankSpots, type GuideRanking } from '@shared/levelingGuide/rank'
-import { coverageText } from '@shared/levelingGuide/roles'
+import { coverageText, unknownSlotsText } from '@shared/levelingGuide/roles'
 import { contestedNote } from '@shared/levelingGuide/spots'
 import { comboSource } from '../leveling/comboAdapter'
 import GuideInputs from './GuideInputs'
@@ -28,7 +28,7 @@ import { useGuideInputs } from './useGuideInputs'
 
 function TrioRead({ ranking }: { ranking: GuideRanking }): JSX.Element {
   const { coverage, archetype } = ranking
-  const unknown = coverage.unknownSlots > 0 ? ` ${String(coverage.unknownSlots)} class slot(s) unknown.` : ''
+  const unknown = coverage.unknownSlots > 0 ? ` ${unknownSlotsText(coverage.unknownSlots)}.` : ''
   return (
     <Paper variant="outlined" sx={{ p: 1.5 }} data-testid="levelguide-trio">
       <Typography variant="body2">{`Your trio brings: ${coverageText(coverage)}.${unknown}`}</Typography>
@@ -56,7 +56,7 @@ export default function LevelGuideView(): JSX.Element {
       <GuideInputs inputs={inputs} />
       {kunarkApplies(level) && (
         <Alert severity="warning" data-testid="levelguide-kunark">
-          {KUNARK_NOTE}
+          {kunarkNote(Date.now())}
         </Alert>
       )}
       <TrioRead ranking={ranking} />

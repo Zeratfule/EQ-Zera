@@ -10,13 +10,18 @@
 //
 // The overrides live in renderer storage (gear/areaMemory.ts tiers) because a view unmounts on
 // every tab switch; `null` in an override means "follow the character", which is what Reset sets.
+// The override is stamped with the character's log path and read through `overrideFor`, so a
+// character switch inside one session drops it rather than carrying one character's picks over.
 
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ProgressionSnap } from '@shared/types'
 import type { ComboInterval } from '@shared/classCombo'
 import type { TrioSlot } from '@shared/levelingGuide/roles'
 import {
   EMPTY_GUIDE_OVERRIDE,
+  NO_CHARACTER_KEY,
+  clampLevel,
+  overrideFor,
   sanitizeGuideOverride,
   sanitizeGuidePrefs,
   threeSlots,
@@ -50,22 +55,50 @@ function resolvedOrNull(interval: ComboInterval | null): TrioSlot[] {
   return threeSlots(interval?.slots.map((s) => (s.candidates.length === 1 ? s.candidates[0] : null)) ?? [])
 }
 
+/** The active character's log path, the key an override is written under. */
+function useOwnerKey(): string {
+  const [owner, setOwner] = useState<string>(NO_CHARACTER_KEY)
+  useEffect(() => {
+    let live = true
+    window.eq.getCharacter().then(
+      (c) => {
+        if (live) setOwner(c?.logPath ?? NO_CHARACTER_KEY)
+      },
+      () => undefined
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  return owner
+}
+
 export function useGuideInputs(): GuideInputs {
   const prog = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
   const stated = useStatedLevel(prog)
   const combo = useComboSnap()
   const detectedTrio = useMemo(() => resolvedOrNull(combo.current), [combo])
+  const owner = useOwnerKey()
   const [prefs, setPrefs] = useRemembered('eq.levelguide.prefs', sanitizeGuidePrefs)
-  const [override, setOverride] = useRemembered('eq.levelguide.override', sanitizeGuideOverride)
-  const setLevel = useCallback((level: number | null) => setOverride({ ...override, level }), [override, setOverride])
-  const setTrio = useCallback((trio: TrioSlot[] | null) => setOverride({ ...override, trio }), [override, setOverride])
-  const reset = useCallback(() => setOverride(EMPTY_GUIDE_OVERRIDE), [setOverride])
+  const [stored, setStored] = useRemembered('eq.levelguide.override', sanitizeGuideOverride)
+  // Another character's override reads as none: it describes a different level and trio.
+  const override = overrideFor(stored, owner)
+  const setLevel = useCallback(
+    (level: number | null) => setStored({ ...override, logPath: owner, level }),
+    [override, owner, setStored]
+  )
+  const setTrio = useCallback(
+    (trio: TrioSlot[] | null) => setStored({ ...override, logPath: owner, trio }),
+    [override, owner, setStored]
+  )
+  const reset = useCallback(() => setStored(EMPTY_GUIDE_OVERRIDE), [setStored])
   return {
     prog,
     intervals: combo.intervals,
     stated,
     detectedTrio,
-    level: override.level ?? stated.level ?? 1,
+    // The stated level is clamped too: the ranking and the pace band both assume 1-50.
+    level: override.level ?? clampLevel(stated.level) ?? 1,
     trio: override.trio ?? detectedTrio,
     prefs,
     setPrefs,

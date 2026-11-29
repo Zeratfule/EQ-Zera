@@ -90,8 +90,8 @@ export const TRIO_ARCHETYPES: readonly TrioArchetype[] = [
   {
     id: 'pureMelee',
     label: 'Melee, no healer',
-    picks: ['befallen', 'crushbone', 'blackburrow', 'sola'],
-    note: 'Stay at D0-D1, and skip Lower Guk and solo Plane of Fear.',
+    picks: ['befallen', 'crushbone', 'blackburrow'],
+    note: 'Stay at D0-D1, avoid the Lower Guk dead side, and skip solo Plane of Fear.',
     matches: (cov) => cov.melee && !has(cov, 'healer') && cov.roles.pet !== 'full'
   }
 ]
@@ -103,9 +103,25 @@ export function trioArchetype(cov: RoleCoverage, mode: PlayMode): TrioArchetype 
 
 /** Rulers of Kunark lands on this date, and the guide says what it will change. */
 export const KUNARK_DATE = '2026-12-08'
-export const KUNARK_NOTE =
+
+const KUNARK_BEFORE =
   'Rulers of Kunark arrives December 8, 2026. Expect levels 35-50 to change: new zones open, and the ' +
   'Reincarnation Token crawls move to Kunark dungeons. This guide has no Kunark data yet.'
+const KUNARK_AFTER =
+  'Rulers of Kunark is out, so the 35-50 picks here may be out of date: they were checked before ' +
+  'the Kunark zones opened, and this guide has no Kunark data yet.'
+
+/** `YYYY-MM-DD` of an instant on the player's own calendar - the day Kunark opens is a local day. */
+function localDay(nowMs: number): string {
+  const d = new Date(nowMs)
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** The Kunark note for the day `nowMs` falls on. The clock is passed in so the switch is testable. */
+export function kunarkNote(nowMs: number): string {
+  return localDay(nowMs) < KUNARK_DATE ? KUNARK_BEFORE : KUNARK_AFTER
+}
 
 /** The Kunark note is shown for levels it will change, with a little lead-in. */
 export function kunarkApplies(level: number): boolean {

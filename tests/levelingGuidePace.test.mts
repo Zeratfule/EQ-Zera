@@ -90,6 +90,48 @@ test('the pace band is the level, two either side, inside 1-50', () => {
   assert.deepEqual(paceBand(21), { lo: 19, hi: 23 })
   assert.deepEqual(paceBand(1), { lo: 1, hi: 3 })
   assert.deepEqual(paceBand(50), { lo: 48, hi: 50 })
+  // A misread level outside 1-50 is clamped first, so the band never inverts.
+  assert.deepEqual(paceBand(55), { lo: 48, hi: 50 })
+  assert.deepEqual(paceBand(-3), { lo: 1, hi: 3 })
+  assert.deepEqual(paceBand(Number.NaN), { lo: 1, hi: 3 })
+})
+
+test('a visit that crosses a ding is counted once, in the span where it started', () => {
+  // One Befallen visit from T0 to T0+3H with a ding at T0+2H: rangeStats clips it into both spans.
+  const base = snapshot()
+  const snap: ProgressionSnap = {
+    ...base,
+    zoneStart: [T0, T0 + 3 * H, T0 + 4 * H],
+    zoneEnd: [T0 + 3 * H, T0 + 4 * H, 0],
+    zoneName: ['Befallen', 'Clan Crushbone', 'The Plane of Hate']
+  }
+  const bef = paceRows({ snap, band: paceBand(21), combo: combo() }).find((r) => r.zone === 'Befallen')
+  assert.equal(bef?.visits, 1)
+  // …and its trio is the loadout at the middle of the visit as it started, not one per span.
+  assert.deepEqual(bef?.trios, ['MAG/CLR/ENC'])
+})
+
+test('a visit that earned no experience adds no trio', () => {
+  // A third loadout from T0+4H, and a one-minute walk back through Befallen at T0+4H with no
+  // experience line in it before the Plane of Hate. That walk-through must not list WAR/CLR/WIZ.
+  const base = snapshot()
+  const stop = T0 + 4 * H
+  const snap: ProgressionSnap = {
+    ...base,
+    zoneStart: [T0, T0 + H, T0 + 2 * H, stop, stop + 60_000],
+    zoneEnd: [T0 + H, T0 + 2 * H, stop, stop + 60_000, 0],
+    zoneName: ['Befallen', 'Clan Crushbone', 'Befallen', 'Befallen', 'The Plane of Hate'],
+    // the Hate lines start after the walk-through
+    expTs: base.expTs.map((t) => (t >= stop && t < stop + 60_000 ? stop + 60_000 : t))
+  }
+  const third: ComboInterval = { startTs: stop, endTs: Number.POSITIVE_INFINITY, classes: ['WAR', 'CLR', 'WIZ'], inferred: false }
+  const inner = combo()
+  const three: ComboSource = { comboAt: (ts) => (ts >= stop ? third : inner.comboAt(ts)), intervalsIn: () => [] }
+  const bef = paceRows({ snap, band: paceBand(21), combo: three }).find((r) => r.zone === 'Befallen')
+  assert.equal(bef?.visits, 3, 'the walk-through is still a visit')
+  assert.deepEqual(bef?.trios, ['MAG/CLR/ENC', 'NEC/SHM/-'])
+  const hate = paceRows({ snap, band: paceBand(21), combo: three }).find((r) => r.zone === 'The Plane of Hate')
+  assert.deepEqual(hate?.trios, ['WAR/CLR/WIZ'], 'a visit with (unstated) experience still names its trio')
 })
 
 test('zones rank by measured levels per active hour, summed across spans, unstated last', () => {

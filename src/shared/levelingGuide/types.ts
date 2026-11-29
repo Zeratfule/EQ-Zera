@@ -59,6 +59,8 @@ export interface LevelingSpot {
   traits: readonly SpotTrait[]
   /** the community-reported zone experience modifier, 75 = 100%; null when none is published */
   zem: number | null
+  /** the percent the wiki page itself states, when it disagrees with `zem / 75` rounding */
+  zemStatedPct?: number
   /** why it is fast, one short sentence */
   why: string
   /** what to watch, one short sentence, when there is something */

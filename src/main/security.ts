@@ -102,7 +102,11 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   { host: 'thefriendlynecromancer.blogspot.com', pathPrefix: '/2026/08/dont-be-hatin-im-max-level-in-everquest.html' },
   { host: 'eqlsource.com', pathPrefix: '/dungeons' },
   { host: 'eqlegendstools.com', pathPrefix: '/zones' },
-  { host: 'www.youtube.com', pathPrefix: '/watch' }
+  // YouTube is scoped to the three cited VIDEOS, by id on the short host: a `/watch` prefix would
+  // admit every video on the site, because the id rides in the query string.
+  { host: 'youtu.be', pathPrefix: '/0jByV2L0SMc' },
+  { host: 'youtu.be', pathPrefix: '/NPXjQQitVQo' },
+  { host: 'youtu.be', pathPrefix: '/Up9yqGVei-4' }
 ]
 
 /**
