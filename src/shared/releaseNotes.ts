@@ -135,6 +135,29 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // AA per-rank potency in the planner, and the one-click Brewall map pack installer.
+  {
+    version: '1.31.3',
+    date: '2026-11-28',
+    entries: [
+      {
+        kind: 'new',
+        text: 'The AA planner now shows what each AA gives at the rank you hold and at the rank you plan to reach. Open an AA to see every rank side by side, with its cost.'
+      },
+      {
+        kind: 'new',
+        text: "Where the wiki leaves a rank blank, the planner fills it in from the game's own spell files or from other EQ Legends sites, and says where each number came from. Lay on Hands, Harm Touch and Turn Summoned now show every rank."
+      },
+      {
+        kind: 'new',
+        text: "New Brewall map pack installer under Preferences, Game. One click downloads Brewall's newest maps from eqmaps.info into your EverQuest maps folder, then you pick Brewall from the folder list at the top left of your in-game map."
+      },
+      {
+        kind: 'new',
+        text: 'The map pack installer is off until you turn it on, and Remove takes out only what it added.'
+      }
+    ]
+  },
   // The Dirge lockout overlay for the 11/10 Denon's Desperate Dirge change.
   {
     version: '1.31.2',
