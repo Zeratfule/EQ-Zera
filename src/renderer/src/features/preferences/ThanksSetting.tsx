@@ -91,6 +91,46 @@ export function ThanksSetting(): JSX.Element {
   )
 }
 
+/**
+ * WHERE THE MAPS, ROUTES AND GUIDES COME FROM (owner: "lets give credit where it's due"). The
+ * Travel tab's zone lines are derived from the ProjectEQ database the EQEmu project publishes;
+ * only the facts (where each zone line sits, where it leads) ship, not the database. The map
+ * pack installer downloads Brewall's maps from eqmaps.info. The Level Guide stands on the players
+ * and guide writers each card links. Only already-allowlisted hosts are links here.
+ */
+export function DataCreditsSetting(): JSX.Element {
+  return (
+    <Stack spacing={0.75} data-testid="prefs-data-credits">
+      <Typography variant="body2">
+        The Travel tab&apos;s zone lines come from the ProjectEQ database, published by the EQEmu
+        project, a volunteer effort that has spent two decades mapping how EverQuest fits
+        together. Only the facts (where each zone line is and where it leads) are copied into this
+        app.
+      </Typography>
+      <Typography variant="body2">
+        The map pack installer downloads Brewall&apos;s maps, the community&apos;s best-known
+        EverQuest map set.
+      </Typography>
+      <Link
+        href="https://www.eqmaps.info/eq-map-files/"
+        target="_blank"
+        rel="noreferrer"
+        variant="body2"
+        data-testid="prefs-data-credits-brewall"
+      >
+        eqmaps.info
+      </Link>
+      <Typography variant="body2">
+        The Level Guide is built from what players have measured and written down: eqlwiki.com,
+        and the guide writers, video makers and forum posters each card links as its sources.
+      </Typography>
+      <Typography variant="caption" color="text.secondary">
+        None of them is affiliated with this app.
+      </Typography>
+    </Stack>
+  )
+}
+
 /** The project this one grew from. Named because the licence asks nothing, and honesty does. */
 export const UPSTREAM_CREDIT = {
   name: 'EverQuest Companion',
@@ -150,6 +190,14 @@ export function thanksSection(): PrefSection {
           'thanks credit credits attribution wiki wikis eqlwiki project1999 p99 image images icon icons ' +
           'art portrait portraits picture source sources license attribution offline bundled shipped',
         content: <ThanksSetting />
+      },
+      {
+        id: 'data-credits',
+        label: 'Where the maps, routes and guides come from',
+        keywords:
+          'thanks credit credits attribution projecteq eqemu emulator zone lines travel directions route ' +
+          'brewall maps map pack eqmaps level guide leveling sources',
+        content: <DataCreditsSetting />
       },
       {
         id: 'built-on',

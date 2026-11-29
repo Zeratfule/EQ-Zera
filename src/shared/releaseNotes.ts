@@ -135,6 +135,33 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The Level Guide and Travel tabs.
+  {
+    version: '1.31.5',
+    date: '2026-11-29',
+    entries: [
+      {
+        kind: 'new',
+        text: 'New Level Guide tab: the best places to level for your level, your three classes, your gear and solo or group play. Each spot shows its zone XP bonus, how many sources agree, what your trio is missing, and links to its sources.'
+      },
+      {
+        kind: 'new',
+        text: 'The Level Guide also lists where you leveled fastest yourself, measured from your own log, and which trio you ran there.'
+      },
+      {
+        kind: 'new',
+        text: "New Travel tab: pick where you are and where you want to go, and get turn-by-turn directions with a /loc for every zone line. It uses NPC translocators and boats, never other players' ports, and each step opens that zone's map with the exit marked."
+      },
+      {
+        kind: 'new',
+        text: 'Travel can also use your own Gate, Origin or self ports if you turn them on, and can avoid boats or dangerous zones. Kunark routes switch on once the way in is known.'
+      },
+      {
+        kind: 'new',
+        text: "Preferences, Thanks now credits the ProjectEQ database behind the travel routes, Brewall's maps and the players behind the Level Guide."
+      }
+    ]
+  },
   // The Items tab: a general item lookup.
   {
     version: '1.31.4',
