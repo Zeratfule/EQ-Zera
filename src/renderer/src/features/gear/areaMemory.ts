@@ -115,7 +115,11 @@ export const AREA_FORM_TIER = {
   /** tank / dps / heal — the profile the meters and the upgrade list are read under */
   'eq.build.profile': 'restart',
   // ---- the Character tab ----
-  'eq.character.search': 'session'
+  'eq.character.search': 'session',
+  // ---- the Items tab (a lookup, not a shopping form: both halves are session-scoped) ----
+  'eq.items.search': 'session',
+  /** the six dropdowns, `shared/itemBrowse.ts sanitizeItemFilters` */
+  'eq.items.filters': 'session'
 } as const satisfies Record<string, MemoryTier>
 
 /** A key this area knows how to remember. Anything else is a typo, caught at compile time. */

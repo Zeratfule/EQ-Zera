@@ -68,6 +68,17 @@ export function LootMark(p: SvgIconProps): JSX.Element {
   )
 }
 
+/** Items — a potion flask under a magnifying glass: look any item up. */
+export function ItemsMark(p: SvgIconProps): JSX.Element {
+  return (
+    <Mark {...p}>
+      <path d="M7 3.5h4M8 3.5v3.2L4.6 12a3.4 3.4 0 0 0 2.9 5.2h3" />
+      <circle cx="15.5" cy="14.5" r="4" />
+      <path d="M18.4 17.4L21 20" />
+    </Mark>
+  )
+}
+
 /** Quests — a scroll with a curled edge and three lines of text. */
 export function QuestsMark(p: SvgIconProps): JSX.Element {
   return (

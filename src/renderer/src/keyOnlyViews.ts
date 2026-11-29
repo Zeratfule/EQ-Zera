@@ -9,15 +9,19 @@
 //     re-derived by the fold a character switch kicks off.
 //   - AAs: the Alternate Advancement planner; held ranks, the trio and the stored plan are all one
 //     character's.
+//   - Items (EQ Zera): the general item lookup; it reads committed data, remembers its form in
+//     session storage, and opens rows in its own item dialog, so it needs no router.
 
 import type { JSX } from 'react'
 import type { View } from './appViews'
 import BuffsView from './features/buffs/BuffsView'
 import TimersView from './features/timers/TimersView'
 import AaPlannerView from './features/aa/AaPlannerView'
+import ItemsView from './features/items/ItemsView'
 
 export const KEY_ONLY_VIEWS: Partial<Record<View, () => JSX.Element>> = {
   buffs: BuffsView,
   timers: TimersView,
-  aa: AaPlannerView
+  aa: AaPlannerView,
+  items: ItemsView
 }

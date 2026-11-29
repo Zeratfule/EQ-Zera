@@ -39,7 +39,8 @@ import { phoneApi } from './phoneApi'
 import { awayAlertsApi } from './awayAlerts'
 // The quest tracker's read/write pair (EQ Zera), split out for the same file-mass reason.
 import { questsApi } from './questsApi'
-import { craftApi } from './craftApi'
+// The two reads over the committed item corpus: Crafting's recipe index and the Items tab's lookup.
+import { corpusApi } from './itemBrowseApi'
 import { feedbackApi } from './feedbackApi'
 // The `/outputfile` registry's one IPC shape (JOS-44) — command, why-clause, and the dump's own
 // mtime, per kind. Every surface fed by an export command reads this and nothing else.
@@ -470,8 +471,8 @@ const api = {
 
   // ---- the quest tracker's slice (src/preload/questsApi.ts) ----
   ...questsApi,
-  // ---- the Crafting tab's recipe index (src/preload/craftApi.ts) ----
-  ...craftApi,
+  // ---- Crafting's recipe index + the Items lookup (src/preload/itemBrowseApi.ts) ----
+  ...corpusApi,
 
   // ---- character sheet (JOS-45) ----
   /** The armory grid, the gear sum and the carry-all ledger for the active character, from their

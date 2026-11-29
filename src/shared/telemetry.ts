@@ -145,6 +145,8 @@ export const TELEMETRY_VIEWS = [
   'races',
   // The AAs tab (EQ Zera) - same note as `crafting` above.
   'aa',
+  // The Items lookup tab (EQ Zera) - same note as `crafting` above.
+  'items',
   'preferences',
   'triage'
 ] as const
