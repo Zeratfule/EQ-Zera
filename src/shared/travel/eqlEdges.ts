@@ -14,7 +14,7 @@
 //
 // NOT HERE, ON PURPOSE: player ports (another player's druid or wizard spell, Gather Party).
 
-import type { SpecialEdge, TravelSource } from './types'
+import type { Confidence, Pt, SpecialEdge, TravelSource } from './types'
 
 const WIKI = 'https://eqlwiki.com/'
 const src = (label: string, page?: string): TravelSource => (page === undefined ? { label } : { label, url: WIKI + page })
@@ -47,15 +47,15 @@ function gnome(from: string, to: string, npc: string, extra: readonly TravelSour
 }
 
 // The six translocators. Locations: the wiki NPC page where one exists, else the dock's map label.
-const SETIKAN: SpecialEdge['at'] = [-25, -1032, -53]
-const NARRIK: SpecialEdge['at'] = [264, -9202, 3]
-const FITHOP: SpecialEdge['at'] = [1350, 3264, 10]
+const SETIKAN: Pt = [-25, -1032, -53]
+const NARRIK: Pt = [264, -9202, 3]
+const FITHOP: Pt = [1350, 3264, 10]
 /** South Qeynos dock, map label `to_Erud's_Crossing_or_Freeport_(boat_or_translocator)`. */
-const SEDINA: SpecialEdge['at'] = [11, 221, -1]
+const SEDINA: Pt = [11, 221, -1]
 /** Erud's Crossing dock, map label `to_Erudin_or_South_Qeynos_(boat_or_translocator)`. */
-const JEMPAR: SpecialEdge['at'] = [-1773, 666, -1]
+const JEMPAR: Pt = [-1773, 666, -1]
 /** Erudin dock, map label `to_Erud's_Crossing_(translocator)`. */
-const ENIELA: SpecialEdge['at'] = [107, -354, 22]
+const ENIELA: Pt = [107, -354, 22]
 
 /** Each dock's translocator: where a translocator or a boat sets you down in that zone. */
 const DOCKS: Readonly<Record<string, SpecialEdge['at']>> = {
@@ -117,16 +117,17 @@ function boat(from: string, to: string, at: SpecialEdge['at'], qeynosLine: boole
 }
 
 /** Erudin's boat dock, map label `to_Erud's_Crossing_(ferry_to_ship)`. */
-const ERUDIN_FERRY: SpecialEdge['at'] = [50, -336, 20]
+const ERUDIN_FERRY: Pt = [50, -336, 20]
 /** East Freeport's dock (the translocator stands on it). */
 const FREEPORT_DOCK = SETIKAN
 /** Butcherblock's dock, map label `to_The_Ocean_of_Tears_(boat_or_translocator)`. */
-const BUTCHER_DOCK: SpecialEdge['at'] = [1354, 3256, 9]
+const BUTCHER_DOCK: Pt = [1354, 3256, 9]
 
 const BOAT_EDGES: SpecialEdge[] = [
   boat('qeynos', 'erudsxing', SEDINA, true),
   boat('erudsxing', 'qeynos', JEMPAR, true),
   boat('erudnext', 'erudsxing', ERUDIN_FERRY, true),
+  boat('erudsxing', 'erudnext', JEMPAR, true),
   boat('freporte', 'oot', FREEPORT_DOCK, false),
   boat('oot', 'freporte', NARRIK, false),
   boat('oot', 'butcher', NARRIK, false),
@@ -171,18 +172,29 @@ const CASTLE = [
 const UNDERCROFT = [src('EQL wiki: The Nektropos Undercroft', 'The_Nektropos_Undercroft'), src('EQL wiki: Nektropos Undercrofts', 'Nektropos_Undercrofts')]
 
 // Both ends of each new connection, from the map labels (and the wiki where it gives a loc).
-const NRO_DOOR: SpecialEdge['at'] = [2420, -796, 2]
-const NSE_DOOR: SpecialEdge['at'] = [646, -144, -24]
-const NEKTULOS_LINE: SpecialEdge['at'] = [-348, 1400, -27]
-const NERIUS_LINE: SpecialEdge['at'] = [-386, -1328, -19]
-const GATES: SpecialEdge['at'] = [2630, -875, -18]
-const CASTLE_DOOR: SpecialEdge['at'] = [-80, -1, -11]
+const NRO_DOOR: Pt = [2420, -796, 2]
+const NSE_DOOR: Pt = [646, -144, -24]
+const NEKTULOS_LINE: Pt = [-348, 1400, -27]
+const NERIUS_LINE: Pt = [-386, -1328, -19]
+const GATES: Pt = [2630, -875, -18]
+const CASTLE_DOOR: Pt = [-80, -1, -11]
 /** The wiki's cellar door loc. */
-const CELLAR: SpecialEdge['at'] = [2435, -1155, -10]
-const UNDER_DOOR: SpecialEdge['at'] = [-2, 4, 0]
+const CELLAR: Pt = [2435, -1155, -10]
+const UNDER_DOOR: Pt = [-2, 4, 0]
 
 /** The quest that unlocks the castle gates. */
 export const CASTLE_QUEST = 'Hate, Betrayal, and Trust'
+const CASTLE_REQUIRES = `the quest ${CASTLE_QUEST} (level 46 or higher)`
+
+/**
+ * Where you stand in a zone the database has no safe point for (EQ Legends' new zones): its
+ * zone-line arrival point, so a route starting there measures its first run instead of guessing.
+ */
+export const SAFE_POINTS: Readonly<Record<string, Pt>> = {
+  lakenerius: NERIUS_LINE,
+  nektrunder: UNDER_DOOR,
+  newsebexp: NSE_DOOR
+}
 
 const NEW_ZONE_EDGES: SpecialEdge[] = [
   {
@@ -207,7 +219,7 @@ const NEW_ZONE_EDGES: SpecialEdge[] = [
     arrive: CASTLE_DOOR,
     sec: 5,
     note: 'Click the castle gates, north of Retainer Ozval at (201, -97).',
-    requires: `the quest ${CASTLE_QUEST} (level 46 or higher)`,
+    requires: CASTLE_REQUIRES,
     sources: [...CASTLE, src(`EQL wiki: ${CASTLE_QUEST}`, 'Hate,_Betrayal,_and_Trust'), MAP_LABEL],
     confidence: 'high'
   },
@@ -224,31 +236,70 @@ const NEW_ZONE_EDGES: SpecialEdge[] = [
     confidence: 'high'
   },
   { from: 'nektrunder', to: 'lakenerius', kind: 'door', at: UNDER_DOOR, arrive: CELLAR, sec: 5, sources: [...UNDERCROFT, MAP_LABEL], confidence: 'high' },
-  { from: 'nektrunder', to: 'nektropos', kind: 'door', sec: 5, note: 'One way, from the Undercrofts into the castle.', sources: CASTLE, confidence: 'medium' }
+  // The castle is the castle whichever door you use: the quest that opens the gates opens this too.
+  {
+    from: 'nektrunder',
+    to: 'nektropos',
+    kind: 'door',
+    sec: 5,
+    note: 'One way, from the Undercrofts into the castle.',
+    requires: CASTLE_REQUIRES,
+    sources: CASTLE,
+    confidence: 'medium'
+  }
 ]
 
 /**
  * Notes for GENERATED zone lines EQ Legends players describe differently, keyed `from>to`. The
  * line itself stays the database's; the note is what the step says beside it.
  */
-export const LINE_NOTES: Readonly<Record<string, { note: string; sources: readonly TravelSource[]; confidence: 'high' | 'medium' | 'low' }>> = {
+export interface LineNote {
+  note: string
+  sources: readonly TravelSource[]
+  confidence: Confidence
+  /** The instruction itself, when "run to the zone line" would be wrong (a portal, a fall). */
+  action?: string
+  /**
+   * Seconds to cross the zone to this line when the line has no location. Without it a vouched
+   * line with no location would be priced at the zone's span, and The Hole's span is its tiny
+   * entrance cluster: a level 30-55 dungeon crossed in 17 seconds.
+   */
+  crossingSec?: number
+  /** The way runs through a dungeon: the step warns with the zone's mob levels. */
+  dungeon?: boolean
+}
+
+/** Fighting through a dungeon to a portal deep inside it. A pessimistic estimate, on purpose. */
+export const DUNGEON_CROSSING_SEC = 8 * 60
+
+const HOLE = [src('EQL wiki: The Hole', 'The_Hole'), src('EQL wiki: Updated Zones', 'Updated_Zones')]
+
+export const LINE_NOTES: Readonly<Record<string, LineNote>> = {
   'tox>kerraridge': {
     note: 'Swim west across the channel from the dock on the west coast.',
     sources: [src('EQL wiki: Kerra Island', 'Kerra_Island'), src('EQL wiki: Toxxulia Forest', 'Toxxulia_Forest')],
     confidence: 'high'
   },
   'hole>neriakc': {
-    note: 'A portal inside The Hole; you arrive on top of the cleric guild.',
-    sources: [src('EQL wiki: The Hole', 'The_Hole'), src('EQL wiki: Updated Zones', 'Updated_Zones')],
+    note: 'You arrive on top of the cleric guild.',
+    action: 'Click the portal to Neriak - Third Gate deep in The Hole.',
+    crossingSec: DUNGEON_CROSSING_SEC,
+    dungeon: true,
+    sources: HOLE,
     confidence: 'medium'
   },
   'hole>erudnint': {
-    note: 'A portal inside The Hole.',
-    sources: [src('EQL wiki: The Hole', 'The_Hole'), src('EQL wiki: Updated Zones', 'Updated_Zones')],
+    note: 'The portal has no location on file.',
+    action: 'Click the portal to Erudin Palace deep in The Hole.',
+    crossingSec: DUNGEON_CROSSING_SEC,
+    dungeon: true,
+    sources: HOLE,
     confidence: 'medium'
   },
   'airplane>freporte': {
-    note: 'Jump off an island; you fall into the East Freeport harbor.',
+    note: 'You fall into the East Freeport harbor.',
+    action: 'Jump off the edge of an island.',
+    crossingSec: 60,
     sources: [src('EQL wiki: Plane of Sky', 'Plane_of_Sky')],
     confidence: 'high'
   }
@@ -280,12 +331,28 @@ export const CLOSED_HUBS: Readonly<Record<string, ClosedZone>> = {
   barter: HUB
 }
 
-/** Kunark zones: out of era until Rulers of Kunark. */
+/** Said wherever Kunark comes up: the toggle's caption and every Kunark destination. */
+export const KUNARK_NOT_YET = 'How Kunark is reached has not been announced yet (Rulers of Kunark, Dec 8, 2026).'
+
+/**
+ * Kunark zones: closed, with no way to open them yet. NO EDGE INTO KUNARK EXISTS in this graph
+ * (the classic boats are out of era, the Timorous Deep hub is dropped), so a toggle that let the
+ * router "include" Kunark would only ever produce "unreachable". The UI shows the toggle disabled
+ * with KUNARK_NOT_YET until an entrance is announced and added here.
+ */
 export const KUNARK_CLOSED: ClosedZone = {
-  reason: 'A Kunark zone. Rulers of Kunark opens on December 8, 2026.',
+  reason: KUNARK_NOT_YET,
   kunark: true,
   sources: [ZONES_PAGE, { label: 'EverQuest Legends: Rulers of Kunark announcement' }]
 }
+
+/**
+ * Zones zones.ts tags Velious that EQ Legends has open anyway. The Warrens and Stonebrunt arrived
+ * in the January 2001 patch (hence the tag, which the Exaltation planner's era logic reads and
+ * must keep), but EQ Legends' wiki lists both as open: the Warrens from Paineel is the only way
+ * into Stonebrunt. Overridden here, in travel only, rather than by changing the era tag.
+ */
+export const OPEN_IN_EQL: ReadonlySet<string> = new Set(['warrens', 'stonebrunt'])
 
 /** Velious zones: not open. */
 export const VELIOUS_CLOSED: ClosedZone = { reason: 'A Velious zone. Velious is not open in EQ Legends.', kunark: false, sources: [ZONES_PAGE] }

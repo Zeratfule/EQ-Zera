@@ -32,6 +32,11 @@ export interface ZoneLine {
   exit: Pt | null
   /** Where you land in `to`, or null when unknown. */
   arrive: Pt | null
+  /**
+   * A point ON the line for the map marker, when `exit` leaves an axis free (a line along a whole
+   * zone edge): the map label for it, or the line's crossing nearest the zone's safe point.
+   */
+  mark?: Pt
   /** Who placed `exit`: the database, the map file's zone-line label, or nobody. */
   exitFrom: 'peq' | 'map' | 'none'
   /** True when the map file of `from` labels a line to `to` (an independent check). */

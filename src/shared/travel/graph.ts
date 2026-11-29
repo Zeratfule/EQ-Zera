@@ -15,12 +15,15 @@ import {
   EQL_EDGES,
   KUNARK_CLOSED,
   LINE_NOTES,
+  OPEN_IN_EQL,
   ORIGIN_SEC,
   RITUAL_SEC,
+  SAFE_POINTS,
   SELF_TRAVEL_SOURCES,
   VELIOUS_CLOSED,
   WIZARD_PORTS,
-  type ClosedZone
+  type ClosedZone,
+  type LineNote
 } from './eqlEdges'
 import type { TravelOptions } from './options'
 import type { Confidence, Pt, SpecialEdge, TravelSource, ZoneLine, ZoneLineData } from './types'
@@ -57,6 +60,14 @@ export interface Edge {
   confidence?: Confidence
   /** The map file of `from` labels this zone line too. */
   mapConfirmed: boolean
+  /** A point on the line for the map marker when `exit` leaves an axis free. */
+  mark?: Pt
+  /** The instruction, when "run to the zone line" would be wrong (a portal, a fall). */
+  action?: string
+  /** Seconds to reach a line that has no location (instead of the zone's span). */
+  crossingSec?: number
+  /** The way runs through a dungeon. */
+  dungeon?: boolean
 }
 
 const PEQ_SOURCE: TravelSource = { label: 'ProjectEQ database (EQEmu), zone_points and doors' }
@@ -82,9 +93,20 @@ function fromLine(l: ZoneLine): Edge {
     sec: l.kind === 'door' ? 5 : 0,
     waitSec: 0,
     origin: 'peq',
-    ...(extra ? { note: extra.note, confidence: extra.confidence } : {}),
+    ...(l.mark ? { mark: l.mark } : {}),
+    ...(extra ? noteFields(extra) : {}),
     sources: extra ? [PEQ_SOURCE, ...extra.sources] : [PEQ_SOURCE],
     mapConfirmed: l.mapConfirmed
+  }
+}
+
+function noteFields(n: LineNote): Pick<Edge, 'note' | 'confidence' | 'action' | 'crossingSec' | 'dungeon'> {
+  return {
+    note: n.note,
+    confidence: n.confidence,
+    ...(n.action !== undefined ? { action: n.action } : {}),
+    ...(n.crossingSec !== undefined ? { crossingSec: n.crossingSec } : {}),
+    ...(n.dungeon === true ? { dungeon: true } : {})
   }
 }
 
@@ -119,7 +141,7 @@ function selfEdge(from: string, to: string, kind: 'gate' | 'origin' | 'selfport'
     kind,
     exit: null,
     anywhere: true,
-    arrive: ZONE_LINES.safe[to] ?? null,
+    arrive: safePoint(to),
     sec,
     waitSec: 0,
     origin: 'self',
@@ -159,12 +181,21 @@ export function zoneName(short: string): string {
   return ENTRY.get(short)?.name ?? short
 }
 
-/** Why a zone is closed in EQ Legends under these options, or null when it is open. */
-export function closedZone(short: string, opts: Pick<TravelOptions, 'kunark'>): ClosedZone | null {
+/**
+ * Why a zone is closed in EQ Legends, or null when it is open. Kunark is closed with no option to
+ * open it: no entrance into Kunark exists yet (eqlEdges.ts KUNARK_CLOSED says why).
+ */
+export function closedZone(short: string): ClosedZone | null {
   const hub = CLOSED_HUBS[short]
   if (hub) return hub
+  if (OPEN_IN_EQL.has(short)) return null
   const era = ENTRY.get(short)?.era
   if (era === 'velious') return VELIOUS_CLOSED
-  if (era === 'kunark' && !opts.kunark) return KUNARK_CLOSED
+  if (era === 'kunark') return KUNARK_CLOSED
   return null
+}
+
+/** Where a route starting in `short` begins: the database's safe point, or EQ Legends' own. */
+export function safePoint(short: string): Pt | null {
+  return SAFE_POINTS[short] ?? ZONE_LINES.safe[short] ?? null
 }

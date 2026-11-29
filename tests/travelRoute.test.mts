@@ -3,9 +3,10 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import type { Edge } from '../src/shared/travel/graph'
-import { DEFAULT_TRAVEL_OPTIONS, type TravelOptions } from '../src/shared/travel/options'
-import { distance, findRoute, planRoute, RUN_SPEED_UNITS_PER_SEC, ZONE_LOAD_SEC } from '../src/shared/travel/route'
+import { baseEdges, safePoint, type Edge } from '../src/shared/travel/graph'
+import { DUNGEON_CROSSING_SEC } from '../src/shared/travel/eqlEdges'
+import { DEFAULT_TRAVEL_OPTIONS, HERE, resolvePick, swapPicks, type TravelOptions } from '../src/shared/travel/options'
+import { distance, findRoute, planRoute, runCost, RUN_SPEED_UNITS_PER_SEC, ZONE_LOAD_SEC } from '../src/shared/travel/route'
 import { durationText, locText, routeSteps } from '../src/shared/travel/steps'
 
 const OPTS = DEFAULT_TRAVEL_OPTIONS
@@ -30,8 +31,22 @@ test('North Qeynos to West Freeport goes through South Qeynos and East Freeport'
   assert.deepEqual(zonesOf('qeynos2', 'freportw'), ['qeynos2', 'qeynos', 'freporte', 'freportw'])
 })
 
-test('a pure overland route: West Freeport to Kithicor via East Commonlands', () => {
-  assert.deepEqual(zonesOf('freportw', 'kithicor'), ['freportw', 'ecommons', 'kithicor'])
+test('East Freeport to Rivervale goes East Commons > West Commons > Kithicor (no stray line)', () => {
+  // PEQ's `ecommons > kithicor` sits on East Commons' west edge, where the map labels only West
+  // Commonlands: the generator drops it, and the real way is through West Commons.
+  const z = zonesOf('freporte', 'rivervale')
+  const i = z.indexOf('ecommons')
+  assert.ok(i >= 0, z.join(' > '))
+  assert.deepEqual(z.slice(i), ['ecommons', 'commons', 'kithicor', 'rivervale'])
+})
+
+test('Faydwer never reaches Neriak without crossing the Ocean of Tears', () => {
+  for (const start of ['butcher', 'gfaydark', 'lfaydark', 'akanon', 'kaladima']) {
+    for (const end of ['neriaka', 'neriakb', 'neriakc']) {
+      const z = zonesOf(start, end)
+      assert.ok(z.includes('oot'), `${start} > ${end}: ${z.join(' > ')}`)
+    }
+  }
 })
 
 test('EQ Legends zones route: East Commons to New Sebilis Expedition through North Ro', () => {
@@ -39,20 +54,34 @@ test('EQ Legends zones route: East Commons to New Sebilis Expedition through Nor
   assert.equal(z.at(-2), 'nro')
 })
 
-test('Nektropos Castle needs its quest; with it the gates open, without it the Undercrofts go in', () => {
-  const without = zonesOf('lakenerius', 'nektropos')
-  assert.deepEqual(without, ['lakenerius', 'nektrunder', 'nektropos'])
+test('Nektropos Castle needs its quest whichever door: without it, unreachable and the quest is named', () => {
+  const without = planRoute('lakenerius', 'nektropos', OPTS)
+  assert.equal(without.ok ? '' : without.reason, 'unreachable')
+  assert.match(without.ok ? '' : (without.requires ?? ''), /Hate, Betrayal, and Trust/)
   const withQuest = planRoute('lakenerius', 'nektropos', opts({ questDoors: true }))
   assert.ok(withQuest.ok)
   assert.deepEqual(withQuest.zones, ['lakenerius', 'nektropos'])
   assert.ok(routeSteps(withQuest)[0]?.notes.some((n) => n.includes('Hate, Betrayal, and Trust')))
+  // the Undercrofts door is locked by the same quest
+  assert.equal(planRoute('nektrunder', 'nektropos', OPTS).ok, false)
 })
 
-test('same zone, closed destination, and unreachable are each said', () => {
+test('a route starting in an EQ Legends zone measures its first run (a safe point of its own)', () => {
+  for (const [from, to] of [
+    ['lakenerius', 'nektulos'],
+    ['newsebexp', 'nro'],
+    ['nektrunder', 'lakenerius']
+  ] as const) {
+    const r = planRoute(from, to, OPTS)
+    assert.ok(r.ok)
+    assert.equal(r.legs[0]?.runGuessed, false, `${from} > ${to}`)
+  }
+})
+
+test('same zone, closed destination, closed start, and unreachable are each said', () => {
   assert.deepEqual(planRoute('qeynos', 'qeynos', OPTS), { ok: false, reason: 'same' })
-  const closed = planRoute('qeynos', 'kael', OPTS)
-  assert.equal(closed.ok, false)
-  assert.equal(closed.ok ? '' : closed.reason, 'closed')
+  assert.deepEqual(planRoute('qeynos', 'kael', OPTS), { ok: false, reason: 'closed', zone: 'kael' })
+  assert.deepEqual(planRoute('timorous', 'rivervale', OPTS), { ok: false, reason: 'closed', zone: 'timorous' })
   // The Plane of Hate has no way out but Gate, a port or death.
   const out = planRoute('hateplane', 'qeynos', OPTS)
   assert.equal(out.ok ? '' : out.reason, 'unreachable')
@@ -74,16 +103,49 @@ test('avoid boats never changes a translocator route, and the boat is used only 
 
 test('avoid zones: a route around an avoided zone, and the start and end are never avoided', () => {
   const plain = zonesOf('freportw', 'kithicor')
-  assert.ok(plain.includes('ecommons'))
-  const around = planRoute('freportw', 'kithicor', opts({ avoidZones: ['ecommons'] }))
-  if (around.ok) assert.ok(!around.zones.includes('ecommons'))
+  assert.deepEqual(plain, ['freportw', 'ecommons', 'commons', 'kithicor'])
+  const around = planRoute('freportw', 'kithicor', opts({ avoidZones: ['commons'] }))
+  if (around.ok) assert.ok(!around.zones.includes('commons'))
   const endAvoided = planRoute('freportw', 'kithicor', opts({ avoidZones: ['kithicor', 'freportw'] }))
   assert.ok(endAvoided.ok)
 })
 
-test('Kunark zones stay off the route unless the Kunark option is on', () => {
-  const r = planRoute('butcher', 'firiona', OPTS)
-  assert.equal(r.ok ? '' : r.reason, 'closed')
+test('Kunark is closed with no way to open it yet', () => {
+  assert.deepEqual(planRoute('butcher', 'firiona', OPTS), { ok: false, reason: 'closed', zone: 'firiona' })
+})
+
+test('The Warrens and Stonebrunt are open in EQ Legends: Paineel > Warrens > Stonebrunt', () => {
+  assert.deepEqual(zonesOf('paineel', 'stonebrunt'), ['paineel', 'warrens', 'stonebrunt'])
+})
+
+test('Paineel to Erudin does not shortcut through The Hole; its portals cost a dungeon crossing', () => {
+  assert.deepEqual(zonesOf('paineel', 'erudnext'), ['paineel', 'tox', 'erudnext'])
+  const portal = baseEdges().find((e) => e.from === 'hole' && e.to === 'erudnint')
+  assert.ok(portal)
+  assert.equal(runCost(portal, safePoint('hole')).sec, DUNGEON_CROSSING_SEC)
+  const r = findRoute([portal], 'hole', 'erudnint', OPTS)
+  assert.ok(r.ok)
+  const step = routeSteps(r)[0]
+  assert.equal(step?.text, 'Click the portal to Erudin Palace deep in The Hole.')
+  assert.equal(step?.dungeon, true)
+})
+
+test('a zone line along a whole zone edge still gets a map point', () => {
+  const r = planRoute('qey2hh1', 'northkarana', OPTS)
+  assert.ok(r.ok)
+  const step = routeSteps(r).find((s) => s.zone === 'qey2hh1')
+  assert.ok(step?.loc, 'no map point for the free-axis line')
+  assert.match(step.text, /\(any, 3242\)/)
+})
+
+test('swap keeps a "where I am" pick following the log instead of pinning the zone', () => {
+  assert.deepEqual(swapPicks({ from: null, to: 'qeynos' }), { from: 'qeynos', to: HERE })
+  assert.deepEqual(swapPicks({ from: 'qeynos', to: HERE }), { from: HERE, to: 'qeynos' })
+  assert.deepEqual(swapPicks({ from: 'qeynos', to: null }), { from: 'qeynos', to: null })
+  assert.equal(resolvePick(HERE, 'halas', false), 'halas')
+  assert.equal(resolvePick(null, 'halas', true), 'halas')
+  assert.equal(resolvePick(null, 'halas', false), null)
+  assert.equal(resolvePick('qeynos', 'halas', true), 'qeynos')
 })
 
 // ---- hand-made graphs ---------------------------------------------------------------------------

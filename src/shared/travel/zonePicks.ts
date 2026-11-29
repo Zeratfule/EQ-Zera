@@ -4,7 +4,6 @@
 import { ZONES } from '../zones'
 import { zoneShortNameFromCatalog } from '../zones'
 import { closedZone } from './graph'
-import type { TravelOptions } from './options'
 
 export interface ZonePick {
   short: string
@@ -16,12 +15,12 @@ export interface ZonePick {
 }
 
 /** Every zone in the zone table, by name. */
-export function zonePicks(opts: Pick<TravelOptions, 'kunark'>): ZonePick[] {
+export function zonePicks(): ZonePick[] {
   return ZONES.map((z) => ({
     short: z.short,
     name: z.name,
     also: [...(z.aliases ?? []), ...(z.mobCatalogNames ?? [])],
-    closed: closedZone(z.short, opts)?.reason ?? null
+    closed: closedZone(z.short)?.reason ?? null
   })).sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -86,6 +85,12 @@ export function zoneLevelBands(mobs: readonly MobLevelRow[]): Map<string, LevelB
   const out = new Map<string, LevelBand>()
   for (const [z, levels] of acc) out.set(z, band(levels))
   return out
+}
+
+/** The warning on a step that runs through a dungeon: "A level 30-55 dungeon: ...". */
+export function dungeonWarning(b: LevelBand | undefined): string {
+  const what = b ? `A ${b.lo === b.hi ? `level ${String(b.lo)}` : `level ${String(b.lo)}-${String(b.hi)}`} dungeon` : 'A dungeon'
+  return `${what}: expect to fight your way to the portal.`
 }
 
 /** `levels 10-25`, or null when the catalog has nothing for the zone. */

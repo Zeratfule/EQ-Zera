@@ -14,8 +14,6 @@ export interface TravelOptions {
   avoidBoats: boolean
   /** Zones the route must not pass through (the start and the destination are never avoided). */
   avoidZones: string[]
-  /** Route through Kunark zones (closed until Rulers of Kunark). */
-  kunark: boolean
   /** Use doors that need a finished quest (the Nektropos Castle gates). */
   questDoors: boolean
   /** Cast Gate (a ritual any character can use) to your bind point. */
@@ -37,7 +35,6 @@ export interface TravelOptions {
 export const DEFAULT_TRAVEL_OPTIONS: TravelOptions = {
   avoidBoats: false,
   avoidZones: [],
-  kunark: false,
   questDoors: false,
   gate: false,
   bind: null,
@@ -48,9 +45,36 @@ export const DEFAULT_TRAVEL_OPTIONS: TravelOptions = {
   showLevels: true
 }
 
+/**
+ * "Wherever the log says I am": stored instead of a zone so the pick FOLLOWS the character. A
+ * `from` of null reads the same way (it is the default), so only a swap ever writes HERE into `to`
+ * - and that keeps the swap from pinning today's zone into storage.
+ */
+export const HERE = '@here'
+
 export interface TravelRoutePick {
+  /** a zone short, HERE, or null (= HERE) */
   from: string | null
+  /** a zone short, HERE, or null (nothing picked) */
   to: string | null
+}
+
+/** A stored pick: a zone this build knows, HERE, or null. */
+function routeValue(raw: unknown): string | null {
+  return raw === HERE ? HERE : knownZone(raw)
+}
+
+/** The zone a pick means, given where the log says the character is. */
+export function resolvePick(pick: string | null, here: string | null, isFrom: boolean): string | null {
+  if (pick === HERE || (pick === null && isFrom)) return here
+  return pick
+}
+
+/** Swap From and To WITHOUT resolving HERE: a "follow me" pick stays "follow me" on the other side. */
+export function swapPicks(p: TravelRoutePick): TravelRoutePick {
+  // nothing in To: swapping would only move "here" into it, so it is not a swap at all
+  if (p.to === null) return p
+  return { from: p.to, to: p.from ?? HERE }
 }
 
 export const EMPTY_TRAVEL_ROUTE: TravelRoutePick = { from: null, to: null }
@@ -87,7 +111,6 @@ export function sanitizeTravelOptions(raw: unknown): TravelOptions {
   return {
     avoidBoats: bool(o.avoidBoats, d.avoidBoats),
     avoidZones: zoneList(o.avoidZones),
-    kunark: bool(o.kunark, d.kunark),
     questDoors: bool(o.questDoors, d.questDoors),
     gate: bool(o.gate, d.gate),
     bind: knownZone(o.bind),
@@ -102,5 +125,5 @@ export function sanitizeTravelOptions(raw: unknown): TravelOptions {
 export function sanitizeTravelRoute(raw: unknown): TravelRoutePick {
   const o = asRecord(raw)
   if (o === null) return EMPTY_TRAVEL_ROUTE
-  return { from: knownZone(o.from), to: knownZone(o.to) }
+  return { from: routeValue(o.from), to: routeValue(o.to) }
 }

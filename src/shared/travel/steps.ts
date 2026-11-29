@@ -36,6 +36,8 @@ export interface RouteStep {
   cited: boolean
   sources: readonly TravelSource[]
   confidence: Confidence | null
+  /** The way runs through a dungeon: the view warns with the zone's mob levels. */
+  dungeon: boolean
 }
 
 /** `(12, -340)` - /loc order, whole numbers. A line that spans an axis shows only the pinned one. */
@@ -106,8 +108,9 @@ export function routeSteps(result: RouteResult): RouteStep[] {
       zoneName: zoneName(leg.zone),
       to: e.to,
       toName: zoneName(e.to),
-      text: actionText(e),
-      loc: stepLoc(e.exit),
+      text: e.action ?? actionText(e),
+      loc: stepLoc(e.mark ?? e.exit),
+      dungeon: e.dungeon === true,
       notes: notesFor(leg),
       sec: leg.sec,
       cited,

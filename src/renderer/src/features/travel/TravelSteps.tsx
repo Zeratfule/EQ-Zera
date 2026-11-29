@@ -4,7 +4,7 @@
 import type { JSX } from 'react'
 import { Button, Chip, Link, Paper, Stack, Typography } from '@mui/material'
 import { durationText, type RouteStep } from '../../../../shared/travel/steps'
-import { levelText, type LevelBand } from '../../../../shared/travel/zonePicks'
+import { dungeonWarning, levelText, type LevelBand } from '../../../../shared/travel/zonePicks'
 import type { TravelSource } from '../../../../shared/travel/types'
 import type { MapAnchor } from '../maps/mapTarget'
 
@@ -34,10 +34,13 @@ function Sources({ sources }: { sources: readonly TravelSource[] }): JSX.Element
 function StepRow({
   step,
   levels,
+  warning,
   onOpenMap
 }: {
   step: RouteStep
   levels: string | null
+  /** the dungeon warning, for a step that runs through one */
+  warning: string | null
   onOpenMap: (a: MapAnchor) => void
 }): JSX.Element {
   const openMap = (): void =>
@@ -58,6 +61,11 @@ function StepRow({
       <Typography variant="body2" data-testid="travel-step-text">
         {step.text}
       </Typography>
+      {warning !== null && (
+        <Typography variant="caption" color="warning.main" component="div" data-testid="travel-step-dungeon">
+          {warning}
+        </Typography>
+      )}
       {step.notes.map((n) => (
         <Typography key={n} variant="caption" color="text.secondary" component="div">
           {n}
@@ -82,7 +90,13 @@ export default function TravelSteps({
   return (
     <Stack spacing={1} data-testid="travel-steps">
       {steps.map((s) => (
-        <StepRow key={s.n} step={s} levels={showLevels ? levelText(bands.get(s.zone)) : null} onOpenMap={onOpenMap} />
+        <StepRow
+          key={s.n}
+          step={s}
+          levels={showLevels ? levelText(bands.get(s.zone)) : null}
+          warning={s.dungeon ? dungeonWarning(bands.get(s.zone)) : null}
+          onOpenMap={onOpenMap}
+        />
       ))}
     </Stack>
   )

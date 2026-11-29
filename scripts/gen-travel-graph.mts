@@ -1,7 +1,10 @@
 /**
  * Generate `src/shared/travel/zoneLines.json` - the Travel tab's zone lines and zoning doors.
  *
- *   npx tsx scripts/gen-travel-graph.mts --sql <dir>/peq-dump/create_tables_content.sql [--maps <dir>]...
+ *   npx tsx scripts/gen-travel-graph.mts --sql <dir>/peq-dump/create_tables_content.sql --maps <eqRoot>/maps
+ *
+ * `--maps` is REQUIRED (the cross-check below is what prunes the database's strays), and the run
+ * aborts without writing when no label was read or fewer than MIN_LINES lines survive.
  *
  * SOURCE. The ProjectEQ (PEQ) database dump the EQEmu project publishes (https://db.eqemu.dev/latest,
  * a zip holding `peq-dump/create_tables_content.sql`). Download and unzip it into an EMPTY
@@ -16,8 +19,9 @@
  *
  * CROSS-CHECK. Each `--maps` folder (the game's own `maps` folder, its `Brewall` pack) is read READ
  * ONLY for zone-line labels (`to_Qeynos_Hills`). A database line whose from-zone map labels a line to
- * the same zone is `mapConfirmed`; a database line with no location takes the label's location. The
- * run prints both disagreement lists so a human can read them.
+ * the same zone within CONFIRM_WITHIN units of its exit is `mapConfirmed`; a database line with no
+ * location takes the label's location. `prune` then drops strays, and the run prints every drop
+ * with its reason plus both disagreement lists, so a human can read them.
  *
  * Output is sorted and carries no timestamp, so a re-run over the same dump is byte-identical.
  */
@@ -38,8 +42,24 @@ const EXPANSION = 1
 const ANY = 999999
 /** Two exits of one pair closer than this (game units) are the same zone line. */
 const SAME_EXIT = 150
-/** A map label further than this from a database exit does not confirm it; also a pointless zone's span. */
+/** A map label further than this (game units) from a database exit does not confirm it. */
+const CONFIRM_WITHIN = 300
+/** The span of a zone with no points at all. */
 const DEFAULT_SPAN = 1500
+/** A run that produces fewer lines than this read the dump wrong; abort rather than ship it. */
+const MIN_LINES = 300
+/**
+ * Pairs the database has and EQ Legends does not, named one by one. `lfaydark > neriakc` is a
+ * one-way line from the Lesser Faydark into Neriak's Third Gate (no reverse, no map label), and
+ * `ecommons > kithicor` sits at the far east edge of East Commonlands where no map draws a line to
+ * Kithicor (the classic way in is West Commonlands).
+ */
+const DENY: ReadonlySet<string> = new Set(['lfaydark>neriakc', 'ecommons>kithicor'])
+/**
+ * THE TIMOROUS DEEP TELEPORTER HUB: a cluster of later-era teleport pads in one spot of the
+ * ocean (around /loc -12250, 4370), each to a different home city. Not a classic connection.
+ */
+const HUB = { zone: 'timorous', at: [-12250, 4370, 0] as Pt, within: 400 }
 /** No crossing is estimated shorter than this (points clustered at one door would read as zero). */
 const MIN_SPAN = 500
 
@@ -132,10 +152,14 @@ function dedupe(lines: readonly ZoneLine[]): ZoneLine[] {
   return out
 }
 
+/**
+ * The label that confirms `l`: one for the same pair within CONFIRM_WITHIN of its exit. A line with
+ * no exit takes the pair's first label (the label is then where the line is).
+ */
 function labelOf(l: ZoneLine, labels: readonly ZoneLabel[]): ZoneLabel | undefined {
   const mine = labels.filter((b) => b.from === l.from && b.to === l.to)
   if (!l.exit) return mine[0]
-  return mine.find((b) => near(l.exit, [b.ns, b.ew, b.z], DEFAULT_SPAN)) ?? mine[0]
+  return mine.find((b) => near(l.exit, [b.ns, b.ew, b.z], CONFIRM_WITHIN))
 }
 
 function applyLabels(lines: ZoneLine[], labels: readonly ZoneLabel[]): void {
@@ -151,26 +175,87 @@ function applyLabels(lines: ZoneLine[], labels: readonly ZoneLabel[]): void {
 }
 
 /**
- * Drop what a walker cannot use and nothing else vouches for:
+ * A map-marker point for a line whose exit leaves an axis free: the pair's map label nearest the
+ * exit on its pinned axis (when it lies on the line, within CONFIRM_WITHIN), else the line's crossing nearest the zone's safe point (the free axis
+ * takes the safe point's coordinate).
+ */
+function addMarks(lines: ZoneLine[], labels: readonly ZoneLabel[], safe: Record<string, Pt>): void {
+  for (const l of lines) {
+    const e = l.exit
+    if (!e || (e[0] !== null && e[1] !== null)) continue
+    const mine = labels.filter((b) => b.from === l.from && b.to === l.to)
+    const gap = (b: ZoneLabel): number => (e[0] !== null ? Math.abs(b.ns - e[0]) : Math.abs(b.ew - (e[1] ?? 0)))
+    const best = [...mine].sort((a, b) => gap(a) - gap(b)).find((b) => gap(b) < CONFIRM_WITHIN)
+    const s = safe[l.from]
+    if (best) l.mark = [Math.round(best.ns), Math.round(best.ew), Math.round(best.z)]
+    else if (s) l.mark = [e[0] ?? s[0], e[1] ?? s[1], e[2] ?? s[2]]
+  }
+}
+
+interface PruneCtx {
+  /** pairs with at least one located line */
+  located: ReadonlySet<string>
+  /** every pair the database has, in either kind */
+  pairs: ReadonlySet<string>
+  /** zones whose map files carry any zone-line label */
+  labelled: ReadonlySet<string>
+}
+
+/** Why `l` is dropped, or null to keep it. The rules, in order:
+ *   - a pair on the DENY list;
+ *   - a pad of the Timorous Deep teleporter hub;
  *   - a line with no location when the same pair has a located one (the database's client-side
  *     duplicate of a line it also places; kept, it reads as a free shortcut);
- *   - a line with no location that the map does not label either, unless eqlEdges.ts LINE_NOTES
+ *   - a line with no location the map does not label either, unless eqlEdges.ts LINE_NOTES
  *     describes it (The Hole's portals, the Plane of Sky fall);
- *   - a door the from-zone's map does not label (PEQ's `qcat > tox` and `neriakc > lfaydark` are
- *     not classic connections, and the EQ Legends maps do not draw them).
+ *   - a door the from-zone's map does not label (PEQ's `qcat > tox` is no classic connection);
+ *   - a LOCATED zone line with no map label and no line back the other way, unless vouched for:
+ *     a real zone line is drawn on the map or walkable both ways; a lone one-way line that
+ *     neither source corroborates is a database leftover.
+ */
+function namedStray(l: ZoneLine): string | null {
+  if (DENY.has(`${l.from}>${l.to}`)) return 'deny list'
+  if (l.from === HUB.zone && near(l.exit, HUB.at, HUB.within)) return 'Timorous Deep teleporter hub'
+  return null
+}
+
+function dropReason(l: ZoneLine, ctx: PruneCtx): string | null {
+  const pair = `${l.from}>${l.to}`
+  const vouched = LINE_NOTES[pair] !== undefined
+  const named = namedStray(l)
+  if (named !== null) return named
+  if (l.exit === null && ctx.located.has(pair)) return 'unplaced duplicate of a located line'
+  if (l.exit === null && !l.mapConfirmed && !vouched) return 'no location and no map label'
+  return vouched || l.mapConfirmed ? null : unlabelledReason(l, ctx)
+}
+
+/** The two rules for a line the map does not draw and nothing vouches for. */
+function unlabelledReason(l: ZoneLine, ctx: PruneCtx): string | null {
+  if (l.kind === 'door' && ctx.labelled.has(l.from)) return 'door the map does not label'
+  if (ctx.pairs.size > 0 && !ctx.pairs.has(`${l.to}>${l.from}`)) return 'one-way, no map label, no line back'
+  return null
+}
+
+function sweep(lines: readonly ZoneLine[], ctx: PruneCtx, dropped: string[]): ZoneLine[] {
+  const kept: ZoneLine[] = []
+  for (const l of lines) {
+    const why = dropReason(l, ctx)
+    if (why === null) kept.push(l)
+    else dropped.push(`${l.from}>${l.to}:${l.kind} (${why})`)
+  }
+  return kept
+}
+
+/**
+ * Two sweeps: every rule but the one-way test first, then the one-way test against what SURVIVED,
+ * so a line whose only "line back" was itself a stray (PEQ's `neriakc > lfaydark` door) is judged
+ * one-way too.
  */
 function prune(lines: readonly ZoneLine[], labelled: ReadonlySet<string>): { kept: ZoneLine[]; dropped: string[] } {
   const located = new Set(lines.filter((l) => l.exit !== null).map((l) => `${l.from}>${l.to}`))
-  const kept: ZoneLine[] = []
   const dropped: string[] = []
-  for (const l of lines) {
-    const pair = `${l.from}>${l.to}`
-    const vouched = LINE_NOTES[pair] !== undefined
-    const unplaced = l.exit === null && (located.has(pair) || (!l.mapConfirmed && !vouched))
-    const strayDoor = l.kind === 'door' && !l.mapConfirmed && !vouched && labelled.has(l.from)
-    if (unplaced || strayDoor) dropped.push(`${pair}:${l.kind}`)
-    else kept.push(l)
-  }
+  const first = sweep(lines, { located, pairs: new Set(), labelled }, dropped)
+  const kept = sweep(first, { located, pairs: new Set(first.map((l) => `${l.from}>${l.to}`)), labelled }, dropped)
   return { kept, dropped }
 }
 
@@ -218,17 +303,22 @@ function serialize(data: ZoneLineData): string {
 
 async function main(): Promise<void> {
   const sql = args('--sql')[0]
-  if (sql === undefined) throw new Error('usage: gen-travel-graph.mts --sql <create_tables_content.sql> [--maps <dir>]...')
   const dirs = args('--maps')
+  if (sql === undefined || dirs.length === 0) throw new Error('usage: gen-travel-graph.mts --sql <create_tables_content.sql> --maps <dir> [--maps <dir>]...')
   const shorts = ZONES.map((z) => z.short)
   const known = new Set(shorts)
   const tables = await readTables(sql, ['zone', 'zone_points', 'doors'])
   const { byId, safe } = zoneIds(tables.get('zone') ?? [], known)
-  const all = dedupe([...zonePointLines(tables.get('zone_points') ?? [], byId, known), ...doorLines(tables.get('doors') ?? [], known)])
+  const raw = [...zonePointLines(tables.get('zone_points') ?? [], byId, known), ...doorLines(tables.get('doors') ?? [], known)]
   const labels = readZoneLabels(dirs, shorts)
-  applyLabels(all, labels)
+  if (labels.length === 0) throw new Error(`no zone-line labels read from ${dirs.join(', ')}: is --maps the game's maps folder?`)
+  applyLabels(raw, labels)
+  // after the labels, so a line the map placed is compared with the database's located twin
+  const all = dedupe(raw)
   const { kept: lines, dropped } = prune(all, new Set(labels.map((b) => b.from)))
-  console.log(`dropped (${String(dropped.length)}): ${dropped.sort().join(' ')}`)
+  console.log(`dropped (${String(dropped.length)}):\n  ${dropped.sort().join('\n  ')}`)
+  if (lines.length < MIN_LINES) throw new Error(`only ${String(lines.length)} lines (expected at least ${String(MIN_LINES)}): not writing`)
+  addMarks(lines, labels, safe)
   lines.sort((a, b) => `${a.from}>${a.to}>${a.kind}`.localeCompare(`${b.from}>${b.to}>${b.kind}`) || JSON.stringify(a.exit).localeCompare(JSON.stringify(b.exit)))
   report(lines, labels, dirs, shorts)
   const data: ZoneLineData = {

@@ -6,7 +6,10 @@
 //   - every zone change costs ZONE_LOAD_SEC;
 //   - an NPC port costs the walk to the NPC plus its cast, a boat the walk to the dock plus its
 //     average wait plus the ride, a cast from anywhere (Gate, Origin) just the cast;
-//   - a crossing with no coordinates on file costs the zone's typical span (zoneLines.json `span`).
+//   - a crossing with no coordinates on file costs the zone's typical span (zoneLines.json `span`),
+//     except a line with no location that eqlEdges.ts vouches for, which carries its own crossing
+//     time (The Hole's portals: DUNGEON_CROSSING_SEC, deliberately pessimistic).
+//   - a closed start or destination is refused before any search ('closed', naming the zone).
 //
 // THE SEARCH STATE IS THE EDGE YOU ARRIVED BY, not the zone: crossing a zone costs a different
 // amount depending on which side you came in, so "in Qeynos Hills" is not one state. The start
@@ -14,7 +17,7 @@
 // answer never depends on the order the data was listed in.
 
 import type { ZoneShort } from '../maps'
-import { buildEdges, closedZone, ZONE_LINES, type Edge } from './graph'
+import { buildEdges, closedZone, safePoint, ZONE_LINES, type Edge } from './graph'
 import type { TravelOptions } from './options'
 import type { Pt } from './types'
 
@@ -41,7 +44,7 @@ export interface RouteLeg {
 
 export type RouteResult =
   | { ok: true; legs: RouteLeg[]; totalSec: number; zones: ZoneShort[] }
-  | { ok: false; reason: 'same' | 'closed' | 'unreachable'; zone?: ZoneShort }
+  | { ok: false; reason: 'same' | 'closed' | 'unreachable'; zone?: ZoneShort; requires?: string }
 
 /** Straight-line distance on the axes both points pin, or null when they share none. */
 export function distance(a: Pt | null, b: Pt | null): number | null {
@@ -63,6 +66,8 @@ export function runCost(edge: Edge, enter: Pt | null): { sec: number; guessed: b
   if (edge.anywhere) return { sec: 0, guessed: false }
   const d = distance(enter, edge.exit)
   if (d !== null) return { sec: d / RUN_SPEED_UNITS_PER_SEC, guessed: false }
+  // a vouched line with no location carries its own (pessimistic) crossing, e.g. a dungeon portal
+  if (edge.exit === null && edge.crossingSec !== undefined) return { sec: edge.crossingSec, guessed: true }
   return { sec: (ZONE_LINES.span[edge.from] ?? FALLBACK_SPAN) / RUN_SPEED_UNITS_PER_SEC, guessed: true }
 }
 
@@ -100,7 +105,7 @@ function allowed(edge: Edge, q: Search): boolean {
   if (edge.requires !== undefined && !q.opts.questDoors) return false
   if (edge.to === q.from) return false
   if (edge.to === q.to) return true
-  return !q.avoid.has(edge.to) && closedZone(edge.to, q.opts) === null
+  return !q.avoid.has(edge.to) && closedZone(edge.to) === null
 }
 
 /** Offer every allowed edge out of the settled state `key` to the open set. */
@@ -137,11 +142,12 @@ function legsOf(states: ReadonlyMap<string, State>, endKey: string): RouteLeg[] 
 /** Dijkstra over a given edge list. Pure: the tests hand it small graphs. */
 export function findRoute(edges: readonly Edge[], from: ZoneShort, to: ZoneShort, opts: TravelOptions): RouteResult {
   if (from === to) return { ok: false, reason: 'same' }
-  if (closedZone(to, opts) !== null) return { ok: false, reason: 'closed', zone: to }
+  if (closedZone(from) !== null) return { ok: false, reason: 'closed', zone: from }
+  if (closedZone(to) !== null) return { ok: false, reason: 'closed', zone: to }
   const byFrom = new Map<string, Edge[]>()
   for (const e of edges) byFrom.set(e.from, [...(byFrom.get(e.from) ?? []), e])
   const q: Search = { from, to, opts, avoid: new Set(opts.avoidZones.filter((z) => z !== from && z !== to)) }
-  const start: State = { cost: 0, hops: 0, zone: from, at: ZONE_LINES.safe[from] ?? null, edge: null, prev: null }
+  const start: State = { cost: 0, hops: 0, zone: from, at: safePoint(from), edge: null, prev: null }
   const sets = { open: new Map<string, State>([['start', start]]), done: new Map<string, State>() }
   for (let next = pickNext(sets.open); next !== null; next = pickNext(sets.open)) {
     const [key, s] = next
@@ -153,7 +159,13 @@ export function findRoute(edges: readonly Edge[], from: ZoneShort, to: ZoneShort
     }
     relax(next, byFrom.get(s.zone) ?? [], q, sets)
   }
-  return { ok: false, reason: 'unreachable' }
+  return unreachable(edges, to, opts)
+}
+
+/** No way there. When a quest door into `to` was skipped, say which quest would open it. */
+function unreachable(edges: readonly Edge[], to: ZoneShort, opts: TravelOptions): RouteResult {
+  const locked = opts.questDoors ? undefined : edges.find((e) => e.to === to && e.requires !== undefined)
+  return locked?.requires !== undefined ? { ok: false, reason: 'unreachable', requires: locked.requires } : { ok: false, reason: 'unreachable' }
 }
 
 /** The fastest route in the real graph under these options. */

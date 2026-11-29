@@ -7,8 +7,11 @@
 import { useCallback, useMemo } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import {
+  HERE,
+  resolvePick,
   sanitizeTravelOptions,
   sanitizeTravelRoute,
+  swapPicks,
   type TravelOptions,
   type TravelRoutePick
 } from '../../../../shared/travel/options'
@@ -34,6 +37,12 @@ export interface TravelState {
   to: string | null
   /** True when From is following the log rather than a pick. */
   fromIsHere: boolean
+  /** True when To is following the log (after a swap). */
+  toIsHere: boolean
+  /** The zone the log last put the character in, or null. */
+  here: string | null
+  /** Point From back at the log's zone. */
+  followHere: () => void
   options: TravelOptions
   result: RouteResult | null
   steps: RouteStep[]
@@ -48,13 +57,31 @@ export function useTravel(): TravelState {
   const [options, setOptions] = useRemembered<TravelOptions>('eq.travel.options', sanitizeTravelOptions)
   const zone = useModule<CharacterSnap>('character')?.zone
   const here = useMemo(() => zoneShortNameFromCatalog(zone), [zone])
-  const from = route.from ?? here
-  const to = route.to
-  const picks = useMemo(() => zonePicks({ kunark: options.kunark }), [options.kunark])
+  const from = resolvePick(route.from, here, true)
+  const to = resolvePick(route.to, here, false)
+  const picks = useMemo(() => zonePicks(), [])
   const result = useMemo(() => (from !== null && to !== null ? planRoute(from, to, options) : null), [from, to, options])
   const steps = useMemo(() => (result ? routeSteps(result) : []), [result])
   const setFrom = useCallback((z: string | null) => setRoute({ ...route, from: z }), [route, setRoute])
   const setTo = useCallback((z: string | null) => setRoute({ ...route, to: z }), [route, setRoute])
-  const swap = useCallback(() => setRoute({ from: to, to: from }), [from, to, setRoute])
-  return { picks, from, to, fromIsHere: route.from === null && here !== null, options, result, steps, setFrom, setTo, swap, setOptions }
+  // swaps the STORED picks, so a "follow where I am" pick moves sides without pinning today's zone
+  const swap = useCallback(() => setRoute(swapPicks(route)), [route, setRoute])
+  const followHere = useCallback(() => setRoute({ ...route, from: null }), [route, setRoute])
+  const isHere = (p: string | null, isFrom: boolean): boolean => here !== null && (p === HERE || (isFrom && p === null))
+  return {
+    picks,
+    from,
+    to,
+    fromIsHere: isHere(route.from, true),
+    toIsHere: isHere(route.to, false),
+    here,
+    options,
+    result,
+    steps,
+    setFrom,
+    setTo,
+    swap,
+    followHere,
+    setOptions
+  }
 }

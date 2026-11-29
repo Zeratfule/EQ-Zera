@@ -1,7 +1,7 @@
 // TravelPickers - the From and To zone pickers and the swap button.
 
 import type { JSX } from 'react'
-import { Autocomplete, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material'
+import { Autocomplete, Button, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import { filterZonePicks, type ZonePick } from '../../../../shared/travel/zonePicks'
 import type { TravelState } from './useTravel'
 
@@ -59,7 +59,7 @@ function ZonePicker({
 }
 
 export default function TravelPickers({ state }: { state: TravelState }): JSX.Element {
-  const { picks, from, to, setFrom, setTo, swap, fromIsHere } = state
+  const { picks, from, to, setFrom, setTo, swap, fromIsHere, toIsHere, here, followHere } = state
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <ZonePicker
@@ -70,6 +70,11 @@ export default function TravelPickers({ state }: { state: TravelState }): JSX.El
         testId="travel-from"
         {...(fromIsHere ? { helper: 'Where you are now' } : {})}
       />
+      {here !== null && !fromIsHere && (
+        <Button size="small" onClick={followHere} data-testid="travel-use-here" sx={{ mt: 0.75 }}>
+          Use where I am
+        </Button>
+      )}
       <Tooltip title="Swap From and To">
         <span>
           <IconButton aria-label="Swap From and To" onClick={swap} data-testid="travel-swap" sx={{ mt: 0.5 }}>
@@ -79,7 +84,7 @@ export default function TravelPickers({ state }: { state: TravelState }): JSX.El
           </IconButton>
         </span>
       </Tooltip>
-      <ZonePicker label="To" picks={picks} value={to} onPick={setTo} testId="travel-to" />
+      <ZonePicker label="To" picks={picks} value={to} onPick={setTo} testId="travel-to" {...(toIsHere ? { helper: 'Where you are now' } : {})} />
     </Stack>
   )
 }

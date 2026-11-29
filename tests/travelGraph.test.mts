@@ -4,8 +4,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ZONES } from '../src/shared/zones'
-import { baseEdges, buildEdges, closedZone, ZONE_LINES } from '../src/shared/travel/graph'
-import { DRUID_PORTS, EQL_EDGES, LINE_NOTES, WIZARD_PORTS } from '../src/shared/travel/eqlEdges'
+import { baseEdges, buildEdges, closedZone, safePoint, ZONE_LINES } from '../src/shared/travel/graph'
+import { DRUID_PORTS, EQL_EDGES, KUNARK_NOT_YET, LINE_NOTES, WIZARD_PORTS } from '../src/shared/travel/eqlEdges'
 import { DEFAULT_TRAVEL_OPTIONS } from '../src/shared/travel/options'
 
 const SHORTS = new Set(ZONES.map((z) => z.short))
@@ -72,12 +72,46 @@ test('EQ Legends zones are joined to the world: New Sebilis, Lake Nerius, the Un
   }
 })
 
-test('closed zones: Velious always, Kunark unless asked, the Luclin and PoP hubs always', () => {
-  assert.notEqual(closedZone('kael', { kunark: true }), null)
-  assert.notEqual(closedZone('cabeast', { kunark: false }), null)
-  assert.equal(closedZone('cabeast', { kunark: true }), null)
-  assert.notEqual(closedZone('poknowledge', { kunark: true }), null)
-  assert.equal(closedZone('qeynos', { kunark: false }), null)
+test('closed zones: Velious, Kunark (no entrance yet) and the Luclin and PoP hubs; Warrens and Stonebrunt open', () => {
+  assert.notEqual(closedZone('kael'), null)
+  assert.equal(closedZone('cabeast')?.reason, KUNARK_NOT_YET)
+  assert.notEqual(closedZone('poknowledge'), null)
+  assert.equal(closedZone('qeynos'), null)
+  assert.equal(closedZone('warrens'), null)
+  assert.equal(closedZone('stonebrunt'), null)
+})
+
+test('no edge enters Kunark from an open zone (so the Kunark toggle stays disabled)', () => {
+  const kunark = new Set(ZONES.filter((z) => z.era === 'kunark').map((z) => z.short))
+  const into = baseEdges().filter((e) => kunark.has(e.to) && !kunark.has(e.from) && closedZone(e.from) === null)
+  assert.deepEqual(into.map((e) => e.id), [])
+})
+
+test('the generator dropped the stray lines: deny list, one-way strays and the Timorous Deep hub', () => {
+  const pairs = new Set(ZONE_LINES.lines.map((l) => `${l.from}>${l.to}`))
+  for (const p of ['lfaydark>neriakc', 'ecommons>kithicor', 'neriakc>lfaydark', 'qcat>tox']) assert.ok(!pairs.has(p), p)
+  const hub = ZONE_LINES.lines.filter((l) => l.from === 'timorous' && l.exit && Math.hypot((l.exit[0] ?? 0) + 12250, (l.exit[1] ?? 0) - 4370) < 400)
+  assert.deepEqual(hub, [])
+})
+
+test('every located line is drawn on the map or has a line back (no lone one-way strays)', () => {
+  const pairs = new Set(ZONE_LINES.lines.map((l) => `${l.from}>${l.to}`))
+  for (const l of ZONE_LINES.lines) {
+    if (l.exit === null || l.mapConfirmed || LINE_NOTES[`${l.from}>${l.to}`]) continue
+    assert.ok(pairs.has(`${l.to}>${l.from}`), `${l.from}>${l.to} is a lone one-way line`)
+  }
+})
+
+test('a line that leaves an axis free carries a full map point', () => {
+  for (const l of ZONE_LINES.lines) {
+    if (!l.exit || (l.exit[0] !== null && l.exit[1] !== null)) continue
+    assert.ok(l.mark && l.mark[0] !== null && l.mark[1] !== null, `${l.from}>${l.to}`)
+  }
+})
+
+test('the Erud\'s Crossing boat runs to Erudin too, and EQ Legends zones have safe points', () => {
+  assert.ok(EQL_EDGES.some((e) => e.kind === 'boat' && e.from === 'erudsxing' && e.to === 'erudnext'))
+  for (const z of ['lakenerius', 'nektrunder', 'newsebexp']) assert.notEqual(safePoint(z), null, z)
 })
 
 test('every zone with lines has a span, and spans are sane', () => {

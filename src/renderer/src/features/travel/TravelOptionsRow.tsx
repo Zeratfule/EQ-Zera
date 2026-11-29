@@ -3,10 +3,11 @@
 
 import type { JSX } from 'react'
 import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
+import { KUNARK_NOT_YET } from '../../../../shared/travel/eqlEdges'
 import type { TravelOptions } from '../../../../shared/travel/options'
 import { filterZonePicks, picksFor, type ZonePick } from '../../../../shared/travel/zonePicks'
 
-type BoolKey = 'avoidBoats' | 'kunark' | 'questDoors' | 'gate' | 'origin' | 'wizardPorts' | 'druidPorts' | 'showLevels'
+type BoolKey = 'avoidBoats' | 'questDoors' | 'gate' | 'origin' | 'wizardPorts' | 'druidPorts' | 'showLevels'
 
 function Toggle({ k, label, options, onChange }: { k: BoolKey; label: string; options: TravelOptions; onChange: (o: TravelOptions) => void }): JSX.Element {
   return (
@@ -15,6 +16,18 @@ function Toggle({ k, label, options, onChange }: { k: BoolKey; label: string; op
       control={<Checkbox size="small" checked={options[k]} onChange={(e) => onChange({ ...options, [k]: e.target.checked })} />}
       label={<Typography variant="body2">{label}</Typography>}
     />
+  )
+}
+
+/** Shown, and off, until an entrance into Kunark is announced (eqlEdges.ts KUNARK_CLOSED). */
+function KunarkToggle(): JSX.Element {
+  return (
+    <Stack data-testid="travel-opt-kunark">
+      <FormControlLabel disabled control={<Checkbox size="small" checked={false} />} label={<Typography variant="body2">Include Kunark zones</Typography>} />
+      <Typography variant="caption" color="text.secondary" sx={{ mt: -0.75, ml: 4 }}>
+        {KUNARK_NOT_YET}
+      </Typography>
+    </Stack>
   )
 }
 
@@ -61,7 +74,7 @@ export default function TravelOptionsRow({
     <Stack spacing={1} data-testid="travel-options">
       <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
         <Toggle k="avoidBoats" label="Avoid boats" {...common} />
-        <Toggle k="kunark" label="Include Kunark zones" {...common} />
+        <KunarkToggle />
         <Toggle k="questDoors" label="I have done the quests for locked doors" {...common} />
         <Toggle k="showLevels" label="Show mob levels" {...common} />
         <Autocomplete

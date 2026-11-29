@@ -10,18 +10,17 @@ import { Alert, Paper, Stack, Typography } from '@mui/material'
 import { closedZone, zoneName } from '../../../../shared/travel/graph'
 import { durationText, ESTIMATE_NOTE, LOC_ORDER_NOTE } from '../../../../shared/travel/steps'
 import type { RouteResult } from '../../../../shared/travel/route'
-import type { TravelOptions } from '../../../../shared/travel/options'
 import type { MapAnchor } from '../maps/mapTarget'
 import TravelOptionsRow from './TravelOptionsRow'
 import TravelPickers from './TravelPickers'
 import TravelSteps from './TravelSteps'
 import { levelBands, useTravel } from './useTravel'
 
-function Problem({ result, options }: { result: RouteResult; options: TravelOptions }): JSX.Element | null {
+function Problem({ result }: { result: RouteResult }): JSX.Element | null {
   if (result.ok) return null
   if (result.reason === 'same') return <Alert severity="info">You are already there.</Alert>
   if (result.reason === 'closed') {
-    const why = closedZone(result.zone ?? '', options)?.reason ?? ''
+    const why = closedZone(result.zone ?? '')?.reason ?? ''
     return (
       <Alert severity="warning" data-testid="travel-closed">
         {`${zoneName(result.zone ?? '')} is not open. ${why}`}
@@ -30,7 +29,9 @@ function Problem({ result, options }: { result: RouteResult; options: TravelOpti
   }
   return (
     <Alert severity="warning" data-testid="travel-unreachable">
-      No way there on foot, by boat or by translocator with these options.
+      {result.requires !== undefined
+        ? `The way in needs ${result.requires}. If you have done it, turn on "I have done the quests for locked doors".`
+        : 'No way there on foot, by boat or by translocator with these options.'}
     </Alert>
   )
 }
@@ -66,7 +67,7 @@ export default function TravelView({ onOpenMap }: { onOpenMap: (a: MapAnchor) =>
         </Typography>
       ) : (
         <>
-          <Problem result={result} options={options} />
+          <Problem result={result} />
           <Summary result={result} />
           <TravelSteps steps={steps} bands={bands} showLevels={options.showLevels} onOpenMap={onOpenMap} />
         </>

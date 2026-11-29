@@ -66,6 +66,17 @@ async function stepOpen(page: Page): Promise<boolean> {
   return true
 }
 
+async function stepHereAndKunark(page: Page): Promise<void> {
+  const kunark = await textOf(page, '[data-testid="travel-opt-kunark"]')
+  check('the Kunark toggle says why it is off', kunark.includes('has not been announced yet'), kunark)
+  check('…and cannot be turned on', (await page.isDisabled('[data-testid="travel-opt-kunark"] input')) === true)
+  await pick(page, FROM, 'South Qeynos')
+  if (!check('a picked From offers "Use where I am"', await appears(page, '[data-testid="travel-use-here"]', 10_000))) return
+  await page.click('[data-testid="travel-use-here"]')
+  const back = await settle(() => page.inputValue(FROM), (v) => v === "Nagafen's Lair", { timeoutMs: 10_000 })
+  check('…which puts From back on the log zone', back === "Nagafen's Lair", back)
+}
+
 async function stepTranslocator(page: Page): Promise<void> {
   await pick(page, FROM, 'South Qeynos')
   await pick(page, TO, 'East Freeport')
@@ -99,6 +110,9 @@ async function stepClosed(page: Page): Promise<void> {
   await pick(page, TO, 'Kael Drakkel')
   const ok = await appears(page, '[data-testid="travel-closed"]', 10_000)
   check('a Velious zone is refused with its reason', ok && (await textOf(page, '[data-testid="travel-closed"]')).includes('not open'))
+  await pick(page, TO, 'Cabilis East')
+  const kunark = await settle(() => textOf(page, '[data-testid="travel-closed"]'), (t) => t.includes('Cabilis'), { timeoutMs: 10_000 })
+  check('a Kunark zone reads the not-announced message', kunark.includes('has not been announced yet'), kunark)
   await pick(page, TO, 'Rivervale')
 }
 
@@ -185,6 +199,7 @@ async function main(): Promise<void> {
     await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
     await answerNotice(page)
     if (await stepOpen(page)) {
+      await stepHereAndKunark(page)
       await stepTranslocator(page)
       await stepSwap(page)
       await stepLonger(page)
