@@ -131,6 +131,39 @@ export function DataCreditsSetting(): JSX.Element {
   )
 }
 
+/**
+ * PEOPLE WHO HAVE SUPPORTED THE APP (owner, 2026-11-29: "Lets add a supporter list"). Names are
+ * added only as the owner gives them, exactly as he gives them, newest last. Add a row here and
+ * it shows on the card; nothing else reads this list.
+ */
+export const SUPPORTERS: readonly { readonly name: string; readonly what: string }[] = [
+  { name: 'Michael Y.', what: 'bought the first coffee' }
+]
+
+export function SupportersSetting(): JSX.Element {
+  return (
+    <Stack spacing={0.75} data-testid="prefs-supporters">
+      <Typography variant="body2">
+        EQ Zera is free and made in spare evenings. These people chipped in to keep it going,
+        and every one of them is appreciated.
+      </Typography>
+      <Stack spacing={0.25} component="ul" sx={{ m: 0, pl: 2.5 }}>
+        {SUPPORTERS.map((s) => (
+          <Typography key={s.name} component="li" variant="body2">
+            <b>{s.name}</b>{' '}
+            <Typography component="span" variant="caption" color="text.secondary">
+              {s.what}
+            </Typography>
+          </Typography>
+        ))}
+      </Stack>
+      <Typography variant="caption" color="text.secondary">
+        Thank you.
+      </Typography>
+    </Stack>
+  )
+}
+
 /** The project this one grew from. Named because the licence asks nothing, and honesty does. */
 export const UPSTREAM_CREDIT = {
   name: 'EverQuest Companion',
@@ -183,6 +216,12 @@ export function thanksSection(): PrefSection {
     label: 'Thanks',
     icon: <FavoriteIcon fontSize="small" />,
     items: [
+      {
+        id: 'supporters',
+        label: 'Supporters',
+        keywords: 'thanks supporters supporter donate donation donors coffee venmo support tip',
+        content: <SupportersSetting />
+      },
       {
         id: 'image-credits',
         label: 'Where the art comes from',
