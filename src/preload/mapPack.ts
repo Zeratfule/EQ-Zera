@@ -16,6 +16,8 @@ export const mapPackBridge = {
   installMapPack: (): Promise<MapPackResult> => ipcRenderer.invoke(IPC.mapPackInstall),
   /** Take back exactly the files EQ Zera wrote. */
   removeMapPack: (): Promise<MapPackResult> => ipcRenderer.invoke(IPC.mapPackRemove),
+  /** Drop a record that cannot be acted on (another EQ folder, unreadable); no map file is touched. */
+  forgetMapPack: (): Promise<MapPackResult> => ipcRenderer.invoke(IPC.mapPackForget),
   /** Progress pushes; returns the unsubscribe. */
   onMapPackProgress: (cb: (p: MapPackProgress) => void): (() => void) => {
     const listener = (_e: Electron.IpcRendererEvent, p: MapPackProgress): void => cb(p)

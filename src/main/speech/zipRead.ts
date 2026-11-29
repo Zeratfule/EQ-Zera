@@ -98,7 +98,10 @@ export function readZipEntryBytes(buf: Buffer, entry: ZipEntry, maxBytes?: numbe
   if (entry.method === 0) return maxBytes !== undefined && raw.length > maxBytes ? null : Buffer.from(raw)
   if (entry.method !== 8) return null
   try {
-    return maxBytes === undefined ? inflateRawSync(raw) : inflateRawSync(raw, { maxOutputLength: maxBytes })
+    if (maxBytes === undefined) return inflateRawSync(raw)
+    // Node refuses a maxOutputLength of 0 (ERR_OUT_OF_RANGE), and an empty file is a real entry
+    // (Brewall's pack has 19): allow one byte, and the caller's exact-length check rejects it.
+    return inflateRawSync(raw, { maxOutputLength: Math.max(1, maxBytes) })
   } catch {
     return null
   }

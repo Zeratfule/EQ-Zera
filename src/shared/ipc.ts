@@ -1368,6 +1368,9 @@ export const IPC = {
   mapPackInstall: 'mapPack:install',
   // renderer -> main: take out exactly the files the manifest says we wrote. Returns MapPackResult.
   mapPackRemove: 'mapPack:remove',
+  // renderer -> main: drop a manifest that cannot be acted on (another EQ folder, unreadable).
+  // Writes no map file. Returns MapPackResult.
+  mapPackForget: 'mapPack:forget',
   // main -> renderer, PUSH to the asking window during check / install / remove: MapPackProgress.
   onMapPackProgress: 'mapPack:progress',
   // ---- EverQuest Legends patch notes (src/main/patchNotes; shared/patchNotes.ts) ----

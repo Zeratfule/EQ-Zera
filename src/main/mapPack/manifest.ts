@@ -1,10 +1,11 @@
 // manifest.ts - EQ Zera's record of every map file it wrote into `<EQ folder>\maps\Brewall`
-// (`<userData>\map-pack\manifest.json`). Electron-free; ./install.ts is the only writer.
+// (`<userData>\map-pack\manifest.json`). Electron-free; ./install.ts and ./recover.ts write it.
 //
 // OWNERSHIP IS BY CONTENT: a file is ours when it holds bytes whose SHA-256 the manifest lists for
-// it. While an update is in flight an entry may also accept the previous install's hash
-// (`accept`): the update writes that JOURNAL before it swaps the folder and commits after, so a
-// failure part-way leaves every file still owned by the next Install or Remove.
+// it. `release` + `files` describe the COMMITTED install, the one the card reports. An update
+// writes `pending` (the new release and its files) BEFORE it swaps the folder and folds it into
+// `release` + `files` only AFTER the swap; ./recover.ts finishes or undoes a pending swap that a
+// crash or a failed rename interrupted, so the card never shows a version that is not on disk.
 //
 // NOTHING IN IT IS TRUSTED: it is a file on disk, and its names reach `join` and `unlink`. An
 // entry counts only when its name is a bare map file name and its fields are well formed; a
@@ -24,18 +25,30 @@ export interface ManifestFile {
   name: string
   sha256: string
   size: number
-  /** Other hashes the file may hold while an update is in flight (the previous install's). */
-  accept: string[]
+}
+
+export interface ManifestRelease {
+  version: string
+  date: string
+  fileName: string
+}
+
+/** An install or update between its journal and its commit. */
+export interface PendingInstall {
+  release: ManifestRelease
+  installedAt: string
+  files: ManifestFile[]
 }
 
 export interface Manifest {
   version: 1
-  /** The release installed (`YYYYMMDD`, `YYYY-MM-DD`, the zip's name). */
-  release: { version: string; date: string; fileName: string }
+  /** The committed release (`YYYYMMDD`, `YYYY-MM-DD`, the zip's name); empty version = none yet. */
+  release: ManifestRelease
   installedAt: string
   /** The pack folder these files are in (`<EQ folder>\maps\Brewall`). */
   packDir: string
   files: ManifestFile[]
+  pending?: PendingInstall
 }
 
 export type ManifestRead =
@@ -67,16 +80,38 @@ function isEntry(v: unknown): v is ManifestFile {
     HEX64.test(f.sha256) &&
     typeof f.size === 'number' &&
     Number.isInteger(f.size) &&
-    f.size >= 0 &&
-    Array.isArray(f.accept) &&
-    f.accept.every((h) => typeof h === 'string' && HEX64.test(h))
+    f.size >= 0
   )
 }
 
-function isRelease(v: unknown): v is Manifest['release'] {
+function isRelease(v: unknown): v is ManifestRelease {
   if (typeof v !== 'object' || v === null) return false
-  const r = v as Partial<Manifest['release']>
-  return typeof r.version === 'string' && /^\d{8}$/.test(r.version) && typeof r.date === 'string' && typeof r.fileName === 'string'
+  const r = v as Partial<ManifestRelease>
+  return typeof r.version === 'string' && /^(\d{8})?$/.test(r.version) && typeof r.date === 'string' && typeof r.fileName === 'string'
+}
+
+/** Well-formed entries, first spelling of a name only, and how many were dropped. */
+function cleanFiles(raw: unknown[]): { files: ManifestFile[]; invalid: number } {
+  const seen = new Set<string>()
+  const files = raw.filter(isEntry).filter((f) => {
+    const k = f.name.toLowerCase()
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
+  return { files: files.map((f) => ({ name: f.name, sha256: f.sha256, size: f.size })), invalid: raw.length - files.length }
+}
+
+const copyRelease = (r: ManifestRelease): ManifestRelease => ({ version: r.version, date: r.date, fileName: r.fileName })
+
+/** The pending half: absent, valid, or (any malformation) a reason to call the whole record corrupt. */
+function parsePending(v: unknown): { ok: true; pending?: PendingInstall; invalid: number } | { ok: false } {
+  if (v === undefined) return { ok: true, invalid: 0 }
+  if (typeof v !== 'object' || v === null) return { ok: false }
+  const p = v as Partial<PendingInstall> & { files?: unknown }
+  if (!isRelease(p.release) || p.release.version === '' || typeof p.installedAt !== 'string' || !Array.isArray(p.files)) return { ok: false }
+  const { files, invalid } = cleanFiles(p.files)
+  return { ok: true, pending: { release: copyRelease(p.release), installedAt: p.installedAt, files }, invalid }
 }
 
 /** Parse manifest text as far as it can be trusted. Never throws on its content. */
@@ -88,23 +123,20 @@ export function parseManifest(text: string): ManifestRead {
     return { kind: 'corrupt' }
   }
   if (typeof v !== 'object' || v === null) return { kind: 'corrupt' }
-  const m = v as Partial<Manifest> & { files?: unknown }
+  const m = v as Partial<Manifest> & { files?: unknown; pending?: unknown }
   if (m.version !== 1 || typeof m.packDir !== 'string' || !isRelease(m.release) || !Array.isArray(m.files)) return { kind: 'corrupt' }
-  const seen = new Set<string>()
-  const files = (m.files as unknown[]).filter(isEntry).filter((f) => {
-    const k = f.name.toLowerCase()
-    if (seen.has(k)) return false
-    seen.add(k)
-    return true
-  })
+  const pending = parsePending(m.pending)
+  if (!pending.ok) return { kind: 'corrupt' }
+  const { files, invalid } = cleanFiles(m.files)
   const manifest: Manifest = {
     version: 1,
-    release: { version: m.release.version, date: m.release.date, fileName: m.release.fileName },
+    release: copyRelease(m.release),
     installedAt: typeof m.installedAt === 'string' ? m.installedAt : '',
     packDir: m.packDir,
-    files
+    files,
+    ...(pending.pending ? { pending: pending.pending } : {})
   }
-  return { kind: 'ok', manifest, invalid: m.files.length - files.length }
+  return { kind: 'ok', manifest, invalid: invalid + pending.invalid }
 }
 
 export function readManifest(userData: string): ManifestRead {
@@ -138,8 +170,17 @@ export function deleteManifest(userData: string): void {
   rmSync(manifestPath(userData), { force: true })
 }
 
+/** The committed record with its pending install folded in (the swap is done). */
+export function committed(m: Manifest, pending: PendingInstall): Manifest {
+  return { version: 1, release: pending.release, installedAt: pending.installedAt, packDir: m.packDir, files: pending.files }
+}
+
+/** The committed record with its pending install dropped (the swap never happened, or was undone). */
+export function withoutPending(m: Manifest): Manifest {
+  return { version: 1, release: m.release, installedAt: m.installedAt, packDir: m.packDir, files: m.files }
+}
+
 /** Does `bytes` hold content this entry says is ours? */
 export function owns(f: ManifestFile, bytes: Buffer): boolean {
-  const h = sha256(bytes)
-  return h === f.sha256 || f.accept.includes(h)
+  return sha256(bytes) === f.sha256
 }

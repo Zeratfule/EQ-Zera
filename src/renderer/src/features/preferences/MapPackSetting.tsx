@@ -29,7 +29,8 @@ const STATE_TEXT: Record<MapPackView['state'], string> = {
   installed: 'Installed.',
   'folder-taken':
     'Your maps folder already has a Brewall folder that EQ Zera did not put there (probably a copy installed by hand). EQ Zera does not change files it did not write: rename or delete that folder to install here.',
-  'manifest-problem': "Nothing will be changed: EQ Zera's record of the files it wrote could not be used."
+  'manifest-problem': "Nothing will be changed: EQ Zera's record of the files it wrote could not be used.",
+  interrupted: 'An install or update did not finish. Close EverQuest and EQ Zera finishes or undoes it the next time it looks here.'
 }
 
 const PHASE_TEXT: Record<MapPackProgress['phase'], string> = {
@@ -122,7 +123,16 @@ function primaryLabel(v: MapPackView): string | null {
 
 function PackButtons({ s, confirm }: { s: MapPackActions; confirm: (c: Confirming) => void }): JSX.Element | null {
   const v = s.view
-  if (!v || v.state === 'no-game' || v.state === 'manifest-problem') return null
+  if (!v || v.state === 'no-game' || v.state === 'interrupted') return null
+  if (v.state === 'manifest-problem') {
+    return (
+      <Stack direction="row">
+        <Button size="small" disabled={s.working || v.busy} data-testid="map-pack-forget" onClick={s.forget}>
+          Forget the old install
+        </Button>
+      </Stack>
+    )
+  }
   const blocked = s.working || v.busy || v.eqRunning
   const primary = primaryLabel(v)
   return (

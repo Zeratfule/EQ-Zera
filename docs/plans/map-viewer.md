@@ -777,7 +777,13 @@ So:
 >   406 is for non-browser agents only.
 > * **Layout:** ONE pack, no EQL or overwrite variant. 1,707 entries, flat (no folders), every name
 >   `[a-z0-9_]+.txt`, 580 zone stems, 149.6 MB inflated, largest file 1.6 MB, 19 empty files; every
->   file passes the `L`/`P`-only text check.
+>   file passes the `L`/`P`-only text check. Compression: 1,687 deflate, 20 stored (the 19 empty
+>   files plus one). Re-verified after the review fixes: the app's own check + unpack of the real
+>   zip into a temp folder writes all 1,707 files (19 empty) in 1.7 s.
+> * **Electron's `net.fetch` never fills `Response.url`** (it is `''` on the real 200), and with
+>   `redirect: 'error'` it throws on eqmaps.info's own bare-domain redirect ("Attempted to redirect,
+>   but redirect policy was 'error'"). So `redirect: 'error'` is the redirect guard; an empty url
+>   cannot be read as a failure.
 > * **How the game picks the folder:** Brewall's install steps: "Create a new folder called Brewall
 >   under Everquest's map folder ... Open your map window, in the upper left corner, you should see a
 >   dropdown box. Select Brewall", and "I do not recommend placing custom maps in the main maps

@@ -27,4 +27,5 @@ export function registerMapPackIpc(): void {
   ipcMain.handle(IPC.mapPackCheck, (e) => mapPackService().check(pushTo(e.sender)))
   ipcMain.handle(IPC.mapPackInstall, (e) => mapPackService().install(pushTo(e.sender)))
   ipcMain.handle(IPC.mapPackRemove, (e) => mapPackService().remove(pushTo(e.sender)))
+  ipcMain.handle(IPC.mapPackForget, () => mapPackService().forget())
 }

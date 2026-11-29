@@ -94,6 +94,8 @@ export type MapPackState =
   | 'folder-taken'
   /** EQ Zera's record of what it wrote could not be used; nothing is touched until it can. */
   | 'manifest-problem'
+  /** An install or update stopped part-way; it is finished or undone once the game is closed. */
+  | 'interrupted'
 
 export interface MapPackInstalled {
   version: string

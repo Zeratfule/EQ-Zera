@@ -145,7 +145,7 @@ export async function extractTo(
     const dest = safeJoin(stageDir, f.name)
     if (dest === null) throw new Error(`unsafe name ${f.name}`)
     await writeFile(dest, bytes, { flag: 'wx' })
-    out.push({ name: f.name, sha256: sha256(bytes), size: bytes.length, accept: [] })
+    out.push({ name: f.name, sha256: sha256(bytes), size: bytes.length })
     if (Date.now() - slice >= SLICE_MS) {
       onFile?.(out.length, files.length)
       await new Promise<void>((r) => setImmediate(r))

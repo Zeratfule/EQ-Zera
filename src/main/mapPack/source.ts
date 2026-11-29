@@ -69,14 +69,32 @@ interface Attempt {
   error: string
 }
 
+/**
+ * Belt and braces behind `redirect: 'error'` (which is the real guard: Electron's net.fetch then
+ * throws on any redirect, measured 2026-11-28 against eqmaps.info's own bare-domain redirect).
+ * An empty `url` is accepted because Electron's net.fetch never fills it in (measured: '' on the
+ * real 200 for the zip); a filled one must be ours, and a followed redirect is refused.
+ */
+function answeredFrom(res: Response, origin: string): boolean {
+  if (res.redirected) return false
+  if (res.url === '') return true
+  try {
+    return new URL(res.url).origin === origin
+  } catch {
+    return false
+  }
+}
+
 async function attempt(deps: SourceDeps, url: string, timeoutMs: number): Promise<Attempt> {
   let res: Response
   try {
-    res = await deps.fetch(url, { method: 'GET', redirect: 'follow', credentials: 'omit', signal: AbortSignal.timeout(timeoutMs) })
+    // No redirect is followed at all: the index and the uploads answer directly (measured), so a
+    // redirect is a change worth refusing, not a hop to trust.
+    res = await deps.fetch(url, { method: 'GET', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(timeoutMs) })
   } catch {
     return { res: null, retryMs: 0, error: 'Could not reach eqmaps.info. Check your connection and try again.' }
   }
-  if (res.url !== '' && new URL(res.url).origin !== deps.origin) return { res: null, retryMs: null, error: 'eqmaps.info sent the download somewhere else, so it was not used.' }
+  if (!answeredFrom(res, deps.origin)) return { res: null, retryMs: null, error: 'eqmaps.info answered from somewhere else, so the answer was not used.' }
   if (res.ok) return { res, retryMs: null, error: '' }
   const status = String(res.status)
   if (res.status !== 429 && res.status < 500) return { res: null, retryMs: null, error: `eqmaps.info refused the request (HTTP ${status}).` }

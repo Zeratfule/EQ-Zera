@@ -10,18 +10,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { buildZip, mapText, packFiles, type ZipInput } from './mapPackZip.mjs'
+import { fakeFetch, gameMapIntact, leftovers, ORIGIN, rig, siteWith, up } from './mapPackRig.mjs'
 import { checkArchive, extractTo, isMapText, MIN_FILES, safeJoin } from '../src/main/mapPack/archive'
-import { packPaths, type RunState } from '../src/main/mapPack/install'
 import { manifestPath, parseManifest, sha256 } from '../src/main/mapPack/manifest'
-import { createMapPackService } from '../src/main/mapPack/run'
 import { downloadRelease, fetchLatest, isUploadUrl, MAX_ATTEMPTS, type Fetch } from '../src/main/mapPack/source'
 import { discoverPacks } from '../src/main/maps/packs'
 import { newestRelease, parseReleaseName } from '../src/shared/mapPack'
 
 // ---------------------------------------------------------------- release picking
-
-const ORIGIN = 'https://www.eqmaps.info'
-const up = (path: string): string => `${ORIGIN}/wp-content/uploads/${path}`
 
 test('a release name is the self-dated full set only', () => {
   assert.deepEqual(parseReleaseName('brewall-20240109.zip'), { version: '20240109', date: '2024-01-09', fileName: 'brewall-20240109.zip', size: null })
@@ -105,7 +101,7 @@ test('extraction refuses a file that inflates past what the zip declared, or is 
 // ---------------------------------------------------------------- the manifest is untrusted
 
 test('a manifest entry counts only when well formed; a non-JSON manifest is corrupt', () => {
-  const good = { name: 'zone0.txt', sha256: 'a'.repeat(64), size: 3, accept: [] }
+  const good = { name: 'zone0.txt', sha256: 'a'.repeat(64), size: 3 }
   const text = JSON.stringify({
     version: 1,
     release: { version: '20240109', date: '2024-01-09', fileName: 'brewall-20240109.zip' },
@@ -121,39 +117,13 @@ test('a manifest entry counts only when well formed; a non-JSON manifest is corr
   }
   assert.equal(parseManifest('{not json').kind, 'corrupt')
   assert.equal(parseManifest(JSON.stringify({ version: 2 })).kind, 'corrupt')
+  // A pending journal is read too, and a malformed one makes the whole record unusable.
+  const base = JSON.parse(text) as Record<string, unknown>
+  const pending = { release: { version: '20250301', date: '2025-03-01', fileName: 'brewall-20250301.zip' }, installedAt: 'x', files: [good] }
+  const withPending = parseManifest(JSON.stringify({ ...base, files: [good], pending }))
+  assert.equal(withPending.kind === 'ok' ? withPending.manifest.pending?.release.version : '', '20250301')
+  assert.equal(parseManifest(JSON.stringify({ ...base, pending: { release: 'x' } })).kind, 'corrupt')
 })
-
-// ---------------------------------------------------------------- the fetch, faked
-
-interface Site {
-  index: unknown
-  zips: Map<string, Buffer>
-  /** Statuses to answer before the real reply, per URL. */
-  failures?: Map<string, number[]>
-  requests: string[]
-}
-
-function fakeFetch(site: Site): Fetch {
-  return (url) => {
-    site.requests.push(url)
-    const queued = site.failures?.get(url.split('?')[0] ?? url)
-    const fail = queued?.shift()
-    if (fail !== undefined) return Promise.resolve(new Response('busy', { status: fail, headers: { 'retry-after': '0' } }))
-    if (url.includes('/wp-json/wp/v2/media')) return Promise.resolve(new Response(JSON.stringify(site.index), { status: 200 }))
-    const zip = site.zips.get(url)
-    return Promise.resolve(zip ? new Response(zip, { status: 200, headers: { 'content-length': String(zip.length) } }) : new Response('nope', { status: 404 }))
-  }
-}
-
-function siteWith(releases: Record<string, Buffer>): Site {
-  const zips = new Map<string, Buffer>()
-  const index = Object.entries(releases).map(([v, zip]) => {
-    const url = up(`${v.slice(0, 4)}/${v.slice(4, 6)}/brewall-${v}.zip`)
-    zips.set(url, zip)
-    return { source_url: url, filesize: zip.length }
-  })
-  return { index, zips, requests: [] }
-}
 
 test('the index and download honour the etiquette: retry on 503 with a sleep, a 406 is final', async () => {
   const site = siteWith({ '20240109': buildZip(packFiles('a')) })
@@ -172,43 +142,22 @@ test('the index and download honour the etiquette: retry on 503 with a sleep, a 
   site.failures = new Map([[`${ORIGIN}/wp-json/wp/v2/media`, Array<number>(MAX_ATTEMPTS).fill(500)]])
   await assert.rejects(fetchLatest(deps), /busy/)
   await assert.rejects(fetchLatest({ ...deps, origin: '' }), /switched off/)
+  site.failures = undefined
+  // An answer that names another origin, or says a redirect was followed, is refused. (A blank
+  // url is what Electron's net.fetch always gives, measured, so it passes; redirect:'error' above
+  // is what stops a redirect.)
+  site.answerFrom = 'https://evil.example/wp-json/wp/v2/media'
+  await assert.rejects(fetchLatest(deps), /answered from somewhere else/)
+  site.answerFrom = ''
+  assert.equal((await downloadRelease(deps, rel)).length, site.zips.get(rel.url)?.length)
+  site.answerFrom = undefined
+  const redirected: Fetch = async (url, init) => {
+    const res = await fakeFetch(site)(url, init)
+    Object.defineProperty(res, 'redirected', { value: true })
+    return res
+  }
+  await assert.rejects(fetchLatest({ ...deps, fetch: redirected }), /answered from somewhere else/)
 })
-
-// ---------------------------------------------------------------- install / update / remove
-
-interface Rig {
-  root: string
-  eqRoot: string
-  maps: string
-  pack: string
-  site: Site
-  run: RunState[]
-  accepted: boolean
-  service: ReturnType<typeof createMapPackService>
-}
-
-const GAME_MAP = Buffer.from('L 1.0000, 2.0000, 3.0000,  4.0000, 5.0000, 6.0000,  0, 0, 0\r\n', 'latin1')
-
-function rig(site: Site): Rig {
-  const root = mkdtempSync(join(tmpdir(), 'eqz-mp-'))
-  const eqRoot = join(root, 'EverQuest')
-  const maps = join(eqRoot, 'maps')
-  mkdirSync(maps, { recursive: true })
-  writeFileSync(join(maps, 'freporte.txt'), GAME_MAP)
-  writeFileSync(join(eqRoot, 'eqgame.exe'), 'MZ')
-  const r: Rig = { root, eqRoot, maps, pack: join(maps, 'Brewall'), site, run: [], accepted: true, service: null as never }
-  r.service = createMapPackService({
-    paths: () => packPaths(eqRoot, join(root, 'userData')),
-    source: () => ({ fetch: fakeFetch(site), origin: ORIGIN, sleep: () => Promise.resolve() }),
-    runState: () => r.run.shift() ?? 'clear',
-    accepted: () => r.accepted,
-    now: () => new Date('2026-11-28T12:00:00Z')
-  })
-  return r
-}
-
-const leftovers = (r: Rig): string[] => readdirSync(r.eqRoot).filter((n) => n.startsWith('.eqzera'))
-const gameMapIntact = (r: Rig): boolean => readFileSync(join(r.maps, 'freporte.txt')).equals(GAME_MAP)
 
 test('nothing is written before the notice is accepted, or while the game runs or cannot be checked', async () => {
   const r = rig(siteWith({ '20240109': buildZip(packFiles('a')) }))
@@ -347,3 +296,4 @@ test('a tampered manifest stops every change', async () => {
     rmSync(r.root, { recursive: true, force: true })
   }
 })
+
