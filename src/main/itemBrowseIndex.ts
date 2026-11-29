@@ -211,8 +211,35 @@ export function browseEntry(entry: ItemDbEntry, research: ItemResearchFile = ITE
     weaponType,
     classes: new Set(normalizeClasses(block.classes)),
     races: readRaces(block.races),
-    eraKey: k.eraTag === undefined ? NO_ERA : k.eraTag.trim().toLowerCase()
+    eraKey: eraGroupKey(k.eraTag)
   }
+}
+
+/**
+ * Banner spellings the era dropdown shows as ONE option, because `shared/planner/era.ts` reads
+ * them identically (same expansion AND same in/out badge): `{{Chardok Era}}` is the Chardok
+ * Revamp banner's own key, and Epics / EpicQuests are both Kunark epic content. `Unknown` is the
+ * wiki saying it does not know, which is "no era stated" to a reader. Fear, Hate and
+ * FearHateRevamp stay apart: the first two are in era and the revamp is not.
+ */
+const ERA_GROUP: Readonly<Record<string, string>> = {
+  chardok: 'chardok revamp',
+  epicquests: 'epics',
+  unknown: NO_ERA
+}
+
+/** A page's era banner → the dropdown key it files under. The row keeps the banner verbatim. */
+export function eraGroupKey(tag: string | undefined): string {
+  if (tag === undefined || tag.trim() === '') return NO_ERA
+  const key = tag.trim().toLowerCase()
+  return ERA_GROUP[key] ?? key
+}
+
+/** Era option labels where the banner's own spelling is not plain English. */
+const ERA_DISPLAY: Readonly<Record<string, string>> = {
+  epics: 'Epics',
+  fearhaterevamp: 'Fear/Hate Revamp',
+  'chardok revamp': 'Chardok Revamp'
 }
 
 // ---- the build ---------------------------------------------------------------------------------
@@ -221,13 +248,13 @@ function eraLabelsOf(entries: readonly BrowseEntry[]): Map<string, string> {
   const spellings = new Map<string, Map<string, number>>()
   for (const e of entries) {
     const tag = e.row.eraTag?.trim()
-    if (tag === undefined) continue
+    if (tag === undefined || e.eraKey === NO_ERA) continue
     const m = spellings.get(e.eraKey) ?? new Map<string, number>()
     m.set(tag, (m.get(tag) ?? 0) + 1)
     spellings.set(e.eraKey, m)
   }
   const out = new Map<string, string>()
-  for (const [key, m] of spellings) out.set(key, [...m].sort((a, b) => b[1] - a[1])[0][0])
+  for (const [key, m] of spellings) out.set(key, ERA_DISPLAY[key] ?? [...m].sort((a, b) => b[1] - a[1])[0][0])
   return out
 }
 

@@ -4,8 +4,10 @@
 // window's minimum width, and a toolbar that wraps silently grows; a grid of equal cells is a
 // stated shape that reflows to fewer columns as the pane narrows and never scrolls sideways.
 //
-// Every option list is the corpus's own (main's `itemBrowseFacets`), each label carrying how many
-// items it holds, so a dropdown can never offer a choice that returns nothing.
+// Every option list is the corpus's own (main's `itemBrowseFacets`), and each label's count is
+// how many items in the WHOLE corpus carry that value on its own. The counts do not follow the
+// other dropdowns or the typed name, so a combination ("Shield" + "2H Slashing") can still come
+// back empty; the summary line says so when it does.
 
 import type { JSX } from 'react'
 import { Box, Button, MenuItem, Stack, TextField } from '@mui/material'

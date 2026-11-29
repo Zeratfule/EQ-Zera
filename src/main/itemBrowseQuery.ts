@@ -1,9 +1,9 @@
 // itemBrowseQuery.ts — the ITEMS tab's search and filters, run in main over `itemBrowseIndex.ts`.
 //
 // A query is a name (every word must appear; partial words count) ANDed with up to six dropdowns.
-// Ranking when a name is typed: exact name, then names that START with it, then names where every
-// word starts a word, then plain substring hits, then the spaceless fallback ("longsword" →
-// "Long Sword"); ties go alphabetical. A blank name lists alphabetically.
+// Ranking when a name is typed (`nameScore`): exact name, then names holding every typed word as
+// a whole word, then names that START with it, then word-start hits, then plain substring hits,
+// then the spaceless fallback ("longsword" → "Long Sword"); ties go alphabetical. A blank name lists alphabetically.
 //
 // Measured over the real corpus by tests/itemBrowse.test.mts: a linear scan of ~11k entries is a
 // few milliseconds, so there is no inverted index to keep in step.
@@ -15,6 +15,7 @@ import {
   ITEM_CATEGORY_LABEL,
   ITEM_CLASS_ORDER,
   NO_ERA,
+  RACE_LABEL,
   SLOT_LABEL,
   raceLabel,
   type ItemBrowseFacets,
@@ -69,14 +70,19 @@ export function nameQuery(text: string): NameQuery | null {
   return { fold, words: fold.split(' '), compact: fold.replace(/ /g, '') }
 }
 
-/** Lower is better; `null` is no match. */
+/**
+ * Lower is better; `null` is no match. 0 exact name · 1 every typed word is a WHOLE word of the
+ * name ("sword" → "Long Sword", "Sword of Pain") · 2 the name starts with the text ("Swordfish") ·
+ * 3 every word starts a word · 4 every word appears anywhere · 5 the spaceless fallback.
+ */
 export function nameScore(e: BrowseEntry, q: NameQuery): number | null {
   if (e.fold === q.fold) return 0
-  if (e.fold.startsWith(q.fold)) return 1
-  const padded = ` ${e.fold}`
-  if (q.words.every((w) => padded.includes(` ${w}`))) return 2
-  if (q.words.every((w) => e.fold.includes(w))) return 3
-  return e.compact.includes(q.compact) ? 4 : null
+  const padded = ` ${e.fold} `
+  if (q.words.every((w) => padded.includes(` ${w} `))) return 1
+  if (e.fold.startsWith(q.fold)) return 2
+  if (q.words.every((w) => padded.includes(` ${w}`))) return 3
+  if (q.words.every((w) => e.fold.includes(w))) return 4
+  return e.compact.includes(q.compact) ? 5 : null
 }
 
 // ---- the query -------------------------------------------------------------------------------------
@@ -137,10 +143,15 @@ function countEntry(c: Counts, e: BrowseEntry): void {
   for (const r of e.races.excluded) c.raceNames.add(r)
 }
 
-function raceOptions(index: ItemBrowseIndex, names: ReadonlySet<string>): ItemFacetOption[] {
+/**
+ * Every playable race (`RACE_LABEL`) plus any code a page names. An `ALL` / `ALL except …` item
+ * counts for every race it allows, so a race no page spells out still gets its real count.
+ */
+function raceOptions(index: ItemBrowseIndex, named: ReadonlySet<string>): ItemFacetOption[] {
   const out: ItemFacetOption[] = []
-  for (const value of names) {
-    const count = index.entries.filter((e) => raceAllows(e.races, value)).length
+  for (const value of new Set([...Object.keys(RACE_LABEL), ...named])) {
+    let count = 0
+    for (const e of index.entries) if (raceAllows(e.races, value)) count++
     if (count > 0) out.push({ value, label: raceLabel(value), count })
   }
   return out.sort((a, b) => a.label.localeCompare(b.label))

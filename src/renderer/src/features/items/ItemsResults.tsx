@@ -4,7 +4,7 @@
 // EVERY ROW IS TWO LINES THAT ELLIPSIZE. Name and key numbers on top, kind and source beneath;
 // the text cells are `minWidth: 0`, so a narrow pane clips words rather than scrolling sideways.
 
-import { type JSX, useRef } from 'react'
+import { type JSX, useLayoutEffect, useRef } from 'react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import type { ItemBrowseRow } from '@shared/itemBrowse'
 import { EQ_ITEM_COLORS, itemIconUrl } from '../../lib/ItemWindow'
@@ -89,6 +89,12 @@ export default function ItemsResults({
   onOpen: (name: string) => void
 }): JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null)
+  // A NEW ANSWER STARTS AT ITS TOP. Each query returns a fresh array, so its identity is the
+  // signal; keeping the old offset would open a narrowed list somewhere in its middle (or past
+  // its end). The scroll listener then hands the window hook the new offset.
+  useLayoutEffect(() => {
+    if (scrollRef.current !== null) scrollRef.current.scrollTop = 0
+  }, [rows])
   const win = useWindowedRows({ count: rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   return (
     <Box

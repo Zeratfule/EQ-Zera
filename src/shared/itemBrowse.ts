@@ -89,7 +89,15 @@ export const SLOT_LABEL: Record<EquipSlot, string> = {
   FEET: 'Feet'
 }
 
-/** The race codes the wiki writes, in words. A code with no entry is shown as written. */
+/**
+ * The race codes, in words. A code with no entry is shown as written.
+ *
+ * THIS IS ALSO THE RACE DROPDOWN'S CANDIDATE LIST (with any code a page names on top): the
+ * seventeen races EQ Legends lets you play (`shared/reincarnation.ts REINCARNATION_RACES`) plus
+ * Vah Shir, which a page names. Almost every page says `Race: ALL`, so a list taken only from the
+ * codes pages spell out would leave Barbarians, Trolls and Iksar with no option at all. `KER` and
+ * `HDE` are this app's codes: no page lists either race by code, so only ALL-race items match them.
+ */
 export const RACE_LABEL: Readonly<Record<string, string>> = {
   HUM: 'Human',
   BAR: 'Barbarian',
@@ -106,7 +114,9 @@ export const RACE_LABEL: Readonly<Record<string, string>> = {
   IKS: 'Iksar',
   VAH: 'Vah Shir',
   FRG: 'Froglok',
-  DRK: 'Drakkin'
+  DRK: 'Drakkin',
+  KER: 'Kerran',
+  HDE: 'Half Dark Elf'
 }
 
 export function raceLabel(code: string): string {
@@ -200,6 +210,29 @@ export const EMPTY_ITEM_FILTERS: ItemFilters = {
 export function sanitizeItemFilters(raw: unknown): ItemFilters {
   const { text: _text, ...filters } = sanitizeItemQuery(raw)
   return filters
+}
+
+/**
+ * Drop every remembered value the current options do not offer (a rescrape, or a hand-edited
+ * store), so a stale pick can never send a query that silently returns nothing. Returns the SAME
+ * object when nothing changed, so a caller can compare by identity.
+ */
+export function pruneItemFilters(filters: ItemFilters, facets: ItemBrowseFacets): ItemFilters {
+  const offered: Record<keyof ItemFilters, ItemFacetOption[]> = {
+    category: facets.categories,
+    slot: facets.slots,
+    weapon: facets.weapons,
+    cls: facets.classes,
+    race: facets.races,
+    era: facets.eras
+  }
+  const stale = (Object.keys(offered) as (keyof ItemFilters)[]).filter(
+    (k) => filters[k] !== '' && !offered[k].some((o) => o.value === filters[k])
+  )
+  if (stale.length === 0) return filters
+  const out: ItemFilters = { ...filters }
+  for (const k of stale) out[k] = ''
+  return out
 }
 
 // ---- what comes back ---------------------------------------------------------------------------

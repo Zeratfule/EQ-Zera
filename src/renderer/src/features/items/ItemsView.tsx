@@ -14,7 +14,13 @@
 
 import { type JSX, useCallback, useMemo, useState } from 'react'
 import { Box, Typography } from '@mui/material'
-import { EMPTY_ITEM_FILTERS, hasItemFilters, sanitizeItemFilters, type ItemBrowseResult } from '@shared/itemBrowse'
+import {
+  EMPTY_ITEM_FILTERS,
+  hasItemFilters,
+  pruneItemFilters,
+  sanitizeItemFilters,
+  type ItemBrowseResult
+} from '@shared/itemBrowse'
 import { useRemembered, useRememberedSearch } from '../gear/useAreaMemory'
 import { ItemDrillDown } from '../mobs/MobDropRow'
 import ItemsFilterBar from './ItemsFilterBar'
@@ -23,7 +29,8 @@ import { useItemBrowse, useItemFacets } from './useItemBrowse'
 
 const count = (n: number): string => n.toLocaleString('en-US')
 
-function summaryText(result: ItemBrowseResult | null, pending: boolean): string {
+function summaryText(result: ItemBrowseResult | null, pending: boolean, failed: boolean): string {
+  if (failed) return 'The item database did not answer. Leave the tab and come back to retry.'
   if (result === null) return 'Loading the item database…'
   if (result.total === 0) return pending ? 'Searching…' : 'No items match. Try fewer words or clear a filter.'
   const head = `${count(result.total)} item${result.total === 1 ? '' : 's'}`
@@ -33,10 +40,14 @@ function summaryText(result: ItemBrowseResult | null, pending: boolean): string 
 
 export default function ItemsView(): JSX.Element {
   const [text, setText] = useRememberedSearch('eq.items.search')
-  const [filters, setFilters] = useRemembered('eq.items.filters', sanitizeItemFilters)
-  const facets = useItemFacets()
-  const query = useMemo(() => ({ ...filters, text }), [filters, text])
-  const { result, pending } = useItemBrowse(query)
+  const [stored, setFilters] = useRemembered('eq.items.filters', sanitizeItemFilters)
+  const { facets, failed: facetsFailed } = useItemFacets()
+  // A remembered pick the options no longer offer reads as "any", and the query waits for the
+  // options so it never goes out carrying one. The pruned form is what the next change writes
+  // back (no effect writes storage — the areaMemory rule).
+  const filters = useMemo(() => (facets === null ? stored : pruneItemFilters(stored, facets)), [stored, facets])
+  const query = useMemo(() => (facets === null ? null : { ...filters, text }), [facets, filters, text])
+  const { result, pending, failed } = useItemBrowse(query)
   const [open, setOpen] = useState<string | null>(null)
   const active = text.trim() !== '' || hasItemFilters(filters)
   const onClear = useCallback(() => {
@@ -56,7 +67,7 @@ export default function ItemsView(): JSX.Element {
         onClear={onClear}
       />
       <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, flexShrink: 0 }} data-testid="items-summary">
-        {summaryText(result, pending)}
+        {summaryText(result, pending, failed || facetsFailed)}
       </Typography>
       <ItemsResults rows={result?.rows ?? []} onOpen={setOpen} />
       {facets !== null && (

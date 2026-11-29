@@ -6,13 +6,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
-import { buildItemBrowseIndex, foldItemText, raceAllows, readRaces } from '../src/main/itemBrowseIndex'
+import { buildItemBrowseIndex, eraGroupKey, foldItemText, raceAllows, readRaces } from '../src/main/itemBrowseIndex'
+import { REINCARNATION_RACES } from '../src/shared/reincarnation'
 import { MAX_BROWSE_ROWS, itemBrowseFacets, nameQuery, nameScore, queryItemBrowse } from '../src/main/itemBrowseQuery'
 import {
   EMPTY_ITEM_QUERY,
   ITEM_CATEGORIES,
   NO_ERA,
+  RACE_LABEL,
   isEmptyItemQuery,
+  pruneItemFilters,
   sanitizeItemFilters,
   sanitizeItemQuery,
   type ItemBrowseQuery
@@ -78,7 +81,52 @@ test('the vocabularies have the floors the corpus has always met', () => {
   assert.ok(FACETS.weapons.length >= 10, 'categories plus at least seven weapon types')
   assert.ok(FACETS.eras.some((o) => o.value === 'classic'), 'a Classic era option')
   assert.ok(FACETS.eras.some((o) => o.value === NO_ERA), 'a no-era option for unbannered pages')
-  assert.ok(FACETS.races.length >= 1, 'at least one race the wiki names')
+  // EVERY playable race has an option: ALL-race items count for races no page spells out.
+  const races = new Set(FACETS.races.map((o) => o.value))
+  for (const code of Object.keys(RACE_LABEL)) assert.ok(races.has(code), `no ${RACE_LABEL[code]} option`)
+  for (const name of REINCARNATION_RACES) {
+    assert.ok(FACETS.races.some((o) => o.label === name), `the race dropdown lacks ${name}`)
+  }
+  for (const o of FACETS.races) assert.ok(o.count >= 10_000, `${o.label} counts only ${String(o.count)}`)
+})
+
+test('the era dropdown merges banner spellings that mean one era, and keeps the ones that differ', () => {
+  const eras = new Map(FACETS.eras.map((o) => [o.value, o]))
+  assert.ok(!eras.has('chardok') && eras.has('chardok revamp'), 'Chardok files under Chardok Revamp')
+  assert.ok(!eras.has('epicquests') && eras.has('epics'), 'EpicQuests files under Epics')
+  assert.ok(!eras.has('unknown'), 'Unknown files under No era stated')
+  assert.equal(eras.get('fearhaterevamp')?.label, 'Fear/Hate Revamp')
+  assert.ok(eras.has('fear') || eras.has('hate'), 'Fear/Hate in-era banners stay their own options')
+  assert.equal(eraGroupKey('Chardok'), 'chardok revamp')
+  assert.equal(eraGroupKey('EpicQuests'), 'epics')
+  assert.equal(eraGroupKey('Unknown'), NO_ERA)
+  assert.equal(eraGroupKey('kunark'), eraGroupKey('Kunark'))
+  assert.equal(eraGroupKey(undefined), NO_ERA)
+  // the row keeps the banner verbatim; only the option groups it
+  const chardok = INDEX.entries.find((e) => e.row.eraTag === 'Chardok')
+  if (chardok !== undefined) assert.equal(chardok.eraKey, 'chardok revamp')
+})
+
+test('fixed named items land in the category their page describes', () => {
+  const byName = new Map(INDEX.entries.map((e) => [e.row.name, e.row]))
+  const expect: [string, string][] = [
+    ['Bark Shield', 'shield'],
+    ['Buckler', 'shield'],
+    ['Backpack', 'container'],
+    ['Small Bag', 'container'],
+    ['Ration', 'food'],
+    ['Rusty Dagger', 'weapon'],
+    ['Cloth Cap', 'armor'],
+    ['Arrow', 'ammo']
+  ]
+  for (const [name, category] of expect) assert.equal(byName.get(name)?.category, category, name)
+})
+
+test('a stale remembered pick is dropped against the live options, field by field', () => {
+  const kept = sanitizeItemFilters({ category: 'weapon', race: 'HUM' })
+  assert.equal(pruneItemFilters(kept, FACETS), kept, 'nothing stale ⇒ the same object')
+  const stale = { ...kept, era: 'no such era', race: 'ZZZ' }
+  assert.deepEqual(pruneItemFilters(stale, FACETS), { ...kept, era: '', race: '' })
 })
 
 test('search is case-insensitive, partial-word, and folds apostrophes and backticks', () => {
@@ -103,6 +151,18 @@ test('an exact name ranks first, then names that start with the query', () => {
     return nameScore(e, nq) ?? 99
   })
   for (let i = 1; i < scores.length; i++) assert.ok(scores[i - 1] <= scores[i], 'rank order broken')
+})
+
+test('a whole-word hit outranks a name that merely starts with, or contains, the text', () => {
+  const rows = queryItemBrowse(INDEX, q({ text: 'sword' })).rows.map((r) => r.name)
+  const longSword = rows.indexOf('Long Sword')
+  assert.ok(longSword >= 0, 'Long Sword found')
+  const wholeWord = (n: string): boolean => ` ${foldItemText(n)} `.includes(' sword ')
+  const firstPartial = rows.findIndex((n) => !wholeWord(n))
+  assert.ok(firstPartial === -1 || longSword < firstPartial, `Long Sword at ${String(longSword)}, first partial at ${String(firstPartial)}`)
+  // every whole-word hit precedes every partial one
+  const lastWhole = rows.map(wholeWord).lastIndexOf(true)
+  assert.ok(firstPartial === -1 || lastWhole < firstPartial, 'tiers interleave')
 })
 
 test('the spaceless fallback finds a name typed as one word', () => {
