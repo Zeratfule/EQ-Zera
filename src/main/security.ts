@@ -92,7 +92,21 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   { host: 'www.everquestlegends.com', pathPrefix: '/patch-notes' },
   // The Brewall map pack card's credit link (shared/mapPack.ts BREWALL_PAGE_URL): the author's own
   // map-files page, and nothing else on his site.
-  { host: 'www.eqmaps.info', pathPrefix: '/eq-map-files' }
+  { host: 'www.eqmaps.info', pathPrefix: '/eq-map-files' },
+  // THE LEVEL GUIDE'S SOURCES (shared/levelingGuide/spots.ts + mechanics.ts): each spot cites the
+  // pages its advice came from, and a citation the player cannot open is not much of one. Each
+  // entry is scoped to the one page or section the guide links, never the whole site.
+  { host: 'itemlevel.net', pathPrefix: '/everquest-legends-leveling-guide' },
+  { host: 'forums.mmorpg.com', pathPrefix: '/discussion/511210' },
+  { host: 'hammackj.com', pathPrefix: '/videos/legendary-adventures' },
+  { host: 'thefriendlynecromancer.blogspot.com', pathPrefix: '/2026/08/dont-be-hatin-im-max-level-in-everquest.html' },
+  { host: 'eqlsource.com', pathPrefix: '/dungeons' },
+  { host: 'eqlegendstools.com', pathPrefix: '/zones' },
+  // YouTube is scoped to the three cited VIDEOS, by id on the short host: a `/watch` prefix would
+  // admit every video on the site, because the id rides in the query string.
+  { host: 'youtu.be', pathPrefix: '/0jByV2L0SMc' },
+  { host: 'youtu.be', pathPrefix: '/NPXjQQitVQo' },
+  { host: 'youtu.be', pathPrefix: '/Up9yqGVei-4' }
 ]
 
 /**

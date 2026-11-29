@@ -11,6 +11,8 @@
 //     character's.
 //   - Items (EQ Zera): the general item lookup; it reads committed data, remembers its form in
 //     session storage, and opens rows in its own item dialog, so it needs no router.
+//   - Level Guide (EQ Zera): reads the character's level, loadout and progression series from the
+//     modules, and keeps its own inputs in renderer storage, so the remount key is all it needs.
 
 import type { JSX } from 'react'
 import type { View } from './appViews'
@@ -18,10 +20,12 @@ import BuffsView from './features/buffs/BuffsView'
 import TimersView from './features/timers/TimersView'
 import AaPlannerView from './features/aa/AaPlannerView'
 import ItemsView from './features/items/ItemsView'
+import LevelGuideView from './features/levelguide/LevelGuideView'
 
 export const KEY_ONLY_VIEWS: Partial<Record<View, () => JSX.Element>> = {
   buffs: BuffsView,
   timers: TimersView,
   aa: AaPlannerView,
-  items: ItemsView
+  items: ItemsView,
+  levelguide: LevelGuideView
 }
