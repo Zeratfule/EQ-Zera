@@ -71,6 +71,9 @@ import { SpellDrill } from './features/spells/SpellPage'
 import { QuestsBranch } from './features/quests/QuestsView'
 import { ZoneLootBranch } from './features/zoneloot/ZoneLootView'
 import { CraftingBranch } from './features/crafting/CraftingView'
+// TRAVEL (EQ Zera) mounts in the sibling-branch idiom below the Crafting branch; every step opens its
+// zone in Maps through the router. The Races arm went to one line to keep this file at the ceiling.
+import { TravelBranch } from './features/travel/TravelView'
 import { BuildBranch } from './features/build/BuildView'
 import { SpellLinkProvider } from './lib/spellLink'
 import { OWNER_TOOLS } from './devFlags'
@@ -139,9 +142,7 @@ function PlainView({
       {/* RACES: race-unlock progress off the achievements dump. Keyed like the rest, since the
           dump and the faction fold are both one character's; its ways to raise a faction link out
           to the Mobs and Quests tabs. */}
-      {view === 'races' && (
-        <RacesView key={viewKey} onOpenMob={routing.openMob} onOpenQuestPage={routing.openQuestPage} />
-      )}
+      {view === 'races' && <RacesView key={viewKey} onOpenMob={routing.openMob} onOpenQuestPage={routing.openQuestPage} />}
       {/* Leveling stays MOUNTED across a deep link like Loot and Mobs: the level a toast asked
           for arrives through the nonce, not through a remount. */}
       {view === 'leveling' && (
@@ -212,6 +213,7 @@ function PlainView({
       <BuildBranch view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} onOpenMob={routing.openMob} />
       {/* CRAFTING (EQ Zera, roadmap 2 item 5): the gear area's sixth tab, the same sibling idiom. */}
       <CraftingBranch view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
+      <TravelBranch view={view} viewKey={viewKey} onOpenMap={routing.openMap} />
     </>
   )
 }

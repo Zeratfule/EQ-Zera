@@ -9,6 +9,10 @@ export type View =
   | 'combat'
   | 'mobs'
   | 'maps'
+  // THE TRAVEL TAB (EQ Zera): directions from one zone to another, fastest first, by zone line,
+  // boat and NPC translocator - never by another player's port. Beside Maps because every step
+  // opens there.
+  | 'travel'
   | 'bosses'
   | 'posky'
   | 'races'
@@ -101,6 +105,7 @@ export const VIEW_LABELS: Record<View, string> = {
   combat: 'Combat',
   mobs: 'Mobs',
   maps: 'Maps',
+  travel: 'Travel',
   bosses: 'Raid Targets',
   posky: 'Plane of Sky',
   races: 'Races',
@@ -149,6 +154,7 @@ const KNOWN_VIEWS: View[] = [
   'combat',
   'mobs',
   'maps',
+  'travel',
   'bosses',
   'posky',
   'races',

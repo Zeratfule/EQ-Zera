@@ -24,6 +24,7 @@ import {
   QuestsMark,
   RacesMark,
   TimersMark,
+  TravelMark,
   TriageMark,
   ZoneLootMark
 } from './railIcons'
@@ -171,6 +172,8 @@ const ROWS: NavRow[] = [
     opens: loadGearTab
   },
   { view: 'maps', icon: <MapsMark /> },
+  // TRAVEL (EQ Zera): zone-to-zone directions. Under Maps because every step opens there.
+  { view: 'travel', icon: <TravelMark /> },
   { view: 'bosses', icon: <BossesMark /> },
   { view: 'posky', icon: <PoskyMark /> },
   { view: 'races', icon: <RacesMark /> },
