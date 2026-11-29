@@ -119,7 +119,12 @@ export const AREA_FORM_TIER = {
   // ---- the Items tab (a lookup, not a shopping form: both halves are session-scoped) ----
   'eq.items.search': 'session',
   /** the six dropdowns, `shared/itemBrowse.ts sanitizeItemFilters` */
-  'eq.items.filters': 'session'
+  'eq.items.filters': 'session',
+  // ---- the Level Guide tab (EQ Zera) ----
+  /** gear level and solo/group, `shared/levelingGuide/form.ts sanitizeGuidePrefs` - chosen, so restart */
+  'eq.levelguide.prefs': 'restart',
+  /** a typed level or a changed trio - about the character on screen, so session only */
+  'eq.levelguide.override': 'session'
 } as const satisfies Record<string, MemoryTier>
 
 /** A key this area knows how to remember. Anything else is a typo, caught at compile time. */

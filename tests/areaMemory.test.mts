@@ -38,6 +38,12 @@ import { ITEM_MAX_TIER } from '../src/shared/itemStats'
 import { EQUIP_SLOTS } from '../src/shared/planner/types'
 import { WEAPON_PICKS } from '../src/shared/planner/weaponType'
 import { EMPTY_ITEM_FILTERS, sanitizeItemFilters } from '../src/shared/itemBrowse'
+import {
+  DEFAULT_GUIDE_PREFS,
+  EMPTY_GUIDE_OVERRIDE,
+  sanitizeGuideOverride,
+  sanitizeGuidePrefs
+} from '../src/shared/levelingGuide/form'
 import { DEFAULT_GEAR_FILTERS, DEFAULT_GEAR_SORT } from '../src/renderer/src/features/gear/gearFilter'
 import { PICKABLE_COLUMNS } from '../src/renderer/src/features/gear/gearColumns'
 import {
@@ -101,8 +107,8 @@ test('the restart split is a table, and every key in it is on one of exactly two
   const keys = Object.keys(AREA_FORM_TIER) as AreaFormKey[]
   assert.equal(
     keys.length,
-    14,
-    'eleven fields were added by JOS-329, the Build profile made twelve and the Items tab fourteen — update this test when a fifteenth is'
+    16,
+    'eleven fields were added by JOS-329, the Build profile made twelve, the Items tab fourteen and the Level Guide sixteen — update this test when a seventeenth is'
   )
   for (const key of keys) {
     const tier = tierOf(key)
@@ -125,6 +131,8 @@ test('WHAT YOU TYPED IS SESSION-SCOPED — every search box, on all four tabs', 
   assert.equal(tierOf('eq.planner.open'), 'session')
   // The Items tab is a lookup: its dropdowns are part of the question being asked right now.
   assert.equal(tierOf('eq.items.filters'), 'session')
+  // The Level Guide's typed level and changed trio describe the character on screen right now.
+  assert.equal(tierOf('eq.levelguide.override'), 'session')
 })
 
 test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law said otherwise', () => {
@@ -133,7 +141,8 @@ test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law s
     'eq.gear.sort',
     'eq.gear.classes',
     'eq.gear.upgrade',
-    'eq.planner.filters'
+    'eq.planner.filters',
+    'eq.levelguide.prefs'
   ]
   for (const key of chosen) assert.equal(tierOf(key), 'restart', `${key} must survive a restart`)
 })
@@ -185,7 +194,9 @@ const READERS: Reader[] = [
   { key: 'eq.character.search', read: sanitizeSearch, fallback: '', legal: anyString },
   { key: 'eq.build.profile', read: sanitizeBuildProfile, fallback: 'tank' },
   { key: 'eq.items.search', read: sanitizeSearch, fallback: '', legal: anyString },
-  { key: 'eq.items.filters', read: sanitizeItemFilters, fallback: EMPTY_ITEM_FILTERS }
+  { key: 'eq.items.filters', read: sanitizeItemFilters, fallback: EMPTY_ITEM_FILTERS },
+  { key: 'eq.levelguide.prefs', read: sanitizeGuidePrefs, fallback: DEFAULT_GUIDE_PREFS },
+  { key: 'eq.levelguide.override', read: sanitizeGuideOverride, fallback: EMPTY_GUIDE_OVERRIDE }
 ]
 
 test('every stored key has a reader in this file — a new key cannot be covered by being forgotten', () => {

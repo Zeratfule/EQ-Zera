@@ -12,6 +12,7 @@ import {
   FeedbackMark,
   GearMark,
   ItemsMark,
+  LevelGuideMark,
   LevelingMark,
   LootMark,
   MapsMark,
@@ -176,6 +177,10 @@ const ROWS: NavRow[] = [
   { view: 'aa', icon: <AaMark /> },
   { view: 'alerts', icon: <AlertsMark /> },
   { view: 'leveling', icon: <LevelingMark /> },
+  // LEVEL GUIDE (EQ Zera): where to level next. Directly under Leveling because it is the forward
+  // half of the same question - Leveling measures where you have been, this says where to go - and
+  // its own pace list reads the very numbers the Leveling tab's zone table does.
+  { view: 'levelguide', icon: <LevelGuideMark /> },
   { view: 'buffs', icon: <BuffsMark /> },
   // Respawn clocks (JOS-194) sit beside Buffs because both tabs are the same shape of answer —
   // a list of things counting down — and a player checking one is usually checking the other.

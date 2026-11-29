@@ -145,8 +145,9 @@ export const TELEMETRY_VIEWS = [
   'races',
   // The AAs tab (EQ Zera) - same note as `crafting` above.
   'aa',
-  // The Items lookup tab (EQ Zera) - same note as `crafting` above.
-  'items',
+  // The Items lookup tab and the Level Guide tab (EQ Zera) - same note as `crafting` above. One line
+  // between them because this file sits exactly at the 400-code-line ceiling.
+  'items', 'levelguide',
   'preferences',
   'triage'
 ] as const

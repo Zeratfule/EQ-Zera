@@ -17,6 +17,11 @@ export type View =
   | 'aa'
   | 'alerts'
   | 'leveling'
+  // THE LEVEL GUIDE (EQ Zera): where to level for your level, trio, gear and solo/group - the
+  // curated community spots ranked for the trio, beside your own measured pace per zone. Its own
+  // tab rather than a Leveling panel: that tab is one scope over your log, this is a planner with
+  // inputs of its own (a level and a trio you can change).
+  | 'levelguide'
   | 'loot'
   // THE ITEMS TAB (EQ Zera): a general lookup over every item page — name search plus category,
   // slot, weapon type, class, race and era dropdowns. Gear covers the equippable subset for
@@ -102,6 +107,8 @@ export const VIEW_LABELS: Record<View, string> = {
   aa: 'AAs',
   alerts: 'Alerts',
   leveling: 'Leveling',
+  // Two words, as a player says it; the rail draws it uppercase under the icon.
+  levelguide: 'Level Guide',
   loot: 'Loot',
   items: 'Items',
   quests: 'Quests',
@@ -148,6 +155,7 @@ const KNOWN_VIEWS: View[] = [
   'aa',
   'alerts',
   'leveling',
+  'levelguide',
   'loot',
   'items',
   'quests',
