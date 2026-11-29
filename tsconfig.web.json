@@ -51,6 +51,8 @@
     "src/preload/awayAlerts.ts",
     // …and `uiSkin.ts` (the in-game UI skin card, docs/plans/eql-ui-skin.md), likewise.
     "src/preload/uiSkin.ts",
+    // …and `mapPack.ts` (the Brewall map pack card, shared/mapPack.ts), likewise.
+    "src/preload/mapPack.ts",
     // …and `windows.ts` (the overlays + the celebration toast), for the same reason.
     "src/preload/windows.ts",
     // …and `roster.ts` (the group roster's user edits), likewise.

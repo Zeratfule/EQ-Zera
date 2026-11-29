@@ -757,6 +757,56 @@ So:
   ("every time EverQuest starts, it overwrites 100 zones with default maps"), which is a second
   reason for `<userData>` over the game dir: **we must never write into `<eqRoot>`.**
 
+> **2026-11-28 — THE DOWNLOADER IS BUILT (owner: "load a map pack into the game so people don't
+> have to search around online for updated maps"; he chose Brewall).** It supersedes the
+> never-write-into-`<eqRoot>` line above for this ONE opt-in feature, and only for
+> `<eqRoot>\maps\Brewall` (plus two transient staging folders beside `maps`). Code:
+> `src/main/mapPack/` (source, archive, install, manifest, run, service), card
+> `MapPackSetting.tsx` (Preferences -> Game), tests `tests/mapPack.test.mts` +
+> `tests/e2e/map-pack.e2e.mts`. Research, a handful of requests through Electron's `net.fetch`:
+>
+> * **Current release:** `brewall-20240109.zip`, posted 2024-01-09, 21,769,826 bytes,
+>   `Last-Modified: Tue, 09 Jan 2024 16:44:58 GMT`,
+>   https://www.eqmaps.info/wp-content/uploads/2024/01/brewall-20240109.zip — the same file the
+>   "Download Brewall's Map Files" link on https://www.eqmaps.info/eq-map-files/ points at. The index
+>   query the app uses, `/wp-json/wp/v2/media?search=brewall&mime_type=application/zip&per_page=100`,
+>   lists 28 zips: three dated full sets (2023-05-31, 2023-06-23, 2024-01-09) and undated
+>   `brewall.zip` uploads back to 2016. Newer uploads exist (`ToB-20241021.zip`, `ToB-20241126.zip`)
+>   but they are The Outer Brood ADD-ONS for live EQ ("should be placed after this set is
+>   installed") — not EQL content, and not picked. Electron's own browser User-Agent gets 200; the
+>   406 is for non-browser agents only.
+> * **Layout:** ONE pack, no EQL or overwrite variant. 1,707 entries, flat (no folders), every name
+>   `[a-z0-9_]+.txt`, 580 zone stems, 149.6 MB inflated, largest file 1.6 MB, 19 empty files; every
+>   file passes the `L`/`P`-only text check. Compression: 1,687 deflate, 20 stored (the 19 empty
+>   files plus one). Re-verified after the review fixes: the app's own check + unpack of the real
+>   zip into a temp folder writes all 1,707 files (19 empty) in 1.7 s.
+> * **Electron's `net.fetch` never fills `Response.url`** (it is `''` on the real 200), and with
+>   `redirect: 'error'` it throws on eqmaps.info's own bare-domain redirect ("Attempted to redirect,
+>   but redirect policy was 'error'"). So `redirect: 'error'` is the redirect guard; an empty url
+>   cannot be read as a failure.
+> * **How the game picks the folder:** Brewall's install steps: "Create a new folder called Brewall
+>   under Everquest's map folder ... Open your map window, in the upper left corner, you should see a
+>   dropdown box. Select Brewall", and "I do not recommend placing custom maps in the main maps
+>   folder ... every time EverQuest starts, it overwrites 100 zones with default maps." The client's
+>   `MVW_MapsDirCombobox` is that dropdown. **No setting a file edit could set:** the
+>   `[MapViewWnd]` keys eqgame.exe reads and writes (strings beside `LayersVisible`) are
+>   LayersVisible, ActiveLayer, HeightFilter, HeightFadePercent, HeightAutoFade, HeightLow,
+>   HeightHigh, LabelsActive, Show*, FindAutoZoom, SwapCtrlRightClick, FindPathColor.* — no folder
+>   key, and no `MapDir`/`MapsDir`/`MapFolder` string exists anywhere in eqgame.exe (the only
+>   "MapFolder" ini key found in community sources is MQ2Radar's, a third-party plugin). So the app
+>   does not guess one: the card and the post-install message say the one step left.
+> * **Would the main maps folder survive? No (measured).** The owner's `maps` folder had the
+>   2024-01-09 set copied straight in (1,493 files dated 2026-08-09). Today 1,491 of the zip's 1,707
+>   files are byte-identical there and **216 hold other bytes** — 214 of them in the game's own
+>   4-decimal format (139 base maps, 75 `_1`, 2 `_2`), dated 2026-05-11 / 06-25 / 07-27 (restored
+>   with the game's original stamps) and 2026-08-17 / 09-11 / 10-22 (patches after the copy). The
+>   game takes those files back; a subfolder it never ships is left alone. So the installed copy is
+>   Brewall's CURRENT release, but 216 of its zones are not showing.
+> * **GitHub mirror** (RedGuides/brewall-maps): no tags, no licence, last push 2026-01-21; it merges
+>   the ToB add-ons into a nested `Brewall's Maps` folder. Not used as a fallback: different content
+>   than the author's set and no version signal. eqmaps.info being down is a stated failure on the
+>   card, not a silent switch of source.
+
 ---
 
 ## 10. Renderer feature structure

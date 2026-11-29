@@ -1355,6 +1355,24 @@ export const IPC = {
   uiSkinRemove: 'uiSkin:remove',
   // main -> renderer, PUSH to the asking window during a build: UiSkinProgress.
   onUiSkinProgress: 'uiSkin:progress',
+  // ---- the Brewall map pack (src/main/mapPack/, shared/mapPack.ts) ---------------------------
+  // No path or URL crosses any of these: main resolves <EQ root>/maps/Brewall and eqmaps.info.
+  // renderer -> main: MapPackView (installed release, latest known, accepted, running). No network.
+  mapPackStatus: 'mapPack:status',
+  // renderer -> main: remember the accepted use-at-your-own-risk notice. Returns MapPackView.
+  mapPackAccept: 'mapPack:accept',
+  // renderer -> main: ask eqmaps.info for the newest release. Returns MapPackResult.
+  mapPackCheck: 'mapPack:check',
+  // renderer -> main: download and install / update the newest release; refused before acceptance
+  // and while EverQuest runs. Returns MapPackResult.
+  mapPackInstall: 'mapPack:install',
+  // renderer -> main: take out exactly the files the manifest says we wrote. Returns MapPackResult.
+  mapPackRemove: 'mapPack:remove',
+  // renderer -> main: drop a manifest that cannot be acted on (another EQ folder, unreadable).
+  // Writes no map file. Returns MapPackResult.
+  mapPackForget: 'mapPack:forget',
+  // main -> renderer, PUSH to the asking window during check / install / remove: MapPackProgress.
+  onMapPackProgress: 'mapPack:progress',
   // ---- EverQuest Legends patch notes (src/main/patchNotes; shared/patchNotes.ts) ----
   // renderer -> main: the whole PatchNotesView (list, unread count, notice, switch state).
   patchNotesGet: 'patchNotes:get',

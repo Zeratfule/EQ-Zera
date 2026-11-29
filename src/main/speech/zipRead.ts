@@ -83,9 +83,10 @@ export function readZipEntries(buf: Buffer): ZipEntry[] | null {
  * each), and trusting the central copy is the bug that lands an inflate on the wrong offset.
  *
  * Returns null for anything this reader does not do — an unsupported method, a header that is
- * not there, a payload that runs off the end — and for an inflate that fails.
+ * not there, a payload that runs off the end — and for an inflate that fails. `maxBytes` bounds
+ * the inflated size: a caller reading an UNPINNED archive passes it, so a zip bomb is a null.
  */
-export function readZipEntryBytes(buf: Buffer, entry: ZipEntry): Buffer | null {
+export function readZipEntryBytes(buf: Buffer, entry: ZipEntry, maxBytes?: number): Buffer | null {
   const lho = entry.localHeaderOffset
   if (lho + 30 > buf.length || buf.readUInt32LE(lho) !== 0x0403_4b50) return null
   const nameLen = buf.readUInt16LE(lho + 26)
@@ -94,10 +95,13 @@ export function readZipEntryBytes(buf: Buffer, entry: ZipEntry): Buffer | null {
   const to = from + entry.compressedSize
   if (to > buf.length) return null
   const raw = buf.subarray(from, to)
-  if (entry.method === 0) return Buffer.from(raw)
+  if (entry.method === 0) return maxBytes !== undefined && raw.length > maxBytes ? null : Buffer.from(raw)
   if (entry.method !== 8) return null
   try {
-    return inflateRawSync(raw)
+    if (maxBytes === undefined) return inflateRawSync(raw)
+    // Node refuses a maxOutputLength of 0 (ERR_OUT_OF_RANGE), and an empty file is a real entry
+    // (Brewall's pack has 19): allow one byte, and the caller's exact-length check rejects it.
+    return inflateRawSync(raw, { maxOutputLength: Math.max(1, maxBytes) })
   } catch {
     return null
   }
