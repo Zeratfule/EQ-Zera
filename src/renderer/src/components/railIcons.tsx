@@ -136,6 +136,17 @@ export function MapsMark(p: SvgIconProps): JSX.Element {
   )
 }
 
+/** Travel — a winding road from a start dot to a destination pin. */
+export function TravelMark(p: SvgIconProps): JSX.Element {
+  return (
+    <Mark {...p}>
+      <circle cx="5.5" cy="18.5" r="2" />
+      <path d="M7.5 18.5h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h4.5" />
+      <path d="M18 2.5a3 3 0 0 1 3 3c0 2.2-3 5-3 5s-3-2.8-3-5a3 3 0 0 1 3-3z" />
+    </Mark>
+  )
+}
+
 /** Raid targets — a crown. */
 export function BossesMark(p: SvgIconProps): JSX.Element {
   return (

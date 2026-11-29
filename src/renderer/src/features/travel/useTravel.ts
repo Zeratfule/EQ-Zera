@@ -1,0 +1,60 @@
+// useTravel - the Travel tab's state: the two picks, the options, and the route they produce.
+//
+// The picks and options live in the gear area's remembered-field mechanism (a view unmounts on
+// every tab switch). An unset From follows the zone the log last put the character in, so the tab
+// opens on "from where I am" without writing that guess into storage.
+
+import { useCallback, useMemo } from 'react'
+import type { CharacterSnap } from '@shared/types'
+import {
+  sanitizeTravelOptions,
+  sanitizeTravelRoute,
+  type TravelOptions,
+  type TravelRoutePick
+} from '../../../../shared/travel/options'
+import { planRoute, type RouteResult } from '../../../../shared/travel/route'
+import { routeSteps, type RouteStep } from '../../../../shared/travel/steps'
+import { zoneLevelBands, zonePicks, type LevelBand, type ZonePick } from '../../../../shared/travel/zonePicks'
+import { zoneShortNameFromCatalog } from '../../../../shared/zones'
+import { useModule } from '../../lib/useModule'
+import { useRemembered } from '../gear/useAreaMemory'
+import { MOB_CATALOG } from '../mobs/mobSearch'
+
+let BANDS: Map<string, LevelBand> | null = null
+
+/** The mob catalog's level range per zone, built once per app run. */
+export function levelBands(): Map<string, LevelBand> {
+  BANDS ??= zoneLevelBands(MOB_CATALOG)
+  return BANDS
+}
+
+export interface TravelState {
+  picks: ZonePick[]
+  from: string | null
+  to: string | null
+  /** True when From is following the log rather than a pick. */
+  fromIsHere: boolean
+  options: TravelOptions
+  result: RouteResult | null
+  steps: RouteStep[]
+  setFrom: (z: string | null) => void
+  setTo: (z: string | null) => void
+  swap: () => void
+  setOptions: (o: TravelOptions) => void
+}
+
+export function useTravel(): TravelState {
+  const [route, setRoute] = useRemembered<TravelRoutePick>('eq.travel.route', sanitizeTravelRoute)
+  const [options, setOptions] = useRemembered<TravelOptions>('eq.travel.options', sanitizeTravelOptions)
+  const zone = useModule<CharacterSnap>('character')?.zone
+  const here = useMemo(() => zoneShortNameFromCatalog(zone), [zone])
+  const from = route.from ?? here
+  const to = route.to
+  const picks = useMemo(() => zonePicks({ kunark: options.kunark }), [options.kunark])
+  const result = useMemo(() => (from !== null && to !== null ? planRoute(from, to, options) : null), [from, to, options])
+  const steps = useMemo(() => (result ? routeSteps(result) : []), [result])
+  const setFrom = useCallback((z: string | null) => setRoute({ ...route, from: z }), [route, setRoute])
+  const setTo = useCallback((z: string | null) => setRoute({ ...route, to: z }), [route, setRoute])
+  const swap = useCallback(() => setRoute({ from: to, to: from }), [from, to, setRoute])
+  return { picks, from, to, fromIsHere: route.from === null && here !== null, options, result, steps, setFrom, setTo, swap, setOptions }
+}

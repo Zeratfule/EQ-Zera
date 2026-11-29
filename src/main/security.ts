@@ -90,6 +90,9 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   // note's body that points at another note (src/main/patchNotes.ts). Only the patch-notes subtree:
   // the rest of the developer's site is not something this app links to.
   { host: 'www.everquestlegends.com', pathPrefix: '/patch-notes' },
+  // THE TRAVEL TAB'S SOURCES (shared/travel/eqlEdges.ts): the one developer page its EQ Legends
+  // connections cite (the wiki pages are already allowed above), scoped to that page.
+  { host: 'www.everquestlegends.com', pathPrefix: '/news/eql-nektropos-castle' },
   // The Brewall map pack card's credit link (shared/mapPack.ts BREWALL_PAGE_URL): the author's own
   // map-files page, and nothing else on his site.
   { host: 'www.eqmaps.info', pathPrefix: '/eq-map-files' },

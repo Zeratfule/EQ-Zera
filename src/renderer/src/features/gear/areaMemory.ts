@@ -124,7 +124,12 @@ export const AREA_FORM_TIER = {
   /** gear level and solo/group, `shared/levelingGuide/form.ts sanitizeGuidePrefs` - chosen, so restart */
   'eq.levelguide.prefs': 'restart',
   /** a typed level or a changed trio - about the character on screen, so session only */
-  'eq.levelguide.override': 'session'
+  'eq.levelguide.override': 'session',
+  // ---- the Travel tab (EQ Zera) ----
+  /** avoid boats/zones and the self-travel switches, `shared/travel/options.ts sanitizeTravelOptions` - chosen, so restart */
+  'eq.travel.options': 'restart',
+  /** the From and To picks - a question asked now, so session only */
+  'eq.travel.route': 'session'
 } as const satisfies Record<string, MemoryTier>
 
 /** A key this area knows how to remember. Anything else is a typo, caught at compile time. */

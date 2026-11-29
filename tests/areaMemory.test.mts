@@ -44,6 +44,12 @@ import {
   sanitizeGuideOverride,
   sanitizeGuidePrefs
 } from '../src/shared/levelingGuide/form'
+import {
+  DEFAULT_TRAVEL_OPTIONS,
+  EMPTY_TRAVEL_ROUTE,
+  sanitizeTravelOptions,
+  sanitizeTravelRoute
+} from '../src/shared/travel/options'
 import { DEFAULT_GEAR_FILTERS, DEFAULT_GEAR_SORT } from '../src/renderer/src/features/gear/gearFilter'
 import { PICKABLE_COLUMNS } from '../src/renderer/src/features/gear/gearColumns'
 import {
@@ -107,8 +113,8 @@ test('the restart split is a table, and every key in it is on one of exactly two
   const keys = Object.keys(AREA_FORM_TIER) as AreaFormKey[]
   assert.equal(
     keys.length,
-    16,
-    'eleven fields were added by JOS-329, the Build profile made twelve, the Items tab fourteen and the Level Guide sixteen — update this test when a seventeenth is'
+    18,
+    'eleven fields were added by JOS-329, the Build profile made twelve, the Items tab fourteen, the Level Guide sixteen and the Travel tab eighteen — update this test when a nineteenth is'
   )
   for (const key of keys) {
     const tier = tierOf(key)
@@ -133,6 +139,8 @@ test('WHAT YOU TYPED IS SESSION-SCOPED — every search box, on all four tabs', 
   assert.equal(tierOf('eq.items.filters'), 'session')
   // The Level Guide's typed level and changed trio describe the character on screen right now.
   assert.equal(tierOf('eq.levelguide.override'), 'session')
+  // The Travel tab's From and To are the trip being planned right now.
+  assert.equal(tierOf('eq.travel.route'), 'session')
 })
 
 test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law said otherwise', () => {
@@ -142,7 +150,8 @@ test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law s
     'eq.gear.classes',
     'eq.gear.upgrade',
     'eq.planner.filters',
-    'eq.levelguide.prefs'
+    'eq.levelguide.prefs',
+    'eq.travel.options'
   ]
   for (const key of chosen) assert.equal(tierOf(key), 'restart', `${key} must survive a restart`)
 })
@@ -196,7 +205,9 @@ const READERS: Reader[] = [
   { key: 'eq.items.search', read: sanitizeSearch, fallback: '', legal: anyString },
   { key: 'eq.items.filters', read: sanitizeItemFilters, fallback: EMPTY_ITEM_FILTERS },
   { key: 'eq.levelguide.prefs', read: sanitizeGuidePrefs, fallback: DEFAULT_GUIDE_PREFS },
-  { key: 'eq.levelguide.override', read: sanitizeGuideOverride, fallback: EMPTY_GUIDE_OVERRIDE }
+  { key: 'eq.levelguide.override', read: sanitizeGuideOverride, fallback: EMPTY_GUIDE_OVERRIDE },
+  { key: 'eq.travel.options', read: sanitizeTravelOptions, fallback: DEFAULT_TRAVEL_OPTIONS },
+  { key: 'eq.travel.route', read: sanitizeTravelRoute, fallback: EMPTY_TRAVEL_ROUTE }
 ]
 
 test('every stored key has a reader in this file — a new key cannot be covered by being forgotten', () => {
