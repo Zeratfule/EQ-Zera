@@ -135,6 +135,21 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The Items tab: a general item lookup.
+  {
+    version: '1.31.4',
+    date: '2026-11-28',
+    entries: [
+      {
+        kind: 'new',
+        text: 'New Items tab: look up any of the 11,500+ items in the game by typing part of its name. Click an item to open its full item window.'
+      },
+      {
+        kind: 'new',
+        text: 'Narrow the list with dropdowns for category, slot, weapon type, class, race and era. Each row shows the key stats and where the item drops.'
+      }
+    ]
+  },
   // AA per-rank potency in the planner, and the one-click Brewall map pack installer.
   {
     version: '1.31.3',
