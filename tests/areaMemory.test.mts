@@ -37,6 +37,7 @@ import { ITEM_UPGRADE_BASE, normalizeUpgradeState } from '../src/shared/itemUpgr
 import { ITEM_MAX_TIER } from '../src/shared/itemStats'
 import { EQUIP_SLOTS } from '../src/shared/planner/types'
 import { WEAPON_PICKS } from '../src/shared/planner/weaponType'
+import { EMPTY_ITEM_FILTERS, sanitizeItemFilters } from '../src/shared/itemBrowse'
 import { DEFAULT_GEAR_FILTERS, DEFAULT_GEAR_SORT } from '../src/renderer/src/features/gear/gearFilter'
 import { PICKABLE_COLUMNS } from '../src/renderer/src/features/gear/gearColumns'
 import {
@@ -98,7 +99,11 @@ const BROWSE_FALLBACK: BrowseFormMemory = { socket: 'proc', slot: null, trioOnly
 
 test('the restart split is a table, and every key in it is on one of exactly two tiers', () => {
   const keys = Object.keys(AREA_FORM_TIER) as AreaFormKey[]
-  assert.equal(keys.length, 12, 'eleven fields were added by JOS-329 and the Build profile made twelve — update this test when a thirteenth is')
+  assert.equal(
+    keys.length,
+    14,
+    'eleven fields were added by JOS-329, the Build profile made twelve and the Items tab fourteen — update this test when a fifteenth is'
+  )
   for (const key of keys) {
     const tier = tierOf(key)
     assert.ok(tier === 'restart' || tier === 'session', `${key} is on an unknown tier ${tier}`)
@@ -110,13 +115,16 @@ test('WHAT YOU TYPED IS SESSION-SCOPED — every search box, on all four tabs', 
     'eq.gear.search',
     'eq.planner.search',
     'eq.wishlist.search',
-    'eq.character.search'
+    'eq.character.search',
+    'eq.items.search'
   ]
   for (const key of typed) assert.equal(tierOf(key), 'session', `${key} must not outlive the session`)
   // …and the two narrowings that are reached BY typing ride with them (areaMemory's header argues
   // the item picker; the expanded set is ephemeral navigation state).
   assert.equal(tierOf('eq.planner.item'), 'session')
   assert.equal(tierOf('eq.planner.open'), 'session')
+  // The Items tab is a lookup: its dropdowns are part of the question being asked right now.
+  assert.equal(tierOf('eq.items.filters'), 'session')
 })
 
 test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law said otherwise', () => {
@@ -175,7 +183,9 @@ const READERS: Reader[] = [
   { key: 'eq.planner.search', read: sanitizeSearch, fallback: '', legal: anyString },
   { key: 'eq.wishlist.search', read: sanitizeSearch, fallback: '', legal: anyString },
   { key: 'eq.character.search', read: sanitizeSearch, fallback: '', legal: anyString },
-  { key: 'eq.build.profile', read: sanitizeBuildProfile, fallback: 'tank' }
+  { key: 'eq.build.profile', read: sanitizeBuildProfile, fallback: 'tank' },
+  { key: 'eq.items.search', read: sanitizeSearch, fallback: '', legal: anyString },
+  { key: 'eq.items.filters', read: sanitizeItemFilters, fallback: EMPTY_ITEM_FILTERS }
 ]
 
 test('every stored key has a reader in this file — a new key cannot be covered by being forgotten', () => {
@@ -201,11 +211,12 @@ test('garbage in localStorage falls back to the default, for every key, and neve
 
 test('…and the readers with a closed vocabulary take NO exemptions from that sweep', () => {
   // The counterweight to `legal`: if somebody adds an exemption to a structural key to make a red
-  // test green, this fails. Only free-text and opaque-id fields may be exempt, and there are five.
+  // test green, this fails. Only free-text and opaque-id fields may be exempt, and there are six.
   const exempt = READERS.filter((r) => r.legal !== undefined).map((r) => r.key)
   assert.deepEqual(exempt.sort(), [
     'eq.character.search',
     'eq.gear.search',
+    'eq.items.search',
     'eq.planner.open',
     'eq.planner.search',
     'eq.wishlist.search'

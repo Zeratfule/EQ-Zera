@@ -18,6 +18,10 @@ export type View =
   | 'alerts'
   | 'leveling'
   | 'loot'
+  // THE ITEMS TAB (EQ Zera): a general lookup over every item page — name search plus category,
+  // slot, weapon type, class, race and era dropdowns. Gear covers the equippable subset for
+  // comparison; this covers everything (bags, food, quest and tradeskill items too).
+  | 'items'
   | 'quests'
   // ZONE LOOT (EQ Zera, ROADMAP §2): pick a zone, see every mob in it and what each drops, with
   // your own observed counts and per-hour beside the wiki's list. It sits next to Quests because
@@ -99,6 +103,7 @@ export const VIEW_LABELS: Record<View, string> = {
   alerts: 'Alerts',
   leveling: 'Leveling',
   loot: 'Loot',
+  items: 'Items',
   quests: 'Quests',
   // Two words, as a player says it. The nav rail sets it uppercase itself.
   zoneloot: 'Zone Loot',
@@ -144,6 +149,7 @@ const KNOWN_VIEWS: View[] = [
   'alerts',
   'leveling',
   'loot',
+  'items',
   'quests',
   'zoneloot',
   'build',
