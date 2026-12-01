@@ -75,7 +75,7 @@ import { CraftingBranch } from './features/crafting/CraftingView'
 // zone in Maps through the router. The Races arm went to one line to keep this file at the ceiling.
 import { TravelBranch } from './features/travel/TravelView'
 import { BuildBranch } from './features/build/BuildView'
-import { SpellLinkProvider } from './lib/spellLink'
+import { AppLinkProvider } from './lib/questLink'
 import { OWNER_TOOLS } from './devFlags'
 import { useFeedbackDialog, type FeedbackPrefill } from './features/feedback/useFeedback'
 // Usage analytics (docs/plans/usage-analytics.md). The notice is mounted unconditionally and
@@ -265,7 +265,7 @@ function ViewContent({
   // The developers' patch notes read nothing from the game log, so a fresh machine sees them too.
   if (view === 'patchnotes') return <PatchNotesView />
   if (!hasCharacters) return <NoLogsEmptyState onOpenPreferences={onOpenPreferences} />
-  // EVERY SPELL NAME BELOW THIS LINE IS A LINK (JOS-508) — one provider rather than a prop threaded
+  // EVERY SPELL AND QUEST NAME BELOW THIS LINE IS A LINK (JOS-508) — one provider rather than a prop threaded
   // through AlertsView, BuffsView and LevelingView to the five places a name is drawn.
   // `lib/spellLink.tsx`'s header carries the argument; the short form is that whether a spell name
   // links is a property of the APP, not a per-caller decision. It sits HERE rather than at App's
@@ -273,7 +273,7 @@ function ViewContent({
   // triage tab return above it and draw none, and the overlay bundle — a different window, mounting
   // no provider at all — keeps the plain text it has always had.
   return (
-    <SpellLinkProvider open={routing.openSpell}>
+    <AppLinkProvider routing={routing}>
       <PlainView
         view={view}
         viewKey={viewKey}
@@ -332,7 +332,7 @@ function ViewContent({
           onOpenSharingPrefs={onOpenSharingPrefs}
         />
       )}
-    </SpellLinkProvider>
+    </AppLinkProvider>
   )
 }
 

@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs'
 import { parentPort, workerData } from 'node:worker_threads'
 import { parseSpellsUs } from './resist/spellsUsParse'
 import { spellsUsSemantics } from './resist/spellsUsSemantics'
+import { clientRowsFor, type ClientRowsResult } from './resist/spellsUsRows'
 import { caretLayout, dbstrHealth, type RowLayout, type SpellsUsSemantics } from '../shared/gameFileDetect'
 import type { GameFileReport } from '../shared/gameFileHealth'
 import type { SpellResistTable } from '../shared/resistTypes'
@@ -28,9 +29,11 @@ import type { SpellResistTable } from '../shared/resistTypes'
 export interface ResistTableWorkerInit {
   path: string
   /** Absent means `table`, the original and only job before the health check. */
-  job?: 'table' | 'dbstr'
+  job?: 'table' | 'dbstr' | 'rows'
   /** The file version a `dbstr` verdict is stamped with. */
   version?: string
+  /** The `rows` job: lower-cased spell names whose whole rows to return (resist/spellsUsRows.ts). */
+  names?: string[]
 }
 
 export interface ResistTableWorkerReply {
@@ -42,6 +45,8 @@ export interface ResistTableWorkerReply {
   semantics?: SpellsUsSemantics
   /** The `dbstr` job's verdict. */
   report?: GameFileReport
+  /** The `rows` job's answer: the item-effect card's client-file fallback. */
+  rows?: ClientRowsResult
   error?: string
 }
 
@@ -51,6 +56,7 @@ const port = parentPort
 function run(): ResistTableWorkerReply {
   const text = readFileSync(init.path, 'latin1')
   if (init.job === 'dbstr') return { ok: true, report: dbstrHealth(text, init.version ?? '') }
+  if (init.job === 'rows') return { ok: true, rows: clientRowsFor(text, new Set(init.names ?? [])) }
   return { ok: true, table: parseSpellsUs(text), layout: caretLayout(text), semantics: spellsUsSemantics(text) }
 }
 

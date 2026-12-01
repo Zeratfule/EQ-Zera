@@ -124,8 +124,8 @@ const RECORD_TTL_MS = 5_000
 const SPELL_RECORDS = new Map<string, { at: number; data: SpellDetail }>()
 const SPELL_PENDING = new Map<string, Promise<SpellDetail | null>>()
 
-/** A record still inside its TTL, or null. Exported-adjacent only in spirit: tests drive the hook. */
-function freshRecord(name: string): SpellDetail | null {
+/** A record still inside its TTL, or null. Exported for the item-effect card's first paint. */
+export function freshRecord(name: string): SpellDetail | null {
   const hit = SPELL_RECORDS.get(name)
   if (!hit) return null
   if (Date.now() - hit.at > RECORD_TTL_MS) {
@@ -135,8 +135,14 @@ function freshRecord(name: string): SpellDetail | null {
   return hit.data
 }
 
-/** Resolve one spell's record, at most once per name in flight. Never rejects — a failure is null. */
-function lookupSpellCached(name: string): Promise<SpellDetail | null> {
+/**
+ * Resolve one spell's record, at most once per name in flight. Never rejects — a failure is null.
+ * Exported for the item-effect card (`ItemEffectTooltip`), which asks for several spellings of one
+ * effect name and shares this cache rather than growing a second one.
+ */
+export function lookupSpellCached(name: string): Promise<SpellDetail | null> {
+  const fresh = freshRecord(name)
+  if (fresh) return Promise.resolve(fresh)
   const inflight = SPELL_PENDING.get(name)
   if (inflight) return inflight
   const p = window.eq

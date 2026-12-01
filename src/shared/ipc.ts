@@ -141,6 +141,10 @@ export const IPC = {
   // it is a separate channel rather than another flag because it takes an argument and answers
   // about one row. Arg: the display name (VALIDATED at the handler). Never rejects.
   spellsDetail: 'spells:detail',
+  // The item-effect card's fallback (2026-12-01): one item effect name decoded from the player's
+  // own spells_us.txt (main/resist/clientSpellRows.ts). Arg: the effect name. Null when the file
+  // is absent or unrecognised, or has no row for it. Never rejects.
+  spellsClientEffects: 'spells:clientEffects',
 
   // ---- voice alerts / TTS (docs/plans/voice-alerts.md §3) ----
   // The 'system' engine tier needs NO channel at all: Chromium's own `speechSynthesis` lives in

@@ -123,6 +123,46 @@ async function stepDialog(page: Page): Promise<void> {
   await settle(() => countOf(page, DIALOG), (n) => n === 0, { timeoutMs: 10_000 })
 }
 
+/**
+ * EFFECT TOOLTIPS AND QUEST LINKS (owner, 2026-12-01), on the owner's own example: Torrid
+ * Corruptor's combat effect explains itself on hover, and its "Used in quest" chip opens the quest.
+ * Leaves the app on the Quests tab; the caller returns to Items.
+ */
+async function stepEffectAndQuest(page: Page): Promise<void> {
+  const item = 'Torrid Corruptor'
+  await page.fill(SEARCH, item)
+  await settle(() => drawnRows(page), (r) => r.some((x) => x.item === item), { timeoutMs: 15_000 })
+  await page.click(`${ROW}[data-item="${item}"]`)
+  if (!check('the Torrid Corruptor window opens', await appears(page, `${DIALOG} [data-testid="item-effect-line"]`))) return
+  await page.hover(`${DIALOG} [data-testid="item-effect-line"] >> text=Combat Effect`)
+  const card = '[data-testid="item-effect-card"]'
+  if (check('hovering the combat effect opens its card', await appears(page, card, 10_000))) {
+    const text = await settle(() => textOf(page, card), (t) => !t.includes('Looking up'), { timeoutMs: 10_000 })
+    check('…naming the effect and what a combat effect does', /Oathbreaker's Curse/.test(text) && /when you hit with this weapon/.test(text), text)
+    check('…with its level requirement', text.includes('Requires level 45'), text)
+    check('…and the spell behind it', await appears(page, `${card} [data-testid="spell-hover-card"]`, 5_000))
+    // The wiki page says only `NYF`, and this launch stages no spells_us.txt the loader accepts (a
+    // hand-authored table is too small to pass its format guard), so the client-file fallback has
+    // nothing to read: the card must say so rather than show an empty section. The decoder itself is
+    // pinned on fixture rows in tests/clientSpellEffects.test.mts.
+    check('…honest that nothing describes the effect', text.includes("No effect description known for Oathbreaker's Curse"), text)
+    check("…with no empty spell-file section", !text.includes("From the game's spell file"), text)
+  }
+  await page.mouse.move(0, 0)
+  const chip = `${DIALOG} [data-testid="loot-quest-use"][data-linked="true"]`
+  if (!check('the "Used in quest" chip is a link', await appears(page, chip, 20_000))) return
+  await page.click(chip)
+  const title = await settle(
+    () => textOf(page, '[data-testid="quest-page-title"]'),
+    (t) => t.includes('Torrid Corruptor'),
+    { timeoutMs: 20_000 }
+  )
+  check('clicking it opens that quest in the Quests tab', title.includes('Torrid Corruptor'), title)
+  await page.click(NAV)
+  await appears(page, VIEW)
+  await page.fill(SEARCH, TERM)
+}
+
 async function stepRemembered(page: Page): Promise<void> {
   await page.click('[data-testid="nav-loot"]')
   await settle(() => countOf(page, VIEW), (n) => n === 0, { timeoutMs: 10_000 })
@@ -209,6 +249,7 @@ async function main(): Promise<void> {
       const before = await stepSearch(page)
       await stepWeaponFilter(page, before)
       await stepDialog(page)
+      await stepEffectAndQuest(page)
       await stepRemembered(page)
       await stepNarrow(app, page)
       await stepClear(page)

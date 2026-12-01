@@ -1,10 +1,12 @@
 import type { JSX } from 'react'
 import { Box, Chip, CircularProgress, Stack, Typography } from '@mui/material'
 import AutoStoriesIcon from '@mui/icons-material/AutoStories'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import type { ItemKnowledge, ItemQuestUse, ItemRecipeUse } from '@shared/types'
 import { craftedByLabel, recipeUseLabel } from '@shared/itemKnowledge'
 import { wikiPageUrl } from '@shared/wiki'
 import { questUseWhere } from '../../lib/itemKnowledgeView'
+import { useQuestUseOpener } from '../../lib/questLink'
 
 // The quiet "still asking" state — shown only while the FIRST lookup for this item is in
 // flight (a re-open with cached data never flashes it).
@@ -56,6 +58,28 @@ function questUseLabel(u: ItemQuestUse): string {
   return [u.quest, role, questUseWhere(u)].filter((s): s is string => s !== undefined && s !== '').join(' · ')
 }
 
+/**
+ * One quest chip. CLICKABLE when the quest has a page in this app (the Quests catalog, or the Sky
+ * tracker for a Plane of Sky test - lib/questLink.tsx decides); otherwise the plain chip it always
+ * was, so a quest the catalog does not carry never looks like a link that goes nowhere.
+ */
+function QuestUseChip({ u }: { u: ItemQuestUse }): JSX.Element {
+  const open = useQuestUseOpener(u)
+  return (
+    <Chip
+      size="small"
+      variant="outlined"
+      data-testid="loot-quest-use"
+      data-linked={open !== null ? 'true' : 'false'}
+      color={u.source === 'posky' ? 'primary' : 'default'}
+      label={questUseLabel(u)}
+      icon={open !== null ? <ArrowForwardIcon /> : undefined}
+      onClick={open ?? undefined}
+      sx={{ height: 22, '& .MuiChip-icon': { fontSize: 14 } }}
+    />
+  )
+}
+
 // The quest chips (quest · role · giver · zone), or — when the wiki flagged the item but named no
 // quest — the honest admission. That admission is worth printing ONLY when we genuinely have
 // nothing else: the recipe list below explains most QUEST-ITEM-flagged components.
@@ -76,15 +100,7 @@ function QuestUsesBlock({
         </Typography>
         <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
           {data.questUses.map((u) => (
-            <Chip
-              key={`${u.source}:${u.quest}:${u.role ?? ''}`}
-              size="small"
-              variant="outlined"
-              data-testid="loot-quest-use"
-              color={u.source === 'posky' ? 'primary' : 'default'}
-              label={questUseLabel(u)}
-              sx={{ height: 22 }}
-            />
+            <QuestUseChip key={`${u.source}:${u.quest}:${u.role ?? ''}`} u={u} />
           ))}
         </Stack>
       </Box>

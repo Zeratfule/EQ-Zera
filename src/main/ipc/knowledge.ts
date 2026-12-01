@@ -24,6 +24,7 @@ import { currentWornFocus } from '../planner/wornFocusCurrent'
 // `spellTable()` is the load promise itself; it settles once per run and every later await is
 // already-resolved, so the wait is paid exactly where the race was.
 import { spellTable } from '../resist/spellTable'
+import { clientSpellEffects } from '../resist/clientSpellRows'
 import type { AlertsSnap } from '../../shared/alertTypes'
 import { resolvedClasses, type ClassAbbr, type ComboSnap } from '../../shared/classCombo'
 import {
@@ -146,6 +147,10 @@ export function registerKnowledgeIpc(): void {
   // than at answer, an always-wrong read that the extra milliseconds turned into a reliable failure.
   // The spec's own wait is fixed there (wave E3's law); this is the other half, and it makes the
   // card FASTER than it was before this ticket rather than merely no slower.
+  // The item-effect card's client-file fallback (2026-12-01): see resist/clientSpellRows.ts.
+  ipcMain.handle(IPC.spellsClientEffects, (_e, name: unknown) =>
+    typeof name === 'string' && name.trim() !== '' && name.length <= 200 ? clientSpellEffects(name) : null
+  )
   ipcMain.handle(IPC.spellsDetail, async (_e, name: unknown) => {
     const wanted = typeof name === 'string' ? name : ''
     const [snap, rankSnap, client, combo] = await Promise.all([
