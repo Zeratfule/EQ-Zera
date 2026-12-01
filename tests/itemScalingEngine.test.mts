@@ -24,6 +24,7 @@ import {
   accuracyBonus,
   isScalingWeapon,
   ITEM_SCALING_SOURCE,
+  normalizeStatKey,
   scaleBackstab,
   scaleDamage,
   scaleFlat,
@@ -164,6 +165,7 @@ function blockOf(fields: Record<string, number>, slot?: string): ItemStatBlock {
     if (key === 'AC') block.ac = value
     else if (key === 'DMG') block.dmg = value
     else if (key === 'BACKSTAB') block.backstab = value
+    else if (key === 'DELAY') block.atkDelay = value
     else if (key === 'RANGE') block.range = String(value)
     else if (key === 'WT') block.weight = value.toFixed(1)
     else if (key.startsWith('SV_')) block.saves.push({ key: key.replace('_', ' '), value: text })
@@ -181,18 +183,24 @@ test('engine vectors: generated SV VOID eligibility', () => {
   assert.equal(synthesizesVoidSave(blockOf({ STR: 0, DEX: 0 }), at(5)), true, 'known zero fields qualify')
   assert.equal(synthesizesVoidSave(blockOf({ STR: 4 }), at(5)), false)
   assert.equal(synthesizesVoidSave(blockOf({ HP: 0, AC: 0 }), at(5)), true, 'known zero primary fields qualify')
+  // { STR: 4, DEX: null }: an unknown value does not qualify (this app holds it as unreadable text).
+  const unknownDex: ItemStatBlock = { ...EMPTY, stats: [{ key: 'STR', value: '+4' }, { key: 'DEX', value: 'unknown' }] }
+  assert.equal(synthesizesVoidSave(unknownDex, at(5)), false, 'unknown fields do not qualify')
+  // [ 'STR', 'Strength' ]: aliases count once.
+  const twice: ItemStatBlock = { ...EMPTY, stats: [{ key: 'STR', value: '+4' }, { key: 'Strength', value: '+4' }] }
+  assert.equal(synthesizesVoidSave(twice, at(5)), false, 'aliases count once')
   assert.equal(voidAt({ STR: 5, DEX: 5 }, 5), 5)
   assert.equal(voidAt({ HP: 1, AC: 1 }, 5), 5)
   for (const [name, fields, rank, expected] of [
     ['Diamondine Earring', { AC: 2, HP: 12, STR: 3 }, 5, 5],
     ['Talisman of Kejaar Kerrath', { HP_REGEN: 2, MANA_REGEN: 2, END_REGEN: 2 }, 5, 5],
     ['Serpent Tooth', { STR: 3, DMG: 13, BACKSTAB: 13 }, 8, 0],
-    ['Glowing Iron Pike', { DMG: 9 }, 4, 0],
+    ['Glowing Iron Pike', { DMG: 9, DELAY: 36 }, 4, 0],
     ['Single armor field', { AC: 15 }, 3, 0]
   ] as const) {
     assert.equal(voidAt(fields, rank), expected, `${name}: observed Void eligibility`)
   }
-  for (const excluded of ['HASTE', 'ATTACK', 'DMG', 'BACKSTAB', 'WT']) {
+  for (const excluded of ['HASTE', 'ATK', 'DMG', 'BACKSTAB', 'DELAY', 'WT']) {
     assert.equal(synthesizesVoidSave(blockOf({ AC: 2, [excluded]: 5 }), at(5)), false, `${excluded} cannot qualify`)
   }
   // An absent Void still uses qualified whole-tier generation, whatever the fraction.
@@ -201,20 +209,34 @@ test('engine vectors: generated SV VOID eligibility', () => {
 })
 
 test('engine vectors: an authored Void scales like any save and is never a qualifier', () => {
-  const voidKeys = ['SV VOID', 'SV CORRUPTION', 'SV. Void', 'SVVoid', 'SVCorruption', 'Void', 'Corruption', 'ResistVoid']
+  // All twelve upstream spellings. Upstream also runs base `null` (unknown): this app has no null
+  // stat value, an unreadable one is text, which `scaleStatBlock` copies, so that leg is not ported.
+  const voidKeys = [
+    'SV_CORRUPTION', 'SV Corruption', 'SV.Corruption', 'SVCorruption',
+    'SV_VOID', 'SV Void', 'SV.Void', 'SVVoid', 'Void', 'Corruption', 'ResistVoid', 'ResistCorruption'
+  ]
   for (const key of voidKeys) {
     assert.equal(upgradeStatClass(key), 'primary', key)
+    assert.match(normalizeStatKey(key), /^SV_(?:VOID|CORRUPTION)$/, `${key}: canonical identity`)
     for (const base of [0, -3, 3, 20]) {
-      for (const [full, fraction] of [[0, 5], [5, 31], [10, 0]] as const) {
+      // [full, fraction, rank]: out-of-range states included, exactly as upstream.
+      for (const [full, fraction, rank] of [[-2, 10, 0], [0, 5, 0], [5, 31, 5], [11, 1, 10]] as const) {
         const block: ItemStatBlock = {
           ...EMPTY,
           stats: [{ key: 'STR', value: '+5' }, { key: 'DEX', value: '+5' }],
           saves: [{ key, value: String(base) }]
         }
         const scaled = scaleStatBlock(block, at(full, fraction))
+        const label = `${key}/${base} at ${full}+${fraction}`
+        // { STR: rank ? 5 + rank : 5, DEX: same, [alias]: scaleStat('SV_FIRE', base, full, {fraction}) }
+        assert.deepEqual(scaled.stats, [
+          { key: 'STR', value: `+${String(5 + rank)}` },
+          { key: 'DEX', value: `+${String(5 + rank)}` }
+        ], label)
         // The explicit field suppresses a generated duplicate, at every state.
-        assert.equal(scaled.saves.length, 1, `${key}/${base}: no generated duplicate at ${full}+${fraction}`)
-        assert.equal(Number(scaled.saves[0].value), scalePrimary(base, at(full, fraction)))
+        assert.equal(scaled.saves.length, 1, `${label}: no generated duplicate`)
+        assert.equal(scaled.saves[0].key, key)
+        assert.equal(Number(scaled.saves[0].value), scaleByKey('SV_FIRE', base, full, fraction), label)
       }
     }
     // Intrinsic scaling needs no qualifiers…

@@ -29,7 +29,7 @@
 // `GearBuildStats.unindexedStatKeys`, and `tests/gearIndex.test.mts` pins that census — so a
 // rescrape that invents a stat spelling turns the suite red instead of silently dropping a column.
 //
-// KEYS ARE `itemUpgrade.normalizeStatKey`'s SPELLING, not the corpus's: MANA → MP, REGEN →
+// KEYS ARE `itemUpgrade.normalizeStatKey`'s SPELLING, not the corpus's: MANA → MP, HP REGEN →
 // HP_REGEN, ENDURANCE → END. That is not a preference — it is the vocabulary phase 0's
 // `upgradeStatClass` dispatches on, and a vector keyed any other way could not be scaled without
 // re-stating the alias table (which this file, like effectIndex.ts, never does).

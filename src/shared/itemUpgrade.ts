@@ -65,11 +65,14 @@
 // APP-SIDE ADAPTER DECISIONS (the engine leaves these to its consumer):
 //   - Keys keep this app's spellings: `WEIGHT` (engine: WT), and `SV_VOID` / `SV_CORRUPTION` stay
 //     two keys (the engine folds both into SV_CORRUPTION) because the Gear table indexes both. Both
-//     are treated as the one intrinsic Void. The scraped `REGEN:` key is HP regen.
-//   - The wiki adapter decides "this item already states Void / Accuracy" from the raw item text,
-//     so this port also looks in `flags` and `extras`: a few pages spell `SV. Void: +1` or
-//     `Accuracy: +2.5%` in a shape the stat parser files as a flag. Those lines are drawn verbatim
-//     (not scaled), but they still suppress the generated duplicate.
+//     are treated as the one intrinsic Void. `ATK DELAY` folds to DELAY (copied either way). A bare
+//     `REGEN` is NOT folded to HP regen: the engine does not know it, so it is copied unscaled and
+//     does not qualify for Void (no committed page writes a bare `Regen:` today).
+//   - The engine reads rows only. Pages that spell `SV. Void: +1` or `Accuracy: +2.5%` are made
+//     rows by the stat parser (`itemStats.PUNCTUATED_VOID`, and `withFlagFiledStats` for the
+//     stored corpus), so they scale and suppress the generated duplicate like any other row.
+//   - Stat ROWS keyed `Damage` / `Base DMG` normalize to DMG but are not scaled here: only the
+//     block's structural `dmg` is the standalone weapon DMG. No committed page has such a row.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
 import { ITEM_MAX_TIER } from './itemStats'
@@ -235,7 +238,7 @@ export type UpgradeStatClass =
 
 /**
  * The engine's ALIASES table, folded onto this app's canonical spellings (WEIGHT, SV_VOID), plus
- * the two app-only spellings the scraped corpus uses (`REGEN` is HP regen, `ATK DELAY` is DELAY).
+ * the parser's `ATK DELAY` (DELAY never scales, so this changes no number).
  * Matching is on the WHOLE normalized key, which is what keeps `HEROIC STR` out of `STR`.
  */
 const KEY_ALIASES: Readonly<Record<string, string>> = {
@@ -279,8 +282,7 @@ const KEY_ALIASES: Readonly<Record<string, string>> = {
   HP_REGENERATION: 'HP_REGEN',
   MANA_REGENERATION: 'MANA_REGEN',
   ENDURANCE_REGENERATION: 'END_REGEN',
-  // app-only corpus spellings
-  REGEN: 'HP_REGEN',
+  // app-only parser spelling
   ATK_DELAY: 'DELAY'
 }
 
@@ -411,32 +413,18 @@ function statNumber(value: string): number | undefined {
   return m ? Number(m[0]) : undefined
 }
 
-/** The wiki adapter's raw-text tests, applied to the lines the stat parser kept verbatim. */
-const EXPLICIT_VOID_TEXT = /\b(?:(?:SV[.\s_]*)?(?:VOID|CORRUPTION)|RESIST(?:VOID|CORRUPTION))\s*:/i
-const EXPLICIT_ACCURACY_TEXT = /\bAccuracy\s*:/i
-
 function statRows(block: ItemStatBlock): ItemStat[] {
   return [...block.stats, ...block.saves]
 }
 
-function verbatimLines(block: ItemStatBlock): string[] {
-  return [...block.flags, ...block.extras]
-}
-
 /** The item already states a Void / Corruption save of its own (in any spelling). */
 function statesVoid(block: ItemStatBlock): boolean {
-  return (
-    statRows(block).some((s) => isIntrinsicVoid(normalizeStatKey(s.key))) ||
-    verbatimLines(block).some((l) => EXPLICIT_VOID_TEXT.test(l))
-  )
+  return statRows(block).some((s) => isIntrinsicVoid(normalizeStatKey(s.key)))
 }
 
 /** The item already states an Accuracy line of its own (percent or unitless). */
 function statesAccuracy(block: ItemStatBlock): boolean {
-  return (
-    statRows(block).some((s) => normalizeStatKey(s.key) === 'ACCURACY') ||
-    verbatimLines(block).some((l) => EXPLICIT_ACCURACY_TEXT.test(l))
-  )
+  return statRows(block).some((s) => normalizeStatKey(s.key) === 'ACCURACY')
 }
 
 /**
@@ -479,13 +467,24 @@ export function generatedAccuracy(block: ItemStatBlock, state: ItemUpgradeState)
 export const WEAPON_ACCURACY_KEY = 'WEAPON ACCURACY'
 
 /**
+ * A scaled number as the wiki slider prints it (itemlevelslider.js `formatSignedValue` at the same
+ * commit): an integer within 1e-7 prints as one, anything else to three decimals with trailing zeros
+ * trimmed, so `0.3 + 11.4` (0.30000000000000004 + …) reads "11.7", never a float tail.
+ */
+function formatScaled(value: number): string {
+  if (Math.abs(value - Math.round(value)) < 0.0000001) return String(Math.round(value))
+  return value.toFixed(3).replace(/\.?0+$/, '')
+}
+
+/**
  * Re-render a scaled value in the SOURCE's own spelling: the leading `+` survives only if the item
  * wrote one, and any trailing unit (`%`) is carried across verbatim.
  */
 function renderStatValue(source: string, scaled: number): string {
   const hadPlus = /^\s*\+/.test(source)
   const suffix = /\d\s*(%)\s*$/.exec(source)?.[1] ?? ''
-  const body = scaled > 0 && hadPlus ? `+${String(scaled)}` : String(scaled)
+  const text = formatScaled(scaled)
+  const body = scaled > 0 && hadPlus ? `+${text}` : text
   return `${body}${suffix}`
 }
 
@@ -558,7 +557,7 @@ export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): I
   const stats = block.stats.map((st) => scaleStat(st, s, weapon))
   const saves = block.saves.map((sv) => scaleStat(sv, s, weapon))
   const accuracy = generatedAccuracy(block, s)
-  if (accuracy !== undefined) stats.push({ key: WEAPON_ACCURACY_KEY, value: `+${String(accuracy)}%` })
+  if (accuracy !== undefined) stats.push({ key: WEAPON_ACCURACY_KEY, value: `+${formatScaled(accuracy)}%` })
   if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${String(s.full * RULES.void.perTier)}` })
 
   return {

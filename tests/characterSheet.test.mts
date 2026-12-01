@@ -302,6 +302,18 @@ test('a `+0` item — a name with no ` +N` at all — is BYTE-IDENTICAL to the o
   assert.deepEqual(sumGear([{ tier: 0, block: COF_BASE }]), noSuffix)
 })
 
+test('an upgraded weapon`s generated Accuracy is a percentage, so it is listed, never summed', () => {
+  // Thelvorn, Blade of Light (DMG 20, WIS +15) at +5 gains Accuracy floor(25 * 5) / 10 = 12.5%.
+  const thelvorn: ItemStatBlock = {
+    flags: [], stats: [{ key: 'WIS', value: '+15' }], saves: [], effects: [], exaltationSlots: [], extras: [],
+    slot: 'PRIMARY', dmg: 20, atkDelay: 26
+  }
+  const at5 = sumGear([{ tier: 5, block: thelvorn }])
+  assert.deepEqual(at5.unsummed, [{ label: 'Weapon Accuracy', values: ['+12.5%'] }])
+  assert.deepEqual(at5.stats, [{ label: 'Wisdom', total: 22, from: 1 }])
+  assert.deepEqual(sumGear([{ block: thelvorn }]).unsummed, [], 'nothing is generated at base')
+})
+
 test('the known cross-source name gap is SURFACED, not smoothed over (law 12)', () => {
   // The client writes `Djarn's Amethyst Ring`; the wiki page is `Djarns Amethyst Ring`. A
   // matcher would close that by luck and close others by the same luck, so the sheet reports it.

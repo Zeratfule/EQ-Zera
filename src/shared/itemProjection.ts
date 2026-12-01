@@ -151,5 +151,5 @@ export function projectionCaption(projected: number, home: number): string | und
 export function projectionSourceNote(projected: number): string {
   const engine = 'Calculated with the EQLWiki item scaling engine.'
   if (projected <= 0) return engine
-  return `${engine} Values are the start of +${String(projected)}; merge progress inside the tier can add a little more.`
+  return `${engine} Values are the start of +${String(projected)}; merge progress inside the tier can move values a little further.`
 }

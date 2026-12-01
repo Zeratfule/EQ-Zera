@@ -24,6 +24,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { damageRatio, parseStatsBlock, type ItemStat, type ItemStatBlock } from '../src/shared/itemStats'
+import itemsJson from '../src/main/data/items.json'
+import { knowledgeFromDb, type ItemDbFile } from '../src/main/itemsDb'
 import {
   effectiveLevel,
   excelRound,
@@ -266,7 +268,7 @@ test('stat keys normalize to one spelling, and heroics are not attributes', () =
   assert.equal(normalizeStatKey('Mana'), 'MP')
   assert.equal(normalizeStatKey('Mana Regen'), 'MANA_REGEN') // never folded into MANA → MP
   assert.equal(normalizeStatKey('Endurance Regen'), 'END_REGEN')
-  assert.equal(normalizeStatKey('Regen'), 'HP_REGEN') // the scraped corpus's HP regen spelling
+  assert.equal(normalizeStatKey('Regen'), 'REGEN') // unknown to the engine, exactly as upstream
   assert.equal(normalizeStatKey('ENDUR'), 'END')
   assert.equal(normalizeStatKey('Damage'), 'DMG')
   assert.equal(normalizeStatKey('Backstab DMG'), 'BACKSTAB')
@@ -290,10 +292,11 @@ test('stat keys normalize to one spelling, and heroics are not attributes', () =
 })
 
 test('flat stats, Backstab and Range move; unmodeled fields are copied', () => {
-  const b = parseStatsBlock('Haste: 36% Regen: +2\n\nAttack: +10 Backstab: 25 Dmg Bon: 24\n\nRec Level: 45\n\nRange: 150')
+  const b = parseStatsBlock('Haste: 36% HP Regen: +2 Regen: +2\n\nAttack: +10 Backstab: 25 Dmg Bon: 24\n\nRec Level: 45\n\nRange: 150')
   const s = scaleStatBlock(b, at(3, 5))
   assert.equal(statOf(s, 'HASTE'), '39%') // +full, fraction ignored, unit preserved
-  assert.equal(statOf(s, 'REGEN'), '+5')
+  assert.equal(statOf(s, 'HP REGEN'), '+5')
+  assert.equal(statOf(s, 'REGEN'), '+2', 'a bare Regen is not a key the engine knows, so it is copied')
   assert.equal(statOf(s, 'ATTACK'), '+10')
   assert.equal(statOf(s, 'REC LEVEL'), '45')
   assert.equal(s.backstab, 29) // 25 + floor(25 * 3.625 / 20)
@@ -303,14 +306,34 @@ test('flat stats, Backstab and Range move; unmodeled fields are copied', () => {
   assert.equal(scaleStatBlock({ ...EMPTY, range: '100/200/300' }, at(5)).range, '100/200/300')
 })
 
-test('a Void or Accuracy line the parser kept as a flag still suppresses the generated one', () => {
-  // Clawed Knuckle-Ring writes "SV. Void: +1" (items.json files it under flags) beside HP and DEX.
-  const ring = parseStatsBlock('MAGIC ITEM\n\nSlot: FINGER\n\nHP: +20\n\nDEX: +2\n\nSV. Void: +1\n\nWT: 0.1 Size: TINY')
-  assert.ok(ring.flags.some((f) => /Void/.test(f)), 'the parser files this spelling as a flag')
-  assert.equal(synthesizesVoidSave(ring, at(5)), false)
-  // Man-o-War states "Accuracy: +2.5%" the same way, on a PRIMARY weapon.
-  const manOWar: ItemStatBlock = { ...EMPTY, slot: 'PRIMARY', dmg: 19, flags: ['Lore Equipped', 'Accuracy: +2.5%'] }
-  assert.equal(generatedAccuracy(manOWar, at(5)), undefined)
+test('`SV. Void:` and `Accuracy: +x%` are rows that scale, from the parser AND the stored corpus', () => {
+  // The three committed pages, read the way the app reads them (`knowledgeFromDb` repairs the
+  // scrape-time parse, which filed these lines as flags) and re-parsed from their own statsBlock.
+  const db = itemsJson as unknown as ItemDbFile
+  const cases: [string, string, string][] = [
+    ['clawed knuckle-ring', 'SV VOID', '+6'], // 1 + 5
+    ['rotting faydark mask', 'SV VOID', '6'], // 1 + 5, no sign written so none drawn
+    ['man-o-war', 'ACCURACY', '+15%'] // 2.5 + floor(25 * log2(32)) / 10
+  ]
+  for (const [key, row, at5] of cases) {
+    const entry = db.items[key]
+    assert.ok(entry?.stats && entry.statsBlock, key)
+    for (const block of [knowledgeFromDb(entry).stats, parseStatsBlock(entry.statsBlock)]) {
+      assert.ok(block)
+      assert.ok(!block.flags.some((f) => /Void|Accuracy/i.test(f)), `${key}: no longer a flag`)
+      const scaled = scaleStatBlock(block, at(5))
+      assert.equal(statOf(scaled, row), at5, `${key} ${row} at +5`)
+      // The stated line suppresses the generated duplicate.
+      assert.equal(scaled.saves.filter((s) => s.key === 'SV VOID').length, row === 'SV VOID' ? 1 : 0, key)
+      assert.equal(generatedAccuracy(block, at(5)), undefined, key)
+    }
+  }
+})
+
+test('a scaled decimal reads like the wiki slider: three decimals at most, zeros trimmed', () => {
+  const authored: ItemStatBlock = { ...EMPTY, slot: 'PRIMARY', dmg: 10, stats: [{ key: 'ACCURACY', value: '+0.3%' }] }
+  assert.equal(0.3 + 11.4, 11.700000000000001)
+  assert.equal(statOf(scaleStatBlock(authored, at(4, 8)), 'ACCURACY'), '+11.7%')
 })
 
 test('the generated rows are APPENDED, so a caller pairing rows by index sees them as additions', () => {

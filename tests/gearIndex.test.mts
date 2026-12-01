@@ -299,7 +299,12 @@ test('the unindexed stat keys are exactly the per-item facts and the qualified d
   // (shared/itemStats.ts `QUALIFIED_DAMAGE_KEYS`). They are not base damage — bane is conditional
   // on the target, elemental is resistible — so they stay out of the vector and the ratio, and are
   // counted here instead of being silently folded into a weapon's numbers.
+  //
+  // `ACCURACY` (2026-12-01): Man-o-War's `Accuracy: +2.5%`, which the parser used to file as a flag.
+  // It is a weapon percentage with no gear column (the item window draws it and the upgrade scales
+  // it); one page states it.
   assert.deepEqual(Object.keys(index.stats.unindexedStatKeys).sort(), [
+    'ACCURACY',
     'BANE_DMG',
     'CAST_TIME',
     'CHARGES',

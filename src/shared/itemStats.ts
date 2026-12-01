@@ -141,15 +141,28 @@ const STAT_KEYS = [
   'Haste', 'Attack', 'HP Regen', 'Mana Regen', 'End Regen', 'Endurance Regen', 'Regen',
   'Charges', 'Rec Level', 'Recommended Level',
   'Required Level', 'Req Level', 'Cast Time', 'Cooldown', 'Recast', 'Range Damage',
+  // A weapon's `Accuracy: +2.5%` (Man-o-War). The upgrade adds its weapon Accuracy bonus to it.
+  'Accuracy',
   ...QUALIFIED_DAMAGE_KEYS
 ]
 
 const ALL_KEYS = [...SAVE_KEYS, ...EFFECT_KEYS, ...STRUCT_KEYS, ...STAT_KEYS]
 
+/**
+ * THE PUNCTUATED VOID SAVE (2026-12-01). Pages write `SV. Void: +1` (Clawed Knuckle-Ring) and
+ * `SV. Void: 1` (Rotting Faydark Mask); with only the literal `SV VOID` in the key list those lines
+ * fell through to `flags` and never scaled with the item's tier. The pattern is the EQLWiki item
+ * slider's own (`SV[.\s_]+VOID`, and the same for CORRUPTION), and `applyPair` files the match
+ * under the canonical `SV VOID` / `SV CORRUPTION` key. Other punctuated saves (`SV.Cold`) are not
+ * keys the wiki's slider recognises either, so they stay as written.
+ */
+const PUNCTUATED_VOID = String.raw`SV[._ ]+(?:VOID|CORRUPTION)`
+const PUNCTUATED_VOID_KEY = new RegExp(`^${PUNCTUATED_VOID}$`, 'i')
+
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // Longest-first so `Dmg Bon` wins over `DMG` and `Atk Delay` over `Delay` at the same spot.
 const KEY_ALT = [...ALL_KEYS].sort((a, b) => b.length - a.length).map(esc).join('|')
-const KEY_RE = new RegExp(`(?:^|\\s)(${KEY_ALT})\\s*:\\s*`, 'gi')
+const KEY_RE = new RegExp(`(?:^|\\s)(${PUNCTUATED_VOID}|${KEY_ALT})\\s*:\\s*`, 'gi')
 
 /** Flag phrases the game prints above the stats. Longest-first; matched case-insensitively. */
 const FLAG_PHRASES = [
@@ -355,6 +368,36 @@ export function withQualifiedDamage(block: ItemStatBlock, statsBlock: string | u
   return out
 }
 
+/** A flag the scrape-time parser filed only because it did not know the key (see `PUNCTUATED_VOID`). */
+const FLAG_FILED_KEY = new RegExp(`^(?:${PUNCTUATED_VOID}|ACCURACY)\\s*:`, 'i')
+
+/**
+ * A STORED block whose `SV. Void: +1` / `Accuracy: +2.5%` line the scrape-time parser filed as a
+ * FLAG, moved to the save / stat it is, at LOAD (the `withQualifiedDamage` precedent: never in the
+ * file). Measured on the 2026-11-15 corpus: three pages (Clawed Knuckle-Ring, Rotting Faydark
+ * Mask, Man-o-War). Each such flag is re-read by the fixed parser on its own, so nothing else in
+ * the block moves, and the result is IDEMPOTENT: a block with no such flag comes back as itself.
+ */
+export function withFlagFiledStats(block: ItemStatBlock): ItemStatBlock {
+  // A hand-built or partial stored block may omit `flags`; it has nothing to move.
+  const stored = block.flags as readonly string[] | undefined
+  if (stored?.some((f) => FLAG_FILED_KEY.test(f)) !== true) return block
+  const flags: string[] = []
+  const stats = [...block.stats]
+  const saves = [...block.saves]
+  for (const flag of block.flags) {
+    if (!FLAG_FILED_KEY.test(flag)) {
+      flags.push(flag)
+      continue
+    }
+    const fresh = parseStatsBlock(flag)
+    stats.push(...fresh.stats)
+    saves.push(...fresh.saves)
+    flags.push(...fresh.flags)
+  }
+  return { ...block, flags, stats, saves }
+}
+
 // The `KEY: value` dispatch, as three tables instead of one 15-arm switch. Each table names
 // the ItemStatBlock field a key lands in; the shape of the write (number / verbatim text /
 // split list) is what separates them.
@@ -429,6 +472,11 @@ function applyPair(out: ItemStatBlock, keyRaw: string, value: string): void {
 
   if (EFFECT_KEYS.some((k) => k.toUpperCase() === upper)) {
     out.effects.push(parseEffect(key, value))
+    return
+  }
+  const punctuated = PUNCTUATED_VOID_KEY.test(upper) ? /VOID|CORRUPTION/.exec(upper)?.[0] : undefined
+  if (punctuated !== undefined) {
+    out.saves.push({ key: `SV ${punctuated}`, value })
     return
   }
   if (SAVE_KEYS.includes(upper)) {
