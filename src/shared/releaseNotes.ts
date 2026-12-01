@@ -135,6 +135,29 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Effect tooltips, quest links, item scaling rev 4, supporters.
+  {
+    version: '1.31.6',
+    date: '2026-12-01',
+    entries: [
+      {
+        kind: 'new',
+        text: "Hover any item effect (combat, worn, click, focus or proc) to see what it does. When the wiki has no description, the app reads the effect straight from the game's own spell file, and says so when nothing is known."
+      },
+      {
+        kind: 'new',
+        text: '"Used in quest" names on an item now link to that quest in the Quests tab, or to the Plane of Sky tracker for Sky tests.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Upgraded item stats (+1 to +10) now use the latest EQLWiki scaling engine, calibrated against in-game screenshots. It matches 32 of 33 known in-game readings, up from 18, and adds Backstab, Range, Weapon Accuracy and the newer SV Void rule.'
+      },
+      {
+        kind: 'new',
+        text: 'Preferences, Thanks now has a Supporters list. Thank you, Michael Y., for the first coffee.'
+      }
+    ]
+  },
   // The Level Guide and Travel tabs.
   {
     version: '1.31.5',
