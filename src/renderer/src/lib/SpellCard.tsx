@@ -135,8 +135,14 @@ function freshRecord(name: string): SpellDetail | null {
   return hit.data
 }
 
-/** Resolve one spell's record, at most once per name in flight. Never rejects — a failure is null. */
-function lookupSpellCached(name: string): Promise<SpellDetail | null> {
+/**
+ * Resolve one spell's record, at most once per name in flight. Never rejects — a failure is null.
+ * Exported for the item-effect card (`ItemEffectTooltip`), which asks for several spellings of one
+ * effect name and shares this cache rather than growing a second one.
+ */
+export function lookupSpellCached(name: string): Promise<SpellDetail | null> {
+  const fresh = freshRecord(name)
+  if (fresh) return Promise.resolve(fresh)
   const inflight = SPELL_PENDING.get(name)
   if (inflight) return inflight
   const p = window.eq

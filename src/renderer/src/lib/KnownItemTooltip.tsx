@@ -53,10 +53,11 @@
 
 import { type JSX, type ReactNode, useCallback, useEffect, useState, type ReactElement } from 'react'
 import { Box, CircularProgress, Stack, Typography } from '@mui/material'
-import type { ItemKnowledge } from '@shared/types'
+import type { ItemKnowledge, ItemQuestUse } from '@shared/types'
 import { EQ_ITEM_COLORS } from './ItemWindow'
 import { ObservedItemWindow } from './ObservedItemWindow'
 import { questUseOutcomes, questUseWhere } from './itemKnowledgeView'
+import { useQuestUseOpener } from './questLink'
 import { Tooltip, type TooltipProps } from './Tooltip'
 
 /** How many quest uses / recipes the card lists before collapsing to "+N more". */
@@ -209,6 +210,33 @@ function Outcomes({ names, depth }: { names: string[]; depth: number }): JSX.Ele
 }
 
 /**
+ * A quest's name in the card: a link to its page when the card can be clicked into (the
+ * interactive outer card) AND the quest has a page in this app (lib/questLink.tsx), plain text
+ * otherwise. A nested or click-through card takes no pointer, so it never draws a link.
+ */
+function QuestName({ u, interactive }: { u: ItemQuestUse; interactive: boolean }): JSX.Element {
+  const open = useQuestUseOpener(u)
+  if (!interactive || open === null) return <>{u.quest}</>
+  return (
+    <Box
+      component="span"
+      role="link"
+      tabIndex={0}
+      data-testid="item-card-quest-link"
+      onClick={open}
+      onKeyDown={(e: React.KeyboardEvent) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        open()
+      }}
+      sx={{ cursor: 'pointer', textDecoration: 'underline', textDecorationStyle: 'dotted' }}
+    >
+      {u.quest}
+    </Box>
+  )
+}
+
+/**
  * "What it's for" — the block BELOW the hairline. Quest uses first (they're the reason an item
  * is notable at all), then the recipes that consume it, which is the honest answer for the big
  * family of QUEST-ITEM-flagged tradeskill components. Renders nothing when we know nothing:
@@ -233,7 +261,7 @@ function WhatItsFor({ data, depth }: { data: ItemKnowledge; depth: number }): JS
             return (
               <Box key={`${u.source}:${u.page ?? ''}:${u.quest}:${u.role ?? ''}`} sx={{ mt: 0.25 }}>
                 <Typography component="div" sx={{ color: EQ_ITEM_COLORS.text, fontSize: 11, lineHeight: 1.4 }}>
-                  {u.quest}
+                  <QuestName u={u} interactive={depth <= MAX_HOVER_DEPTH} />
                   {u.role === 'reward' && (
                     <Box component="span" sx={{ color: EQ_ITEM_COLORS.label }}> · reward</Box>
                   )}

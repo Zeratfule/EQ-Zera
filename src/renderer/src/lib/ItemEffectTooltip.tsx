@@ -1,0 +1,144 @@
+// ItemEffectTooltip — hover an item's effect line, read what the effect does (owner, 2026-12-01:
+// "all of the weapon effects like combat effect, worn effect, etc. to have a mouse over tooltip
+// that tells you what that effect does").
+//
+// ONE COMPONENT, EVERY ITEM SURFACE: it wraps the effect line inside `ItemWindow`'s EffectsBlock,
+// which is the one place an item's effects are drawn - the Loot drill-down, the Items tab, the
+// gear and planner cards, the character sheet and every item hover card all render through it.
+//
+// WHAT IT SAYS: the line's own facts first (what the socket means, level, casting time, cooldown,
+// proc rate - `shared/itemEffectInfo.ts`), then the spell card for the spell behind it, which is
+// the existing `SpellCardBody` over the existing `spells:detail` lookup and cache (no second copy
+// of the spell data, no second card). When no spell page answers, or the page's effect list is a
+// placeholder, the card says "No description known for <name>" and stops: never invented text.
+//
+// MAIN WINDOW ONLY. The lookup is `window.eq.lookupSpell`; the overlay bundle has no such bridge
+// and its hover cards are click-through (`pointerEvents: none`), so nothing there could be hovered
+// anyway. Where the bridge is absent the line renders exactly as it always has.
+//
+// FETCH-ON-OPEN: MUI mounts a Tooltip's title only while it is open, so a window full of effect
+// lines costs zero IPC calls until one is pointed at (the SpellCard precedent).
+
+import { type JSX, type ReactElement, useEffect, useState } from 'react'
+import { EFFECT_LABEL, type ItemEffect } from '@shared/itemStats'
+import { effectSpellCandidates, itemEffectFacts, knownSpellEffectLines } from '@shared/itemEffectInfo'
+import type { SpellDetail } from '@shared/spellDetail'
+import { CARD_LABEL, CARD_MONO, LABEL_STYLE, TEXT_STYLE } from './hoverCards'
+import { lookupSpellCached, SpellCardBody } from './SpellCard'
+import { Tooltip } from './Tooltip'
+
+/** The effect-line magenta, respelled (EQ_ITEM_COLORS.effect) so this file does not import ItemWindow. */
+const EFFECT_COLOR = '#f08ae0'
+
+/** True in the main window, where main answers spell lookups. */
+function spellLookupAvailable(): boolean {
+  const eq = (window as { eq?: { lookupSpell?: unknown } }).eq
+  return typeof eq?.lookupSpell === 'function'
+}
+
+/** The first spelling of the effect name the spell catalog knows, asked in order. Null = none. */
+async function resolveEffect(name: string): Promise<SpellDetail | null> {
+  for (const candidate of effectSpellCandidates(name)) {
+    const d = await lookupSpellCached(candidate)
+    if (d?.found) return d
+  }
+  return null
+}
+
+function useEffectSpell(name: string): { data: SpellDetail | null; loading: boolean } {
+  const [state, setState] = useState<{ data: SpellDetail | null; loading: boolean }>({ data: null, loading: true })
+  useEffect(() => {
+    let alive = true
+    setState({ data: null, loading: true })
+    void resolveEffect(name).then((data) => {
+      if (alive) setState({ data, loading: false })
+    })
+    return () => {
+      alive = false
+    }
+  }, [name])
+  return state
+}
+
+/** The body: the line's facts, then the spell, or the honest "no description known". */
+export function ItemEffectCard({ effect }: { effect: ItemEffect }): JSX.Element {
+  const { data, loading } = useEffectSpell(effect.name)
+  const facts = itemEffectFacts(effect)
+  const lines = knownSpellEffectLines(data?.effects)
+  return (
+    <div
+      data-testid="item-effect-card"
+      data-effect={effect.name}
+      style={{
+        background: 'rgba(15,16,23,0.98)',
+        border: `1px solid ${EFFECT_COLOR}`,
+        borderRadius: 6,
+        padding: 8,
+        maxWidth: 340,
+        fontFamily: CARD_MONO,
+        boxShadow: '0 6px 20px rgba(0,0,0,0.6)'
+      }}
+    >
+      <div style={{ color: EFFECT_COLOR, fontSize: 12, fontWeight: 700 }}>
+        {EFFECT_LABEL[effect.kind]}: {effect.name}
+      </div>
+      {facts.map((f) => (
+        <div key={f} style={TEXT_STYLE} data-testid="item-effect-fact">
+          {f}
+        </div>
+      ))}
+      {loading && <div style={{ ...LABEL_STYLE, marginTop: 4 }}>Looking up…</div>}
+      {!loading && lines.length === 0 && (
+        <div style={{ color: CARD_LABEL, fontSize: 10, marginTop: 4 }} data-testid="item-effect-unknown">
+          No description known for {effect.name}
+        </div>
+      )}
+      {data && (
+        <div style={{ marginTop: 6 }}>
+          <SpellCardBody name={data.name ?? effect.name} data={{ ...data, effects: lines }} loading={false} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Same transparent-popper dressing as the spell card: the card draws its own surface. */
+const EFFECT_CARD_SLOT_PROPS = {
+  tooltip: { sx: { p: 0, bgcolor: 'transparent', maxWidth: 'none' } }
+} as const
+
+/**
+ * The effect line's text as the item window prints it (`Combat Effect: X (Req Level 45)`), wearing
+ * its tooltip. An inline span, so the window's layout does not move.
+ */
+export function ItemEffectText({ effect: e }: { effect: ItemEffect }): JSX.Element {
+  return (
+    <ItemEffectTooltip effect={e}>
+      <span data-testid="item-effect-line">
+        {EFFECT_LABEL[e.kind]}: {e.name}
+        {e.reqLevel !== undefined ? ` (Req Level ${String(e.reqLevel)})` : e.detail ? ` (${e.detail})` : ''}
+      </span>
+    </ItemEffectTooltip>
+  )
+}
+
+/**
+ * Hover the line → the card. Where no spell lookup exists (the overlay bundle) the child is
+ * returned untouched, so the line stays the plain text it always was.
+ */
+export function ItemEffectTooltip({ effect, children }: { effect: ItemEffect; children: ReactElement }): JSX.Element {
+  if (!spellLookupAvailable()) return children
+  return (
+    <Tooltip
+      title={<ItemEffectCard effect={effect} />}
+      placement="right-start"
+      disableInteractive
+      enterDelay={250}
+      enterNextDelay={250}
+      leaveDelay={60}
+      slotProps={EFFECT_CARD_SLOT_PROPS}
+    >
+      {children}
+    </Tooltip>
+  )
+}

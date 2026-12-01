@@ -21,7 +21,6 @@
 import { type JSX, type ReactNode, useMemo } from 'react'
 import { Box, Chip, Stack, Typography } from '@mui/material'
 import {
-  EFFECT_LABEL,
   expToNextTier,
   itemTierFromName,
   parseStatsBlock,
@@ -34,6 +33,7 @@ import {
 } from '@shared/itemStats'
 import { itemWindowRows, type ItemWindowRow, type ItemWindowRows } from '@shared/itemProjection'
 import { Tooltip } from './Tooltip'
+import { ItemEffectText } from './ItemEffectTooltip'
 import { PALETTE } from '../../../shared/palette'
 
 /** Item-window palette. All foregrounds ≥ 7:1 on `bg` (AA at any size, AAA for body). */
@@ -381,10 +381,11 @@ function EffectsBlock({
   if (!block || (block.effects.length === 0 && timing.length === 0)) return null
   return (
     <Box sx={{ mt: 0.6 }}>
+      {/* Each line explains itself on hover (lib/ItemEffectTooltip): the anchor is an inline span
+          around the line's text, so the window's layout does not move. */}
       {block.effects.map((e, i) => (
         <Line key={`${e.kind}${i}`} color={EQ_ITEM_COLORS.effect} compact={compact}>
-          {EFFECT_LABEL[e.kind]}: {e.name}
-          {e.reqLevel !== undefined ? ` (Req Level ${e.reqLevel})` : e.detail ? ` (${e.detail})` : ''}
+          <ItemEffectText effect={e} />
         </Line>
       ))}
       {timing.length > 0 && (
