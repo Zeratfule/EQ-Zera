@@ -145,7 +145,7 @@ async function stepEffectAndQuest(page: Page): Promise<void> {
     // hand-authored table is too small to pass its format guard), so the client-file fallback has
     // nothing to read: the card must say so rather than show an empty section. The decoder itself is
     // pinned on fixture rows in tests/clientSpellEffects.test.mts.
-    check('…honest that nothing describes the effect', text.includes("No description known for Oathbreaker's Curse"), text)
+    check('…honest that nothing describes the effect', text.includes("No effect description known for Oathbreaker's Curse"), text)
     check("…with no empty spell-file section", !text.includes("From the game's spell file"), text)
   }
   await page.mouse.move(0, 0)

@@ -13,7 +13,7 @@ const SKILLS: readonly string[] = [
   'Pick Pockets', 'Stringed Instruments', 'Swimming', 'Throwing', 'Tiger Claw', 'Tracking',
   'Wind Instruments', 'Fishing', 'Make Poison', 'Tinkering', 'Research', 'Alchemy', 'Baking',
   'Tailoring', 'Sense Traps', 'Blacksmithing', 'Fletching', 'Brewing', 'Alcohol Tolerance', 'Begging',
-  'Jewelry Making', 'Pottery', 'Percussion Instruments', 'Intimidation', 'Berserking', 'Taunt', 'Frenzy'
+  'Jewelry Making', 'Pottery', 'Percussion Instruments', 'Intimidation', 'Berserking', 'Taunt', 'Frenzy', 'Remove Traps', 'Triple Attack', '2H Piercing'
 ]
 
 export function skillName(id: number): string {

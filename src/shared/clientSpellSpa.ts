@@ -45,11 +45,11 @@ const signed = (n: number, label: string, unit = ''): string =>
   `${n < 0 ? 'Decrease' : 'Increase'} ${label} by ${String(Math.abs(n))}${unit}`
 
 const PER_LEVEL: Readonly<Record<number, string>> = {
-  101: '+1 per 2 levels',
-  102: '+1 per level',
-  103: '+2 per level',
-  104: '+3 per level',
-  105: '+4 per level'
+  101: 'grows 1 per 2 levels',
+  102: 'grows 1 per level',
+  103: 'grows 2 per level',
+  104: 'grows 3 per level',
+  105: 'grows 4 per level'
 }
 
 /** How a magnitude grows with the caster's level (calc 101..105), in words; '' when fixed. */
@@ -182,7 +182,8 @@ export const SPA_MEANINGS: Readonly<Record<number, SpaMeaning>> = {
   419: custom((s, n) => `Add melee proc: ${spellRef(s.base, n)}`),
   457: custom((s) => {
     const pool = s.limit === 1 ? 'mana' : s.limit === 2 ? 'endurance' : 'hitpoints'
-    return `Return ${String(s.base / 10)}% of damage dealt as ${pool}`
+    const cap = s.max > 0 ? ` (up to ${String(s.max)} per hit)` : ''
+    return `Return ${String(s.base / 10)}% of this spell's damage as ${pool}${cap}`
   })
 }
 

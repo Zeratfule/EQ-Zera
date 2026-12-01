@@ -42,8 +42,15 @@ async function loadRows(): Promise<ClientRowsResult | null> {
   const stamp = stampOf(path)
   if (stamp === null) return null
   if (cached?.stamp !== stamp) {
-    const rows = runResistWorker({ path, job: 'rows', names: wantedNames() }).then((r) => r?.rows ?? null)
-    cached = { stamp, rows }
+    const entry = {
+      stamp,
+      rows: runResistWorker({ path, job: 'rows', names: wantedNames() }).then((r) => {
+        // A failed worker run is not an answer: forget it, so the next hover asks again.
+        if (!r?.rows && cached === entry) cached = null
+        return r?.rows ?? null
+      })
+    }
+    cached = entry
   }
   return cached.rows
 }

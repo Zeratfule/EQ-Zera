@@ -124,8 +124,8 @@ const RECORD_TTL_MS = 5_000
 const SPELL_RECORDS = new Map<string, { at: number; data: SpellDetail }>()
 const SPELL_PENDING = new Map<string, Promise<SpellDetail | null>>()
 
-/** A record still inside its TTL, or null. Exported-adjacent only in spirit: tests drive the hook. */
-function freshRecord(name: string): SpellDetail | null {
+/** A record still inside its TTL, or null. Exported for the item-effect card's first paint. */
+export function freshRecord(name: string): SpellDetail | null {
   const hit = SPELL_RECORDS.get(name)
   if (!hit) return null
   if (Date.now() - hit.at > RECORD_TTL_MS) {

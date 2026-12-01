@@ -12,7 +12,7 @@
 // is "Oathbreaker's Curse Recourse". Field 0/1/11/12/172 are the parser's map.
 
 import { parseClientSlots, type ClientSpellRow } from '../../shared/clientSpellEffects'
-import { referencedSpellId } from '../../shared/clientSpellSpa'
+import { isBlankSlot, referencedSpellId } from '../../shared/clientSpellSpa'
 import { realign } from './spellsUsParse'
 
 const F_ID = 0
@@ -26,6 +26,14 @@ const F_SLOTS = 172
 export interface ClientRowsResult {
   rows: Record<string, ClientSpellRow>
   names: Record<number, string>
+  /**
+   * Names the file carries MORE THAN ONE DIFFERENT row for, which therefore get no row at all.
+   * Neither the item corpus nor spells.json records a spell id, so nothing says which row an item
+   * casts: in the owner's install 131 item-effect names have rows whose effects differ (Firestrike
+   * 57 vs 6840, Weaken 41 vs 33026, Scourge x4). Picking one would be a guess, so the card keeps
+   * "No effect description known" for these.
+   */
+  ambiguous: string[]
 }
 
 function rowOf(f: readonly string[]): ClientSpellRow {
@@ -47,11 +55,36 @@ function refsOf(row: ClientSpellRow): number[] {
 }
 
 /**
- * The rows whose lower-cased name is in `wanted` (first row of a name wins), plus the id → name
- * map for the spells they reference. One pass over the file.
+ * What a reader of the decoded row would see: slots, duration and the recourse by NAME (two copies
+ * of one spell that differ only in which id their recourse has are the same spell to a player).
+ */
+function signature(row: ClientSpellRow, names: ReadonlyMap<number, string>): string {
+  const recourse = row.recourseId === undefined ? '' : (names.get(row.recourseId) ?? String(row.recourseId))
+  const slots = row.slots.filter((s) => !isBlankSlot(s)).map((s) => [s.spa, s.base, s.limit, s.calc, s.max].join('|')).join('$')
+  return `${slots}#${String(row.durationFormula)}/${String(row.duration)}#${recourse}`
+}
+
+/** One row per name: the row when every copy of the name agrees, else null (see `ambiguous`). */
+function settle(
+  all: ReadonlyMap<string, ClientSpellRow[]>,
+  names: ReadonlyMap<number, string>
+): { rows: Record<string, ClientSpellRow>; ambiguous: string[] } {
+  const rows: Record<string, ClientSpellRow> = {}
+  const ambiguous: string[] = []
+  for (const [key, copies] of all) {
+    const sigs = new Set(copies.map((r) => signature(r, names)))
+    if (sigs.size === 1) rows[key] = copies[0]
+    else ambiguous.push(key)
+  }
+  return { rows, ambiguous }
+}
+
+/**
+ * The rows whose lower-cased name is in `wanted`, plus the id → name map for the spells they
+ * reference. One pass over the file. A name with several DIFFERENT rows is left out (`ambiguous`).
  */
 export function clientRowsFor(text: string, wanted: ReadonlySet<string>): ClientRowsResult {
-  const rows: Record<string, ClientSpellRow> = {}
+  const all = new Map<string, ClientSpellRow[]>()
   const allNames = new Map<number, string>()
   for (const line of text.split('\n')) {
     if (!line) continue
@@ -62,8 +95,12 @@ export function clientRowsFor(text: string, wanted: ReadonlySet<string>): Client
     if (!name || !Number.isFinite(id)) continue
     allNames.set(id, name)
     const key = name.trim().toLowerCase()
-    if (wanted.has(key) && !(key in rows)) rows[key] = rowOf(f)
+    if (!wanted.has(key)) continue
+    const copies = all.get(key) ?? []
+    copies.push(rowOf(f))
+    all.set(key, copies)
   }
+  const { rows, ambiguous } = settle(all, allNames)
   const names: Record<number, string> = {}
   for (const row of Object.values(rows)) {
     for (const id of refsOf(row)) {
@@ -71,5 +108,5 @@ export function clientRowsFor(text: string, wanted: ReadonlySet<string>): Client
       if (n !== undefined) names[id] = n
     }
   }
-  return { rows, names }
+  return { rows, names, ambiguous }
 }

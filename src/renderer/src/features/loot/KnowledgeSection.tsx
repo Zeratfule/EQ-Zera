@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { Box, Chip, CircularProgress, Stack, Typography } from '@mui/material'
 import AutoStoriesIcon from '@mui/icons-material/AutoStories'
-import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import type { ItemKnowledge, ItemQuestUse, ItemRecipeUse } from '@shared/types'
 import { craftedByLabel, recipeUseLabel } from '@shared/itemKnowledge'
 import { wikiPageUrl } from '@shared/wiki'
@@ -73,7 +73,7 @@ function QuestUseChip({ u }: { u: ItemQuestUse }): JSX.Element {
       data-linked={open !== null ? 'true' : 'false'}
       color={u.source === 'posky' ? 'primary' : 'default'}
       label={questUseLabel(u)}
-      icon={open !== null ? <OpenInNewIcon /> : undefined}
+      icon={open !== null ? <ArrowForwardIcon /> : undefined}
       onClick={open ?? undefined}
       sx={{ height: 22, '& .MuiChip-icon': { fontSize: 14 } }}
     />
