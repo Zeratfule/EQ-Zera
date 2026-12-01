@@ -17,6 +17,7 @@ import {
   itemWindowRows,
   offersProjection,
   projectionCaption,
+  projectionSourceNote,
   type ItemWindowRow
 } from '../src/shared/itemProjection'
 
@@ -61,7 +62,7 @@ test('tier 0 is the window as it was drawn before projection: no row carries a b
 })
 
 test('hand-checked whole tiers: 15 at +10 is 30, 5 at +3 is 8, DMG 20 at +5 is 30', () => {
-  // floor(15 + round(15 * 10 / 10)) = 30
+  // floor(15 + 15 * 10 / 10) = 30
   assert.deepEqual(find(itemWindowRows(THELVORN, 10).attrs, 'WIS'), { key: 'WIS', value: '+30', base: '+15' })
   // 0 < base <= 10 adds the tier: 5 + 3
   assert.deepEqual(find(itemWindowRows(AXE, 3).saves, 'SV FIRE'), { key: 'SV FIRE', value: '+8', base: '+5' })
@@ -79,7 +80,12 @@ test('every projected value is scaleStatBlock`s own answer, beside the base it c
       const r = itemWindowRows(block, tier)
       assert.deepEqual(r.attrs.map((x) => x.value), scaled.stats.map((x) => x.value), `stats at +${String(tier)}`)
       assert.deepEqual(r.saves.map((x) => x.value), scaled.saves.map((x) => x.value), `saves at +${String(tier)}`)
-      assert.deepEqual(r.attrs.map((x) => x.base ?? x.value), block.stats.map((x) => x.value))
+      // Every row the block states pairs with its base; the generated weapon Accuracy is the one addition.
+      assert.deepEqual(r.attrs.filter((x) => x.added !== true).map((x) => x.base ?? x.value), block.stats.map((x) => x.value))
+      assert.deepEqual(
+        r.attrs.filter((x) => x.added === true).map((x) => x.key),
+        block.dmg !== undefined && block.dmg > 0 ? ['WEAPON ACCURACY'] : []
+      )
       if (block.ac !== undefined) assert.equal(find(r.combat, 'AC')?.value, String(scaled.ac))
       assert.equal(find(r.physical, 'Weight')?.value, scaled.weight)
       assert.equal(find(r.physical, 'Weight')?.base, scaled.weight === block.weight ? undefined : block.weight)
@@ -91,7 +97,7 @@ test('the synthesized SV VOID is a new row, marked added, with no base', () => {
   const r = itemWindowRows(CROWN, 3)
   assert.deepEqual(r.saves.at(-1), { key: 'SV VOID', value: '+3', added: true })
   assert.deepEqual(find(r.saves, 'SV MAGIC'), { key: 'SV MAGIC', value: '+26', base: '+20' })
-  assert.deepEqual(find(r.combat, 'AC'), { key: 'AC', value: '17', base: '13' })
+  assert.deepEqual(find(r.combat, 'AC'), { key: 'AC', value: '16', base: '13' })
   // One scaling attribute is not enough to trigger it.
   assert.equal(find(itemWindowRows(THELVORN, 3).saves, 'SV VOID'), undefined)
 })
@@ -147,4 +153,24 @@ test('the caption says when the bright numbers are not the item`s own tier', () 
   assert.equal(projectionCaption(7, 5), 'Projected at +7 · grey is base +0')
   assert.equal(projectionCaption(0, 5), 'Projected at +0', 'nothing is grey at the base')
   assert.equal(projectionCaption(5, 5), "At this item's +5 · grey is base +0")
+})
+
+test('the source note names the engine and calls a whole-tier projection a floor', () => {
+  assert.equal(projectionSourceNote(0), 'Calculated with the EQLWiki item scaling engine.')
+  const at5 = projectionSourceNote(5)
+  assert.match(at5, /^Calculated with the EQLWiki item scaling engine\. /)
+  assert.match(at5, /start of \+5/)
+  assert.doesNotMatch(at5, /[–—]/, 'no em or en dashes in copy')
+})
+
+test('Backstab and Range move with the tier, and a weapon gains an Accuracy row', () => {
+  const piercer = parseStatsBlock(
+    'Slot: PRIMARY RANGE\n\nSkill: Piercing Atk Delay: 20\n\nDMG: 20 BACKSTAB: 12\n\nRange: 100\n\nWT: 1.0'
+  )
+  const r = itemWindowRows(piercer, 5)
+  assert.deepEqual(find(r.combat, 'Backstab'), { key: 'Backstab', value: '15', base: '12' }) // 12 + floor(12 * 5 / 20)
+  assert.deepEqual(find(r.physical, 'Range'), { key: 'Range', value: '150', base: '100' }) // 100 + 10 * 5
+  assert.deepEqual(find(r.attrs, 'WEAPON ACCURACY'), { key: 'WEAPON ACCURACY', value: '+12.5%', added: true })
+  assert.equal(find(itemWindowRows(piercer, 0).attrs, 'WEAPON ACCURACY'), undefined, 'nothing generated at +0')
+  assert.equal(find(itemWindowRows(CROWN, 5).attrs, 'WEAPON ACCURACY'), undefined, 'armor is not a weapon')
 })

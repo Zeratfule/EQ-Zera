@@ -268,7 +268,7 @@ test('the acceptance case: a `Cloak of Flames +5` reads at +5 in EVERY stat it s
 
   // …and it is NOT haste-specific, which is the whole ruling. Every other stat the cloak states
   // scales by the same algorithm: a primary at or below 10 takes `+full`, one above 10 takes
-  // `floor(base + round(base * effective / 10))`.
+  // `floor(base + base * effective / 10)` (EQLWiki engine rules revision 4).
   assert.equal(totals5.ac, 15, 'AC 10 is a primary at the small-value rule: 10 + 5')
   assert.deepEqual(totals5.stats, [
     { label: 'Agility', total: 14, from: 1 },
@@ -276,7 +276,7 @@ test('the acceptance case: a `Cloak of Flames +5` reads at +5 in EVERY stat it s
     { label: 'HP', total: 75, from: 1 }
   ])
   assert.deepEqual(totals5.saves, [
-    { label: 'SV Fire', total: 23, from: 1 },
+    { label: 'SV Fire', total: 22, from: 1 }, // floor(15 + 7.5)
     { label: 'SV Void', total: 5, from: 1 }
   ], 'an upgraded item carrying two trigger stats gains the synthetic SV VOID line')
 
@@ -300,6 +300,18 @@ test('a `+0` item — a name with no ` +N` at all — is BYTE-IDENTICAL to the o
 
   // An explicit `tier: 0` is the same reading, so the two spellings can never disagree.
   assert.deepEqual(sumGear([{ tier: 0, block: COF_BASE }]), noSuffix)
+})
+
+test('an upgraded weapon`s generated Accuracy is a percentage, so it is listed, never summed', () => {
+  // Thelvorn, Blade of Light (DMG 20, WIS +15) at +5 gains Accuracy floor(25 * 5) / 10 = 12.5%.
+  const thelvorn: ItemStatBlock = {
+    flags: [], stats: [{ key: 'WIS', value: '+15' }], saves: [], effects: [], exaltationSlots: [], extras: [],
+    slot: 'PRIMARY', dmg: 20, atkDelay: 26
+  }
+  const at5 = sumGear([{ tier: 5, block: thelvorn }])
+  assert.deepEqual(at5.unsummed, [{ label: 'Weapon Accuracy', values: ['+12.5%'] }])
+  assert.deepEqual(at5.stats, [{ label: 'Wisdom', total: 22, from: 1 }])
+  assert.deepEqual(sumGear([{ block: thelvorn }]).unsummed, [], 'nothing is generated at base')
 })
 
 test('the known cross-source name gap is SURFACED, not smoothed over (law 12)', () => {

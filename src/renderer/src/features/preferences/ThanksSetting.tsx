@@ -124,6 +124,12 @@ export function DataCreditsSetting(): JSX.Element {
         The Level Guide is built from what players have measured and written down: eqlwiki.com,
         and the guide writers, video makers and forum posters each card links as its sources.
       </Typography>
+      <Typography variant="body2" data-testid="prefs-data-credits-item-scaling">
+        Upgraded item stats (the +1 to +10 projections in item windows, the Gear tab and the
+        Character sheet) are calculated with a port of the EQLWiki item scaling engine by
+        Maergoth (github.com/Maergoth/EQLWiki, MIT licence), which the wiki calibrates against
+        in-game screenshots.
+      </Typography>
       <Typography variant="caption" color="text.secondary">
         None of them is affiliated with this app.
       </Typography>
@@ -235,7 +241,7 @@ export function thanksSection(): PrefSection {
         label: 'Where the maps, routes and guides come from',
         keywords:
           'thanks credit credits attribution projecteq eqemu emulator zone lines travel directions route ' +
-          'brewall maps map pack eqmaps level guide leveling sources',
+          'brewall maps map pack eqmaps level guide leveling sources item scaling upgrade tier maergoth mit',
         content: <DataCreditsSetting />
       },
       {

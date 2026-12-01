@@ -1,0 +1,483 @@
+{
+  "about": "Ground-truth item upgrade (tier) readings, collected 2026-12-01 for the EQLWiki item scaling engine port (src/shared/itemUpgrade.ts, rules revision 4). Each row is one stat of one item at one upgrade state: base stats as the wiki lists them, the state (tier + fraction of 2^tier), and the value observed in game (null = the line is absent). source cites where the observation was published. Rows marked knownBaseDataError are kept, not hidden: the engine is expected to miss them because the base data is wrong.",
+  "rows": [
+    {
+      "item": "Thelvorn, Blade of Light",
+      "base": {
+        "DMG": 20,
+        "WIS": 15,
+        "WT": 3
+      },
+      "tier": 2,
+      "fraction": 3,
+      "slot": "PRIMARY",
+      "stat": "DMG",
+      "observed": 25,
+      "confidence": "high (owner screenshot)",
+      "source": "owner in-game screenshot (JOS-281), see tests/itemUpgrade.test.mts"
+    },
+    {
+      "item": "Thelvorn, Blade of Light",
+      "base": {
+        "DMG": 20,
+        "WIS": 15,
+        "WT": 3
+      },
+      "tier": 2,
+      "fraction": 3,
+      "slot": "PRIMARY",
+      "stat": "WIS",
+      "observed": 19,
+      "confidence": "high (owner screenshot)",
+      "source": "owner in-game screenshot (JOS-281), see tests/itemUpgrade.test.mts"
+    },
+    {
+      "item": "Thelvorn, Blade of Light",
+      "base": {
+        "DMG": 20,
+        "WIS": 15,
+        "WT": 3
+      },
+      "tier": 2,
+      "fraction": 3,
+      "slot": "PRIMARY",
+      "stat": "WT",
+      "observed": 2.3,
+      "confidence": "high (owner screenshot)",
+      "source": "owner in-game screenshot (JOS-281), see tests/itemUpgrade.test.mts"
+    },
+    {
+      "item": "Thelvorn, Blade of Light",
+      "base": {
+        "DMG": 20,
+        "WIS": 15,
+        "WT": 3
+      },
+      "tier": 2,
+      "fraction": 3,
+      "slot": "PRIMARY",
+      "stat": "SV_VOID",
+      "observed": null,
+      "confidence": "high (owner screenshot)",
+      "source": "owner in-game screenshot (JOS-281), see tests/itemUpgrade.test.mts",
+      "note": "no SV VOID line; one qualifying field"
+    },
+    {
+      "item": "Thornstinger",
+      "base": {
+        "DMG": 12,
+        "STR": 5,
+        "DEX": 5,
+        "AGI": 5,
+        "HP": 50,
+        "WT": 2
+      },
+      "tier": 5,
+      "fraction": 4,
+      "slot": "PRIMARY SECONDARY",
+      "stat": "HP",
+      "observed": 75,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Thornstinger",
+      "base": {
+        "DMG": 12,
+        "STR": 5,
+        "DEX": 5,
+        "AGI": 5,
+        "HP": 50,
+        "WT": 2
+      },
+      "tier": 5,
+      "fraction": 4,
+      "slot": "PRIMARY SECONDARY",
+      "stat": "DMG",
+      "observed": 18,
+      "confidence": "medium (EoZ fixture built from the \"fractional Thornstinger reading\")",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/tests/wiki-item-scaling.mjs"
+    },
+    {
+      "item": "Thornstinger",
+      "base": {
+        "DMG": 12,
+        "STR": 5,
+        "DEX": 5,
+        "AGI": 5,
+        "HP": 50,
+        "WT": 2,
+        "BACKSTAB": 12
+      },
+      "tier": 5,
+      "fraction": 4,
+      "slot": "PRIMARY SECONDARY",
+      "stat": "BACKSTAB",
+      "observed": 15,
+      "confidence": "medium (Backstab 12 is a template-generated baseline, not on the wiki statsblock)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/tests/wiki-item-scaling.mjs"
+    },
+    {
+      "item": "Thornstinger",
+      "base": {
+        "DMG": 12,
+        "STR": 5,
+        "DEX": 5,
+        "AGI": 5,
+        "HP": 50,
+        "WT": 2
+      },
+      "tier": 5,
+      "fraction": 4,
+      "slot": "PRIMARY SECONDARY",
+      "stat": "ACCURACY",
+      "observed": 12.9,
+      "confidence": "medium (EoZ fixture)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/tests/wiki-item-scaling.mjs"
+    },
+    {
+      "item": "Lustrous Russet Boots",
+      "base": {
+        "AC": 14,
+        "INT": 5,
+        "WIS": 5,
+        "AGI": 5,
+        "SV_DISEASE": 15,
+        "SV_POISON": 15,
+        "WT": 4.9
+      },
+      "tier": 6,
+      "fraction": 5,
+      "stat": "AC",
+      "observed": 22,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Cloak of Flames",
+      "base": {
+        "AC": 10,
+        "AGI": 9,
+        "DEX": 9,
+        "HP": 50,
+        "SV_FIRE": 15,
+        "HASTE": 36,
+        "WT": 0.1
+      },
+      "tier": 4,
+      "fraction": 4,
+      "stat": "HP",
+      "observed": 71,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Lustrous Russet Vambraces",
+      "base": {
+        "AC": 15,
+        "STR": 9,
+        "DEX": 5,
+        "WT": 4.9
+      },
+      "tier": 3,
+      "fraction": 0,
+      "stat": "AC",
+      "observed": 16,
+      "confidence": "high but unexplained (documented outlier; base AC may be wrong on the wiki)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/docs/SHARED_ITEM_SCALING.md",
+      "knownBaseDataError": "The wiki lists base AC 15 (revision 177316); the engine predicts 19 at tier 3 and the game shows 16. STR and DEX on the same screenshot agree with tier 3, so the base AC on the wiki is the suspect, not the formula. Documented in the EQLWiki ItemLevelSlider README."
+    },
+    {
+      "item": "Lustrous Russet Vambraces",
+      "base": {
+        "AC": 15,
+        "STR": 9,
+        "DEX": 5,
+        "WT": 4.9
+      },
+      "tier": 3,
+      "fraction": 0,
+      "stat": "STR",
+      "observed": 12,
+      "confidence": "medium (doc says STR/DEX \"agree with rank three\"; value inferred)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/docs/SHARED_ITEM_SCALING.md"
+    },
+    {
+      "item": "Lustrous Russet Vambraces",
+      "base": {
+        "AC": 15,
+        "STR": 9,
+        "DEX": 5,
+        "WT": 4.9
+      },
+      "tier": 3,
+      "fraction": 0,
+      "stat": "DEX",
+      "observed": 8,
+      "confidence": "medium (as above)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/docs/SHARED_ITEM_SCALING.md"
+    },
+    {
+      "item": "Diamondine Earring",
+      "base": {
+        "AC": 2,
+        "STR": 3,
+        "HP": 12,
+        "WT": 0.1
+      },
+      "tier": 5,
+      "stat": "SV_VOID",
+      "observed": 5,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Talisman of Kejaar Kerrath",
+      "base": {
+        "HP_REGEN": 2,
+        "MANA_REGEN": 2,
+        "END_REGEN": 2,
+        "WT": 0.1
+      },
+      "tier": 5,
+      "stat": "SV_VOID",
+      "observed": 5,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Serpent's Tooth",
+      "base": {
+        "STR": 3,
+        "DMG": 13,
+        "BACKSTAB": 13
+      },
+      "tier": 8,
+      "slot": "PRIMARY",
+      "stat": "SV_VOID",
+      "observed": null,
+      "confidence": "high (screenshot: no Void line)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Glowing Iron Pike",
+      "base": {
+        "DMG": 9
+      },
+      "tier": 4,
+      "slot": "PRIMARY",
+      "stat": "SV_VOID",
+      "observed": null,
+      "confidence": "high (screenshot: no Void line)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/87"
+    },
+    {
+      "item": "Bow of the Underfoot",
+      "base": {
+        "DMG": 33,
+        "STR": 4,
+        "DEX": 4,
+        "SV_COLD": 10,
+        "RANGE": 150,
+        "WT": 4
+      },
+      "tier": 4,
+      "fraction": 1,
+      "slot": "RANGE",
+      "stat": "ACCURACY",
+      "observed": 10.2,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/79"
+    },
+    {
+      "item": "Staff of Elemental Mastery: Water",
+      "base": {
+        "DMG": 15,
+        "WT": 5
+      },
+      "tier": 4,
+      "fraction": 8,
+      "slot": "PRIMARY",
+      "stat": "ACCURACY",
+      "observed": 11.4,
+      "confidence": "high (screenshot cited in wiki PR)",
+      "source": "https://github.com/Maergoth/EQLWiki/pull/79"
+    },
+    {
+      "item": "unnamed piercer \"Piercing A\"",
+      "base": {
+        "DMG": 20,
+        "BACKSTAB": 12
+      },
+      "tier": 5,
+      "slot": "PRIMARY",
+      "stat": "BACKSTAB",
+      "observed": 15,
+      "confidence": "medium (\"screen observations\", item names withheld)",
+      "source": "https://github.com/Maergoth/EQLWiki/blob/main/ops/test-item-level-slider.cjs"
+    },
+    {
+      "item": "unnamed piercer \"Piercing B\"",
+      "base": {
+        "DMG": 20,
+        "BACKSTAB": 9
+      },
+      "tier": 4,
+      "slot": "PRIMARY",
+      "stat": "BACKSTAB",
+      "observed": 10,
+      "confidence": "medium",
+      "source": "https://github.com/Maergoth/EQLWiki/blob/main/ops/test-item-level-slider.cjs"
+    },
+    {
+      "item": "unnamed piercer \"Piercing C\"",
+      "base": {
+        "DMG": 20,
+        "BACKSTAB": 9
+      },
+      "tier": 2,
+      "slot": "PRIMARY",
+      "stat": "BACKSTAB",
+      "observed": 9,
+      "confidence": "medium",
+      "source": "https://github.com/Maergoth/EQLWiki/blob/main/ops/test-item-level-slider.cjs"
+    },
+    {
+      "item": "unnamed piercer \"Piercing D\" (base matches Serpent's Tooth)",
+      "base": {
+        "DMG": 13,
+        "BACKSTAB": 13
+      },
+      "tier": 8,
+      "slot": "PRIMARY",
+      "stat": "BACKSTAB",
+      "observed": 18,
+      "confidence": "medium",
+      "source": "https://github.com/Maergoth/EQLWiki/blob/main/ops/test-item-level-slider.cjs"
+    },
+    {
+      "item": "unnamed piercer \"Piercing E\"",
+      "base": {
+        "DMG": 20,
+        "BACKSTAB": 15
+      },
+      "tier": 1,
+      "slot": "PRIMARY",
+      "stat": "BACKSTAB",
+      "observed": 15,
+      "confidence": "medium",
+      "source": "https://github.com/Maergoth/EQLWiki/blob/main/ops/test-item-level-slider.cjs"
+    },
+    {
+      "item": "unnamed item (EoZ \"fixed screenshot observation\")",
+      "base": {
+        "HP": 11
+      },
+      "tier": 1,
+      "fraction": 1,
+      "stat": "HP",
+      "observed": 12,
+      "confidence": "low-medium (item not named)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/tests/wiki-item-scaling.mjs"
+    },
+    {
+      "item": "unnamed item (EoZ \"fixed screenshot observation\")",
+      "base": {
+        "STR": 10
+      },
+      "tier": 5,
+      "fraction": 4,
+      "stat": "STR",
+      "observed": 15,
+      "confidence": "low-medium (item not named)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/tests/wiki-item-scaling.mjs"
+    },
+    {
+      "item": "unnamed item (EoZ \"fixed screenshot observation\")",
+      "base": {
+        "STA": -14
+      },
+      "tier": 6,
+      "fraction": 5,
+      "stat": "STA",
+      "observed": -5,
+      "confidence": "low (item not named; the EoZ doc elsewhere says no negative screenshot exists)",
+      "source": "https://github.com/Maergoth/EQL-EOZ/blob/main/tests/wiki-item-scaling.mjs"
+    },
+    {
+      "item": "Mithril Champion Arrows",
+      "base": {
+        "DMG": 11,
+        "WT": 0.1
+      },
+      "tier": 9,
+      "fraction": 0,
+      "slot": "AMMO",
+      "stat": "DMG",
+      "observed": 20,
+      "confidence": "medium (player note: 21 \"does not occur right at Tier 9\")",
+      "source": "https://eqlwiki.com/index.php?title=Mithril_Champion_Arrows&oldid=192974"
+    },
+    {
+      "item": "Mithril Champion Arrows",
+      "base": {
+        "DMG": 11,
+        "WT": 0.1
+      },
+      "tier": 9,
+      "fraction": 93,
+      "slot": "AMMO",
+      "stat": "DMG",
+      "observed": 21,
+      "confidence": "medium (player note: \"somewhere before 93/512 I noticed it had increased\")",
+      "source": "https://eqlwiki.com/index.php?title=Mithril_Champion_Arrows&oldid=192974"
+    },
+    {
+      "item": "Mithril Champion Arrows",
+      "base": {
+        "DMG": 11,
+        "WT": 0.1
+      },
+      "tier": 10,
+      "slot": "AMMO",
+      "stat": "DMG",
+      "observed": 22,
+      "confidence": "medium (player note)",
+      "source": "https://eqlwiki.com/index.php?title=Mithril_Champion_Arrows&oldid=192974"
+    },
+    {
+      "item": "Umbral Platemail Breastplate",
+      "base": {
+        "AC": 30
+      },
+      "tier": 1,
+      "stat": "AC",
+      "observed": 33,
+      "confidence": "low (worked example in prose; may be computed, not observed)",
+      "source": "https://eqlwiki.com/Item_Upgrade_System"
+    },
+    {
+      "item": "Umbral Platemail Breastplate",
+      "base": {
+        "AC": 30
+      },
+      "tier": 1,
+      "fraction": 1,
+      "stat": "AC",
+      "observed": 34,
+      "confidence": "low (worked example)",
+      "source": "https://eqlwiki.com/Item_Upgrade_System"
+    },
+    {
+      "item": "Umbral Platemail Breastplate",
+      "base": {
+        "AC": 30
+      },
+      "tier": 2,
+      "stat": "AC",
+      "observed": 36,
+      "confidence": "low (worked example)",
+      "source": "https://eqlwiki.com/Item_Upgrade_System"
+    }
+  ]
+}

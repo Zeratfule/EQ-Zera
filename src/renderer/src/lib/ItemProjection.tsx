@@ -11,7 +11,7 @@ import { type JSX, useMemo, useState } from 'react'
 import { Box, Button, Slider, Stack, Typography } from '@mui/material'
 import { ITEM_MAX_TIER, parseStatsBlock } from '@shared/itemStats'
 import { percentLabel, upgradeStateForTier } from '@shared/itemUpgrade'
-import { defaultProjectionTier, offersProjection, projectionCaption } from '@shared/itemProjection'
+import { defaultProjectionTier, offersProjection, projectionCaption, projectionSourceNote } from '@shared/itemProjection'
 import { EQ_ITEM_COLORS, ItemWindow, type ItemWindowProps } from './ItemWindow'
 import { observedTierOf, useItemTiers } from './ObservedItemWindow'
 
@@ -78,6 +78,9 @@ function ItemProjection({ tier, home, onChange }: ItemProjectionProps): JSX.Elem
           )}
         </Stack>
       )}
+      <Typography data-testid="item-projection-source" sx={{ ...muted, fontSize: 10, mt: 0.25 }}>
+        {projectionSourceNote(tier)}
+      </Typography>
     </Box>
   )
 }
