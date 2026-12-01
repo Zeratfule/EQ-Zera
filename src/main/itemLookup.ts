@@ -151,6 +151,15 @@ export function heldClickySpells(counts: HeldCounts): ReadonlySet<string> {
   return clickySpells((itemsJson as unknown as ItemDbFile).items, counts)
 }
 
+/** Every effect name the committed corpus prints on an item, for the client-file fallback. */
+export function itemEffectNames(): string[] {
+  const names = new Set<string>()
+  for (const e of Object.values((itemsJson as unknown as ItemDbFile).items)) {
+    for (const fx of e.stats?.effects ?? []) names.add(fx.name)
+  }
+  return [...names]
+}
+
 /**
  * The committed DB's answer for a key, already in `ItemKnowledge` shape (the record IS those
  * fields — see itemsDb.ts), or null when the corpus doesn't have this item. `name` is

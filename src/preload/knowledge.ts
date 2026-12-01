@@ -19,6 +19,7 @@ import type { ResistPrefs } from '../shared/resistPrefs'
 import type { LevelUnlockData } from '../shared/levelUnlocks'
 // The rich spell card's record (JOS-293) — one definition for main's join, this bridge and the card.
 import type { SpellDetail } from '../shared/spellDetail'
+import type { ClientSpellEffects } from '../shared/clientSpellEffects'
 
 export const knowledgeBridge = {
   /** Suggested-alerts wizard (Task #38): the searchable spell catalog + live usage. */
@@ -32,6 +33,9 @@ export const knowledgeBridge = {
    * about one row. See `getLevelUnlocks` below for the arrangement this one is deliberately not.
    */
   lookupSpell: (name: string): Promise<SpellDetail> => ipcRenderer.invoke(IPC.spellsDetail, name),
+  /** An item effect decoded from the player's own spells_us.txt, or null (main/resist/clientSpellRows.ts). */
+  clientSpellEffects: (name: string): Promise<ClientSpellEffects | null> =>
+    ipcRenderer.invoke(IPC.spellsClientEffects, name),
   /**
    * "What's new at this level" (docs/plans/levelup-whats-new.md): every (class, level) unlock the
    * committed DBs state — spells from spells.json, skills/discs/innates from classes.json.

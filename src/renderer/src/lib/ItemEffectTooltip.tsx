@@ -10,7 +10,9 @@
 // proc rate - `shared/itemEffectInfo.ts`), then the spell card for the spell behind it, which is
 // the existing `SpellCardBody` over the existing `spells:detail` lookup and cache (no second copy
 // of the spell data, no second card). When no spell page answers, or the page's effect list is a
-// placeholder, the card says "No description known for <name>" and stops: never invented text.
+// placeholder, the card asks main to decode the row from the player's own spells_us.txt
+// (main/resist/clientSpellRows.ts) and shows it under "From the game's spell file". Only when that
+// is unavailable too does it say "No description known for <name>": never invented text.
 //
 // MAIN WINDOW ONLY. The lookup is `window.eq.lookupSpell`; the overlay bundle has no such bridge
 // and its hover cards are click-through (`pointerEvents: none`), so nothing there could be hovered
@@ -23,7 +25,8 @@ import { type JSX, type ReactElement, useEffect, useState } from 'react'
 import { EFFECT_LABEL, type ItemEffect } from '@shared/itemStats'
 import { effectSpellCandidates, itemEffectFacts, knownSpellEffectLines } from '@shared/itemEffectInfo'
 import type { SpellDetail } from '@shared/spellDetail'
-import { CARD_LABEL, CARD_MONO, LABEL_STYLE, TEXT_STYLE } from './hoverCards'
+import type { ClientSpellEffects } from '@shared/clientSpellEffects'
+import { CARD_LABEL, CARD_MONO, CardSection, LABEL_STYLE, TEXT_STYLE } from './hoverCards'
 import { lookupSpellCached, SpellCardBody } from './SpellCard'
 import { Tooltip } from './Tooltip'
 
@@ -45,13 +48,33 @@ async function resolveEffect(name: string): Promise<SpellDetail | null> {
   return null
 }
 
-function useEffectSpell(name: string): { data: SpellDetail | null; loading: boolean } {
-  const [state, setState] = useState<{ data: SpellDetail | null; loading: boolean }>({ data: null, loading: true })
+/**
+ * The client file's decoded lines, asked ONLY when the wiki gave no effect text (a missing page or
+ * the `NYF` placeholder). Never rejects; a failure is null.
+ */
+async function clientFallback(name: string, wiki: SpellDetail | null): Promise<ClientSpellEffects | null> {
+  if (knownSpellEffectLines(wiki?.effects).length > 0) return null
+  try {
+    return await window.eq.clientSpellEffects(name)
+  } catch {
+    return null
+  }
+}
+
+interface EffectState {
+  data: SpellDetail | null
+  client: ClientSpellEffects | null
+  loading: boolean
+}
+
+function useEffectSpell(name: string): EffectState {
+  const [state, setState] = useState<EffectState>({ data: null, client: null, loading: true })
   useEffect(() => {
     let alive = true
-    setState({ data: null, loading: true })
-    void resolveEffect(name).then((data) => {
-      if (alive) setState({ data, loading: false })
+    setState({ data: null, client: null, loading: true })
+    void resolveEffect(name).then(async (data) => {
+      const client = await clientFallback(name, data)
+      if (alive) setState({ data, client, loading: false })
     })
     return () => {
       alive = false
@@ -62,9 +85,10 @@ function useEffectSpell(name: string): { data: SpellDetail | null; loading: bool
 
 /** The body: the line's facts, then the spell, or the honest "no description known". */
 export function ItemEffectCard({ effect }: { effect: ItemEffect }): JSX.Element {
-  const { data, loading } = useEffectSpell(effect.name)
+  const { data, client, loading } = useEffectSpell(effect.name)
   const facts = itemEffectFacts(effect)
   const lines = knownSpellEffectLines(data?.effects)
+  const clientLines = client?.lines ?? []
   return (
     <div
       data-testid="item-effect-card"
@@ -88,7 +112,18 @@ export function ItemEffectCard({ effect }: { effect: ItemEffect }): JSX.Element 
         </div>
       ))}
       {loading && <div style={{ ...LABEL_STYLE, marginTop: 4 }}>Looking up…</div>}
-      {!loading && lines.length === 0 && (
+      {clientLines.length > 0 && (
+        <CardSection label="From the game's spell file:">
+          <div data-testid="item-effect-client">
+            {clientLines.map((l, i) => (
+              <div key={`${String(i)}:${l}`} style={TEXT_STYLE} data-testid="item-effect-client-line">
+                {l}
+              </div>
+            ))}
+          </div>
+        </CardSection>
+      )}
+      {!loading && lines.length === 0 && clientLines.length === 0 && (
         <div style={{ color: CARD_LABEL, fontSize: 10, marginTop: 4 }} data-testid="item-effect-unknown">
           No description known for {effect.name}
         </div>

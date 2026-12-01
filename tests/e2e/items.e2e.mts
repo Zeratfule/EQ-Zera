@@ -141,7 +141,12 @@ async function stepEffectAndQuest(page: Page): Promise<void> {
     check('…naming the effect and what a combat effect does', /Oathbreaker's Curse/.test(text) && /when you hit with this weapon/.test(text), text)
     check('…with its level requirement', text.includes('Requires level 45'), text)
     check('…and the spell behind it', await appears(page, `${card} [data-testid="spell-hover-card"]`, 5_000))
-    check('…honest that the spell page describes no effect', text.includes("No description known for Oathbreaker's Curse"), text)
+    // The wiki page says only `NYF`, and this launch stages no spells_us.txt the loader accepts (a
+    // hand-authored table is too small to pass its format guard), so the client-file fallback has
+    // nothing to read: the card must say so rather than show an empty section. The decoder itself is
+    // pinned on fixture rows in tests/clientSpellEffects.test.mts.
+    check('…honest that nothing describes the effect', text.includes("No description known for Oathbreaker's Curse"), text)
+    check("…with no empty spell-file section", !text.includes("From the game's spell file"), text)
   }
   await page.mouse.move(0, 0)
   const chip = `${DIALOG} [data-testid="loot-quest-use"][data-linked="true"]`
