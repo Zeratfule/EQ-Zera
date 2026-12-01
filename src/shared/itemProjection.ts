@@ -9,9 +9,12 @@
 //   share card (ShareItemTooltip)       ALREADY SCALED: `characterShareItem` runs `wornBlock`
 //                                       at the sharer's tier before the cell travels. Compact.
 //
-// Every number comes from `itemUpgrade.ts`; this module only lays the scaled block beside the base
-// one. A row carries `base` exactly when projection changed its value, so at tier 0 every row is
-// what the window drew before projection existed.
+// Every number comes from `itemUpgrade.ts` (the port of the EQLWiki item scaling engine, rules
+// revision 4); this module only lays the scaled block beside the base one. A row carries `base`
+// exactly when projection changed its value, so at tier 0 every row is what the window drew before
+// projection existed. Backstab (combat column) and Range (physical column) move with the tier; the
+// lines an upgrade ADDS (a weapon's generated Accuracy in the attributes, the generated SV VOID in
+// the saves) are marked `added`.
 
 import { ITEM_MAX_TIER, damageRatio, itemTierFromName, type ItemStat, type ItemStatBlock } from './itemStats'
 import { scaleStatBlock, upgradeStateForTier } from './itemUpgrade'
@@ -22,7 +25,7 @@ export interface ItemWindowRow {
   value: string
   /** the +0 value, present only when the projection changed it */
   base?: string
-  /** a line the upgrade adds that the base item does not print (the synthesized SV VOID) */
+  /** a line the upgrade adds that the base item does not print (generated SV VOID, weapon Accuracy) */
   added?: boolean
 }
 
@@ -137,4 +140,16 @@ export function projectionCaption(projected: number, home: number): string | und
   if (projected !== home) return `Projected at +${String(projected)}${grey}`
   if (projected > 0) return `At this item's +${String(projected)}${grey}`
   return undefined
+}
+
+/**
+ * Where the projected numbers come from, and how sure they are, said under the control. A ` +N`
+ * name (or an observed merge) states the tier and never the merge exp inside it, so a whole-tier
+ * projection is the START of that tier: the in-game window reads at least this, and more once exp
+ * is banked toward the next tier. The arithmetic is the EQLWiki item scaling engine (itemUpgrade.ts).
+ */
+export function projectionSourceNote(projected: number): string {
+  const engine = 'Calculated with the EQLWiki item scaling engine.'
+  if (projected <= 0) return engine
+  return `${engine} Values are the start of +${String(projected)}; merge progress inside the tier can add a little more.`
 }

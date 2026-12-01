@@ -1,32 +1,33 @@
-// ITEM UPGRADE ENGINE TEST — src/shared/itemUpgrade.ts, the port of the eqlwiki
-// ItemLevelSlider algorithm (JOS-281, phase 0 of the Gear planner).
+// ITEM UPGRADE ENGINE TEST — src/shared/itemUpgrade.ts, the port of the EQLWiki shared item scaling
+// engine (github.com/Maergoth/EQLWiki, extensions/ItemLevelSlider/item-scaling-core.js +
+// item-scaling-rules.json, rules revision 4, commit 8b682a464eeeb234e60a9222218f7fee2809b5ad, MIT).
 //
-// The two VERIFICATION FIXTURES are real committed items, and their stat blocks below are
-// pasted VERBATIM out of `src/main/data/items.json` (the `statsBlock` field, i.e. the wiki's
-// own `{{Itempage}} |statsblock`) and re-parsed by the shipped parser — so a scrape that
-// changed the base data would fail here rather than silently move the planner.
+// The engine's OWN test vectors and the in-game observation table live in
+// tests/itemScalingEngine.test.mts. This file pins the state arithmetic and two more layers:
 //
-//   Thelvorn, Blade of Light — DMG 20, Atk Delay 26, WIS +15, WT 3.0. Owner screenshot at
-//        tier 2 + 3/4 reads DMG 25, ratio 0.96, WIS +19, WT 2.3; all four reproduce. ONE
-//        scaling attribute, so it is also the proof that SV VOID is NOT synthesized.
-//   Crown of King Tranix     — AC 13, CHA +15, SV MAGIC +20, WT 1.0. Two trigger fields, so
-//        it IS the SV VOID case.
-//   Axe of Lost Souls        — the NEGATIVE branches (AC -5, WIS -5, INT -5) beside the
-//        `base <= 10` flat branch (STR/STA +10, five saves at +5) and a big weight.
-//   A Ghoul's Heart          — a lone negative attribute and WT 0.1, the weight ENTRY GUARD.
+//   3. REAL COMMITTED ITEMS — the stat blocks below are pasted VERBATIM from
+//      `src/main/data/items.json` (`statsBlock`) and re-parsed by the shipped parser, so a scrape
+//      that changed the base data fails here rather than silently moving the planner.
 //
-// Every number asserted here comes from the reference algorithm as recorded in JOS-281 —
-// none of it is this test's own arithmetic (world-model law 1).
+//        Thelvorn, Blade of Light — DMG 20, Atk Delay 26, WIS +15, WT 3.0. The owner screenshot at
+//             tier 2 + 3/4 reads DMG 25, ratio 0.96, WIS +19, WT 2.3. ONE qualifying field, so no
+//             SV VOID; a weapon, so it gains Accuracy.
+//        Crown of King Tranix     — AC 13, CHA +15, SV MAGIC +20, WT 1.0: the generated SV VOID case.
+//        Axe of Lost Souls        — the NEGATIVE branches beside the `base <= 10` branch.
+//        A Ghoul's Heart          — a lone negative attribute and WT 0.1, the weight ENTRY GUARD.
+//
+//   4. THE BLOCK ADAPTER — what this app adds around the engine (key spellings, text fields, the
+//      generated rows, flags that already state Void/Accuracy).
 //
 // Run: `npm test`.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { damageRatio, parseStatsBlock, type ItemStatBlock } from '../src/shared/itemStats'
+import { damageRatio, parseStatsBlock, type ItemStat, type ItemStatBlock } from '../src/shared/itemStats'
 import {
   effectiveLevel,
   excelRound,
-  excelRoundUp,
+  generatedAccuracy,
   ITEM_UPGRADE_STATE_COUNT,
   normalizeStatKey,
   normalizeUpgradeState,
@@ -38,6 +39,7 @@ import {
   totalProgression,
   upgradePercent,
   upgradeStatClass,
+  WEAPON_ACCURACY_KEY,
   type ItemUpgradeState
 } from '../src/shared/itemUpgrade'
 
@@ -72,6 +74,8 @@ const WHOLE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const statOf = (b: ItemStatBlock, key: string): string | undefined =>
   [...b.stats, ...b.saves].find((s) => s.key.toUpperCase() === key)?.value
 
+const EMPTY: ItemStatBlock = { flags: [], stats: [], saves: [], effects: [], exaltationSlots: [], extras: [] }
+
 // =================================================================================
 // STATE ARITHMETIC
 // =================================================================================
@@ -90,10 +94,13 @@ test('the state is full + fraction/2^full, and the label is ten times it', () =>
 })
 
 test('a state normalizes: integer tier 0..10, fraction inside 2^full, zero at both ends', () => {
-  assert.deepEqual(normalizeUpgradeState(at(-3, 5)), at(0))
+  // Engine vectors (normalizeRank).
+  assert.deepEqual(normalizeUpgradeState(at(0, 40)), at(0))
+  assert.deepEqual(normalizeUpgradeState(at(10, 1000)), at(10))
+  assert.deepEqual(normalizeUpgradeState(at(4, 900)), at(4, 15))
+  assert.deepEqual(normalizeUpgradeState(at(-2, -5)), at(0))
+  // App vectors.
   assert.deepEqual(normalizeUpgradeState(at(99, 5)), at(10))
-  assert.deepEqual(normalizeUpgradeState(at(0, 7)), at(0)) // tier 0 banks nothing
-  assert.deepEqual(normalizeUpgradeState(at(10, 7)), at(10)) // and neither does the cap
   assert.deepEqual(normalizeUpgradeState(at(3, 8)), at(3, 7)) // 2^3 - 1
   assert.deepEqual(normalizeUpgradeState(at(3, -2)), at(3, 0))
   assert.deepEqual(normalizeUpgradeState({ full: 2.7, fraction: 1.9 }), at(2, 1))
@@ -109,33 +116,33 @@ test('a state normalizes: integer tier 0..10, fraction inside 2^full, zero at bo
   assert.equal(seen.size, ITEM_UPGRADE_STATE_COUNT)
 })
 
-test('the rounding helpers are Excel ROUND/ROUNDUP, not Math.round/Math.ceil', () => {
+test('excelRound is round-half-AWAY-from-zero, not Math.round', () => {
   assert.equal(excelRound(5.5), 6)
   assert.equal(excelRound(4.125), 4)
   assert.equal(excelRound(-5.5), -6) // Math.round(-5.5) is -5; away from zero is the rule
-  assert.equal(excelRound(2.2420143, 1), 2.2)
-  assert.equal(excelRoundUp(2.2420143, 1), 2.3)
-  assert.equal(excelRoundUp(-2.21, 1), -2.3)
+  assert.equal(excelRound(-4.4), -4)
 })
 
 // =================================================================================
-// THELVORN — the owner screenshot, then every whole level
+// 3. REAL COMMITTED ITEMS
 // =================================================================================
 
 test('Thelvorn at tier 2 + 3/4 reproduces all four screenshot numbers', () => {
   const s = scaleStatBlock(THELVORN, CHECKPOINT)
   assert.equal(s.dmg, 25) // 20 + floor(20 * 2.75 / 10)
-  assert.equal(statOf(s, 'WIS'), '+19') // floor(15 + round(4.125)), NOT 20
+  assert.equal(statOf(s, 'WIS'), '+19') // floor(15 + 4.125)
   assert.equal(s.weight, '2.3') // ceil-to-one-decimal of 2.2420…
   assert.equal(s.atkDelay, 26) // delay never scales
   assert.equal(damageRatio(s.dmg, s.atkDelay)?.toFixed(2), '0.96')
+  assert.equal(statOf(s, WEAPON_ACCURACY_KEY), '+7%') // floor(25 * log2(7)) / 10
 })
 
-test('Thelvorn: the whole-level DMG / WIS / WT / ratio tables', () => {
+test('Thelvorn: the whole-level DMG / WIS / WT / ratio / Accuracy tables', () => {
   const dmg = ['20', '22', '24', '26', '28', '30', '32', '34', '36', '38', '40']
-  const wis = ['15', '17', '18', '20', '21', '23', '24', '26', '27', '29', '30']
-  const wt = ['3.0', '2.8', '2.5', '2.2', '2.0', '1.7', '1.4', '1.2', '0.9', '0.6', '0.4']
+  const wis = ['15', '16', '18', '19', '21', '22', '24', '25', '27', '28', '30']
+  const wt = ['3.0', '2.8', '2.5', '2.2', '2.0', '1.7', '1.4', '1.2', '0.9', '0.6', '0.3']
   const ratio = ['0.77', '0.85', '0.92', '1.00', '1.08', '1.15', '1.23', '1.31', '1.38', '1.46', '1.54']
+  const acc = [undefined, '+2.5%', '+5%', '+7.5%', '+10%', '+12.5%', '+15%', '+17.5%', '+20%', '+22.5%', '+25%']
 
   for (const full of WHOLE) {
     const s = scaleStatBlock(THELVORN, at(full))
@@ -144,38 +151,35 @@ test('Thelvorn: the whole-level DMG / WIS / WT / ratio tables', () => {
     assert.equal(s.weight, wt[full], `WT at +${full}`)
     assert.equal(s.atkDelay, 26, `delay at +${full}`)
     assert.equal(damageRatio(s.dmg, s.atkDelay)?.toFixed(2), ratio[full], `ratio at +${full}`)
+    assert.equal(statOf(s, WEAPON_ACCURACY_KEY), acc[full], `Accuracy at +${full}`)
   }
 })
 
-test('Thelvorn states ONE trigger field, so it never grows an SV VOID line', () => {
+test('Thelvorn states ONE qualifying field, so it never grows an SV VOID line', () => {
   for (const full of WHOLE) {
     assert.equal(synthesizesVoidSave(THELVORN, at(full)), false)
     assert.deepEqual(scaleStatBlock(THELVORN, at(full)).saves, [])
   }
-  assert.equal(synthesizesVoidSave(THELVORN, CHECKPOINT), false)
 })
 
-// =================================================================================
-// CROWN OF KING TRANIX — the SV VOID case
-// =================================================================================
-
-test('Crown of King Tranix at tier 2 + 3/4, synthetic SV VOID included', () => {
+test('Crown of King Tranix at tier 2 + 3/4, generated SV VOID included', () => {
   const s = scaleStatBlock(CROWN, CHECKPOINT)
-  assert.equal(s.ac, 17) // floor(13 + round(3.575))
+  assert.equal(s.ac, 16) // floor(13 + 3.575)
   assert.equal(statOf(s, 'CHA'), '+19')
-  assert.equal(statOf(s, 'SV MAGIC'), '+26') // floor(20 + round(5.5)) — half AWAY from zero
+  assert.equal(statOf(s, 'SV MAGIC'), '+25') // floor(20 + 5.5): revision 2 no longer rounds first
   assert.equal(s.weight, '0.8')
   assert.deepEqual(
     s.saves.map((v) => `${v.key} ${v.value}`),
-    ['SV MAGIC +26', 'SV VOID +2']
+    ['SV MAGIC +25', 'SV VOID +2']
   )
+  assert.equal(generatedAccuracy(CROWN, CHECKPOINT), undefined, 'not a weapon')
 })
 
 test('Crown: the whole-level AC / CHA / SV MAGIC / WT tables and the SV VOID line', () => {
-  const ac = ['13', '14', '16', '17', '18', '20', '21', '22', '23', '25', '26']
-  const cha = ['15', '17', '18', '20', '21', '23', '24', '26', '27', '29', '30']
+  const ac = ['13', '14', '15', '16', '18', '19', '20', '22', '23', '24', '26']
+  const cha = ['15', '16', '18', '19', '21', '22', '24', '25', '27', '28', '30']
   const svm = ['20', '22', '24', '26', '28', '30', '32', '34', '36', '38', '40']
-  const wt = ['1.0', '1.0', '0.9', '0.8', '0.7', '0.6', '0.5', '0.4', '0.3', '0.2', '0.2']
+  const wt = ['1.0', '1.0', '0.9', '0.8', '0.7', '0.6', '0.5', '0.4', '0.3', '0.2', '0.1']
 
   for (const full of WHOLE) {
     const s = scaleStatBlock(CROWN, at(full))
@@ -183,42 +187,28 @@ test('Crown: the whole-level AC / CHA / SV MAGIC / WT tables and the SV VOID lin
     assert.equal(statOf(s, 'CHA'), `+${cha[full]}`, `CHA at +${full}`)
     assert.equal(statOf(s, 'SV MAGIC'), `+${svm[full]}`, `SV MAGIC at +${full}`)
     assert.equal(s.weight, wt[full], `WT at +${full}`)
-    // The synthetic save exists at every level ABOVE base, and states the tier.
     assert.equal(statOf(s, 'SV VOID'), full === 0 ? undefined : `+${full}`, `SV VOID at +${full}`)
   }
 })
 
-// =================================================================================
-// THE FLOAT ARTIFACT — replicate, do not fix
-// =================================================================================
-
-test('the tier-10 weight is an IEEE754 artifact, and this port keeps it', () => {
-  // The reference evaluates the curve in doubles. `0.09 * 10` lands just BELOW 0.9, so the
-  // remainder lands just ABOVE 0.1 and the product just above the exact decimal:
-  assert.equal(0.09 * 10 < 0.9, true)
-  assert.equal(3.0 * (1 - 0.09 * 10), 0.30000000000000027)
+test('whole-tier weight is exact decimal arithmetic: no IEEE754 overshoot at tier 10', () => {
+  // In doubles, 3.0 * (1 - 0.09 * 10) is 0.30000000000000027 and would ceil to 0.4. Rules
+  // revision 3 evaluates whole tiers in exact integers, so the answer is the decimal 0.3.
   assert.equal(3.0 * (1 - 0.09 * 10) > 0.3, true)
-
-  // …so the ceiling-to-one-decimal steps to 0.4, where exact-decimal math would say 0.3.
-  assert.equal(excelRoundUp(0.3, 1), 0.3)
-  assert.equal(scaleWeight(3.0, at(10)), 0.4)
-  assert.equal(scaleStatBlock(THELVORN, at(10)).weight, '0.4')
-
-  // Same artifact one decade down: 1.0 ceils to 0.2, not the exact-decimal 0.1.
-  assert.equal(scaleWeight(1.0, at(10)), 0.2)
-  assert.equal(scaleStatBlock(CROWN, at(10)).weight, '0.2')
+  assert.equal(scaleWeight(3.0, at(10)), 0.3)
+  assert.equal(scaleStatBlock(THELVORN, at(10)).weight, '0.3')
+  assert.equal(scaleWeight(1.0, at(10)), 0.1)
+  assert.equal(scaleStatBlock(CROWN, at(10)).weight, '0.1')
 })
 
-// =================================================================================
-// THE BRANCHES — negative, zero, flat, entry-guarded
-// =================================================================================
-
-test('a negative stat SHRINKS toward zero by the tier and stops there', () => {
+test('a negative stat SHRINKS toward zero and stops there', () => {
   assert.equal(scalePrimary(-5, at(0)), -5)
-  assert.equal(scalePrimary(-5, at(2, 3)), -3) // fraction ignored on this branch
+  assert.equal(scalePrimary(-5, at(2, 3)), -3) // |base| <= 10: by the tier, fraction ignored
   assert.equal(scalePrimary(-5, at(5)), 0)
   assert.equal(scalePrimary(-5, at(9)), 0) // never crosses into a bonus
-  assert.equal(scalePrimary(-100, at(10)), -90) // and a big penalty is still a penalty
+  assert.equal(scalePrimary(-30, at(5)), -15) // |base| > 10: by round(|base| * effective / 10)
+  assert.equal(scalePrimary(-100, at(5)), -50)
+  assert.equal(scalePrimary(-100, at(10)), 0)
 
   const s = scaleStatBlock(AXE, CHECKPOINT)
   assert.equal(s.ac, -3)
@@ -235,7 +225,6 @@ test('base 0 stays 0, and base 1..10 is a flat +tier that ignores the fraction',
   assert.equal(zeroed.ac, 0)
   assert.equal(statOf(zeroed, 'STR'), '+0') // unchanged, so the SOURCE's own spelling survives
 
-  // The `base <= 10` branch: +10 and +5 move by the TIER only — 3/4 of a tier buys nothing.
   const s = scaleStatBlock(AXE, CHECKPOINT)
   assert.equal(statOf(s, 'STR'), '+12')
   assert.equal(statOf(s, 'STA'), '+12')
@@ -268,41 +257,67 @@ test('DELAY never scales, so the whole ratio gain is the DMG numerator', () => {
 })
 
 // =================================================================================
-// KEYS, CLASSES, AND WHAT IS LEFT ALONE
+// 4. THE BLOCK ADAPTER
 // =================================================================================
 
-test('stat keys normalize longest-first, and heroics are not attributes', () => {
+test('stat keys normalize to one spelling, and heroics are not attributes', () => {
   assert.equal(normalizeStatKey('sv magic'), 'SV_MAGIC')
   assert.equal(normalizeStatKey('MAGIC'), 'SV_MAGIC')
   assert.equal(normalizeStatKey('Mana'), 'MP')
   assert.equal(normalizeStatKey('Mana Regen'), 'MANA_REGEN') // never folded into MANA → MP
+  assert.equal(normalizeStatKey('Endurance Regen'), 'END_REGEN')
+  assert.equal(normalizeStatKey('Regen'), 'HP_REGEN') // the scraped corpus's HP regen spelling
   assert.equal(normalizeStatKey('ENDUR'), 'END')
   assert.equal(normalizeStatKey('Damage'), 'DMG')
+  assert.equal(normalizeStatKey('Backstab DMG'), 'BACKSTAB')
   assert.equal(normalizeStatKey('WT'), 'WEIGHT')
+  assert.equal(normalizeStatKey('SV. Void:'), 'SV_VOID')
+  assert.equal(normalizeStatKey('ResistCorruption'), 'SV_CORRUPTION')
   assert.equal(normalizeStatKey('HEROIC STR'), 'HEROIC_STR')
 
   assert.equal(upgradeStatClass('WIS'), 'primary')
   assert.equal(upgradeStatClass('SV POISON'), 'primary')
-  assert.equal(upgradeStatClass('Mana'), 'primary')
   assert.equal(upgradeStatClass('Haste'), 'flat')
-  assert.equal(upgradeStatClass('Mana Regen'), 'flat')
   assert.equal(upgradeStatClass('DMG'), 'damage')
+  assert.equal(upgradeStatClass('Backstab'), 'backstab')
+  assert.equal(upgradeStatClass('Range'), 'range')
+  assert.equal(upgradeStatClass('Accuracy'), 'accuracy')
   assert.equal(upgradeStatClass('Atk Delay'), 'delay')
   assert.equal(upgradeStatClass('WT'), 'weight')
-  for (const k of ['Attack', 'Dmg Bon', 'Backstab', 'Range', 'Size', 'Rec Level', 'HEROIC STR', 'Charges']) {
+  for (const k of ['Attack', 'Dmg Bon', 'Size', 'Rec Level', 'HEROIC STR', 'Charges', 'SV CHROMATIC', 'SV ALL']) {
     assert.equal(upgradeStatClass(k), 'unchanged', k)
   }
 })
 
-test('a flat stat takes the tier and keeps its own spelling; unmodeled fields are copied', () => {
-  const b = parseStatsBlock('Haste: 36% Regen: +2\n\nAttack: +10 Backstab: 25 Dmg Bon: 24\n\nRec Level: 45')
+test('flat stats, Backstab and Range move; unmodeled fields are copied', () => {
+  const b = parseStatsBlock('Haste: 36% Regen: +2\n\nAttack: +10 Backstab: 25 Dmg Bon: 24\n\nRec Level: 45\n\nRange: 150')
   const s = scaleStatBlock(b, at(3, 5))
   assert.equal(statOf(s, 'HASTE'), '39%') // +full, fraction ignored, unit preserved
   assert.equal(statOf(s, 'REGEN'), '+5')
   assert.equal(statOf(s, 'ATTACK'), '+10')
   assert.equal(statOf(s, 'REC LEVEL'), '45')
-  assert.equal(s.backstab, 25)
+  assert.equal(s.backstab, 29) // 25 + floor(25 * 3.625 / 20)
+  assert.equal(s.range, '180') // 150 + 10 * 3
   assert.equal(s.dmgBonus, 24)
+  // A range the wiki states as a triple is not one number, so it is left alone.
+  assert.equal(scaleStatBlock({ ...EMPTY, range: '100/200/300' }, at(5)).range, '100/200/300')
+})
+
+test('a Void or Accuracy line the parser kept as a flag still suppresses the generated one', () => {
+  // Clawed Knuckle-Ring writes "SV. Void: +1" (items.json files it under flags) beside HP and DEX.
+  const ring = parseStatsBlock('MAGIC ITEM\n\nSlot: FINGER\n\nHP: +20\n\nDEX: +2\n\nSV. Void: +1\n\nWT: 0.1 Size: TINY')
+  assert.ok(ring.flags.some((f) => /Void/.test(f)), 'the parser files this spelling as a flag')
+  assert.equal(synthesizesVoidSave(ring, at(5)), false)
+  // Man-o-War states "Accuracy: +2.5%" the same way, on a PRIMARY weapon.
+  const manOWar: ItemStatBlock = { ...EMPTY, slot: 'PRIMARY', dmg: 19, flags: ['Lore Equipped', 'Accuracy: +2.5%'] }
+  assert.equal(generatedAccuracy(manOWar, at(5)), undefined)
+})
+
+test('the generated rows are APPENDED, so a caller pairing rows by index sees them as additions', () => {
+  const s = scaleStatBlock(AXE, at(4))
+  const statKeys = (rows: ItemStat[]): string[] => rows.map((r) => r.key)
+  assert.deepEqual(statKeys(s.stats), [...statKeys(AXE.stats), WEAPON_ACCURACY_KEY])
+  assert.deepEqual(statKeys(s.saves), [...statKeys(AXE.saves), 'SV VOID'])
 })
 
 test('scaling is pure: the source block is never mutated and the rest is carried across', () => {
