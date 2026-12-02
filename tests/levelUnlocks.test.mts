@@ -456,6 +456,14 @@ test('the committed dataset carries real figures and real replaces', () => {
   }
 })
 
+test('Summon Companion replaces nothing, and the wolf ladder steps over it (v1.31.0 report)', () => {
+  // A player reported the level 40 SHM row saying "replaces Vigilant Spirit". Summon Companion is
+  // Call Pet: it moves the pet you have, so it retires no summon, for any of the six classes.
+  assert.equal(realSpell('Summon Companion').replaces, undefined)
+  // And the real rungs on either side of it now name each other.
+  assert.deepEqual(realSpell('Guardian Spirit').replaces, [{ name: 'Vigilant Spirit', cls: 'SHM' }])
+})
+
 test('a real level 24 CLR/PAL/ENC row reads the way the panel prints it', () => {
   const combo = comboClassesOf(interval(0, null, [slot(['CLR']), slot(['PAL']), slot(['ENC'])]))
   const rows = unlocksAtLevel(REAL, combo, 24).spells
