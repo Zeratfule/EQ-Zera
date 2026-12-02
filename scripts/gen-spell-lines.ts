@@ -49,6 +49,10 @@
 //      (the wiki effect lines, `spellEffectClass.ts`): a line whose members are mostly pet
 //      summons is a PET LADDER, and a pet ladder admits only spells that summon a pet. A member
 //      the catalog cannot resolve is kept - this rule removes only what it can see is wrong.
+//      The same repair drops SIDE-EFFECT spells from every line: a proc payload another member
+//      adds (the ranger `Call of Sky Strike` / `Call of Fire Strike`) and a caster-side recourse
+//      (the shadow knight `siphon strength recourse`). Nobody casts either, so neither is a rung.
+//      Both rules live in `src/main/data/spellLineRungs.ts`, where the tests read them too.
 //
 // A sixth artefact needs no fix here because the LOOKUP handles it locally: a line legitimately
 // holds two members at the SAME level (`Heroism@52` and its group twin `Heroic Bond@52`), and
@@ -63,7 +67,7 @@ import { fileURLToPath } from 'node:url'
 import { classAbbrForDisplayName } from '../src/shared/spellLevels'
 import type { ClassAbbr } from '../src/shared/classCombo'
 import type { SpellEntry } from '../src/shared/types'
-import { petLadderOutsiders } from '../src/main/data/spellLineRungs'
+import { petLadderOutsiders, sideEffectMembers } from '../src/main/data/spellLineRungs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const RESEARCH = join(HERE, '..', 'docs', 'research', 'spell-lines')
@@ -159,8 +163,8 @@ const CATALOG: ReadonlyMap<string, SpellEntry> = (() => {
 const outsidersDropped: string[] = []
 
 /**
- * Sort by level, dedupe by name (first wins), drop what EQ Legends does not have, and drop what
- * summons no pet from a pet ladder.
+ * Sort by level, dedupe by name (first wins), drop what EQ Legends does not have, drop side-effect
+ * spells (proc payloads, recourses), and drop what summons no pet from a pet ladder.
  */
 function membersOf(line: ResearchLine): SpellLineMember[] {
   const present = (line.members ?? []).filter((m) => m.inDb !== false && Number.isFinite(m.level))
@@ -173,14 +177,14 @@ function membersOf(line: ResearchLine): SpellLineMember[] {
     seen.add(key)
     out.push({ name: m.name.trim(), level: m.level })
   }
-  const outsiders = new Set(
-    petLadderOutsiders(
-      out.map((m) => m.name),
-      (n) => CATALOG.get(nameKey(n))
-    )
-  )
-  for (const n of outsiders) outsidersDropped.push(`${line.id}: ${n}`)
-  return out.filter((m) => !outsiders.has(m.name))
+  const lookup = (n: string): SpellEntry | undefined => CATALOG.get(nameKey(n))
+  // Side effects first, so a proc or recourse row never counts toward a pet-ladder majority.
+  const sideEffects = new Set(sideEffectMembers(out.map((m) => m.name), lookup))
+  const cast = out.filter((m) => !sideEffects.has(m.name))
+  const outsiders = new Set(petLadderOutsiders(cast.map((m) => m.name), lookup))
+  for (const n of sideEffects) outsidersDropped.push(`${line.id}: ${n} (side effect)`)
+  for (const n of outsiders) outsidersDropped.push(`${line.id}: ${n} (not a pet summon)`)
+  return cast.filter((m) => !outsiders.has(m.name))
 }
 
 /** One research file -> the lines this class contributes, in id order. */
@@ -223,7 +227,7 @@ function build(): { file: SpellLinesFile; stats: string[] } {
         `${String(members).padStart(4)} members`
     )
   }
-  for (const o of outsidersDropped) stats.push(`pet ladder outsider dropped: ${o}`)
+  for (const o of outsidersDropped) stats.push(`repair 5 dropped: ${o}`)
   // A FIXED STAMP, not `new Date()`: the output must be byte-identical across runs so a diff means
   // the research moved. The date the research was produced is the honest thing to stamp.
   return { file: { generatedAt: '2026-08-13', classes }, stats }

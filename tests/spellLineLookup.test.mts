@@ -22,7 +22,7 @@ import {
   replacedBy,
   spellLinesGeneratedAt
 } from '../src/main/data/spellLineLookup.ts'
-import { isPetLadder, petLadderOutsiders } from '../src/main/data/spellLineRungs.ts'
+import { isPetLadder, isRecourseName, petLadderOutsiders, sideEffectMembers } from '../src/main/data/spellLineRungs.ts'
 import type { SpellEntry } from '../src/shared/types.ts'
 
 const RESEARCH = 'docs/research/spell-lines'
@@ -206,6 +206,52 @@ test('R9 the outsider rule in isolation', () => {
   // Not a majority of pets: not a pet ladder, nothing removed.
   assert.equal(isPetLadder(['Item', 'Call', 'A'], lookup), false)
   assert.deepEqual(petLadderOutsiders(['Item', 'Call', 'A'], lookup), [])
+})
+
+test('R10 a proc payload or a recourse is never a rung', () => {
+  // The ranger Call line filed the proc hits beside the buffs: Call of Fire read "replaces Call of
+  // Sky Strike". The buffs are the ladder; the hits are not in it.
+  assert.equal(replacedBy('Call of Fire', 'RNG').replaces, 'Call of Sky')
+  assert.equal(replacedBy('Call of Sky', 'RNG').replacedBy, 'Call of Fire')
+  assert.equal(replacedBy('Call of Sky Strike', 'RNG').line, null)
+  assert.equal(replacedBy('Call of Fire Strike', 'RNG').line, null)
+  // The shadow knight ATK-debuff line filed a caster-side recourse as its top rung.
+  assert.equal(replacedBy('siphon strength recourse', 'SHD').line, null)
+  assert.equal(replacedBy('Shroud of Hate', 'SHD').replacedBy, null)
+  assert.equal(replacedBy('Shroud of Hate', 'SHD').replaces, 'Scream of Hate')
+
+  // And no shipped line still carries one.
+  const lookup = rawCatalog()
+  for (const cls of CLASS_ABBRS) {
+    for (const line of linesForClass(cls)) {
+      const names = line.members.map((m) => m.name)
+      assert.deepEqual(sideEffectMembers(names, lookup), [], `${cls} ${line.id} carries a side-effect spell`)
+    }
+  }
+})
+
+test('R11 the side-effect rule in isolation', () => {
+  const row = (name: string, effects: string[], castTimeMs?: number): SpellEntry =>
+    ({ name, effects, castTimeMs }) as unknown as SpellEntry
+  const cat = new Map<string, SpellEntry>([
+    ['buff', row('Buff', ['Add Melee Proc:'], 3500)],
+    ['buff strike', row('Buff Strike', ['Decrease Hitpoints by 35'])],
+    ['named', row('Named', ['Add Proc: Named Hit [x]'], 3500)],
+    ['named hit', row('Named Hit', ['Decrease Hitpoints by 65'])],
+    ['nuke strike', row('Nuke Strike', ['Decrease Hitpoints by 500'], 3000)],
+    ['malaria', row('Malaria', ['Decrease Hitpoints by 24 per tick'])]
+  ])
+  const lookup = (n: string): SpellEntry | undefined => cat.get(n.toLowerCase())
+  // A blank proc target is the buff's own name plus Strike; a named one is read as written.
+  assert.deepEqual(sideEffectMembers(['Buff', 'Buff Strike', 'Named', 'Named Hit'], lookup), ['Buff Strike', 'Named Hit'])
+  // A real cast spell (it has a cast time) is never a payload, even when the names line up.
+  assert.deepEqual(sideEffectMembers(['Nuke', 'Nuke Strike'], lookup), [])
+  // A missing cast time alone is a scrape gap, not a proc: nothing in the line adds Malaria.
+  assert.deepEqual(sideEffectMembers(['Malaria'], lookup), [])
+  // A recourse is a recourse by name, resolvable or not.
+  assert.ok(isRecourseName('siphon strength recourse'))
+  assert.ok(!isRecourseName('Recourse of Light'))
+  assert.deepEqual(sideEffectMembers(['Despair', 'Unknown Recourse'], lookup), ['Unknown Recourse'])
 })
 
 test('R6 the shipped file covers the thirteen spell-casting classes and nothing else', () => {
