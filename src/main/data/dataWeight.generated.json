@@ -32,7 +32,7 @@
     },
     {
       "file": "src/main/data/spellLines.json",
-      "bytes": 191748,
+      "bytes": 191681,
       "parseMs": 0.4,
       "heapMb": 0.2
     },

@@ -14,16 +14,17 @@
 // reason: electron-vite inlines a JSON import at build time, while a path-relative read misses in
 // `out/main/`. `src/main/data/spellLineLookup.ts` does the importing.
 //
-// ── FOUR THINGS THE RESEARCH DOES NOT GUARANTEE, EACH FIXED HERE AND MEASURED ───────────────────
+// ── FIVE THINGS THE RESEARCH DOES NOT GUARANTEE, EACH FIXED HERE AND MEASURED ───────────────────
 //
 // The research files were written by thirteen independent agents against a shared brief, and their
 // merge verified COVERAGE (every spell placed exactly once) rather than the shape of each list.
-// Four artefacts survive that check and would each become a wrong sentence on a player's screen:
+// Five artefacts survive that check and would each become a wrong sentence on a player's screen:
 //
 //   1. MEMBERS OUT OF LEVEL ORDER. Two lines carry one out-of-place member each (shaman
 //      `Summon Companion@40` after `Frenzied Spirit@45`; wizard `Thunderbold@54` after
-//      `Pillar of Flame@57`). "The previous member" is only meaningful in level order, so every
-//      member list is SORTED here - which is also what the README already claims about them.
+//      `Pillar of Flame@57`; the shaman one is not a rung at all, see 5). "The previous member"
+//      is only meaningful in level order, so every member list is SORTED here - which is also
+//      what the README already claims about them.
 //   2. CASE-VARIANT AND DUPLICATE TWINS. `Invisibility versus Animals@8` is followed by
 //      `Invisibility Versus Animals@9`, `Skin Like Wood@1` appears twice, `Greater Healing` twice
 //      at 29 and 34. These are the wiki's own duplicate pages, folded and flagged by the research.
@@ -39,7 +40,17 @@
 //      Those categories are marked `ladder: false` and the lookup declines to name a replacement
 //      from them. The category names are the research's own words, listed below verbatim.
 //
-// A fifth artefact needs no fix here because the LOOKUP handles it locally: a line legitimately
+//   5. A UTILITY FILED INSIDE A PET LADDER. The shaman wolf line carries `Summon Companion@40`,
+//      which the research itself annotates "NOT a tier" - its only effect is `Call Pet` (it
+//      teleports the pet you already have and summons nothing). Repair 1's level sort then pulled
+//      it INSIDE the ladder, and a Leveling row told players it "replaces Vigilant Spirit" while
+//      Guardian Spirit claimed to replace Summon Companion. The research's per-member notes are
+//      free prose and cannot be trusted as a rule, so the rule is read off what each spell DOES
+//      (the wiki effect lines, `spellEffectClass.ts`): a line whose members are mostly pet
+//      summons is a PET LADDER, and a pet ladder admits only spells that summon a pet. A member
+//      the catalog cannot resolve is kept - this rule removes only what it can see is wrong.
+//
+// A sixth artefact needs no fix here because the LOOKUP handles it locally: a line legitimately
 // holds two members at the SAME level (`Heroism@52` and its group twin `Heroic Bond@52`), and
 // same-level neighbours never replace one another.
 //
@@ -51,6 +62,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { classAbbrForDisplayName } from '../src/shared/spellLevels'
 import type { ClassAbbr } from '../src/shared/classCombo'
+import type { SpellEntry } from '../src/shared/types'
+import { petLadderOutsiders } from '../src/main/data/spellLineRungs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const RESEARCH = join(HERE, '..', 'docs', 'research', 'spell-lines')
@@ -128,7 +141,27 @@ function nameKey(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, ' ')
 }
 
-/** Sort by level, dedupe by name (first wins), drop what EQ Legends does not have. */
+/**
+ * The scraped catalog, for repair 5. Read straight out of spells.json (what the wiki said), never
+ * the overlay-corrected DB: the question is what a spell's effect lines say it does. First row per
+ * name wins, the same fold the lines use.
+ */
+const CATALOG: ReadonlyMap<string, SpellEntry> = (() => {
+  const file = JSON.parse(
+    readFileSync(join(HERE, '..', 'src', 'main', 'data', 'spells.json'), 'utf8')
+  ) as { spells: SpellEntry[] }
+  const out = new Map<string, SpellEntry>()
+  for (const s of file.spells) if (!out.has(nameKey(s.name))) out.set(nameKey(s.name), s)
+  return out
+})()
+
+/** Outsiders repair 5 removed, for the run's stats. */
+const outsidersDropped: string[] = []
+
+/**
+ * Sort by level, dedupe by name (first wins), drop what EQ Legends does not have, and drop what
+ * summons no pet from a pet ladder.
+ */
 function membersOf(line: ResearchLine): SpellLineMember[] {
   const present = (line.members ?? []).filter((m) => m.inDb !== false && Number.isFinite(m.level))
   const sorted = [...present].sort((a, b) => a.level - b.level)
@@ -140,7 +173,14 @@ function membersOf(line: ResearchLine): SpellLineMember[] {
     seen.add(key)
     out.push({ name: m.name.trim(), level: m.level })
   }
-  return out
+  const outsiders = new Set(
+    petLadderOutsiders(
+      out.map((m) => m.name),
+      (n) => CATALOG.get(nameKey(n))
+    )
+  )
+  for (const n of outsiders) outsidersDropped.push(`${line.id}: ${n}`)
+  return out.filter((m) => !outsiders.has(m.name))
 }
 
 /** One research file -> the lines this class contributes, in id order. */
@@ -183,6 +223,7 @@ function build(): { file: SpellLinesFile; stats: string[] } {
         `${String(members).padStart(4)} members`
     )
   }
+  for (const o of outsidersDropped) stats.push(`pet ladder outsider dropped: ${o}`)
   // A FIXED STAMP, not `new Date()`: the output must be byte-identical across runs so a diff means
   // the research moved. The date the research was produced is the honest thing to stamp.
   return { file: { generatedAt: '2026-08-13', classes }, stats }

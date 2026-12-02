@@ -22,6 +22,8 @@ import {
   replacedBy,
   spellLinesGeneratedAt
 } from '../src/main/data/spellLineLookup.ts'
+import { isPetLadder, petLadderOutsiders } from '../src/main/data/spellLineRungs.ts'
+import type { SpellEntry } from '../src/shared/types.ts'
 
 const RESEARCH = 'docs/research/spell-lines'
 
@@ -145,6 +147,65 @@ test('R5 the four repairs hold against the raw research files', () => {
   }
   assert.equal(droppedNotInDb, 13, 'the eleven rogue poisons and two wizard familiars')
   assert.ok(dedupedTwins >= 20, `${String(dedupedTwins)} duplicate members folded`)
+})
+
+/** The raw scraped catalog, first row per name - the same lookup the generator's repair 5 reads. */
+function rawCatalog(): (name: string) => SpellEntry | undefined {
+  const file = JSON.parse(readFileSync('src/main/data/spells.json', 'utf8')) as { spells: SpellEntry[] }
+  const by = new Map<string, SpellEntry>()
+  for (const s of file.spells) {
+    const k = s.name.trim().toLowerCase()
+    if (!by.has(k)) by.set(k, s)
+  }
+  return (name) => by.get(name.trim().toLowerCase())
+}
+
+test('R7 a utility filed in a pet ladder is not a rung (Summon Companion, v1.31.0 report)', () => {
+  // The report: the level 40 SHM row said Summon Companion "replaces Vigilant Spirit". It is Call
+  // Pet - it teleports the pet you have - so it replaces nothing and nothing replaces it.
+  assert.deepEqual(replacedBy('Summon Companion', 'SHM'), { replaces: null, replacedBy: null, line: null })
+  // The wolf ladder now steps straight from Vigilant Spirit to Guardian Spirit.
+  assert.equal(replacedBy('Vigilant Spirit', 'SHM').replacedBy, 'Guardian Spirit')
+  assert.equal(replacedBy('Guardian Spirit', 'SHM').replaces, 'Vigilant Spirit')
+  assert.equal(replacedBy('Spirit of the Howler', 'SHM').replaces, 'Frenzied Spirit')
+  // No other class files it in a line either.
+  for (const cls of CLASS_ABBRS) assert.equal(replacedBy('Summon Companion', cls).line, null, cls)
+})
+
+test('R8 every shipped pet ladder holds only pet summons, and genuine ladders are untouched', () => {
+  const lookup = rawCatalog()
+  let petLadders = 0
+  for (const cls of CLASS_ABBRS) {
+    for (const line of linesForClass(cls)) {
+      const names = line.members.map((m) => m.name)
+      if (!isPetLadder(names, lookup)) continue
+      petLadders++
+      assert.deepEqual(petLadderOutsiders(names, lookup), [], `${cls} ${line.id} carries a non-summon`)
+    }
+  }
+  // The pet classes' summon lines are all still there: a rule that dissolved them would pass above.
+  assert.ok(petLadders >= 10, `${String(petLadders)} pet ladders`)
+  assert.equal(replacedBy('Frenzied Spirit', 'SHM').replaces, 'Guardian Spirit')
+  assert.notEqual(replacedBy('Emissary of Thule', 'NEC').line, null, 'the spectre-pet head still counts')
+  // A line that is mostly NOT pets is not a pet ladder: the cleric hammer line keeps its hammer pet.
+  assert.equal(replacedBy('Unswerving Hammer', 'CLR').replaces, 'Hammer of Requital')
+})
+
+test('R9 the outsider rule in isolation', () => {
+  const row = (name: string, effects: string[]): SpellEntry => ({ name, effects }) as unknown as SpellEntry
+  const cat = new Map<string, SpellEntry>([
+    ['a', row('A', ['Summon Pet: Level 10 Wolf'])],
+    ['b', row('B', ['Summon Pet: Level 20 Wolf'])],
+    ['call', row('Call', ['Call Pet'])],
+    ['item', row('Item', ['Summon Item: Summoned: Thing'])]
+  ])
+  const lookup = (n: string): SpellEntry | undefined => cat.get(n.toLowerCase())
+  assert.deepEqual(petLadderOutsiders(['A', 'Call', 'B'], lookup), ['Call'])
+  // An unresolvable member is kept: the rule removes only what it can see is wrong.
+  assert.deepEqual(petLadderOutsiders(['A', 'Unknown', 'B'], lookup), [])
+  // Not a majority of pets: not a pet ladder, nothing removed.
+  assert.equal(isPetLadder(['Item', 'Call', 'A'], lookup), false)
+  assert.deepEqual(petLadderOutsiders(['Item', 'Call', 'A'], lookup), [])
 })
 
 test('R6 the shipped file covers the thirteen spell-casting classes and nothing else', () => {
