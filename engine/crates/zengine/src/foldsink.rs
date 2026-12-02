@@ -451,14 +451,21 @@ impl EventSink for FoldSink {
     /// The roster is pulled from the registry, exactly as `Fold::observe` pulls it on every event.
     /// Anywhere else would be a second answer to "who am I grouped with" beside the one the meter's
     /// rows were attributed under, and the scope chip and the rows it filters must not disagree.
+    ///
+    /// A LANE THAT HAS STOPPED SAYS SO IN THE ANSWER (`fold::lane`'s header has the report). Its
+    /// engine is frozen wherever it stopped - usually still `hydrating` - and a snapshot of it is a
+    /// well-formed lie a meter would draw as "still loading" forever. The snapshot is still built,
+    /// so the shape stays the app's `CombatSnapshot`, and `engineFault` carries the reason beside
+    /// it; the app reads the field and draws an error instead of the state.
     fn combat_snapshot(&self, opts: &CombatOpts) -> Option<CombatSnapshot> {
         let lane = self.fold.lane.as_ref()?;
         let now = self.combat_now();
-        Some(CombatSnapshot {
-            now,
-            state: lane
-                .with(|engine, roster| engine.snapshot(now, &snapshot_opts(opts), Some(roster))),
-        })
+        let mut state =
+            lane.with(|engine, roster| engine.snapshot(now, &snapshot_opts(opts), Some(roster)));
+        if let Some(fault) = lane.fault() {
+            state["engineFault"] = serde_json::Value::String(fault);
+        }
+        Some(CombatSnapshot { now, state })
     }
 
     /// The fight search. The corpus is the engine's — uncapped history plus the open fight, through

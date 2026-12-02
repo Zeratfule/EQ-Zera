@@ -1046,6 +1046,19 @@ export interface PetSummonNudge {
   expiresTs: number
 }
 
+/**
+ * Why the meter cannot be drawn, as `CombatSnapshot.unavailable` carries it.
+ *
+ * `engine-fault` is the engine saying its combat fold stopped; `not-answering` is main observing
+ * that the engine is up and live and yet every combat answer has failed for a while (a refusal, a
+ * timeout, an answer that was not one). `detail` is the last thing that went wrong, for the card's
+ * small print - it is code-level text, never a log line.
+ */
+export interface CombatUnavailable {
+  readonly reason: 'engine-fault' | 'not-answering'
+  readonly detail: string
+}
+
 export interface CombatSnapshot {
   selectedId: string
   selected: SegmentView | null
@@ -1083,6 +1096,20 @@ export interface CombatSnapshot {
    * churning fake-live meter; this is the only honest signal for it.
    */
   hydrating: boolean
+  /**
+   * THE ENGINE'S OWN STATEMENT THAT ITS COMBAT FOLD HAS STOPPED (zengine `foldsink.rs`, the lane's
+   * panic budget spent). A snapshot carrying it is a frozen state, usually still `hydrating`, and
+   * main never forwards one: `serveShim.ts serveCombatSnapshot` turns it into `unavailable` on the
+   * empty meter instead. Absent on every healthy answer.
+   */
+  engineFault?: string
+  /**
+   * WHY THERE IS NO METER, WHEN WAITING WILL NOT PRODUCE ONE (the v1.31.0 "it just spins on reading
+   * logs, only the combat side" report). Set by main, only on the empty meter, and only when the
+   * engine is otherwise up and live but the combat answer keeps failing - the case `hydrating`
+   * alone drew as "Reading log…" forever. Absent while the app is honestly still loading.
+   */
+  unavailable?: CombatUnavailable
   /**
    * WHO YOU ARE GROUPED WITH right now (docs/plans/group-model.md). Carried on the combat
    * snapshot rather than reached through the module transport because BOTH meter surfaces need

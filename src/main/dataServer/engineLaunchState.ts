@@ -119,7 +119,25 @@ export function noteEngineStarting(): void {
 
 /** The retry button: the card comes down NOW, because the person just asked for something. */
 export function noteEngineRetrying(): void {
+  restarting = null
   set({ phase: 'starting', fold: null, fault: null })
+}
+
+/**
+ * THE RESTART CARD, AND WHY IT OUTLIVES EVERY EDGE BUT TWO (the v1.31.0 "spins on reading logs over
+ * and over" report). A `restarting` fault describes engines that DO start: each respawn reaches
+ * READY (`noteEngineFault(null)`), attaches (`noteEngineFolding`) and sends progress frames - the
+ * three edges that clear an ordinary card - and then dies again. Cleared by any of those, the card
+ * would vanish a second after it appeared, every cycle, and the person would be back to watching an
+ * unexplained catch-up. So it is held here and carried by those edges instead of `null`; only an
+ * engine going LIVE (the thing the card says is not happening) or the retry button take it down.
+ */
+let restarting: EngineFaultSay | null = null
+
+/** The supervisor's served-cycling edge (`supervisor.ts noteServedExit`), with the count so far. */
+export function noteEngineRestarting(cause: EngineFaultCause): void {
+  restarting = { kind: 'restarting', attempts: cause.attempts, lookedIn: [], detail: cause.detail }
+  set({ phase: say.phase === 'live' ? 'starting' : say.phase, fold: say.fold, fault: restarting })
 }
 
 /**
@@ -131,11 +149,14 @@ export function noteEngineRetrying(): void {
  * show the new one starting at 100%.
  */
 export function noteEngineFolding(): void {
-  set({ phase: 'folding', fold: null, fault: null })
+  set({ phase: 'folding', fold: null, fault: restarting })
 }
 
-/** The go-live edge — the fold landed and the engine is answering. The bar resolves and goes. */
+/** The go-live edge — the fold landed and the engine is answering. The bar resolves and goes, and
+ *  so does a restart card: an engine that went live is the one thing that card said was not
+ *  happening. */
 export function noteEngineLive(): void {
+  restarting = null
   set({ phase: 'live', fold: null, fault: null })
 }
 
@@ -153,7 +174,7 @@ export function noteFoldProgress(progress: FoldProgress, at: number): void {
     events: progress.events,
     at
   }
-  set({ phase: 'folding', fold, fault: null })
+  set({ phase: 'folding', fold, fault: restarting })
 }
 
 /**
@@ -166,7 +187,7 @@ export function noteFoldProgress(progress: FoldProgress, at: number): void {
  */
 export function noteEngineFault(cause: EngineFaultCause | null): void {
   if (cause === null) {
-    set({ phase: 'starting', fold: null, fault: null })
+    set({ phase: 'starting', fold: null, fault: restarting })
     return
   }
   const phase: EngineLaunchPhase = cause.kind === 'no-binary' ? 'absent' : 'failed'

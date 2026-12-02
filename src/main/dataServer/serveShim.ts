@@ -52,10 +52,16 @@
 // compares the two worlds' answers field by field with `firstDiff`, which is the only honest way to
 // hold a cast like this one accountable.
 
-import { logInfo } from '../errorLog'
+import { logError, logInfo } from '../errorLog'
 import { engineLogMtimeMs, engineRequest, engineServeReadiness } from './engineClientHost'
 import { createReadShim, type ReadShim } from './readShim'
-import type { CombatSnapshot, FightSearchResult, SnapshotOpts } from '../../shared/combat'
+import { CombatServeWatch } from './combatServeWatch'
+import type {
+  CombatSnapshot,
+  CombatUnavailable,
+  FightSearchResult,
+  SnapshotOpts
+} from '../../shared/combat'
 import type { MobLevelFact } from '../resist/world'
 import type { MobSeenDrop } from '../../shared/mobTypes'
 import type {
@@ -254,18 +260,63 @@ export function serveModuleSnapshot(moduleId: string): Promise<ModuleSnap | null
   , () => null)
 }
 
-/** `combat:snapshot`, served — see the header for the clock test and for the cast. */
-export function serveCombatSnapshot(
+/** One watch for the process: every window's meter polls the same engine through this channel. */
+const combatWatch = new CombatServeWatch()
+/** The unavailable cause last written to the log, so a cause is recorded once rather than per poll. */
+let saidUnavailable: string | null = null
+
+/**
+ * `combat:snapshot`, served — see the header for the clock test and for the cast.
+ *
+ * …AND THE EMPTY METER SAYS WHICH KIND OF EMPTY IT IS (the v1.31.0 "only the combat side spins"
+ * report). `own` is the loading shape; `combatServeWatch.ts` decides when that shape would be a lie
+ * and grafts `unavailable` onto it, so the surfaces draw an error with a way to report it instead
+ * of "Reading log…" for the rest of the session. A snapshot the engine marked with `engineFault` is
+ * never forwarded: its state is frozen wherever the combat fold stopped.
+ */
+export async function serveCombatSnapshot(
   opts: SnapshotOpts,
   own: () => CombatSnapshot
 ): Promise<CombatSnapshot> {
-  return readShim().serve(
+  // A box rather than a `let`: it is written inside the fallback thunk, and a closure's write is
+  // invisible to the narrowing of the code after the `await`.
+  const fell: { said: CombatUnavailable | null; at: boolean } = { said: null, at: false }
+  const snap = await readShim().serve(
     'combat.snapshot',
     { opts: engineOpts(opts) },
     (r) =>
       Math.abs(r.now - Date.now()) > NOW_SKEW_MS ? null : (r.snapshot as unknown as CombatSnapshot),
-    own
+    (why, detail) => {
+      fell.at = true
+      fell.said = combatWatch.fellBack(why, detail, Date.now())
+      return own()
+    }
   )
+  if (!fell.at && typeof snap.engineFault === 'string') {
+    return { ...own(), unavailable: sayUnavailable(combatWatch.engineFault(snap.engineFault)) }
+  }
+  if (!fell.at) {
+    combatWatch.served()
+    saidUnavailable = null
+  }
+  return fell.said === null ? snap : { ...snap, unavailable: sayUnavailable(fell.said) }
+}
+
+/**
+ * Put an unavailable meter on the record - once per cause until a real answer arrives, not once
+ * per poll (every meter window asks every second, and a failing engine's detail can vary between
+ * polls). `errors.log` rather than the dev log because it is what a bug report attaches, and the
+ * person looking at this card is being offered exactly that button.
+ */
+function sayUnavailable(u: CombatUnavailable): CombatUnavailable {
+  const key = u.reason
+  if (key !== saidUnavailable) {
+    saidUnavailable = key
+    const err = new Error(`the combat meter is unavailable (${u.reason}): ${u.detail}`)
+    err.name = 'CombatMeterUnavailable'
+    logError('combat.snapshot', err)
+  }
+  return u
 }
 
 /** `combat:searchFights`, served. The clamp stays in `world.ts`: the schema mirrors this app's own

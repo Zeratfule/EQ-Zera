@@ -20,8 +20,8 @@
 // that file owns the state machine, the fault file owns the person's edge, this one owns the
 // instrument. All three drive `dataServerSupervisorHarness.mts`.
 //
-// INSTRUMENTATION ONLY. Nothing here asserts a change to respawn, backoff or the failure card,
-// because the ticket changed none of them.
+// INSTRUMENTATION FIRST. The tests above the last section assert no change to respawn, backoff or
+// the failure card, because JOS-519 changed none of them; the last section is the card it lacked.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -113,4 +113,31 @@ test('A LAUNCH THAT NEVER SERVED IS THE OTHER BUG, and this counter never sees i
   assert.deepEqual(h.servedExits, [], 'a crash loop is a LAUNCH loop - the exit trail owns it')
   assert.deepEqual(cyclingReports(h), [])
   assert.equal(h.reports[h.reports.length - 1].name, 'EngineLaunchLoop', 'and it still collapses')
+  assert.deepEqual(h.restartings, [], 'and it never raises the restart card - it has its own')
+})
+
+// ---- the person's edge (the v1.31.0 "it just spins on reading logs over and over" report) --------
+//
+// Everything above was instrumentation, and the report that followed is what that left out: a
+// person watching one catch-up after another was told nothing at all, because every respawn reaches
+// READY and READY clears the only card there was. `onRestarting` is the edge the new card rides.
+
+test('FROM THE THIRD MID-SESSION DEATH A PERSON IS TOLD, with the count and the last word', async () => {
+  const h = harness()
+  await launched(h)
+  for (let i = 0; i < ENGINE_SERVED_CYCLE_STREAK - 1; i += 1) await cycle(h)
+  assert.deepEqual(h.restartings, [], 'two deaths say nothing to a person either')
+  h.children[h.children.length - 1].stderr.emit('memory allocation of 1048576 bytes failed\n')
+  await cycle(h)
+  assert.deepEqual(h.restartings, [
+    { kind: 'restarting', attempts: 3, detail: 'memory allocation of 1048576 bytes failed' }
+  ])
+  // …and EVERY death after it, with the running count, so a card an engine going live took down
+  // comes straight back with the next death.
+  await cycle(h)
+  assert.deepEqual(
+    h.restartings.map((f) => f.attempts),
+    [3, 4]
+  )
+  assert.equal(h.faults.filter((f) => f !== null).length, 0, 'never through `onFault`, which READY clears')
 })

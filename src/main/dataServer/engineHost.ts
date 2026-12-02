@@ -109,6 +109,7 @@ import { armEngineAlerts, disarmEngineAlerts } from './alertsAudio'
 import {
   noteEngineCandidates,
   noteEngineFault,
+  noteEngineRestarting,
   noteEngineRetrying,
   noteEngineStarting
 } from './engineLaunchState'
@@ -518,6 +519,11 @@ export function startEngineSupervisor(): void {
     // supervisor's own (`report`); this is the sequence a crash report carries.
     onServedExit: () => {
       noteEngineEdge('engine:cycled')
+    },
+    // …AND, ONCE IT IS A PATTERN, THE PERSON'S CARD (the v1.31.0 "spins on reading logs over and
+    // over" report): without it the only sign of an engine dying mid-read was another catch-up bar.
+    onRestarting: (fault) => {
+      noteEngineRestarting(fault)
     }
   })
   supervisor.start()

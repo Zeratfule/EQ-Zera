@@ -70,6 +70,7 @@ import {
 } from './supervisorHealth'
 import {
   ENGINE_ANNOUNCE_TIMEOUT_MS,
+  ENGINE_SERVED_CYCLE_STREAK,
   ENGINE_STOP_GRACE_MS,
   NEW_ENGINE_EXIT_TRAIL,
   NEW_ENGINE_SERVED_TRAIL,
@@ -211,6 +212,13 @@ export interface EngineSupervisorDeps extends HealthWatchDeps {
    * in — and the count lives in the entry the deps' `report` gets.
    */
   onServedExit?(): void
+  /**
+   * A SERVING ENGINE HAS NOW DIED `ENGINE_SERVED_CYCLE_STREAK` OR MORE TIMES THIS SESSION — the
+   * person's edge for `onServedExit`'s pattern, called on every such death from the streak on with
+   * the running count. Not `onFault`: that edge is cleared by READY, and every one of these engines
+   * reaches READY before it dies (`engineLaunchState.ts noteEngineRestarting`).
+   */
+  onRestarting?(fault: EngineFaultCause): void
   /**
    * THE MACHINE'S OWN SLEEP, seamed like the clock (`EnginePowerHandlers`): the composition root
    * subscribes to Electron's `powerMonitor` and calls these; this file never learns the word.
@@ -681,6 +689,14 @@ export class EngineSupervisor {
     const step = engineServedCycleStep(this.servedTrail, cause)
     this.servedTrail = step.trail
     this.deps.onServedExit?.()
+    // …AND FROM THE THIRD, A PERSON IS TOLD (the v1.31.0 "spins on reading logs over and over"
+    // report). The entry below has always gone to the error store, but nothing reached the screen:
+    // every respawn reached READY, which resets the crash-loop trail, so the card never came and the
+    // catch-up bar simply started again. Said on every death from the streak on, with the count, so
+    // a card a live engine took down comes back with the next death.
+    if (step.trail.cycles >= ENGINE_SERVED_CYCLE_STREAK) {
+      this.deps.onRestarting?.({ kind: 'restarting', attempts: step.trail.cycles, detail: cause.detail })
+    }
     this.deps.debug(
       `data-server engine: a serving engine died (${String(step.trail.cycles)} this session)`
     )

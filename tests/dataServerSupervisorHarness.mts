@@ -28,6 +28,8 @@ export function harness(opts: { binary?: string | null; behaviour?: ChannelBehav
   /** THE CYCLING EDGE (JOS-519) — one entry per launch that had SERVED and then died, stamped with
    *  the fake clock so a suite can assert both how many there were and when. */
   const servedExits: number[] = []
+  /** THE RESTART CARD'S EDGE (v1.31.0 report) - every `onRestarting`, in order. */
+  const restartings: EngineFaultCause[] = []
   const tokens: string[] = []
   let mintCount = 0
   // MUTABLE, because a health WATCHDOG is only a watchdog if the answer can change under it: the
@@ -68,6 +70,7 @@ export function harness(opts: { binary?: string | null; behaviour?: ChannelBehav
     onReady: (engine) => readies.push(engine),
     onFault: (fault) => faults.push(fault),
     onServedExit: () => servedExits.push(clock.now()),
+    onRestarting: (fault) => restartings.push(fault),
     powerEvents: (handlers) => (power = handlers)
   }
   return {
@@ -79,6 +82,7 @@ export function harness(opts: { binary?: string | null; behaviour?: ChannelBehav
     readies,
     faults,
     servedExits,
+    restartings,
     tokens,
     /** One entry per probe connection, in order, saying which engine answered it. */
     connects,

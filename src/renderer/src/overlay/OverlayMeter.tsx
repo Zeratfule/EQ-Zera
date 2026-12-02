@@ -18,6 +18,7 @@ import { useOverlayCombat } from './useOverlayCombat'
 import { useMeterScope } from '../features/combat/useCombatPrefs'
 import { EMPTY_ROSTER, chipLabel } from '@shared/roster'
 import { PALETTE, withAlpha } from '../../../shared/palette'
+import { loadingHeader } from './loadingHeader'
 
 // Palette (matches the app's combat colors; the overlay has no MUI theme).
 const ACCENT = PALETTE.accent
@@ -88,7 +89,9 @@ function headerFor(
 ): Pick<MeterView, 'live' | 'headerName'> {
   return {
     live: !hydrating && !!snap?.inCombat,
-    headerName: hydrating ? 'Reading log…' : seg?.name ?? (isFight ? 'No fight' : 'No zone')
+    headerName: hydrating
+      ? loadingHeader(snap)
+      : seg?.name ?? (isFight ? 'No fight' : 'No zone')
   }
 }
 

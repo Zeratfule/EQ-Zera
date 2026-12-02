@@ -162,7 +162,8 @@ const EVERY_KIND: readonly EngineFaultKind[] = [
   'announce-timeout',
   'bad-announce',
   'unhealthy',
-  'exited'
+  'exited',
+  'restarting'
 ]
 
 function fault(kind: EngineFaultKind, attempts = 3): EngineFaultSay {
@@ -191,6 +192,20 @@ test('THE QUARANTINE REMEDY IS ON THE TWO CLASSES IT EXPLAINS, AND NOT THE OTHER
     assert.equal(failureWords(fault(kind)).remedy, null, `${kind} has nothing honest to suggest`)
   }
   assert.match(failureWords(fault('bad-announce')).remedy ?? '', /[Rr]einstall/)
+})
+
+test('THE RESTART CARD SAYS WHAT A PERSON WAS WATCHING, AND HOW MANY TIMES (v1.31.0 report)', () => {
+  // "It just spins on reading logs over and over": the card has to name that experience, not an
+  // engine state, and give the count it is built from.
+  const words = failureWords(fault('restarting', 4))
+  assert.match(words.body, /restarted 4 times/)
+  assert.match(words.body, /reads your log from the beginning again/)
+  assert.match(words.remedy ?? '', /bug report/, 'the button beside it is the useful next step')
+  // No em dashes in anything a person reads (owner rule), on any card.
+  for (const kind of EVERY_KIND) {
+    const w = failureWords(fault(kind))
+    assert.doesNotMatch(`${w.headline} ${w.body} ${w.remedy ?? ''}`, /—/, `${kind} has an em dash`)
+  }
 })
 
 test('THE CARD NEVER LIES ABOUT DEGRADED FUNCTION', () => {
