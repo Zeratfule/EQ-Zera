@@ -156,7 +156,7 @@ test('zoneLootSummary: mobs are DISTINCT pages, drops are rows, seen is a sum', 
 
 const REAL: MobEntry[] = (mobsJson as unknown as { mobs: MobEntry[] }).mobs
 
-test('zoneOptions over the REAL catalog: 159 zones, Cazic Thule folded to one 30-mob option', () => {
+test('zoneOptions over the REAL catalog: 158 zones, Cazic Thule folded to one 30-mob option', () => {
   const opts = zoneOptions(REAL)
   // 185 -> 186 on the 2026-10-07 rescrape, and the one new option is a SPELLING, not a place:
   // `The Lair of the Splitpaw` (one row, Nisch Mal Gnoll), which is `shared/zones.ts`'s own `paw`
@@ -173,7 +173,10 @@ test('zoneOptions over the REAL catalog: 159 zones, Cazic Thule folded to one 30
   // table's name (EC/WC/EFP/WFP/BBM, the Karana/Ro/Guk families, The Hole, Splitpaw Lair + Infected
   // Paw + The Lair of the Splitpaw, the three Runnyeye spellings, ...) - 41 duplicate options
   // gone, 11 renamed to the log's name. Each merge is a row of that table, never a matcher.
-  assert.equal(opts.length, 159, 'the committed catalog stopped yielding 159 zones')
+  // 159 -> 158 with the 2026-12-01 Kunark patch, again with no catalog change: Cabilis is one city
+  // now, so `East Cabilis` and `West Cabilis` merge into the table's `Cabilis` (and `Firiona Vie`
+  // is listed under its new name, `Tomar's Terrorfields`, one option either way).
+  assert.equal(opts.length, 158, 'the committed catalog stopped yielding 158 zones')
   // The corpus spells it `Cazic Thule` (28 rows) AND `Cazic-Thule` (2); both resolve to the
   // table's `Temple of Cazic-Thule` (the log's spelling), and 30 is the number the picker states.
   const ct = opts.find((o) => o.zone === 'Temple of Cazic-Thule')

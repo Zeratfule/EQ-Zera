@@ -392,8 +392,19 @@ export const ZONES: readonly ZoneEntry[] = [
   // links across these rows) even though EQ Legends has not opened it: exactly why the field
   // exists.
   { short: 'burningwood', name: 'The Burning Wood', aliases: ['Burning Woods'], era: 'kunark' }, // in default set
-  { short: 'cabeast', name: 'Cabilis East', aliases: ['East Cabilis'], era: 'kunark' }, // in default set
-  { short: 'cabwest', name: 'Cabilis West', aliases: ['West Cabilis'], era: 'kunark' }, // in default set
+  // RULERS OF KUNARK (client patch 2026-12-01) UNIFIED CABILIS: ZoneNames `106^Cabilis` on the
+  // `cabeast` stem (with a new `cabeast.eqg`), and the patched maps of Field of Bone, Swamp of No
+  // Hope, Warsliks Woods and Timorous Deep all label `to_Cabilis`; the producers letter: "East and
+  // West joined as one city". So both old halves' names are aliases of the one city: a log or a
+  // wiki row saying either half means Cabilis. `82^Cabilis West` is still in ZoneNames and its old
+  // map still ships, but no patched map leads there; the `cabwest` row is gone (travel retires its
+  // lines, kunarkEdges.ts RETIRED_ZONES).
+  {
+    short: 'cabeast',
+    name: 'Cabilis',
+    aliases: ['Cabilis East', 'East Cabilis', 'Cabilis West', 'West Cabilis'],
+    era: 'kunark'
+  }, // in default set
   { short: 'chardok', name: 'Chardok', era: 'kunark' },
   // `Charasis`: the stem's own name, on an item page's drop heading (its mob: `Howling Stones`) and a quest page.
   { short: 'charasis', name: 'Howling Stones', mobCatalogNames: ['Charasis'], era: 'kunark' },
@@ -406,7 +417,11 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'droga', name: 'Temple of Droga', mobCatalogNames: ['Droga'], era: 'kunark' },
   { short: 'emeraldjungle', name: 'The Emerald Jungle', era: 'kunark' }, // in default set
   { short: 'fieldofbone', name: 'The Field of Bone', era: 'kunark' }, // in default set
-  { short: 'firiona', name: 'Firiona Vie', era: 'kunark' }, // in default set
+  // RENAMED by the 2026-12-01 client patch: ZoneNames `84^Tomar's Terrorfields`, the patched Swamp
+  // of No Hope and Dreadlands maps label `to_Tomar's_Terrorfields`, and the three port spells were
+  // renamed with it. The old name stays an alias: the wiki, older logs and the Lake of Ill Omen's
+  // map still say Firiona Vie, and both log names are the one zone.
+  { short: 'firiona', name: "Tomar's Terrorfields", aliases: ['Firiona Vie'], era: 'kunark' }, // in default set
   { short: 'frontiermtns', name: 'Frontier Mountains', era: 'kunark' },
   { short: 'kaesora', name: 'Kaesora', era: 'kunark' },
   { short: 'karnor', name: "Karnor's Castle", era: 'kunark' },
@@ -425,6 +440,14 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'timorous', name: 'Timorous Deep', era: 'kunark' }, // in default set
   { short: 'trakanon', name: "Trakanon's Teeth", era: 'kunark' },
   { short: 'veeshan', name: "Veeshan's Peak", era: 'kunark' },
+  // NEW in the 2026-12-01 client patch: `109^Veksar` with the open flags every Kunark zone carries,
+  // new `veksar.s3d` and a game map whose one line is `to_The_Lake_of_Ill_Omen`. Kunark era: id 109
+  // sits in the Kunark block and its only way in is the Lake of Ill Omen.
+  { short: 'veksar', name: 'Veksar', era: 'kunark' },
+  // ALSO LISTED by that patch, `277^Chardok: The Halls of Betrayal`, but with the switched-off
+  // flags of the closed Velious zones, so travel keeps it closed (eqlEdges.ts CLOSED_HUBS). No era
+  // claim: it is not one of the April 2000 Kunark zones. The short alias is how players say it.
+  { short: 'chardokb', name: 'Chardok: The Halls of Betrayal', aliases: ['Halls of Betrayal'] },
   // `Warsliks Wood`: four item pages' drop headings (singular); their mobs are `Warslik(')s Woods` rows.
   { short: 'warslikswood', name: "Warslik's Woods", aliases: ['Warsliks Woods'], mobCatalogNames: ['Warsliks Wood'], era: 'kunark' },
 
@@ -489,6 +512,25 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'lakenerius', name: 'Lake Nerius', era: 'classic' },
   { short: 'nektrunder', name: 'Nektropos Undercrofts', era: 'classic' }
 ]
+
+/**
+ * Map stems a patch FOLDED INTO another zone: no table row (their names are the other zone's
+ * aliases), but the old map file still ships and an old stored pick may still name them. Each says
+ * which zone it is now and what to call its leftover map. Read by the Maps tab's labels, the Travel
+ * tab's stored-pick reader and travel's retired lines (travel/kunarkEdges.ts RETIRED_ZONES, which
+ * also says how to undo the Cabilis merge).
+ */
+export const MERGED_STEMS: Readonly<Record<string, { into: ZoneShort; label: string }>> = {
+  cabwest: { into: 'cabeast', label: 'Cabilis West (old map, part of Cabilis now)' }
+}
+
+/** A Map so a stem like `constructor` can never reach an inherited property. */
+const MERGED = new Map(Object.entries(MERGED_STEMS))
+
+/** The zone a stem is now: itself, or the zone a patch merged it into. */
+export function currentStem(short: string): string {
+  return MERGED.get(short)?.into ?? short
+}
 
 // TODO(zone table) — candidates deliberately LEFT OUT because they could not be verified:
 //   - `EverQuest Legends Tutorial`: the one observed log zone with no stem. It is EQL-new content

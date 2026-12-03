@@ -57,7 +57,8 @@ const MIN_LINES = 300
 const DENY: ReadonlySet<string> = new Set(['lfaydark>neriakc', 'ecommons>kithicor'])
 /**
  * THE TIMOROUS DEEP TELEPORTER HUB: a cluster of later-era teleport pads in one spot of the
- * ocean (around /loc -12250, 4370), each to a different home city. Not a classic connection.
+ * ocean (around /loc -12250, 4370), each to a different home city. Not a classic connection here:
+ * EQ Legends ships it with Kunark (2026-12-01 maps), hand-authored in travel/kunarkEdges.ts.
  */
 const HUB = { zone: 'timorous', at: [-12250, 4370, 0] as Pt, within: 400 }
 /** No crossing is estimated shorter than this (points clustered at one door would read as zero). */

@@ -16,11 +16,11 @@ import TravelPickers from './TravelPickers'
 import TravelSteps from './TravelSteps'
 import { levelBands, useTravel } from './useTravel'
 
-function Problem({ result }: { result: RouteResult }): JSX.Element | null {
+function Problem({ result, nowMs }: { result: RouteResult; nowMs: number }): JSX.Element | null {
   if (result.ok) return null
   if (result.reason === 'same') return <Alert severity="info">You are already there.</Alert>
   if (result.reason === 'closed') {
-    const why = closedZone(result.zone ?? '')?.reason ?? ''
+    const why = closedZone(result.zone ?? '', nowMs)?.reason ?? ''
     return (
       <Alert severity="warning" data-testid="travel-closed">
         {`${zoneName(result.zone ?? '')} is not open. ${why}`}
@@ -54,20 +54,20 @@ function Summary({ result }: { result: RouteResult }): JSX.Element | null {
 
 export default function TravelView({ onOpenMap }: { onOpenMap: (a: MapAnchor) => void }): JSX.Element {
   const state = useTravel()
-  const { options, result, steps, picks, setOptions } = state
+  const { options, result, steps, picks, setOptions, nowMs } = state
   const bands = useMemo(() => levelBands(), [])
   return (
     <Stack spacing={2} data-testid="travel-view">
       <Typography variant="h6">Travel</Typography>
       <TravelPickers state={state} />
-      <TravelOptionsRow options={options} picks={picks} onChange={setOptions} />
+      <TravelOptionsRow options={options} picks={picks} nowMs={nowMs} onChange={setOptions} />
       {result === null ? (
         <Typography variant="body2" color="text.secondary" data-testid="travel-empty">
           Pick where you are going.
         </Typography>
       ) : (
         <>
-          <Problem result={result} />
+          <Problem result={result} nowMs={nowMs} />
           <Summary result={result} />
           <TravelSteps steps={steps} bands={bands} showLevels={options.showLevels} onOpenMap={onOpenMap} />
         </>

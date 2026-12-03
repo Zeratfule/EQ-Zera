@@ -22,7 +22,7 @@
 
 import type { ZoneShort } from '@shared/maps'
 import { scoreQuery, tokenize } from '../../../../shared/fuzzy'
-import { ZONES } from '../../../../shared/zones'
+import { MERGED_STEMS, ZONES } from '../../../../shared/zones'
 
 /**
  * Cap on offered rows.
@@ -34,7 +34,12 @@ import { ZONES } from '../../../../shared/zones'
 export const ZONE_OPTIONS_MAX = 200
 
 /** Stem -> the long name the zone table knows it by. Built once; the table is ~130 rows. */
-const NAMES = new Map<ZoneShort, string>(ZONES.map((z) => [z.short, z.name]))
+// A stem a patch merged into another zone (Cabilis West) still has its old map on disk: it is
+// offered under a label that says where it went, never as a raw stem.
+const NAMES = new Map<ZoneShort, string>([
+  ...ZONES.map((z): [string, string] => [z.short, z.name]),
+  ...Object.entries(MERGED_STEMS).map(([short, m]): [string, string] => [short, m.label])
+])
 
 /** Stem -> the table's other spellings (aliases and wiki spellings), for the search haystack only. */
 const SPELLINGS = new Map<ZoneShort, string[]>(ZONES.map((z) => [z.short, [...(z.aliases ?? []), ...(z.mobCatalogNames ?? [])]]))

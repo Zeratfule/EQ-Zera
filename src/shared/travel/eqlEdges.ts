@@ -49,7 +49,8 @@ function gnome(from: string, to: string, npc: string, extra: readonly TravelSour
 // The six translocators. Locations: the wiki NPC page where one exists, else the dock's map label.
 const SETIKAN: Pt = [-25, -1032, -53]
 const NARRIK: Pt = [264, -9202, 3]
-const FITHOP: Pt = [1350, 3264, 10]
+/** Butcherblock's dock translocator (the Timorous Deep translocator lands here too, kunarkEdges.ts). */
+export const FITHOP: Pt = [1350, 3264, 10]
 /** South Qeynos dock, map label `to_Erud's_Crossing_or_Freeport_(boat_or_translocator)`. */
 const SEDINA: Pt = [11, 221, -1]
 /** Erud's Crossing dock, map label `to_Erudin_or_South_Qeynos_(boat_or_translocator)`. */
@@ -322,26 +323,37 @@ export interface ClosedZone {
 
 const HUB: ClosedZone = { reason: 'Not part of EQ Legends.', kunark: false, sources: [ZONES_PAGE] }
 
-/** Zones with no era tag in zones.ts that EQ Legends does not have (Luclin and Planes of Power hubs). */
+/**
+ * Chardok: The Halls of Betrayal. The 2026-12-01 client lists it (ZoneNames 277) but with the
+ * switched-off flags every closed Velious zone carries, while every Kunark zone carries the open
+ * ones; so it stays closed on Kunark's launch day too. An inference from the flags, said plainly.
+ */
+const NOT_ENABLED: ClosedZone = {
+  reason: 'The game files list it, but switched off like the closed Velious zones.',
+  kunark: false,
+  sources: [{ label: 'EQL client ZoneNames, 2026-12-01 patch' }]
+}
+
+/** Zones EQ Legends does not have open whatever the date: Luclin and Planes of Power hubs, and chardokb. */
 export const CLOSED_HUBS: Readonly<Record<string, ClosedZone>> = {
   poknowledge: HUB,
   guildlobby: HUB,
   nexus: HUB,
   bazaar: HUB,
-  barter: HUB
+  barter: HUB,
+  chardokb: NOT_ENABLED
 }
 
-/** Said wherever Kunark comes up: the toggle's caption and every Kunark destination. */
-export const KUNARK_NOT_YET = 'How Kunark is reached has not been announced yet (Rulers of Kunark, Dec 8, 2026).'
+/** Said on every Kunark destination before launch day. */
+export const KUNARK_OPENS = 'Kunark opens on Dec 8, 2026, with Rulers of Kunark.'
 
 /**
- * Kunark zones: closed, with no way to open them yet. NO EDGE INTO KUNARK EXISTS in this graph
- * (the classic boats are out of era, the Timorous Deep hub is dropped), so a toggle that let the
- * router "include" Kunark would only ever produce "unreachable". The UI shows the toggle disabled
- * with KUNARK_NOT_YET until an entrance is announced and added here.
+ * Kunark zones before launch day. The entrances are in the graph already (kunarkEdges.ts, from
+ * the 2026-12-01 patch's maps); graph.ts `closedZone` answers this until KUNARK_DATE and nothing
+ * after it, so the routes open by themselves.
  */
 export const KUNARK_CLOSED: ClosedZone = {
-  reason: KUNARK_NOT_YET,
+  reason: KUNARK_OPENS,
   kunark: true,
   sources: [ZONES_PAGE, { label: 'EverQuest Legends: Rulers of Kunark announcement' }]
 }

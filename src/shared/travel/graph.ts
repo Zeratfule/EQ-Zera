@@ -25,6 +25,8 @@ import {
   type ClosedZone,
   type LineNote
 } from './eqlEdges'
+import { KUNARK_EDGES, KUNARK_SAFE_POINTS, RETIRED_ZONES, UNKNOWN_SAFE_POINTS } from './kunarkEdges'
+import { kunarkIsOut } from '../kunarkLaunch'
 import type { TravelOptions } from './options'
 import type { Confidence, Pt, SpecialEdge, TravelSource, ZoneLine, ZoneLineData } from './types'
 import zoneLinesJson from './zoneLines.json'
@@ -68,6 +70,10 @@ export interface Edge {
   crossingSec?: number
   /** The way runs through a dungeon. */
   dungeon?: boolean
+  /** Implied by a source but shown by none (types.ts SpecialEdge.unconfirmed); the step says so. */
+  unconfirmed?: boolean
+  /** Said when the route goes on from an assumed landing spot (types.ts SpecialEdge.landingNote). */
+  landingNote?: string
 }
 
 const PEQ_SOURCE: TravelSource = { label: 'ProjectEQ database (EQEmu), zone_points and doors' }
@@ -126,6 +132,8 @@ function fromSpecial(s: SpecialEdge): Edge {
     ...(s.say !== undefined ? { say: s.say } : {}),
     ...(s.note !== undefined ? { note: s.note } : {}),
     ...(s.requires !== undefined ? { requires: s.requires } : {}),
+    ...(s.unconfirmed === true ? { unconfirmed: true } : {}),
+    ...(s.landingNote !== undefined ? { landingNote: s.landingNote } : {}),
     sources: s.sources,
     confidence: s.confidence,
     mapConfirmed: false
@@ -161,11 +169,19 @@ function selfEdges(opts: TravelOptions): Edge[] {
   return out
 }
 
+/** Every hand-authored edge: EQ Legends' own and the Kunark entrances from the 2026-12-01 patch. */
+export const SPECIAL_EDGES: readonly SpecialEdge[] = [...EQL_EDGES, ...KUNARK_EDGES]
+
+/** A generated line the patch made wrong: it touches a zone folded into another (Cabilis West). */
+function retired(l: ZoneLine): boolean {
+  return RETIRED_ZONES.has(l.from) || RETIRED_ZONES.has(l.to)
+}
+
 /** Every database line and hand-authored edge, before options (the data the integrity tests read). */
 export function baseEdges(): Edge[] {
-  const special = EQL_EDGES.filter((s) => s.disabled !== true)
+  const special = SPECIAL_EDGES.filter((s) => s.disabled !== true)
   const covered = new Set(special.map((s) => `${s.from}>${s.to}`))
-  const lines = ZONE_LINES.lines.filter((l) => !covered.has(`${l.from}>${l.to}`)).map(fromLine)
+  const lines = ZONE_LINES.lines.filter((l) => !retired(l) && !covered.has(`${l.from}>${l.to}`)).map(fromLine)
   return [...lines, ...special.map(fromSpecial)]
 }
 
@@ -176,26 +192,33 @@ export function buildEdges(opts: TravelOptions): Edge[] {
 
 const ENTRY = new Map<string, ZoneEntry>(ZONES.map((z) => [z.short, z]))
 
+/** Is this a Kunark zone (zones.ts era)? Trips into or out of Kunark may use unconfirmed edges. */
+export function isKunarkZone(short: string): boolean {
+  return ENTRY.get(short)?.era === 'kunark'
+}
+
 /** The zone's display name, or the short itself. */
 export function zoneName(short: string): string {
   return ENTRY.get(short)?.name ?? short
 }
 
 /**
- * Why a zone is closed in EQ Legends, or null when it is open. Kunark is closed with no option to
- * open it: no entrance into Kunark exists yet (eqlEdges.ts KUNARK_CLOSED says why).
+ * Why a zone is closed in EQ Legends on the day `nowMs` falls on, or null when it is open. Kunark
+ * is closed until KUNARK_DATE and open from that local day on (its entrances are already in the
+ * graph, kunarkEdges.ts). The clock is passed in so both sides of launch day are testable.
  */
-export function closedZone(short: string): ClosedZone | null {
+export function closedZone(short: string, nowMs: number = Date.now()): ClosedZone | null {
   const hub = CLOSED_HUBS[short]
   if (hub) return hub
   if (OPEN_IN_EQL.has(short)) return null
   const era = ENTRY.get(short)?.era
   if (era === 'velious') return VELIOUS_CLOSED
-  if (era === 'kunark') return KUNARK_CLOSED
+  if (era === 'kunark') return kunarkIsOut(nowMs) ? null : KUNARK_CLOSED
   return null
 }
 
 /** Where a route starting in `short` begins: the database's safe point, or EQ Legends' own. */
 export function safePoint(short: string): Pt | null {
-  return SAFE_POINTS[short] ?? ZONE_LINES.safe[short] ?? null
+  if (UNKNOWN_SAFE_POINTS.has(short)) return null
+  return SAFE_POINTS[short] ?? KUNARK_SAFE_POINTS[short] ?? ZONE_LINES.safe[short] ?? null
 }

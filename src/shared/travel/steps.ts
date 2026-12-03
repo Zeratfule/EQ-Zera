@@ -86,13 +86,15 @@ function minutes(sec: number): string {
   return `${String(Math.round(sec / 60))} min`
 }
 
-function notesFor(leg: RouteLeg): string[] {
+function notesFor(leg: RouteLeg, last: boolean): string[] {
   const e = leg.edge
   const out: string[] = []
   if (e.note !== undefined) out.push(e.note)
   if (e.waitSec > 0) out.push(`Average wait for the boat: about ${minutes(e.waitSec)}.`)
   if (e.requires !== undefined) out.push(`Needs ${e.requires}.`)
   if (e.kind === 'origin') out.push('Origin can be used once every 18 minutes.')
+  // the next leg was measured from an assumed landing spot: say so only when there IS a next leg
+  if (e.landingNote !== undefined && !last) out.push(e.landingNote)
   if (leg.runGuessed && !e.anywhere) out.push('No coordinates on file for this crossing, so its time is a rough guess.')
   return out
 }
@@ -111,7 +113,7 @@ export function routeSteps(result: RouteResult): RouteStep[] {
       text: e.action ?? actionText(e),
       loc: stepLoc(e.mark ?? e.exit),
       dungeon: e.dungeon === true,
-      notes: notesFor(leg),
+      notes: notesFor(leg, i === result.legs.length - 1),
       sec: leg.sec,
       cited,
       sources: cited ? e.sources : [],

@@ -1,4 +1,5 @@
-// preload/dev.ts — the dev-only slice of the app bridge (JOS-61). One method and one flag.
+// preload/dev.ts — the dev-only slice of the app bridge (JOS-61). One method and two static
+// env readouts (the owner-tools flag and the e2e harness's pinned clock).
 //
 // A separate file for FILE MASS, not for scope: src/preload/index.ts sits at the measured
 // 400-code-line ceiling and the rule here is to split rather than ratchet (perf.ts, graphics.ts
@@ -21,6 +22,7 @@ import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
 import type { DevRestartResult } from '../shared/devRestart'
 import { ownerToolsOptIn } from '../shared/ownerTools'
+import { e2eNowFromEnv } from '../shared/kunarkLaunch'
 
 export const devBridge = {
   /**
@@ -37,6 +39,14 @@ export const devBridge = {
    * stale-dev-server rule that governs `DEV_TOOLS`.
    */
   ownerTools: ownerToolsOptIn(process.env),
+
+  /**
+   * The e2e harness's pinned clock (`EQ_E2E_NOW`), or null. Read ONLY under `EQ_E2E=1`
+   * (shared/kunarkLaunch.ts e2eNowFromEnv); static for the same reasons as `ownerTools`. The
+   * Travel tab reads it so one spec can check both sides of Kunark's launch day. Here rather than
+   * in index.ts for file mass only (see the header).
+   */
+  e2eNowMs: e2eNowFromEnv(process.env),
 
   /**
    * Restart the app — DEV BUILDS ONLY.

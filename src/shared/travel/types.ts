@@ -90,4 +90,15 @@ export interface SpecialEdge {
   confidence: Confidence
   /** Set when the connection is known but not working in EQ Legends today (a boat that does not run). */
   disabled?: boolean
+  /**
+   * Set when no source shows the connection, only something that implies it (kunarkEdges.ts's ways
+   * into Timorous Deep). The router uses it only for a trip that starts or ends in Kunark, or when
+   * nothing else gets there, so a guess never reroutes a trip that worked without it.
+   */
+  unconfirmed?: boolean
+  /**
+   * Said on the step when `arrive` is an ASSUMPTION and the route goes on from it (the next run
+   * is measured from there): e.g. which of two Timorous Deep translocators a port lands you at.
+   */
+  landingNote?: string
 }
