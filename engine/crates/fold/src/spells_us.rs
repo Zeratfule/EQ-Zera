@@ -587,7 +587,7 @@ fn row_info(f: &[&str], name: &str, class_levels: ClassLevels) -> SpellInfo {
 /// The four filters, in order:
 ///
 ///   * an empty line only — a blank-looking line of spaces falls out at the field-count test.
-///   * [`realign`]: only a measured width (173, 174, 190) is read.
+///   * [`realign`]: only a measured width (173, 174, 190, 191) is read.
 ///   * an empty name only — a whitespace-only name survives here and dies at the key test, because
 ///     `spellCanonKey` trims it to nothing.
 ///   * an id that is not a number. `''` is `0`, which is finite, so an empty id is kept.
