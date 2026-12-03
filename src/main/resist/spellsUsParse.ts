@@ -309,6 +309,18 @@ const INSERTED_BEFORE = 77
  * 173..188 only 173..176 and 181..183 are ever non-zero (none of them a field this parser reads).
  */
 const LAYOUT_2026_11B = LAYOUT_2026_11 + 16
+/**
+ * THE DECEMBER 2026 LAYOUT (EQ Zera, 2026-12-02): 191 fields. The client patched on 2026-12-01
+ * writes the 190-field row with ONE more column in the unread tail between 173 and the slots, which
+ * stay the last field (now 190). Measured on the owner's install, all 74,028 rows 191 wide:
+ * Oathbreaker's Curse still reads resist adjust -200 at raw 79 and its recourse 74044 at raw 82,
+ * Odium's resist type 1 at 29, a rain's 4 targets at 144, and the tail's non-zero columns 173..176
+ * and 181..183 are exactly where the 190-field file had them. The new column is raw 189, the one
+ * right before the slots: it is 0 on every row except Table Flip (74125, a spell new in this patch,
+ * 20 there). The realigned rows were checked against the 190-field file's own parse (the cached
+ * table): every field this parser reads agrees spell for spell.
+ */
+const LAYOUT_2026_12 = LAYOUT_2026_11B + 1
 
 /**
  * Every row width `realign` accepts, for the game-file health check (shared/gameFileDetect.ts):
@@ -322,12 +334,20 @@ const LAYOUT_2026_11B = LAYOUT_2026_11 + 16
  * reading it would put every field after the drop one off with no slots at all. A width belongs
  * here only once a real file has been measured at it.
  */
-export const KNOWN_ROW_LENGTHS: ReadonlySet<number> = new Set([LAYOUT_2026_08, LAYOUT_2026_11, LAYOUT_2026_11B])
+export const KNOWN_ROW_LENGTHS: ReadonlySet<number> = new Set([LAYOUT_2026_08, LAYOUT_2026_11, LAYOUT_2026_11B, LAYOUT_2026_12])
+
+/**
+ * The widths whose effect slots are found as the LAST field, after an unread tail. The rule is the
+ * same for each (keep 0..172 of the 174-field row, then the last field), so a patch that grows the
+ * tail again costs one measured width here, never a new offset. Still a closed list: a width
+ * nobody measured is skipped, and the field checks still judge everything before the tail.
+ */
+const TAIL_LAYOUTS: ReadonlySet<number> = new Set([LAYOUT_2026_11B, LAYOUT_2026_12])
 
 export function realign(f: string[]): string[] | null {
   if (f.length === LAYOUT_2026_08) return f
   if (f.length === LAYOUT_2026_11) return [...f.slice(0, INSERTED_BEFORE), ...f.slice(INSERTED_BEFORE + 1)]
-  if (f.length === LAYOUT_2026_11B) {
+  if (TAIL_LAYOUTS.has(f.length)) {
     return [...f.slice(0, INSERTED_BEFORE), ...f.slice(INSERTED_BEFORE + 1, F_SLOTS + 1), f[f.length - 1]]
   }
   return null
