@@ -41,6 +41,11 @@ import {
   serveSearchFights,
   type ModuleSnap
 } from '../dataServer/serveShim'
+import { engineServeReadiness } from '../dataServer/engineClientHost'
+import { windowSnapshots } from '../dataServer/snapshotMemo'
+
+/** Is the engine answering reads for the world this app is on? The memo never holds otherwise. */
+const serving = (): boolean => engineServeReadiness().ok
 
 /**
  * `limit`, as this channel has always clamped it: a renderer bug can't ask for an unbounded payload
@@ -86,10 +91,12 @@ function emptyCombat(): CombatSnapshot {
 }
 
 export function registerWorldIpc(): void {
-  // Generic module transport: one handler serves every registered module.
+  // Generic module transport: one handler serves every registered module. Through the shared memo
+  // (dataServer/snapshotMemo.ts, perf plan R6): every window asking after one cursor costs one read.
   ipcMain.handle(
     IPC.getModuleSnapshot,
-    (_e, moduleId: string): Promise<ModuleSnap | null> => serveModuleSnapshot(moduleId)
+    (_e, moduleId: string): Promise<ModuleSnap | null> =>
+      windowSnapshots.get(moduleId, serveModuleSnapshot, serving) as Promise<ModuleSnap | null>
   )
   ipcMain.handle(
     IPC.getCombatSnapshot,

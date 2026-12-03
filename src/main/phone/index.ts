@@ -35,7 +35,7 @@ import {
 import { phoneEnabled, phonePairing, setPhoneEnabled, setPhonePairing } from '../storePhone'
 import { mintPairing, sha256Hex, type PhonePairing } from './crypto'
 import { createDesk, type Desk, type DeskSocket, type DeskSocketHandlers, type DeskState } from './desk'
-import { phoneChannels, startPhoneSnapshots, stopPhoneSnapshots } from './snapshots'
+import { phoneChannels, setPhoneViewers, startPhoneSnapshots, stopPhoneSnapshots } from './snapshots'
 
 /** What the Preferences card reads. `available` is false in a dark build - the card says so. */
 export interface PhoneStateView extends DeskState {
@@ -126,6 +126,7 @@ function instance(): Desk {
     createRoom,
     deleteRoom,
     channels: phoneChannels,
+    onViewers: setPhoneViewers,
     savePairing: (pairing) => {
       setPhonePairing(pairing)
     }

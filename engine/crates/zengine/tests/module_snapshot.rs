@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
-use harness::{attach, health, module_snapshot, Client, Engine};
+use harness::{attach, health, module_snapshot, module_snapshot_only, Client, Engine};
 use protocol::generated::{
     EngineMessage, ErrorCode, HealthResultStatus, ModuleSnapshotResult, ReplyResult,
 };
@@ -131,7 +131,12 @@ enum Answer {
 }
 
 fn ask(client: &mut Client, id: i64, module: &str) -> Answer {
-    client.send(&module_snapshot(id, module));
+    ask_with(client, id, &module_snapshot(id, module))
+}
+
+/// Send one prepared `module.snapshot` request and take whichever answer arrives.
+fn ask_with(client: &mut Client, id: i64, request: &protocol::generated::ClientMessage) -> Answer {
+    client.send(request);
     loop {
         match client.recv() {
             EngineMessage::Reply(reply) if *reply.id == id => {
@@ -505,4 +510,51 @@ fn health_carries_the_mark_once_the_fold_is_live() {
         std::thread::sleep(Duration::from_millis(10));
     };
     assert!(after > before, "{after} is not later than {before}");
+}
+
+/// THE PHONE'S PROJECTION (perf plan E2): `buffs` asked for only `active` answers the whole
+/// answer's `active` list and seq, byte for byte, and nothing else. A generic projection keeps the
+/// named keys that exist and drops the rest.
+#[test]
+fn a_projected_buffs_answer_is_the_whole_answers_active_list_and_seq() {
+    let scratch = Scratch::new("only");
+    let log = scratch.stage(1);
+    let engine = Engine::start();
+    let mut client = engine.connected();
+    client.send(&attach(1, &log.to_string_lossy()));
+    let mut id = 100;
+    settle_live(&mut client, &mut id);
+
+    id += 1;
+    let whole = snapshot(&mut client, id, "buffs");
+    id += 1;
+    let Answer::Snapshot(slim) = ask_with(
+        &mut client,
+        id,
+        &module_snapshot_only(id, "buffs", &["active"]),
+    ) else {
+        panic!("a projected buffs snapshot was refused");
+    };
+    assert!(
+        whole.state.get("overlay").is_some(),
+        "the whole answer still carries the overlay"
+    );
+    assert_eq!(slim.seq, whole.seq, "a projection keeps the module's seq");
+    assert_eq!(
+        slim.state,
+        serde_json::json!({ "active": whole.state["active"].clone() })
+    );
+
+    id += 1;
+    let Answer::Snapshot(kept) = ask_with(
+        &mut client,
+        id,
+        &module_snapshot_only(id, "buffs", &["stats", "nope"]),
+    ) else {
+        panic!("a generic projection was refused");
+    };
+    assert_eq!(
+        kept.state,
+        serde_json::json!({ "stats": whole.state["stats"].clone() })
+    );
 }

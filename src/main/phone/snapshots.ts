@@ -28,8 +28,17 @@
 //
 // NOTHING RUNS WHILE THE FEATURE IS OFF. `start()` is called when the switch goes on and `stop()`
 // when it goes off, so the overwhelming majority of launches create no timer at all.
+//
+// AND NOTHING RUNS WHILE NOBODY IS LOOKING (perf plan M1/E2, 2026-12-03). With the switch on and no
+// phone attached, these beats used to cost 15% of a core in the engine, 4.4% in main and 4 MB/s of
+// JSON. Now the room's viewer count arms them (`setPhoneViewers`, fed by the desk), a module is only
+// re-asked when its engine cursor moved, and `buffs` is asked for its `active` list alone. Both
+// decisions live in `demand.ts`, where they are unit-tested; this file only does the asking.
 
-import { serveCombatSnapshot, serveModuleSnapshot } from '../dataServer/serveShim'
+import { serveCombatSnapshot, serveModuleSnapshot, serveModuleSnapshotOnly } from '../dataServer/serveShim'
+import { createPhoneDemand, phoneCursors } from './demand'
+import { CURSOR_GATED_MODULES } from '../dataServer/cursorGate'
+import { logError } from '../errorLog'
 import { buildCharacterSheet } from '../ipc/characterSheet'
 import { getActiveCharacter } from '../session'
 import { currentLevelRead } from '../../shared/currentLevel'
@@ -108,23 +117,56 @@ const MAX_EVENTS = 60
 let timers: NodeJS.Timeout[] = []
 let appVersion = '0.0.0'
 let built: { at: number; channels: Record<PhoneChannel, unknown> } | null = null
+/** The switch is on (`startPhoneSnapshots`). The beats themselves run only while `demand` says. */
+let armed = false
+/** One beat's fetch still in flight, so a slow engine cannot stack a second one behind it. */
+const busy = { fast: false, slow: false }
 
-/** One module snapshot, or null - the shim's own answer when the engine cannot serve. */
-async function moduleState<T>(id: string): Promise<T | null> {
-  const snap = await serveModuleSnapshot(id)
-  return (snap?.state ?? null) as T | null
+/** Which modules moved since they were last asked (`demand.ts`), and what each last answered. */
+const gate = phoneCursors
+const states = new Map<string, unknown>()
+
+/** What the phone reads of `buffs`: its `active` list (`phoneBuffs` -> `buildTimerRows`). */
+const BUFFS_ONLY = ['active'] as const
+
+/**
+ * One module's state: the held answer when its cursor has not moved, a fresh one when it has.
+ * `null` is the shim's own answer when the engine cannot serve, and it is asked again next beat.
+ */
+/** May the held answer stand? Only for a module whose state is a pure function of its events. */
+function heldStands(id: string): boolean {
+  return CURSOR_GATED_MODULES.has(id) && !gate.due(id, Date.now())
+}
+
+async function moduleState<T>(id: string, only?: readonly string[]): Promise<T | null> {
+  if (heldStands(id)) return (states.get(id) ?? null) as T | null
+  const generation = gate.begin(id)
+  let snap = only ? await serveModuleSnapshotOnly(id, only) : await serveModuleSnapshot(id)
+  // An engine built before the projection existed refuses `only`; the whole state still serves.
+  if (snap === null && only) snap = await serveModuleSnapshot(id)
+  if (gate.took(id, snap?.seq ?? null, Date.now(), generation)) {
+    states.set(id, snap?.state ?? null)
+    built = null
+  }
+  return (states.get(id) ?? null) as T | null
 }
 
 async function refreshFast(): Promise<void> {
-  const [combat, buffs, timersSnap] = await Promise.all([
-    serveCombatSnapshot({ maxSegments: 1 }, () => NO_COMBAT),
-    moduleState<BuffsSnap>('buffs'),
-    moduleState<BuffTimersSnap>('buffTimers')
-  ])
-  bundle.combat = combat
-  bundle.buffs = buffs
-  bundle.timers = timersSnap
-  built = null
+  if (busy.fast) return
+  busy.fast = true
+  try {
+    const [combat, buffs, timersSnap] = await Promise.all([
+      serveCombatSnapshot({ maxSegments: 1 }, () => NO_COMBAT),
+      moduleState<BuffsSnap>('buffs', BUFFS_ONLY),
+      moduleState<BuffTimersSnap>('buffTimers')
+    ])
+    bundle.combat = combat
+    bundle.buffs = buffs
+    bundle.timers = timersSnap
+    built = null
+  } finally {
+    busy.fast = false
+  }
 }
 
 /**
@@ -144,6 +186,16 @@ function classesOf(combo: ComboSnap | null): ClassAbbr[] {
 }
 
 async function refreshSlow(): Promise<void> {
+  if (busy.slow) return
+  busy.slow = true
+  try {
+    await refreshSlowModules()
+  } finally {
+    busy.slow = false
+  }
+}
+
+async function refreshSlowModules(): Promise<void> {
   const [who, combo, progression, kills, loot, coin, deaths, respawn] = await Promise.all([
     moduleState<CharacterSnap>('character'),
     moduleState<ComboSnap>('combo'),
@@ -230,9 +282,8 @@ export function phoneChannels(): Record<PhoneChannel, unknown> {
   return built.channels
 }
 
-/** Start the three beats. Idempotent; `unref` so a tick can never hold this process open. */
-export function startPhoneSnapshots(version: string): void {
-  appVersion = version
+/** Start the three beats, refreshing at once. `unref` so a tick can never hold this process open. */
+function startBeats(): void {
   if (timers.length) return
   const beat = (fn: () => void | Promise<void>, ms: number): NodeJS.Timeout => {
     const id = setInterval(() => {
@@ -247,9 +298,63 @@ export function startPhoneSnapshots(version: string): void {
   timers = [beat(refreshFast, FAST_MS), beat(refreshSlow, SLOW_MS), beat(refreshDump, DUMP_MS)]
 }
 
-/** Stop them. A launch that never switched the feature on never armed one. */
-export function stopPhoneSnapshots(): void {
+function stopBeats(): void {
   for (const id of timers) clearInterval(id)
   timers = []
+}
+
+/** The viewer-count edges (demand.ts): the beats run while a phone is attached, plus a grace. */
+const demand = createPhoneDemand({
+  setTimer: (fn, ms) => {
+    const id = setTimeout(fn, ms)
+    id.unref?.()
+    return () => {
+      clearTimeout(id)
+    }
+  },
+  start: startBeats,
+  stop: stopBeats
+})
+
+/**
+ * ONE READ WHILE NOBODY IS LOOKING, on the switch going on and on each new world (the engine going
+ * live, a character switch). The desk hands every channel to the room when its socket opens, and
+ * the room holds them for the next phone to attach; this keeps what it holds about the world the
+ * app is actually on, rather than empty, without a beat. A no-op while the beats run.
+ */
+function primeOnce(): void {
+  if (!armed || demand.running()) return
+  try {
+    void refreshFast()
+    void refreshSlow()
+    refreshDump()
+  } catch (err) {
+    logError('main:phone', err)
+  }
+}
+
+/** The switch went on. Idempotent. NO beat starts here: the first attached phone starts them. */
+export function startPhoneSnapshots(version: string): void {
+  appVersion = version
+  if (armed) return
+  armed = true
+  gate.onReset(primeOnce)
+  primeOnce()
+}
+
+/**
+ * How many phones the room says are attached - the desk calls this on every count it hears and
+ * with 0 when its socket closes. Ignored while the switch is off.
+ */
+export function setPhoneViewers(n: number): void {
+  if (armed) demand.viewers(n)
+}
+
+/** Stop them. A launch that never switched the feature on never armed one. */
+export function stopPhoneSnapshots(): void {
+  armed = false
+  gate.onReset(null)
+  demand.halt()
+  stopBeats()
   built = null
 }

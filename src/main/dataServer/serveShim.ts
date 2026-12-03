@@ -260,6 +260,18 @@ export function serveModuleSnapshot(moduleId: string): Promise<ModuleSnap | null
   , () => null)
 }
 
+/**
+ * `module.snapshot` PROJECTED to some top-level keys of the state (protocol `only`, perf plan E2).
+ * Same `seq` as the whole answer, so a cursor compares the same way. The phone link asks `buffs`
+ * for `active` alone, which the engine answers without building the 1.6 MB message-overlay
+ * diagnostics. Every other reader keeps `serveModuleSnapshot` and the whole state.
+ */
+export function serveModuleSnapshotOnly(moduleId: string, only: readonly string[]): Promise<ModuleSnap | null> {
+  return readShim().serve('module.snapshot', { module: moduleId, only: [...only] }, (r) =>
+    projectModule(moduleId, r)
+  , () => null)
+}
+
 /** One watch for the process: every window's meter polls the same engine through this channel. */
 const combatWatch = new CombatServeWatch()
 /** The unavailable cause last written to the log, so a cause is recorded once rather than per poll. */

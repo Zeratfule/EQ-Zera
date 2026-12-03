@@ -108,7 +108,7 @@ pub trait EventSink {
     /// authority, and an empty state would be a lie about a module that does not exist.
     ///
     /// Called on the ingest thread, between events, and on no other — see [`SnapshotAsk`].
-    fn snapshot(&self, _module: &str) -> Option<ModuleSnapshot> {
+    fn snapshot(&self, _module: &crate::module_query::ModuleQuery) -> Option<ModuleSnapshot> {
         None
     }
 
@@ -448,8 +448,8 @@ pub enum Write {
 /// The cost is a bounded wait on the asking thread; `World::module_snapshot` owns the deadline that
 /// turns a wedged ingest into an `unavailable` reply.
 pub struct SnapshotAsk {
-    /// The module id the client named.
-    pub module: String,
+    /// The module the client named, and the part of its state it asked for (`module_query.rs`).
+    pub module: crate::module_query::ModuleQuery,
     /// Where the answer goes. `None` means the sink folds no such module.
     pub answer: std::sync::mpsc::Sender<Option<ModuleSnapshot>>,
 }

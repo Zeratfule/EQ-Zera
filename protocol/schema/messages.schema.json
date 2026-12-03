@@ -617,6 +617,13 @@
         "module": {
           "description": "The module's id, exactly as the registry spells it — `loot`, `kills`, `buffTimers`. Not a view source: a view is filtered, sorted and windowed, and this is the module's whole state.",
           "type": "string"
+        },
+        "only": {
+          "description": "A PROJECTION, for a reader that needs part of a large state (perf plan E2, 2026-12-03). When present, the answered `state` keeps only these TOP-LEVEL keys of the module's object state; `seq` is unchanged, so a cursor compares exactly as it would against the whole answer. A key the state does not carry is simply absent, and a non-object state is answered whole. Absent (or empty) means the whole state, which is what every reader except the phone asks for. The engine may build a projected answer without building the parts left out (the buffs module's message-overlay diagnostics), which is the point.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [

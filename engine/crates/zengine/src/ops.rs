@@ -250,7 +250,7 @@ impl Session {
             // client hunting for a typo in a perfectly good name.
             ClientMessage::ModuleSnapshotRequest(request) => {
                 let module = request.params.module;
-                match world.module_snapshot(&module) {
+                match world.module_snapshot(&module, request.params.only) {
                     SnapshotAnswer::Snapshot(snapshot) => reply(
                         request.id,
                         ReplyResult::ModuleSnapshotResult(ModuleSnapshotResult {
@@ -1100,8 +1100,7 @@ mod tests {
     use protocol::generated::{ClassAbbr, SpellTableState, SpellsSearchRequestOp};
     use protocol::generated::{
         ClientMessage, EchoParams, EchoRequest, EchoRequestOp, EngineMessage, ErrorCode,
-        ErrorReply, Hello, HelloOp, ModuleSnapshotParams, ModuleSnapshotRequest,
-        ModuleSnapshotRequestOp, PerfSnapshotRequest, PerfSnapshotRequestOp, ReplyResult,
+        ErrorReply, Hello, HelloOp, PerfSnapshotRequest, PerfSnapshotRequestOp, ReplyResult,
         RequestId, ResistLevelsRequestOp, SessionAttachParams, SessionAttachRequest,
         SessionAttachRequestOp, SessionHealthRequest, SessionHealthRequestOp, Token,
         ViewDescriptor, ViewSubscribeRequest, ViewSubscribeRequestOp, ViewUnsubscribeParams,
@@ -1350,16 +1349,10 @@ mod tests {
         // different things to a client.
         let (world, mut session) = table();
         world.attach(A_LOG, None, eqlog::ZoneHint::default());
-        let messages = sent(session.dispatch(
-            &world,
-            ClientMessage::ModuleSnapshotRequest(ModuleSnapshotRequest {
-                id: RequestId(12),
-                op: ModuleSnapshotRequestOp::ModuleSnapshot,
-                params: ModuleSnapshotParams {
-                    module: "loot".to_owned(),
-                },
-            }),
-        ));
+        let request =
+            serde_json::json!({"id": 12, "op": "module.snapshot", "params": {"module": "loot"}});
+        let messages =
+            sent(session.dispatch(&world, serde_json::from_value(request).expect("a request")));
         let [EngineMessage::ErrorReply(refusal)] = messages.as_slice() else {
             panic!("a refusal");
         };

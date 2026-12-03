@@ -2,7 +2,13 @@
 
 use super::{folding_sinks, server_of, source_key, FoldSink};
 use crate::ingest::{Event, EventSink, SinkInputs};
+use crate::module_query::ModuleQuery;
 use std::path::{Path, PathBuf};
+
+/// The whole-state question for one module id, which is what every test here asks.
+fn whole(id: &str) -> ModuleQuery {
+    ModuleQuery::new(id, Vec::new())
+}
 
 fn inputs<'a>(log: &'a Path, clock: &'a eqlog::Clock) -> SinkInputs<'a> {
     SinkInputs {
@@ -67,7 +73,9 @@ fn overlay_of(buckets: &[&str]) -> String {
 
 /// How many pooled rows the resist module says it holds — its whole published surface.
 fn resist_rows(sink: &FoldSink) -> i64 {
-    sink.snapshot("resist").expect("the resist module").state["rows"]
+    sink.snapshot(&whole("resist"))
+        .expect("the resist module")
+        .state["rows"]
         .as_i64()
         .expect("a row count")
 }
@@ -121,7 +129,7 @@ fn a_fresh_sink_folds_all_twenty_modules_and_skips_none() {
         sink.fold.registry.missing()
     );
     for id in fold::WIRING_ORDER {
-        assert!(sink.snapshot(id).is_some(), "{id} answered nothing");
+        assert!(sink.snapshot(&whole(id)).is_some(), "{id} answered nothing");
     }
 }
 
@@ -132,9 +140,12 @@ fn a_name_the_registry_does_not_carry_answers_nothing() {
     let clock = super::test_clock();
     let log = Path::new("C:/nowhere/eqlog_Primitive_freeport.txt");
     let sink = FoldSink::new(&inputs(log, &clock));
-    assert!(sink.snapshot("loot.ledger").is_none());
-    assert!(sink.snapshot("").is_none());
-    assert!(sink.snapshot("combat").is_none(), "combat is not a module");
+    assert!(sink.snapshot(&whole("loot.ledger")).is_none());
+    assert!(sink.snapshot(&whole("")).is_none());
+    assert!(
+        sink.snapshot(&whole("combat")).is_none(),
+        "combat is not a module"
+    );
 }
 
 /// Feed one death you landed, stamped with `seq` — the event the `kills` module counts:
@@ -166,7 +177,9 @@ fn kill(sink: &mut dyn EventSink, seq: i64) {
 
 /// How many kills the `kills` module has recorded.
 fn counted(sink: &dyn EventSink) -> usize {
-    sink.snapshot("kills").expect("kills is registered").state["mobs"]
+    sink.snapshot(&whole("kills"))
+        .expect("kills is registered")
+        .state["mobs"]
         .as_object()
         .map_or(0, serde_json::Map::len)
 }
@@ -190,7 +203,7 @@ fn the_snapshot_advances_with_the_fold_and_reads_between_events() {
     kill(&mut sink, 1);
     assert_eq!(counted(&sink), 1, "and the next one is the new world's");
 
-    let after = sink.snapshot("kills").expect("kills is registered");
+    let after = sink.snapshot(&whole("kills")).expect("kills is registered");
     assert_eq!(after.seq, 1, "the module's own seq is the event it folded");
     assert_eq!(sink.report().events, 2);
 }

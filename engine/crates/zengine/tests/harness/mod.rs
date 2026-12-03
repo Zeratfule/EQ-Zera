@@ -501,6 +501,20 @@ pub fn module_snapshot(id: i64, module: &str) -> ClientMessage {
         op: ModuleSnapshotRequestOp::ModuleSnapshot,
         params: ModuleSnapshotParams {
             module: module.to_owned(),
+            only: Vec::new(),
+        },
+    })
+}
+
+/// One `module.snapshot` request projected to some top-level keys of the state (`only`).
+#[must_use]
+pub fn module_snapshot_only(id: i64, module: &str, only: &[&str]) -> ClientMessage {
+    ClientMessage::ModuleSnapshotRequest(ModuleSnapshotRequest {
+        id: RequestId(id),
+        op: ModuleSnapshotRequestOp::ModuleSnapshot,
+        params: ModuleSnapshotParams {
+            module: module.to_owned(),
+            only: only.iter().map(|k| (*k).to_owned()).collect(),
         },
     })
 }

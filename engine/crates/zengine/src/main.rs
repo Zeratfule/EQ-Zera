@@ -41,6 +41,8 @@ mod ingest;
 /// Which characters this install has. The app pushes the directory; this is the scan of it, and the
 /// one piece of this process that reads a log file's NAME rather than its bytes.
 mod logs;
+/// `module.snapshot`'s question: a module id and an optional projection of its state.
+mod module_query;
 mod ops;
 mod scan;
 mod search;
