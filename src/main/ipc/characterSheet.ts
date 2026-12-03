@@ -11,10 +11,10 @@
 // It lives in its own file rather than in `character.ts` because that domain is the ACTIVE
 // CHARACTER (log tail, EQ dir, progress). It stayed its own file after the gate came off because
 // the reason had always been two reasons: a gate wants its own registration site, and a handler
-// that inlines an 8.6 MB item corpus wants to be readable on its own.
+// that reads an 8.6 MB item corpus wants to be readable on its own.
 //
-// WHY MAIN DOES THE JOIN. `items.json` is 8.6 MB and already inlined in this bundle (itemLookup.ts
-// owns the import; ipc/planner.ts imports the same module so it is inlined exactly once). Shipping
+// WHY MAIN DOES THE JOIN. `items.json` is 8.6 MB and already parsed in main (data/bundledJson.ts
+// reads it once for every caller: itemLookup.ts, ipc/planner.ts, this file). Shipping
 // the corpus to the renderer to sum twenty-two items would be absurd, so main reads the dump,
 // looks each worn item up, sums the blocks and answers with one small object — the same division
 // of labour `planner:inventory` already uses.

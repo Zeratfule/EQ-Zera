@@ -10,9 +10,8 @@
 // keyed by item name; this one answers "what IS this quest" and is keyed by page. Same JSON, two
 // directions, and folding them into one map would mean every caller of either paid for both.
 //
-// Imported, not read from disk, exactly like posky/quests/spells in itemLookup.ts: electron-vite
-// INLINES an ES-imported JSON into the main bundle, while a path-relative readFile would miss in
-// `out/main/` in production. No `electron` import lives here on purpose — that is what lets a
+// The catalog is read from its file on first use (data/bundledJson.ts, perf plan M2),
+// the same parsed copy itemLookup.ts and mobLookupLocal.ts use. No `electron` import lives here on purpose — that is what lets a
 // unit test exercise the SHIPPED index rather than a mirror of it.
 
 import { bundledJson } from './data/bundledJson'

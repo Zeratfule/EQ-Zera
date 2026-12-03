@@ -1,10 +1,10 @@
 // IPC: the EXALTATION PLANNER's door (docs/plans/exaltation-planner.md §4.1, §6).
 //
 // Two reads over the committed item corpus and one per-character read/write pair. Nothing here
-// touches the network, and nothing rejects: the corpus is compiled into this bundle.
+// touches the network, and nothing rejects: the corpus ships with the app.
 //
-// LAZY + MEMOIZED. `items.json` is already an ES import in `itemLookup.ts` (electron-vite inlines
-// it), so importing the same module here costs no extra bytes — but WALKING it does, so the index
+// LAZY + MEMOIZED. `items.json` is parsed once for every caller (data/bundledJson.ts), so
+// reading it here costs no extra bytes — but WALKING it does, so the index
 // is built on the first call and kept for the life of the process. An install that never opens
 // the Planner never pays for it; one that opens it twice pays once. Same shape as itemLookup's
 // module-scope index, just deferred.

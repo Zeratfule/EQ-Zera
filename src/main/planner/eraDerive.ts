@@ -197,7 +197,7 @@
 // a refusal in the sweep rather than smoothed toward the other eight.
 //
 // PURE and ELECTRON-FREE, the `effectIndex.ts` posture: value imports are RELATIVE, nothing reads a
-// file, the ITEM corpus is handed in (main already inlines it once for itemLookup) and the three
+// file, the ITEM corpus is handed in (main parses it once, data/bundledJson.ts) and the three
 // small committed tables this needs are imported here because they have no other caller to pass
 // them in. `tests/eraDerive.test.mts` drives the rules on hand-written records,
 // `tests/plannerEraCorpus.test.mts` sweeps the real committed bytes, and

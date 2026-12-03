@@ -82,6 +82,11 @@
 // tested is this edge, in this position, against that spec. That a chokidar watcher can be broken
 // by module order is a defect in its own right and is worth a ticket; adding no edge is this
 // ticket's way around it, not an explanation of it.
+//
+// SINCE PERF PLAN M2 (2026-12-03) items.json is no longer a static import anywhere: every reader
+// asks data/bundledJson.ts, which reads the shipped file on first use. The import edge measured
+// above no longer exists; the routing through itemLookup.ts is kept because it is still the one
+// owner of the corpus lookups.
 
 import { itemKey } from './itemsDb'
 import { spellCanonKey } from '../shared/spellKey'

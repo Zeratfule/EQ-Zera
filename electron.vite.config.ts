@@ -3,7 +3,7 @@ import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { BUNDLED_JSON_FILES } from './src/main/data/bundledJsonFiles'
+import { bundledJsonEmits } from './src/main/data/bundledJsonFiles'
 
 /**
  * THE BIG CORPORA SHIP AS FILES, NOT AS SCRIPT (perf plan M2, 2026-12-03). Each entry of
@@ -16,10 +16,8 @@ function bundledDataFiles(): Plugin {
   return {
     name: 'eq-bundled-data-files',
     generateBundle() {
-      for (const [name, rel] of Object.entries(BUNDLED_JSON_FILES)) {
-        const text = readFileSync(resolve(__dirname, 'src/main/data', rel), 'utf8')
-        this.emitFile({ type: 'asset', fileName: `data/${name}.json`, source: JSON.stringify(JSON.parse(text)) })
-      }
+      const read = (rel: string): string => readFileSync(resolve(__dirname, 'src/main/data', rel), 'utf8')
+      for (const file of bundledJsonEmits(read)) this.emitFile({ type: 'asset', ...file })
     }
   }
 }

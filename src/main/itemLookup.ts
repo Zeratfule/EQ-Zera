@@ -101,18 +101,13 @@ const cacheKey = itemKey
 // at ~71 MB after the fold, that graph is a real 29% of the heap and the parse is a real 24% of the
 // 177 ms between `storeLoaded` and `dataLoaded`.
 //
-// AND THE IMPORT BELOW IS NOT THE ONLY ONE. FIVE main-process modules ES-import this exact JSON
-// module — this file, `ipc/characterSheet.ts`, `ipc/planner.ts`, `mobDropEra.ts` and
-// `planner/wornFocusIndex.ts` — and electron-vite inlines it into the main bundle EXACTLY ONCE for
-// all of them (three of those files say so in their own headers; the built `out/main/index.js` is
-// 15.2 MB, of which this is 8.75). So deleting the import here would move nothing: the bundle would
-// still carry the bytes and module evaluation would still parse them, for four other readers.
-// Removing the corpus from main's heap is a FIVE-FILE change plus a packaging change (the file
-// would have to ship as a resource and be read from disk, which is the exact trap AGENTS.md's
-// toolchain note warns about), and it would still buy nothing while `heldClickySpells` below is
-// called SYNCHRONOUSLY BEFORE THE SCAN REPLAY (session.ts `installClickies`, JOS-438's law: a
-// clicky firing has to be called a click on the pass that folds it) — that call walks the whole
-// corpus on every launch, so a lazily-loaded corpus would simply be loaded eagerly by it.
+// AND THIS IS NOT THE ONLY READER. FIVE main-process modules read this exact corpus — this file,
+// `ipc/characterSheet.ts`, `ipc/planner.ts`, `mobDropEra.ts` and `planner/wornFocusIndex.ts` —
+// through data/bundledJson.ts, which parses it ONCE for all of them on first use. That was the
+// FIVE-FILE change plus packaging change this note used to say was not worth making while a
+// launch-time caller walked the whole corpus anyway; perf plan M2 (2026-12-03) made it, and the
+// file now ships as `out/main/data/items.json` and is read from disk (bundledJsonFiles.ts says how
+// the toolchain trap is avoided). The composition root warms it a few seconds after first paint.
 //
 // WHAT WAS DONE HERE INSTEAD, because it is what this file actually owns: the three DERIVED indexes
 // below are built on first use rather than at module evaluation. They are 2.4 ms + 0.3 ms + 3.7 ms

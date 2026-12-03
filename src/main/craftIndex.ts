@@ -1,7 +1,7 @@
 // main/craftIndex.ts — the committed item corpus → THE RECIPE INDEX the Crafting tab reads.
 //
-// THE 8.6 MB NEVER CROSSES. `src/main/data/items.json` is ES-imported (electron-vite inlines it
-// into the main bundle, where `itemLookup.ts` already pays for it), the walk happens here, and what
+// THE 8.6 MB NEVER CROSSES. `src/main/data/items.json` stays in main (one parse, shared with
+// `itemLookup.ts` through data/bundledJson.ts), the walk happens here, and what
 // travels to the renderer is ~2,450 recipe rows — the `planner/gearIndex.ts` bargain exactly, for
 // the same reason: shipping the corpus to the renderer would double it in every install.
 //
