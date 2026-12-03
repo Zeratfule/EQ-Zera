@@ -22,6 +22,8 @@ import { IPC } from '../shared/ipc'
 // A leaf (see its header) — it starts at `replayDone` and is imported here only to bracket the
 // rebuild fan-out below.
 import { timeSeam } from './perfAttribution'
+import { windowSnapshots } from './dataServer/snapshotMemo'
+import { phoneCursors } from './phone/demand'
 import { getOverlayWindow, sendToMain } from './windows'
 import type { CharacterRef, OverlayKind } from '../shared/types'
 
@@ -86,6 +88,10 @@ export function sendToModuleOverlays(channel: string, ...args: unknown[]): void 
  * else's.
  */
 export function sendWorldRebuilt(character: CharacterRef | null): void {
+  // Nothing held main-side describes the rebuilt world: the shared window snapshot memo and the
+  // phone link's module gate are emptied BEFORE any window is told to re-hydrate (perf plan R6/M1).
+  windowSnapshots.reset()
+  phoneCursors.reset('character')
   timeSeam('worldRebuilt', () => {
     sendToMain(IPC.onCharacter, character)
     sendToModuleOverlays(IPC.onCharacter, character)

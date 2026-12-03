@@ -88,7 +88,7 @@ function processSay(): EngineProcessSay | null {
   if (pid === null) return null
   const sample = sampler.sample(pid)
   if (sample === null) return null
-  return { pid, cpuPercent: sample.cpuPercent, memoryMb: sample.memoryMb }
+  return { pid, cpuPercent: sample.cpuPercent, memoryMb: sample.memoryMb, privateMb: sample.privateMb }
 }
 
 /**

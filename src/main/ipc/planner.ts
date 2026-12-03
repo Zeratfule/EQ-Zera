@@ -1,10 +1,10 @@
 // IPC: the EXALTATION PLANNER's door (docs/plans/exaltation-planner.md §4.1, §6).
 //
 // Two reads over the committed item corpus and one per-character read/write pair. Nothing here
-// touches the network, and nothing rejects: the corpus is compiled into this bundle.
+// touches the network, and nothing rejects: the corpus ships with the app.
 //
-// LAZY + MEMOIZED. `items.json` is already an ES import in `itemLookup.ts` (electron-vite inlines
-// it), so importing the same module here costs no extra bytes — but WALKING it does, so the index
+// LAZY + MEMOIZED. `items.json` is parsed once for every caller (data/bundledJson.ts), so
+// reading it here costs no extra bytes — but WALKING it does, so the index
 // is built on the first call and kept for the life of the process. An install that never opens
 // the Planner never pays for it; one that opens it twice pays once. Same shape as itemLookup's
 // module-scope index, just deferred.
@@ -27,9 +27,8 @@ import { activeCharId, getActiveCharacter } from '../session'
 // was at its 400-code-line ceiling, and this repo splits rather than ratchets.
 import { getExaltPlans, getGearSets, getWishlist, setExaltPlans, setGearSets, setWishlist } from '../storePlans'
 import { itemKey, type ItemDbFile } from '../itemsDb'
-// The COMMITTED wiki item database — the same module itemLookup.ts imports, so the JSON is
-// inlined into the main bundle exactly once.
-import itemsJson from '../data/items.json'
+// The COMMITTED wiki item database, read from its file on first use (data/bundledJson.ts).
+import { bundledJson } from '../data/bundledJson'
 // JOS-452 — the worn-focus resolution, memoized on the dump's identity in its own module because
 // the spell card's handler reads the same answer (src/main/planner/wornFocusCurrent.ts says why).
 import { currentWornFocus } from '../planner/wornFocusCurrent'
@@ -39,7 +38,7 @@ let gear: GearIndexPayload | null = null
 
 /** The donor + item indices, built on first use. */
 function plannerIndex(): PlannerIndex {
-  index ??= buildPlannerIndex(itemsJson as unknown as ItemDbFile)
+  index ??= buildPlannerIndex((bundledJson('items') as ItemDbFile))
   return index
 }
 
@@ -49,7 +48,7 @@ function plannerIndex(): PlannerIndex {
  * committed corpus: two handler modules would each hold their own walk of the same 8.6 MB.
  */
 function gearIndex(): GearIndexPayload {
-  gear ??= buildGearIndex(itemsJson as unknown as ItemDbFile)
+  gear ??= buildGearIndex((bundledJson('items') as ItemDbFile))
   return gear
 }
 

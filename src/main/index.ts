@@ -86,6 +86,10 @@ import {
 } from './windows'
 import { watchDisplays } from './windowPlacement'
 import { OVERLAY_KINDS } from '../shared/types'
+import { setBundledJsonErrorSink, warmBundledJson } from './data/bundledJson'
+
+/** How long after the main window's first load the big corpora are warmed (data/bundledJson.ts). */
+const BUNDLED_JSON_WARM_DELAY_MS = 4_000
 
 // --- custom schemes: the permanent image cache (eqimg://) and the speech cache (eqspeech://) ---
 // Scheme privileges MUST be declared before the app's `ready` event, so this runs at module
@@ -305,6 +309,17 @@ if (!gotSingleInstanceLock) {
     }
     createMainWindow()
     markStartupPhase('windowCreated')
+    // THE BIG CORPORA, WARMED OFF THE CRITICAL PATH (perf plan M2). They are read on first use
+    // (data/bundledJson.ts); this takes that first read a few seconds after the window has painted,
+    // one corpus per event-loop turn, so the first item hover or mob card does not hitch on it.
+    setBundledJsonErrorSink((message, err) => {
+      logError('main:bundledJson', { message, err })
+    })
+    getMainWindow()?.webContents.once('did-finish-load', () => {
+      setTimeout(() => {
+        warmBundledJson(['items', 'mobs', 'quests'])
+      }, BUNDLED_JSON_WARM_DELAY_MS).unref()
+    })
     // THE TRAY, AND WHAT THE X MEANS (JOS-139). Straight after the window exists, because the
     // icon's whole job is to bring that window back — and because the quitting latch it arms has
     // to be in place before anything can ask this process to quit. It creates no icon under

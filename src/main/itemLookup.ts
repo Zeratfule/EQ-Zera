@@ -46,10 +46,9 @@ import { heldClickySpells as clickySpells } from './itemClickies'
 import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } from '../shared/types'
 
 export { normalizeItemName, parseItemWikitext }
-// The COMMITTED wiki item database — the PRIMARY source (see the design note above).
-// Imported directly, like posky/quests/spells, so electron-vite INLINES it into the main
-// bundle; a path-relative read would miss it in out/main/ in production.
-import itemsJson from './data/items.json'
+// The COMMITTED wiki item database — the PRIMARY source (see the design note above). Read from
+// its file on first use (data/bundledJson.ts, perf plan M2), as is the quest catalog below.
+import { bundledJson } from './data/bundledJson'
 // The scraped Plane of Sky dataset is the local-first source. Imported directly so
 // electron-vite INLINES it into the main bundle (same reason spells.json is imported,
 // not readFileSync'd — a path-relative read misses it in out/main/ in production).
@@ -58,7 +57,6 @@ import poskyJson from '../renderer/src/data/eqlegends/posky.json'
 // source. Item pages only name a quest when their |relatedquests field was filled in, so
 // classic turn-in items (Dwarven Ale, Guard Bracelet, …) read as quest-less from the item
 // side; this catalog is built the other way round — from the quest pages themselves.
-import questsJson from '../renderer/src/data/eqlegends/quests.json'
 
 const API = 'https://eqlwiki.com/api.php'
 const UA = 'eq-zera/0.1 (personal quest tracker)'
@@ -103,18 +101,13 @@ const cacheKey = itemKey
 // at ~71 MB after the fold, that graph is a real 29% of the heap and the parse is a real 24% of the
 // 177 ms between `storeLoaded` and `dataLoaded`.
 //
-// AND THE IMPORT BELOW IS NOT THE ONLY ONE. FIVE main-process modules ES-import this exact JSON
-// module — this file, `ipc/characterSheet.ts`, `ipc/planner.ts`, `mobDropEra.ts` and
-// `planner/wornFocusIndex.ts` — and electron-vite inlines it into the main bundle EXACTLY ONCE for
-// all of them (three of those files say so in their own headers; the built `out/main/index.js` is
-// 15.2 MB, of which this is 8.75). So deleting the import here would move nothing: the bundle would
-// still carry the bytes and module evaluation would still parse them, for four other readers.
-// Removing the corpus from main's heap is a FIVE-FILE change plus a packaging change (the file
-// would have to ship as a resource and be read from disk, which is the exact trap AGENTS.md's
-// toolchain note warns about), and it would still buy nothing while `heldClickySpells` below is
-// called SYNCHRONOUSLY BEFORE THE SCAN REPLAY (session.ts `installClickies`, JOS-438's law: a
-// clicky firing has to be called a click on the pass that folds it) — that call walks the whole
-// corpus on every launch, so a lazily-loaded corpus would simply be loaded eagerly by it.
+// AND THIS IS NOT THE ONLY READER. FIVE main-process modules read this exact corpus — this file,
+// `ipc/characterSheet.ts`, `ipc/planner.ts`, `mobDropEra.ts` and `planner/wornFocusIndex.ts` —
+// through data/bundledJson.ts, which parses it ONCE for all of them on first use. That was the
+// FIVE-FILE change plus packaging change this note used to say was not worth making while a
+// launch-time caller walked the whole corpus anyway; perf plan M2 (2026-12-03) made it, and the
+// file now ships as `out/main/data/items.json` and is read from disk (bundledJsonFiles.ts says how
+// the toolchain trap is avoided). The composition root warms it a few seconds after first paint.
 //
 // WHAT WAS DONE HERE INSTEAD, because it is what this file actually owns: the three DERIVED indexes
 // below are built on first use rather than at module evaluation. They are 2.4 ms + 0.3 ms + 3.7 ms
@@ -135,7 +128,7 @@ let itemDbIndex: Map<string, ItemDbEntry> | null = null
 
 /** The committed corpus keyed for lookup, built on first use. See the section header. */
 function itemDb(): Map<string, ItemDbEntry> {
-  itemDbIndex ??= buildItemDbIndex(itemsJson as unknown as ItemDbFile)
+  itemDbIndex ??= buildItemDbIndex(bundledJson('items') as ItemDbFile)
   return itemDbIndex
 }
 
@@ -148,13 +141,13 @@ function itemDb(): Map<string, ItemDbEntry> {
  * binding and nothing else.
  */
 export function heldClickySpells(counts: HeldCounts): ReadonlySet<string> {
-  return clickySpells((itemsJson as unknown as ItemDbFile).items, counts)
+  return clickySpells((bundledJson('items') as ItemDbFile).items, counts)
 }
 
 /** Every effect name the committed corpus prints on an item, for the client-file fallback. */
 export function itemEffectNames(): string[] {
   const names = new Set<string>()
-  for (const e of Object.values((itemsJson as unknown as ItemDbFile).items)) {
+  for (const e of Object.values((bundledJson('items') as ItemDbFile).items)) {
     for (const fx of e.stats?.effects ?? []) names.add(fx.name)
   }
   return [...names]
@@ -206,8 +199,6 @@ function poskyByItem(): Map<string, ItemQuestUse[]> {
 
 // ---- local (wiki quest catalog) cross-ref --------------------------------------
 
-const questData = questsJson as unknown as QuestData
-
 /**
  * Index the scraped quest catalog by normalized item name → the quests that use it, from
  * BOTH sides of a quest: its turn-in/collectible items (role 'required') and the items it
@@ -220,7 +211,7 @@ const questData = questsJson as unknown as QuestData
  */
 let questsIndex: ReturnType<typeof buildQuestItemIndex> | null = null
 function questsByItem(): ReturnType<typeof buildQuestItemIndex> {
-  questsIndex ??= buildQuestItemIndex(questData)
+  questsIndex ??= buildQuestItemIndex(bundledJson('quests') as QuestData)
   return questsIndex
 }
 

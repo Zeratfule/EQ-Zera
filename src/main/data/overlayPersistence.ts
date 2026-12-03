@@ -2,8 +2,8 @@
 //
 // The overlay has TWO on-disk sources, merged at startup (both feed the miner additively):
 //   1. the COMMITTED BASELINE — messageOverlay.baseline.json, generated from the full log by
-//      scripts/gen-message-overlay.ts and imported (so electron-vite INLINES it into the main
-//      bundle, exactly like spells.json — a path-relative read would miss it in prod). Ships
+//      scripts/gen-message-overlay.ts, shipped beside the main bundle and read on first use
+//      (bundledJson.ts, perf plan M2). Ships
 //      with the app so a fresh install starts warm.
 //   2. the USER REGISTER — <userData>/message-overlay.json, what THIS user's logs have taught
 //      us since install. Written debounced by session.ts + at teardown, loaded here on startup.
@@ -38,8 +38,8 @@ import {
   type OverlayRegister,
   type OverlaySourceCounts
 } from './messageOverlay'
-// Inlined committed baseline (bundled into the main build, like spells.json).
-import baselineJson from './messageOverlay.baseline.json'
+// The committed baseline, read from its file on first use (bundledJson.ts, perf plan M2).
+import { bundledJson } from './bundledJson'
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
 
 /** Register schema version — bump to invalidate a stale on-disk register. */
@@ -52,7 +52,7 @@ interface OverlayRegisterFile extends OverlayRegister {
 
 /** The committed baseline overlay (typed). */
 export function baselineOverlay(): MessageOverlay {
-  return baselineJson as unknown as MessageOverlay
+  return bundledJson('messageOverlayBaseline') as MessageOverlay
 }
 
 /** Path of the user's persisted overlay register in userData. */

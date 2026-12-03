@@ -17,9 +17,10 @@
 // are measured by `scripts/gen-data-weight.mts` on a reference box and committed. Three facts
 // force that, and the trade is worth stating rather than hiding:
 //
-//   1. THE FILES DO NOT EXIST AT RUNTIME. Every one is an ES import, which electron-vite INLINES
-//      into `out/main/index.js` (AGENTS.md's measured law: a path-relative readFile would miss).
-//      There is nothing on disk to `stat` in a packaged app.
+//   1. MOST FILES DO NOT EXIST AT RUNTIME. The small corpora are ES imports, which electron-vite
+//      INLINES into `out/main/index.js`; the big ones ship inside the asar as
+//      `out/main/data/*.json` (src/main/data/bundledJsonFiles.ts, perf plan M2). Either way the
+//      committed source tree is what this ledger prices.
 //   2. RE-MEASURING WOULD COST MORE THAN THE GOALS ALLOW. Re-parsing 11 MB of JSON to price it is
 //      ~250 ms of blocked main — which is not a diagnostic, it is the exact defect G2 forbids
 //      ("zero stalls at or over 250 ms in the first post-fold minute"). An instrument that costs

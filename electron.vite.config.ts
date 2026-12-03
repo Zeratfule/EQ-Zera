@@ -1,9 +1,30 @@
+import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { bundledJsonEmits } from './src/main/data/bundledJsonFiles'
+
+/**
+ * THE BIG CORPORA SHIP AS FILES, NOT AS SCRIPT (perf plan M2, 2026-12-03). Each entry of
+ * `src/main/data/bundledJsonFiles.ts` is emitted as `out/main/data/<name>.json` (re-serialized
+ * compact, same data), and `src/main/data/bundledJson.ts` reads it on first use. They used to be
+ * inlined into index.js as `JSON.parse("...")` literals, about 16 of its 17.8 MB, and V8 keeps a
+ * script's source alive for the life of the process.
+ */
+function bundledDataFiles(): Plugin {
+  return {
+    name: 'eq-bundled-data-files',
+    generateBundle() {
+      const read = (rel: string): string => readFileSync(resolve(__dirname, 'src/main/data', rel), 'utf8')
+      for (const file of bundledJsonEmits(read)) this.emitFile({ type: 'asset', ...file })
+    }
+  }
+}
 
 export default defineConfig({
   main: {
+    plugins: [bundledDataFiles()],
     // `include` EXTERNALIZES four devDependencies that would otherwise be BUNDLED.
     //
     // externalizeDepsPlugin externalizes `dependencies` only, which is right: a devDependency

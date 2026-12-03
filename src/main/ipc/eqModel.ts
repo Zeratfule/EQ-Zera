@@ -5,9 +5,9 @@
 // what it holds, and gets back a skinned model: bones with bind transforms, vertex buffers per
 // mesh with a bone per vertex, the idle clip, the weapon meshes, and every texture those meshes
 // use as data URLs the renderer's CSP already admits (`img-src data:`). The archives live under
-// the configured EverQuest install (`effectiveEqRoot()` - never a hard-coded path), read ONCE and
-// kept: global_chr.s3d for the classic races, global4_chr.s3d for the Iksar, the gequip*.s3d for
-// the items.
+// the configured EverQuest install (`effectiveEqRoot()` - never a hard-coded path), read once and
+// kept under a byte cap (`ARCHIVE_CACHE_BYTES`): global_chr.s3d for the classic races,
+// global4_chr.s3d for the Iksar, the gequip*.s3d for the items.
 //
 // A FACE IS A HEAD TEXTURE, not a mesh (shared/eqModel.ts spells the naming out). The renderer
 // sends it inside the wear and the payload answers with the faces that archive really holds for
@@ -43,6 +43,7 @@ import {
 } from '../../shared/eqModel'
 import { effectiveEqRoot } from '../log/config'
 import { readPfs, type PfsArchive } from '../eqassets/pfs'
+import { ByteLru } from '../eqassets/byteLru'
 import { RACE_CODES, SKIN_FACE_MAX, facesFor, bindPose, readCharacter, readWld, skeletonOf, type CharacterModel, type Skeleton, type WldFile } from '../eqassets/wld'
 import { readItem, readWornPiece, type WearerRig } from '../eqassets/wldItem'
 import { LUCLIN_LENDER, LUCLIN_RACES, luclinFile } from '../eqassets/luclin'
@@ -119,43 +120,62 @@ interface Loaded {
   wld: WldFile
 }
 
-const loaded = new Map<string, Loaded | null>()
+/**
+ * THE ARCHIVE CACHE IS BOUNDED BY WHAT IT HOLDS (perf plan M3, 2026-12-03). It used to keep every
+ * archive ever opened for the life of the process. Measured: a parsed archive retains about its
+ * file size plus three times its WLD's inflated size (global_chr 20 MB, lgequip 21 MB, a gequip
+ * about 5 MB), and a re-read costs 7 to 45 ms. 64 MB holds one fully dressed figure's archives at
+ * once, so one request does not re-read; browsing many races and items recycles the oldest.
+ */
+const ARCHIVE_CACHE_BYTES = 64 * 1024 * 1024
+/** How much a parsed WLD retains per inflated byte, as measured above. */
+const WLD_RETAIN_FACTOR = 3
+
+const loaded = new ByteLru<Loaded | null>(ARCHIVE_CACHE_BYTES)
 
 /** `scaledTracks`: read the archive's bone tracks with their scales (the Luclin archives; wld.ts `trackFrameAt`). */
 function archive(name: string, scaledTracks = false): Loaded | null {
   const hit = loaded.get(name)
   if (hit !== undefined) return hit
   let out: Loaded | null = null
+  let weight = 0
   try {
     const path = join(effectiveEqRoot(), name)
     if (existsSync(path)) {
-      const pfs = readPfs(readFileSync(path))
+      const file = readFileSync(path)
+      const pfs = readPfs(file)
       const wldName = pfs.entries.find((e) => e.name.endsWith('.wld'))?.name
       const bytes = wldName ? pfs.read(wldName) : undefined
       out = bytes ? { pfs, wld: readWld(bytes, { scaledTracks }) } : null
+      weight = file.byteLength + (bytes?.byteLength ?? 0) * WLD_RETAIN_FACTOR
     }
   } catch (err) {
     logError('main:eqModel', { message: `could not read ${name}`, err })
   }
-  loaded.set(name, out)
+  loaded.set(name, out, out === null ? 0 : weight)
   return out
 }
 
-/** The item archive that carries a model actor, searched in order and remembered. */
-const itemArchiveOf = new Map<string, Loaded | null>()
+/**
+ * The item archive that carries a model actor, searched in order and remembered BY NAME: holding
+ * the parsed archive here would pin it past the byte cap above.
+ */
+const itemArchiveOf = new Map<string, string | null>()
 function itemArchive(model: string, archives: readonly string[] = ITEM_ARCHIVES): Loaded | null {
   const key = `${archives[0] ?? ''}|${model}`
   const hit = itemArchiveOf.get(key)
-  if (hit !== undefined) return hit
+  if (hit !== undefined) return hit === null ? null : archive(hit)
   let found: Loaded | null = null
+  let foundName: string | null = null
   for (const name of archives) {
     const a = archive(name)
     if (a?.wld.byName.has(`${model}_ACTORDEF`)) {
       found = a
+      foundName = name
       break
     }
   }
-  itemArchiveOf.set(key, found)
+  itemArchiveOf.set(key, foundName)
   return found
 }
 

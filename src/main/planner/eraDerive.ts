@@ -197,7 +197,7 @@
 // a refusal in the sweep rather than smoothed toward the other eight.
 //
 // PURE and ELECTRON-FREE, the `effectIndex.ts` posture: value imports are RELATIVE, nothing reads a
-// file, the ITEM corpus is handed in (main already inlines it once for itemLookup) and the three
+// file, the ITEM corpus is handed in (main parses it once, data/bundledJson.ts) and the three
 // small committed tables this needs are imported here because they have no other caller to pass
 // them in. `tests/eraDerive.test.mts` drives the rules on hand-written records,
 // `tests/plannerEraCorpus.test.mts` sweeps the real committed bytes, and
@@ -216,8 +216,7 @@ import {
   type EraDerivation,
   type EraDerivationBasis
 } from '../../shared/planner/era'
-import questsJson from '../../renderer/src/data/eqlegends/quests.json'
-import mobsJson from '../../renderer/src/data/eqlegends/mobs.json'
+import { bundledJson } from '../data/bundledJson'
 import pageEraJson from '../data/pageEra.json'
 import { withShownMobNames } from '../../shared/mobName'
 import type { ItemCraftIngredient, MobData, QuestData, QuestEntry } from '../../shared/types'
@@ -331,9 +330,10 @@ let COMMITTED: EraDeriveCatalogs | null = null
 export function committedCatalogs(): EraDeriveCatalogs {
   if (COMMITTED) return COMMITTED
   // A `|name = NPC_Name` template placeholder is never a dropper's name: its page title stands in.
-  const mobs: MobData = { ...(mobsJson as unknown as MobData), mobs: withShownMobNames((mobsJson as unknown as MobData).mobs) }
+  const rawMobs = bundledJson('mobs') as MobData
+  const mobs: MobData = { ...rawMobs, mobs: withShownMobNames(rawMobs.mobs) }
   COMMITTED = {
-    questByName: buildQuestIndex(questsJson),
+    questByName: buildQuestIndex(bundledJson('quests') as QuestData),
     catalogZones: buildCatalogZones(mobs),
     catalogDroppers: buildCatalogDroppers(mobs),
     pageEra: pageEraJson as PageEraFile

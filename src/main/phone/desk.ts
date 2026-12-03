@@ -74,6 +74,12 @@ export interface DeskDeps {
   savePairing: (pairing: PhonePairing) => void
   /** A fresh triple. Injected so a test can make the rotation observable. */
   mint?: () => PhonePairing
+  /**
+   * The room's viewer count, every time the desk hears one, and 0 when the socket closes or the
+   * desk stops. `snapshots.ts` keys its engine polling off it (perf plan M1): nobody looking, no
+   * polling. Called on a change of value only.
+   */
+  onViewers?: (n: number) => void
 }
 
 /** What the Preferences card reads. No secret is in it - see `src/main/ipc/phone.ts`. */
@@ -119,6 +125,13 @@ interface DeskRuntime {
 /** The three facts the Preferences card reads. */
 function deskState(rt: DeskRuntime): DeskState {
   return { paired: rt.pairing !== null, connected: rt.connected, viewers: rt.viewers }
+}
+
+/** Record the viewer count and tell whoever keys work off it - on a change only. */
+function setViewers(rt: DeskRuntime, n: number): void {
+  if (rt.viewers === n) return
+  rt.viewers = n
+  rt.deps.onViewers?.(n)
 }
 
 /** Send one channel's frame, encrypted, and record what was sent. */
@@ -180,7 +193,7 @@ export function createDesk(deps: DeskDeps): Desk {
   const onRoomMessage = (data: string): void => {
     const message = parseRoomMessage(data)
     if (!message) return
-    if (message.t === 'v') rt.viewers = message.n
+    if (message.t === 'v') setViewers(rt, message.n)
     if (message.t === 'r') pass(rt, true)
   }
 
@@ -188,7 +201,7 @@ export function createDesk(deps: DeskDeps): Desk {
   const onClosed = (): void => {
     rt.socket = null
     rt.connected = false
-    rt.viewers = 0
+    setViewers(rt, 0)
     if (rt.stopped || !rt.pairing) return
     const wait = BACKOFF_MS[Math.min(rt.attempt, BACKOFF_MS.length - 1)]
     rt.attempt += 1
@@ -247,7 +260,7 @@ export function createDesk(deps: DeskDeps): Desk {
     rt.socket?.close()
     rt.socket = null
     rt.connected = false
-    rt.viewers = 0
+    setViewers(rt, 0)
   }
 
   /**

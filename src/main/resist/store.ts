@@ -4,8 +4,8 @@
 // observed-message overlay:
 //
 //   1. THE COMMITTED BASELINE — `resistBaseline.json`, mined by `scripts/gen-resist-baseline.ts`
-//      and IMPORTED so electron-vite inlines it into the main bundle. A path-relative read would
-//      miss in `out/main/` (the note in spellDb.ts). It is re-seeded from the bundle every launch
+//      and shipped beside the main bundle, read from its file on first use (data/bundledJson.ts, perf plan M2).
+//      It is re-seeded from that file every launch
 //      and never written back: copying 700 kB of it into userData would only create a second,
 //      staler copy.
 //   2. THIS USER'S OWN LOGS — `<userData>/resist-ledger.json`, one bucket per character,
@@ -48,8 +48,8 @@ export interface ResistLedgerSeam {
   counts: () => { rows: number; mobs: number }
 }
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
-// Inlined committed baseline (bundled into the main build, like spells.json).
-import baselineJson from '../data/resistBaseline.json'
+// The committed baseline, read from its file on first use (data/bundledJson.ts, perf plan M2).
+import { bundledJson } from '../data/bundledJson'
 
 /**
  * Bump to invalidate every user ledger in the field. The baseline carries its own schema.
@@ -66,9 +66,9 @@ import baselineJson from '../data/resistBaseline.json'
  */
 export const RESIST_LEDGER_VERSION = 3
 
-/** The committed baseline, typed. Read-only, re-seeded from the bundle on every launch. */
+/** The committed baseline, typed. Read-only, re-seeded from the shipped file on every launch. */
 export function baselineLedger(): ResistLedger {
-  return baselineJson as unknown as ResistLedger
+  return bundledJson('resistBaseline') as ResistLedger
 }
 
 function userLedgerPath(): string {

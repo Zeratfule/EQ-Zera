@@ -12,21 +12,22 @@
 //             catalog doesn't have yet.
 //   LOCAL 2 — quests.json (scripts/scrape-quests.ts): `relatedNpcs`, the quests that name a mob.
 //
-// Both JSONs are ES-imported so electron-vite INLINES them into the main bundle — a
-// path-relative readFile would miss in out/main/ (AGENTS.md toolchain note).
+// Both catalogs are read from their files on FIRST USE (data/bundledJson.ts, perf plan M2): a
+// session that never cons a mob never parses 3.3 MB of mobs and 2.2 MB of quests.
 
 import { type MobLootIndex, mobKey } from './mobLookupParse'
 import type { MobIdentity } from './mobAliases'
 import type { MobData, MobDrop, MobEntry, MobKnowledge, MobQuestUse, QuestData } from '../shared/types'
-import mobsJson from '../renderer/src/data/eqlegends/mobs.json'
-import questsJson from '../renderer/src/data/eqlegends/quests.json'
+import { bundledJson } from './data/bundledJson'
 import { withShownMobNames } from '../shared/mobName'
 
 // ---- LOCAL 1: the scraped mob catalog (the definitive drop table) ---------------
 
 // A `|name = NPC_Name` template placeholder is read as its page title (shared/mobName.ts).
-const rawMobs = mobsJson as unknown as MobData
-const mobData: MobData = { ...rawMobs, mobs: withShownMobNames(rawMobs.mobs) }
+function loadMobData(): MobData {
+  const rawMobs = bundledJson('mobs') as MobData
+  return { ...rawMobs, mobs: withShownMobNames(rawMobs.mobs) }
+}
 
 /**
  * Index the committed mob catalog by canonical name. Keyed BOTH ways a mob can be named:
@@ -37,23 +38,39 @@ const mobData: MobData = { ...rawMobs, mobs: withShownMobNames(rawMobs.mobs) }
  * mobs. The page-title pass runs SECOND and only fills gaps, so a real mob's own name can
  * never be displaced by another page's title.
  */
-const mobByName = new Map<string, MobEntry>()
-for (const m of mobData.mobs ?? []) {
-  const key = mobKey(m.name)
-  if (key && !mobByName.has(key)) mobByName.set(key, m)
+function indexMobs(mobData: MobData): Map<string, MobEntry> {
+  const mobByName = new Map<string, MobEntry>()
+  for (const m of mobData.mobs ?? []) {
+    const key = mobKey(m.name)
+    if (key && !mobByName.has(key)) mobByName.set(key, m)
+  }
+  for (const m of mobData.mobs ?? []) {
+    const key = mobKey(m.page)
+    if (key && !mobByName.has(key)) mobByName.set(key, m)
+  }
+  return mobByName
 }
-for (const m of mobData.mobs ?? []) {
-  const key = mobKey(m.page)
-  if (key && !mobByName.has(key)) mobByName.set(key, m)
+
+let mobCatalog: { size: number; byName: Map<string, MobEntry> } | null = null
+
+/** The catalog's index, built on first use and kept for the process's life. */
+function mobIndex(): { size: number; byName: Map<string, MobEntry> } {
+  if (mobCatalog === null) {
+    const mobData = loadMobData()
+    mobCatalog = { size: mobData.mobs?.length ?? 0, byName: indexMobs(mobData) }
+  }
+  return mobCatalog
 }
 
 /** The catalog's entry for a mob, or null when it has none (⇒ try the live wiki fallback). */
 export function localMobEntry(name: string): MobEntry | null {
-  return mobByName.get(mobKey(name)) ?? null
+  return mobIndex().byName.get(mobKey(name)) ?? null
 }
 
-/** How many mobs the committed catalog holds (diagnostic / startup log). */
-export const MOB_CATALOG_SIZE = mobData.mobs?.length ?? 0
+/** How many mobs the committed catalog holds (diagnostic). Reading it loads the catalog. */
+export function mobCatalogSize(): number {
+  return mobIndex().size
+}
 
 /**
  * Turn a catalog entry into the WIKI half of a knowledge record. The catalog is compact by
@@ -70,8 +87,6 @@ export function knowledgeFromCatalog(display: string, e: MobEntry): MobKnowledge
 
 // ---- LOCAL 2: quest catalog cross-ref (relatedNpcs) ----------------------------
 
-const questData = questsJson as unknown as QuestData
-
 /**
  * Index the scraped quest catalog by mob name → the quests that name it under "Related NPCs".
  * 764 of the 905 catalog quests list at least one, covering 1,121 distinct NPC names — which is
@@ -80,21 +95,27 @@ const questData = questsJson as unknown as QuestData
  * Keyed by `mobKey` so the catalog's casing ("A Giant Rat") folds onto the log's ("a giant rat")
  * — the same canonicalize-at-the-boundary rule the KillMap uses (world-model law 2).
  */
-const questsByMob = new Map<string, MobQuestUse[]>()
-for (const q of questData.quests ?? []) {
-  for (const npc of q.relatedNpcs ?? []) {
-    const key = mobKey(npc)
-    if (!key) continue
-    const uses = questsByMob.get(key) ?? []
-    if (!uses.some((u) => u.quest === q.name)) {
-      uses.push({ quest: q.name, page: q.page, giver: q.giver, zone: q.startZone })
+function indexQuestsByMob(questData: QuestData): Map<string, MobQuestUse[]> {
+  const questsByMob = new Map<string, MobQuestUse[]>()
+  for (const q of questData.quests ?? []) {
+    for (const npc of q.relatedNpcs ?? []) {
+      const key = mobKey(npc)
+      if (!key) continue
+      const uses = questsByMob.get(key) ?? []
+      if (!uses.some((u) => u.quest === q.name)) {
+        uses.push({ quest: q.name, page: q.page, giver: q.giver, zone: q.startZone })
+      }
+      questsByMob.set(key, uses)
     }
-    questsByMob.set(key, uses)
   }
+  return questsByMob
 }
+
+let questsByMob: Map<string, MobQuestUse[]> | null = null
 
 /** Quests the LOCAL catalog ties to this mob. Null when it knows none (never an empty claim). */
 export function localMobQuests(name: string): MobQuestUse[] | null {
+  questsByMob ??= indexQuestsByMob(bundledJson('quests') as QuestData)
   const uses = questsByMob.get(mobKey(name))
   return uses?.length ? uses : null
 }

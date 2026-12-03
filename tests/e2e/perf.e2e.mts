@@ -38,6 +38,7 @@ import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 // The file half of this spec lives beside it (see that module's header).
 import { stepProfileFile } from './perfProfileSteps.mjs'
+import { stepNoCaptureAtRest, stepPopoverNamesProcesses } from './perfProcessSteps.mjs'
 
 const CHIP = '[data-testid="perf-chip"]'
 const POPOVER = '[data-testid="perf-popover"]'
@@ -408,7 +409,9 @@ async function main(): Promise<void> {
     if (await stepEnable(page)) {
       await stepChipReadsNumbers(page)
       await stepPopover(page)
+      await stepPopoverNamesProcesses(page)
     }
+    await stepNoCaptureAtRest(app)
     // A file check rather than a page one, and it reads the very build this launch is running.
     stepMeterStrippedFromBuild()
     // Same section, same pane, already open — so this costs a click rather than a navigation.

@@ -596,7 +596,7 @@ impl World {
     /// wedged on a pathological file becomes an `unavailable` reply rather than a connection that
     /// never answers.
     #[must_use]
-    pub fn module_snapshot(&self, module: &str) -> SnapshotAnswer {
+    pub fn module_snapshot(&self, module: &str, only: Vec<String>) -> SnapshotAnswer {
         // The lock is taken and released in these three lines, written as three so nothing about
         // drop order has to be reasoned about: the guard is a named binding inside a block, and the
         // block ends before anything below can block.
@@ -611,7 +611,7 @@ impl World {
         };
         let (answer, wait) = channel();
         let ask = ingest::Ask::Module(ingest::SnapshotAsk {
-            module: module.to_owned(),
+            module: crate::module_query::ModuleQuery::new(module, only),
             answer,
         });
         if asks.send(ask).is_err() {

@@ -29,6 +29,7 @@ use crate::ingest::{
     CombatOpts, CombatSnapshot, Event, EventSink, FightHit, FightSearch, ModuleSnapshot,
     SinkFactory, SinkInputs, SinkReport,
 };
+use crate::module_query::ModuleQuery;
 use crate::views;
 
 /// The factory `main.rs` hands the world: every attach folds the whole registry.
@@ -309,12 +310,25 @@ impl EventSink for FoldSink {
     /// This splits the module's `{ seq, state }` pair rather than re-deriving either half: four
     /// modules publish a private revision counter instead of an event seq, and reading it off
     /// anything but the module's own answer would be a second opinion about a number it owns.
-    fn snapshot(&self, module: &str) -> Option<ModuleSnapshot> {
-        let published = self.fold.registry.snapshot_of(module)?;
-        Some(ModuleSnapshot {
+    ///
+    /// A PROJECTED question (`module_query.rs`) keeps only the keys it names. `buffs` projected to
+    /// `active` is answered from the module's own pull seam without building the rest: the same
+    /// `active_buffs()` list and the same `revision()` seq its `snapshot()` publishes, never the
+    /// message-overlay diagnostics a phone does not read.
+    fn snapshot(&self, query: &ModuleQuery) -> Option<ModuleSnapshot> {
+        if query.is_buffs_active() {
+            let buffs = self.fold.registry.buffs()?;
+            let active = serde_json::to_value(buffs.active_buffs()).ok()?;
+            return Some(ModuleSnapshot {
+                seq: buffs.revision(),
+                state: serde_json::json!({ "active": active }),
+            });
+        }
+        let published = self.fold.registry.snapshot_of(&query.id)?;
+        Some(query.project(ModuleSnapshot {
             seq: published.get("seq").and_then(serde_json::Value::as_i64)?,
             state: published.get("state").cloned()?,
-        })
+        }))
     }
 
     /// The view layer's door. One `match` on the source, and each arm reads its module through that

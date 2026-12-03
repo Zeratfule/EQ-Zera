@@ -11,10 +11,10 @@
 // It lives in its own file rather than in `character.ts` because that domain is the ACTIVE
 // CHARACTER (log tail, EQ dir, progress). It stayed its own file after the gate came off because
 // the reason had always been two reasons: a gate wants its own registration site, and a handler
-// that inlines an 8.6 MB item corpus wants to be readable on its own.
+// that reads an 8.6 MB item corpus wants to be readable on its own.
 //
-// WHY MAIN DOES THE JOIN. `items.json` is 8.6 MB and already inlined in this bundle (itemLookup.ts
-// owns the import; ipc/planner.ts imports the same module so it is inlined exactly once). Shipping
+// WHY MAIN DOES THE JOIN. `items.json` is 8.6 MB and already parsed in main (data/bundledJson.ts
+// reads it once for every caller: itemLookup.ts, ipc/planner.ts, this file). Shipping
 // the corpus to the renderer to sum twenty-two items would be absurd, so main reads the dump,
 // looks each worn item up, sums the blocks and answers with one small object — the same division
 // of labour `planner:inventory` already uses.
@@ -39,23 +39,22 @@ import {
 import { loadInventoryDump } from '../outputs'
 import { getActiveCharacter } from '../session'
 import { buildItemDbIndex, itemKey, type ItemDbEntry, type ItemDbFile } from '../itemsDb'
-// The COMMITTED wiki item database — the same module itemLookup.ts imports, so the JSON is
-// inlined into the main bundle exactly once.
-import itemsJson from '../data/items.json'
-import itemModelsJson from '../data/itemModels.json'
+// The COMMITTED wiki item database and game item table, read from their files on first use
+// (data/bundledJson.ts).
+import { bundledJson } from '../data/bundledJson'
 
 interface ItemModelsFile {
   byId: Record<string, { name: string; model: string; material: number; color: number; itemtype: number }>
 }
 function itemModels(): ItemModelsFile {
-  return itemModelsJson
+  return bundledJson('itemModels') as ItemModelsFile
 }
 
 let index: Map<string, ItemDbEntry> | null = null
 
 /** The name→record index, built on first use and kept for the process's life (planner precedent). */
 function itemIndex(): Map<string, ItemDbEntry> {
-  index ??= buildItemDbIndex(itemsJson as unknown as ItemDbFile)
+  index ??= buildItemDbIndex((bundledJson('items') as ItemDbFile))
   return index
 }
 

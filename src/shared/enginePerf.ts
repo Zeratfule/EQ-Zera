@@ -48,6 +48,8 @@ export interface EngineProcessSay {
   cpuPercent: number | null
   /** Resident working set, MB. `null` when the handle could not be opened wide enough. */
   memoryMb: number | null
+  /** Private commit, MB (perf plan M4). Optional: absent on a reading that did not include it. */
+  privateMb?: number | null
 }
 
 /** The last parity probe's counts, and when it finished. */

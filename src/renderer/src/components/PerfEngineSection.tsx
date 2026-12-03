@@ -74,7 +74,8 @@ function ProcessRow({ sample }: { sample: EnginePerfSample }): JSX.Element {
     return <Fact label="engine process" value={`${sample.supervisor} · no process`} />
   }
   const cpu = p.cpuPercent === null ? 'measuring' : formatCpu(p.cpuPercent)
-  const mem = p.memoryMb === null ? 'memory unavailable' : formatMemory(p.memoryMb)
+  const priv = p.privateMb === null || p.privateMb === undefined ? '' : ` (${formatMemory(p.privateMb)} private)`
+  const mem = p.memoryMb === null ? 'memory unavailable' : `${formatMemory(p.memoryMb)}${priv}`
   return <Fact label={`engine (pid ${String(p.pid)})`} value={`${cpu} · ${mem}`} />
 }
 
