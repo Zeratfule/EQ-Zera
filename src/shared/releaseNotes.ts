@@ -135,6 +135,33 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Performance pass and Kunark zone/travel prep.
+  {
+    version: '1.31.8',
+    date: '2026-12-03',
+    entries: [
+      {
+        kind: 'changed',
+        text: 'EQ Zera now uses about 40% less memory. The log engine frees finished fights, item and quest data loads only when needed, and the app no longer starts unused audio and video services.'
+      },
+      {
+        kind: 'changed',
+        text: 'Relaunching after a play session picks up where the engine left off instead of re-reading your whole log, so the meter is live in seconds. Every number is the same as before.'
+      },
+      {
+        kind: 'changed',
+        text: 'The phone link now only works while a phone is actually connected, which cuts background CPU use to almost nothing. Open windows also share one read of your data instead of each fetching their own.'
+      },
+      {
+        kind: 'new',
+        text: 'The Performance overlay now lists memory and CPU for every part of the app.'
+      },
+      {
+        kind: 'new',
+        text: "Ready for Rulers of Kunark: Firiona Vie is now Tomar's Terrorfields, Cabilis is one city, and Veksar is added. On December 8 the Travel tab adds the Timorous Deep hub and the Kunark translocators, with unconfirmed routes clearly marked."
+      }
+    ]
+  },
   // Combat never spins forever, EQL News, spells_us.txt after the Dec 1 patch, spell lines.
   {
     version: '1.31.7',
