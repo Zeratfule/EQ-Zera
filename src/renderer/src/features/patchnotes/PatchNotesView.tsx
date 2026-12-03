@@ -109,6 +109,12 @@ function OpenOnSite({ row }: { row: PatchNoteRow }): JSX.Element {
   )
 }
 
+function notDownloadedText(row: PatchNoteRow): string {
+  if (row.downloaded) return 'Loading...'
+  if (row.unreadable) return 'This app could not read this post. Read it on the site; the app will try it again in a few days.'
+  return 'Not downloaded yet. It will be on the next check, or read it on the site.'
+}
+
 function NoteDetail({ row }: { row: PatchNoteRow }): JSX.Element {
   const article = useArticle(row)
   return (
@@ -127,14 +133,14 @@ function NoteDetail({ row }: { row: PatchNoteRow }): JSX.Element {
       </Stack>
       {article?.pictures && (
         <Typography variant="caption" color="text.secondary" data-testid="patchnotes-pictures">
-          This post has pictures. Open it on everquestlegends.com to see them.
+          This post has pictures or video. Open it on everquestlegends.com to see them.
         </Typography>
       )}
       {article ? (
         <PatchNoteBody nodes={article.body} />
       ) : (
         <Typography variant="body2" color="text.secondary" data-testid="patchnotes-not-downloaded">
-          {row.downloaded ? 'Loading...' : 'Not downloaded yet. It will be on the next check, or read it on the site.'}
+          {notDownloadedText(row)}
         </Typography>
       )}
     </Stack>

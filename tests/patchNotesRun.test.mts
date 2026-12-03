@@ -7,9 +7,17 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { UNREACHABLE, UNREADABLE, runCheck, type CheckDeps } from '../src/main/patchNotes/run'
-import { BROWSER_UA, fetchPageText, loopbackOrigin, patchNotesOriginFor } from '../src/main/patchNotes/net'
-import { EMPTY_PATCH_NOTES_CACHE, PATCH_NOTES_ORIGIN, applyIndex, buildView, unreadCount, type PatchNotesCache } from '../src/shared/patchNotes'
+import { PARTIAL, UNREACHABLE, UNREADABLE, runCheck, type CheckDeps } from '../src/main/patchNotes/run'
+import { BROWSER_UA, fetchPageText, loopbackOrigin, patchNotesOriginFor, readCapped } from '../src/main/patchNotes/net'
+import {
+  EMPTY_PATCH_NOTES_CACHE,
+  PATCH_NOTES_ORIGIN,
+  UNREADABLE_RETRY_MS,
+  applyIndex,
+  buildView,
+  unreadCount,
+  type PatchNotesCache
+} from '../src/shared/patchNotes'
 import { parseIndex } from '../src/shared/patchNotesParse'
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'patch-notes')
@@ -138,13 +146,50 @@ test('an unreachable index stops the check before any article and starts the bac
   assert.equal(r.cache.index.length, 0)
 })
 
-test('an unreachable news index keeps the patch notes it already read and stops there', async () => {
+test('a news index that fails to arrive skips news only: the patch notes still download, no backoff', async () => {
   const site = fakeSite({ fail: (url) => url === `${ORIGIN}/news` })
   const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, site.deps)
-  assert.equal(r.error, UNREACHABLE)
-  assert.deepEqual(site.requested.map(path), ['/patch-notes', '/news'])
+  assert.equal(r.error, PARTIAL)
+  assert.deepEqual(site.requested.slice(0, 3).map(path), ['/patch-notes', '/news', `/patch-notes/${NEWEST_NOTE}`])
   assert.equal(r.cache.index.length, 4)
+  assert.equal(Object.keys(r.cache.articles).length, 4)
+  assert.equal(r.cache.failures, 0, 'the site answered; a missed section is not an outage')
+  // And news already cached stays as it was.
+  const full = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite().deps)
+  const again = await runCheck(full.cache, fakeSite({ fail: (url) => url === `${ORIGIN}/news` }).deps)
+  assert.equal(again.cache.index.filter((x) => x.kind === 'news').length, 4)
+})
+
+test('the FIRST index failing still stops the whole check, even when the second would answer', async () => {
+  const site = fakeSite({ fail: (url) => url === `${ORIGIN}/patch-notes` })
+  const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, site.deps)
+  assert.equal(r.error, UNREACHABLE)
+  assert.deepEqual(site.requested.map(path), ['/patch-notes'])
   assert.equal(r.cache.failures, 1)
+})
+
+test('an unreadable post is recorded and skipped; the backlog behind it still downloads', async () => {
+  const broken = 'eql-hotfix-notes-11-4-2026'
+  const garbled = (url: string): boolean => url.endsWith(broken)
+  const site = fakeSite()
+  const fetchText = site.deps.fetchText
+  const deps: CheckDeps = { ...site.deps, fetchText: async (url) => (garbled(url) ? '<html>oops</html>' : fetchText(url)) }
+  const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, deps)
+  assert.equal(r.error, null, 'one broken post is not a broken site')
+  assert.equal(r.cache.failures, 0)
+  assert.equal(Object.keys(r.cache.articles).length, 7)
+  assert.ok(!(broken in r.cache.articles))
+  assert.equal(r.cache.unreadable[broken], 1_800_000_000_000)
+  // The next check (same day) does not ask for it again.
+  const next = fakeSite()
+  await runCheck(r.cache, next.deps)
+  assert.ok(!next.requested.some((u) => u.endsWith(broken)), next.requested.join(' '))
+  // Three days on it is tried again, and a good read clears the mark.
+  const later = fakeSite()
+  const r3 = await runCheck(r.cache, { ...later.deps, now: () => 1_800_000_000_000 + UNREADABLE_RETRY_MS })
+  assert.ok(later.requested.some((u) => u.endsWith(broken)))
+  assert.ok(broken in r3.cache.articles)
+  assert.deepEqual(r3.cache.unreadable, {})
 })
 
 test('a page that is not a list at all does not empty the cache', async () => {
@@ -232,4 +277,23 @@ test('the GET refuses a redirect off the origin and a non-2xx answer', async () 
   await assert.rejects(fetchPageText(`${ORIGIN}/patch-notes`, ORIGIN, off))
   const down = (() => Promise.resolve(fakeResponse('x', { status: 503 }))) as typeof fetch
   await assert.rejects(fetchPageText(`${ORIGIN}/patch-notes`, ORIGIN, down))
+})
+
+test('the size cap is enforced WHILE the body streams: an endless body is cut off, never buffered', async () => {
+  let pulled = 0
+  let cancelled = false
+  const endless = new ReadableStream<Uint8Array>({
+    pull(c) {
+      pulled++
+      c.enqueue(new Uint8Array(1024))
+    },
+    cancel() {
+      cancelled = true
+    }
+  })
+  await assert.rejects(readCapped(new Response(endless), 10 * 1024), /page too large/)
+  assert.ok(pulled <= 12, `stopped after ${String(pulled)} chunks`)
+  assert.ok(cancelled, 'the stream was cancelled')
+  const small = await readCapped(new Response('hello'), 10)
+  assert.equal(new TextDecoder().decode(small), 'hello')
 })

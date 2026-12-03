@@ -141,7 +141,9 @@ export function initPatchNotes(): void {
 
 export async function patchNoteArticle(pageName: unknown): Promise<PatchNoteArticle | null> {
   if (typeof pageName !== 'string' || !PAGE_NAME_RE.test(pageName)) return null
-  return (await loadCache()).articles[pageName] ?? null
+  const { articles } = await loadCache()
+  // Own keys only: a page name like `constructor` must not reach Object.prototype.
+  return Object.hasOwn(articles, pageName) ? articles[pageName] : null
 }
 
 export async function markPatchNoteRead(pageName: unknown): Promise<PatchNotesView> {

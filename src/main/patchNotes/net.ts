@@ -58,7 +58,30 @@ export async function fetchPageText(url: string, origin: string, fetchImpl: type
   if (!res.ok) throw new Error(`HTTP ${String(res.status)}`)
   const declared = Number(res.headers.get('content-length') ?? '0')
   if (declared > MAX_PAGE_BYTES) throw new Error('page too large')
-  const buf = await res.arrayBuffer()
-  if (buf.byteLength > MAX_PAGE_BYTES) throw new Error('page too large')
-  return new TextDecoder('utf-8').decode(buf)
+  return new TextDecoder('utf-8').decode(await readCapped(res, MAX_PAGE_BYTES))
+}
+
+/** The body, read chunk by chunk and abandoned the moment it passes `cap`: never buffered whole first. */
+export async function readCapped(res: Response, cap: number): Promise<Uint8Array> {
+  if (res.body === null) return new Uint8Array(0)
+  const reader = res.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > cap) {
+      await reader.cancel().catch(() => undefined)
+      throw new Error('page too large')
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) {
+    out.set(c, at)
+    at += c.byteLength
+  }
+  return out
 }

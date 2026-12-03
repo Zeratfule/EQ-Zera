@@ -67,6 +67,12 @@ export interface PatchNotesCache {
   lastOkAt: number | null
   failures: number
   lastFailureAt: number | null
+  /**
+   * Posts whose page answered but could not be read, by page name, with when. Each is skipped for
+   * `UNREADABLE_RETRY_MS` so one broken post cannot block the rest of the backlog. Optional on disk
+   * (a cache written before it existed reads as none).
+   */
+  unreadable: Record<string, number>
 }
 
 export const EMPTY_PATCH_NOTES_CACHE: PatchNotesCache = {
@@ -76,7 +82,23 @@ export const EMPTY_PATCH_NOTES_CACHE: PatchNotesCache = {
   read: [],
   lastOkAt: null,
   failures: 0,
-  lastFailureAt: null
+  lastFailureAt: null,
+  unreadable: {}
+}
+
+/** How long a post that could not be read is left alone before it is asked for again. */
+export const UNREADABLE_RETRY_MS = 3 * 24 * 60 * 60_000
+
+/** Own-key lookups only: a page name like `constructor` must never find Object.prototype. */
+function has(record: Record<string, unknown>, key: string): boolean {
+  // `Object.hasOwn`'s meaning; spelled out because the renderer's lib predates ES2022.
+  return Object.prototype.hasOwnProperty.call(record, key)
+}
+
+function keepNamed(record: Record<string, number>, names: ReadonlySet<string>): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [name, at] of Object.entries(record)) if (names.has(name) && Number.isFinite(at)) out[name] = at
+  return out
 }
 
 function finiteOrNull(v: unknown): number | null {
@@ -131,7 +153,11 @@ export function normalizeCache(raw: unknown): PatchNotesCache {
     read: [...new Set(read)],
     lastOkAt: finiteOrNull(r.lastOkAt),
     failures: typeof r.failures === 'number' && r.failures > 0 ? Math.min(Math.floor(r.failures), 32) : 0,
-    lastFailureAt: finiteOrNull(r.lastFailureAt)
+    lastFailureAt: finiteOrNull(r.lastFailureAt),
+    unreadable:
+      typeof r.unreadable === 'object' && r.unreadable !== null && !Array.isArray(r.unreadable)
+        ? keepNamed(r.unreadable as Record<string, number>, names)
+        : {}
   }
 }
 
@@ -146,8 +172,12 @@ export interface IndexApplied {
  * Take in a fresh index of ONE section; the other section's rows are left exactly as they were.
  * Articles and read marks for posts no longer listed are let go, so the cache never outgrows the
  * two indexes. On a section's FIRST index (no row of it cached) every post of it but the newest is
- * marked read and nothing counts as arrived. A page name the other section already lists is
- * skipped, because the name is the key: the two sections cannot share one.
+ * marked read and nothing counts as arrived.
+ *
+ * NAME COLLISIONS: the page name is the cache key, so the two sections cannot share one. The
+ * section that listed a name FIRST keeps it (a check reads patch notes before news, so on a fresh
+ * install that is the patch note); the same name in the other section's index is skipped, and
+ * stays skipped while the first one is listed.
  */
 export function applyIndex(
   cache: PatchNotesCache,
@@ -168,32 +198,48 @@ export function applyIndex(
   const read = firstRun ? [...new Set([...kept, ...mine.slice(1).map((x) => x.pageName)])] : kept
   const articles: Record<string, PatchNoteArticle> = {}
   for (const [name, a] of Object.entries(cache.articles)) if (names.has(name)) articles[name] = a
+  const unreadable = keepNamed(cache.unreadable, names)
   return {
-    cache: { ...cache, index, articles, read, lastOkAt: now, failures: 0, lastFailureAt: null },
+    cache: { ...cache, index, articles, read, lastOkAt: now, failures: 0, lastFailureAt: null, unreadable },
     arrived
   }
 }
 
+/** Was this post found unreadable recently enough to leave it alone at `now`? */
+function restingUnreadable(cache: PatchNotesCache, pageName: string, now: number): boolean {
+  return has(cache.unreadable, pageName) && now - cache.unreadable[pageName] < UNREADABLE_RETRY_MS
+}
+
 /**
  * Which articles to download this check: the newest of each section always, then missing ones,
- * newest first. Each entry carries its kind, because the kind picks the URL.
+ * newest first. Each entry carries its kind, because the kind picks the URL. A post that could not
+ * be read in the last `UNREADABLE_RETRY_MS` is left out, head or not.
  */
-export function planArticleFetches(cache: PatchNotesCache, max = MAX_ARTICLES_PER_CHECK): PatchNoteSummary[] {
+export function planArticleFetches(cache: PatchNotesCache, now: number, max = MAX_ARTICLES_PER_CHECK): PatchNoteSummary[] {
   const newest = new Set<string>()
   for (const section of SECTIONS) {
     const first = cache.index.find((x) => sectionOf(x.kind) === section)
     if (first) newest.add(first.pageName)
   }
+  const wanted = cache.index.filter((x) => !restingUnreadable(cache, x.pageName, now))
   // The section heads first (newest first), so a long backlog can never crowd one out.
-  const heads = cache.index.filter((x) => newest.has(x.pageName))
-  const missing = cache.index.filter((x) => !newest.has(x.pageName) && !(x.pageName in cache.articles))
+  const heads = wanted.filter((x) => newest.has(x.pageName))
+  const missing = wanted.filter((x) => !newest.has(x.pageName) && !has(cache.articles, x.pageName))
   return [...heads, ...missing].slice(0, Math.max(max, heads.length))
 }
 
 /** Store one downloaded article. A note no longer in the index is not kept. */
 export function applyArticle(cache: PatchNotesCache, article: PatchNoteArticle): PatchNotesCache {
   if (!cache.index.some((x) => x.pageName === article.pageName)) return cache
-  return { ...cache, articles: { ...cache.articles, [article.pageName]: article } }
+  const unreadable: Record<string, number> = {}
+  for (const [name, at] of Object.entries(cache.unreadable)) if (name !== article.pageName) unreadable[name] = at
+  return { ...cache, articles: { ...cache.articles, [article.pageName]: article }, unreadable }
+}
+
+/** Record that a listed post's page answered but could not be read. */
+export function noteUnreadable(cache: PatchNotesCache, pageName: string, now: number): PatchNotesCache {
+  if (!cache.index.some((x) => x.pageName === pageName)) return cache
+  return { ...cache, unreadable: { ...cache.unreadable, [pageName]: now } }
 }
 
 /** Mark one note read, or every note when `pageName` is null. */
@@ -233,6 +279,8 @@ export interface PatchNoteRow extends PatchNoteSummary {
   read: boolean
   /** Is the body on disk? A row without one still links out. */
   downloaded: boolean
+  /** Its page answered but could not be read (it is retried after a few days). */
+  unreadable: boolean
 }
 
 /** The note a launch announces, once. */
@@ -287,7 +335,8 @@ export function buildView(cache: PatchNotesCache, state: ViewState): PatchNotesV
     ...x,
     url: articleUrl(PATCH_NOTES_ORIGIN, x.pageName, x.kind),
     read: read.has(x.pageName),
-    downloaded: x.pageName in cache.articles
+    downloaded: has(cache.articles, x.pageName),
+    unreadable: has(cache.unreadable, x.pageName)
   }))
   return {
     ...state,

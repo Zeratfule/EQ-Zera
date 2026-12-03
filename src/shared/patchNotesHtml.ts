@@ -8,7 +8,9 @@
 //   * kept:      p, h2, h3, h4, ul, ol, li, strong, em, u, s, br, table, tr, th, td, and a[href]
 //                (https only, and only where the caller's `keepHref` says the app could actually
 //                open it). Tables are for the news posts (the Kunark epics list is one); thead,
-//                tbody and tfoot are unwrapped, since a row is a row.
+//                tbody and tfoot are unwrapped, since a row is a row. Like every other attribute,
+//                colspan and rowspan are dropped, so a merged cell draws as one plain cell. A row
+//                outside a table, or a cell outside a row, is unwrapped to its content.
 //   * renamed:   h1 -> h2, h5/h6 -> h4, b -> strong, i -> em, strike/del -> s, and a span whose
 //                style strikes its text through -> s (the devs strike reverted notes that way)
 //   * unwrapped: every other element (div, span, time, section...), keeping its text
@@ -313,12 +315,25 @@ function onOpen(b: Builder, tok: OpenToken): void {
     return
   }
   if (!closes) return
-  const el = elementFor(b, tok)
-  if (el !== null && BLOCK.has(el.tag)) closeImplied(b, el.tag)
+  const el = placed(b, elementFor(b, tok))
   const room = realDepth(b) < MAX_DEPTH && b.count < MAX_NODES
   const node = room ? el : null
   if (node) pushNode(b, node)
   b.stack.push({ src: tok.name, node })
+}
+
+/** Close what a block start implies, then refuse a table part that has no proper parent. */
+function placed(b: Builder, el: PatchNoteElement | null): PatchNoteElement | null {
+  if (el === null) return null
+  if (BLOCK.has(el.tag)) closeImplied(b, el.tag)
+  return strayTablePart(b, el.tag) ? null : el
+}
+
+/** A row whose parent is not a table, or a cell whose parent is not a row: unwrapped, not built. */
+function strayTablePart(b: Builder, tag: PatchNoteTag): boolean {
+  if (tag === 'tr') return currentTag(b) !== 'table'
+  if (tag === 'td' || tag === 'th') return currentTag(b) !== 'tr'
+  return false
 }
 
 /** A block start ends an open paragraph; a list item, row or cell ends its open sibling. */
@@ -419,19 +434,28 @@ function isElementShape(v: unknown): v is { tag: unknown; href?: unknown; childr
  * Re-check a tree read back from disk: only known tags, https hrefs, strings, bounded depth.
  * Anything else is dropped. The disk cache is ours, but a file is a file.
  */
-export function normalizeNodes(raw: unknown, depth = 0): PatchNoteNode[] {
+export function normalizeNodes(raw: unknown, depth = 0, parent: PatchNoteTag | null = null): PatchNoteNode[] {
   if (!Array.isArray(raw) || depth > MAX_DEPTH) return []
   const out: PatchNoteNode[] = []
-  for (const v of raw as unknown[]) out.push(...normalizeNode(v, depth))
+  for (const v of raw as unknown[]) out.push(...normalizeNode(v, depth, parent))
   return out
 }
 
+/** A row outside a table, or a cell outside a row, read back from disk. */
+function strayStored(tag: PatchNoteTag, parent: PatchNoteTag | null): boolean {
+  if (tag === 'tr') return parent !== 'table'
+  if (tag === 'td' || tag === 'th') return parent !== 'tr'
+  return false
+}
+
 /** One stored node, as zero or more checked nodes. */
-function normalizeNode(v: unknown, depth: number): PatchNoteNode[] {
+function normalizeNode(v: unknown, depth: number, parent: PatchNoteTag | null): PatchNoteNode[] {
   if (typeof v === 'string') return [v.replace(CONTROL_RE, '')]
   if (!isElementShape(v) || typeof v.tag !== 'string' || !KNOWN_TAGS.has(v.tag)) return []
   const tag = v.tag as PatchNoteTag
-  const children = tableSafe(tag, normalizeNodes(v.children, depth + 1))
+  // A stray row or cell is unwrapped: its content is read as if it sat in the parent directly.
+  if (strayStored(tag, parent)) return normalizeNodes(v.children, depth + 1, parent)
+  const children = tableSafe(tag, normalizeNodes(v.children, depth + 1, tag))
   if (tag !== 'a') return [{ tag, children }]
   // A link that lost its href is still its text.
   if (typeof v.href !== 'string' || !v.href.startsWith('https://')) return children

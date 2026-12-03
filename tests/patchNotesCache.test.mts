@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {
   EMPTY_PATCH_NOTES_CACHE,
   MAX_ARTICLES_PER_CHECK,
+  UNREADABLE_RETRY_MS,
   applyArticle,
   applyIndex,
   backoffMs,
@@ -13,6 +14,7 @@ import {
   markRead,
   normalizeCache,
   noteFailure,
+  noteUnreadable,
   noticeFor,
   planArticleFetches,
   shouldAutoCheck,
@@ -79,15 +81,15 @@ const names = (rows: readonly PatchNoteSummary[]): string[] => rows.map((x) => x
 
 test('fetch plan: at most eight, newest first, then only what is missing plus the newest', () => {
   const c = applyIndex(EMPTY_PATCH_NOTES_CACHE, notes(21), T0).cache
-  const plan = names(planArticleFetches(c))
+  const plan = names(planArticleFetches(c, T0))
   assert.equal(MAX_ARTICLES_PER_CHECK, 8)
   assert.deepEqual(plan, ['note-21', 'note-20', 'note-19', 'note-18', 'note-17', 'note-16', 'note-15', 'note-14'])
   const after = withArticles(c, plan)
   // The newest is asked for again (the devs edit fresh notes); the rest continue down the list.
-  assert.deepEqual(names(planArticleFetches(after)), ['note-21', 'note-13', 'note-12', 'note-11', 'note-10', 'note-9', 'note-8', 'note-7'])
+  assert.deepEqual(names(planArticleFetches(after, T0)), ['note-21', 'note-13', 'note-12', 'note-11', 'note-10', 'note-9', 'note-8', 'note-7'])
   const all = withArticles(c, notes(21).map((x) => x.pageName))
-  assert.deepEqual(names(planArticleFetches(all)), ['note-21'])
-  assert.deepEqual(planArticleFetches(EMPTY_PATCH_NOTES_CACHE), [])
+  assert.deepEqual(names(planArticleFetches(all, T0)), ['note-21'])
+  assert.deepEqual(planArticleFetches(EMPTY_PATCH_NOTES_CACHE, T0), [])
 })
 
 /** `n` news posts, newest first, one a day, offset half a day from the notes. */
@@ -126,12 +128,40 @@ test('SECTIONS: a page name the other section already lists is skipped, never do
 
 test('fetch plan: the newest of EACH section is always asked for, even behind a long backlog', () => {
   const c = applyIndex(applyIndex(EMPTY_PATCH_NOTES_CACHE, notes(20), T0).cache, news(20, T0 - 30 * DAY), T0, 'news').cache
-  const plan = names(planArticleFetches(c))
+  const plan = names(planArticleFetches(c, T0))
   assert.equal(plan.length, MAX_ARTICLES_PER_CHECK)
   assert.deepEqual(plan.slice(0, 2), ['note-20', 'news-20'])
-  const kinds = planArticleFetches(c).map((x) => x.kind)
+  const kinds = planArticleFetches(c, T0).map((x) => x.kind)
   assert.ok(kinds.includes('news'))
 })
+
+test('fetch plan: a post that could not be read is left alone for a few days, then asked for again', () => {
+  const c = applyIndex(EMPTY_PATCH_NOTES_CACHE, notes(4), T0).cache
+  const broken = noteUnreadable(noteUnreadable(c, 'note-3', T0), 'note-4', T0)
+  // Head or not, a resting post is skipped and the backlog behind it goes on.
+  assert.deepEqual(names(planArticleFetches(broken, T0 + DAY)), ['note-2', 'note-1'])
+  assert.deepEqual(names(planArticleFetches(broken, T0 + UNREADABLE_RETRY_MS)), ['note-4', 'note-3', 'note-2', 'note-1'])
+  assert.equal(UNREADABLE_RETRY_MS, 3 * DAY)
+  // A later good read clears the mark; an unlisted name is never recorded.
+  assert.equal(has(applyArticle(broken, article('note-3')).unreadable, 'note-3'), false)
+  assert.equal(noteUnreadable(c, 'nope', T0), c)
+  // The view says so, for the detail pane.
+  assert.equal(buildView(broken, state).rows.find((r) => r.pageName === 'note-3')?.unreadable, true)
+  // A note dropped from the index takes its mark with it, and a stored mark is re-checked.
+  assert.deepEqual(Object.keys(applyIndex(broken, notes(4).slice(1), T0).cache.unreadable), ['note-3'])
+  const back = normalizeCache({ ...broken, unreadable: { 'note-3': T0, stranger: T0, 'note-2': 'soon' } })
+  assert.deepEqual(back.unreadable, { 'note-3': T0 })
+  assert.deepEqual(normalizeCache({ index: [] }).unreadable, {})
+})
+
+test('a page named like an Object.prototype key is never mistaken for a downloaded one', () => {
+  const rows = [{ pageName: 'constructor', title: 'C', postedAt: T0, kind: 'news' as const }]
+  const c = applyIndex(EMPTY_PATCH_NOTES_CACHE, rows, T0, 'news').cache
+  assert.equal(buildView(c, state).rows[0].downloaded, false)
+  assert.deepEqual(names(planArticleFetches(c, T0)), ['constructor'])
+})
+
+const has = (r: Record<string, unknown>, k: string): boolean => Object.prototype.hasOwnProperty.call(r, k)
 
 test('an article for a note that is not in the index is not kept', () => {
   const c = applyIndex(EMPTY_PATCH_NOTES_CACHE, notes(2), T0).cache

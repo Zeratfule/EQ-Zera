@@ -274,6 +274,31 @@ test('a list page that declares the OTHER section is refused, both ways', () => 
   // A page that declares no type at all is not refused for that.
   assert.equal(declaresOtherSection('<script>window.EQL.News.articles = []</script>', 'news'), false)
   assert.equal(kindOf('Hotfix Notes', 'news'), 'news')
+  // A type this app has never seen is NOT the other section: the page is read on its own merits.
+  const renamed = fixture('news/index.html').replace("window.EQL.News.type = 'news'", "window.EQL.News.type = 'eql-news'")
+  assert.equal(declaresOtherSection(renamed, 'news'), false)
+  assert.equal(parseIndex(renamed, 'news')?.length, 4)
+})
+
+test('pictures OR video: any embed the sanitizer drops sets the flag', () => {
+  const page = (body: string): string => `<section class="news-article-body"><p>x</p>${body}</section>`
+  for (const embed of ['<img src="a.jpg">', '<iframe src="https://www.youtube.com/embed/x"></iframe>', '<video src="a.mp4"></video>', '<picture><source srcset="a.webp"></picture>']) {
+    assert.equal(parseArticle(page(embed), 'x', opts)?.pictures, true, embed)
+  }
+  assert.equal(parseArticle(page('<p>text only</p>'), 'x', opts)?.pictures, false)
+})
+
+test('a row outside a table, or a cell outside a row, is unwrapped to its text', () => {
+  assert.deepEqual(sanitizeHtml('<p>a</p><td>loose cell</td><tr><td>loose row</td></tr>', ALLOW_ALL), [
+    { tag: 'p', children: ['a'] },
+    'loose cellloose row'
+  ])
+  assert.deepEqual(sanitizeHtml('<ul><li><td>x</td></li></ul>', ALLOW_ALL), [{ tag: 'ul', children: [{ tag: 'li', children: ['x'] }] }])
+  // The same rule for a tree read back from disk.
+  assert.deepEqual(normalizeNodes([{ tag: 'tr', children: [{ tag: 'td', children: ['y'] }] }, { tag: 'p', children: [{ tag: 'th', children: ['z'] }] }]), [
+    'y',
+    { tag: 'p', children: ['z'] }
+  ])
 })
 
 test('every news post parses: title, date, a body of allowed tags only', () => {

@@ -43,7 +43,7 @@ export interface PatchNoteArticle {
   /** The page's own `<time datetime>` text, as written (it carries no zone). */
   posted: string | null
   body: PatchNoteNode[]
-  /** The page had pictures. They live on another host and are not downloaded, so the tab says so. */
+  /** The page had pictures or video. They live on other hosts and are never fetched, so the tab says so. */
   pictures: boolean
   fetchedAt: number
 }
@@ -101,13 +101,20 @@ export function kindOf(title: string, section: PatchNoteSection = 'notes'): Patc
   return /hotfix/i.test(title) ? 'hotfix' : 'patch'
 }
 
-const TYPE_RE = /window\.EQL\.News\.type\s*=\s*['"]([a-z-]{1,40})['"]/
+/** Pictures and video the sanitizer drops: an image, a picture/source set, an embedded player. */
+const MEDIA_RE = /<(img|picture|source|video|iframe|embed|object)\b/i
+
+const TYPE_RE =/window\.EQL\.News\.type\s*=\s*['"]([a-z-]{1,40})['"]/
 const SECTION_TYPE: Readonly<Record<PatchNoteSection, string>> = { notes: 'patch-notes', news: 'news' }
 
-/** Does the page declare a section other than `section`? A page that declares none is not refused. */
+/**
+ * Does the page declare the OTHER section's known type? Only that is refused: a page that
+ * declares none, or a type this app has never seen, is read on its own merits.
+ */
 export function declaresOtherSection(html: string, section: PatchNoteSection): boolean {
   const m = TYPE_RE.exec(html)
-  return m !== null && m[1] !== SECTION_TYPE[section]
+  const other: PatchNoteSection = section === 'news' ? 'notes' : 'news'
+  return m !== null && m[1] === SECTION_TYPE[other]
 }
 
 function epochMs(raw: unknown): number | null {
@@ -190,7 +197,7 @@ export function parseArticle(
     title: articleTitle(html),
     posted: articlePosted(html),
     body: sanitizeHtml(inner, opts.keepHref),
-    pictures: /<img\b/i.test(inner),
+    pictures: MEDIA_RE.test(inner),
     fetchedAt: opts.now
   }
 }
