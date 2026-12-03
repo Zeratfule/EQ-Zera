@@ -3,7 +3,8 @@
 
 import type { JSX } from 'react'
 import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
-import { KUNARK_NOT_YET } from '../../../../shared/travel/eqlEdges'
+import { kunarkIsOut } from '../../../../shared/kunarkLaunch'
+import { kunarkToggleText } from '../../../../shared/travel/kunarkEdges'
 import type { TravelOptions } from '../../../../shared/travel/options'
 import { filterZonePicks, picksFor, type ZonePick } from '../../../../shared/travel/zonePicks'
 
@@ -19,13 +20,20 @@ function Toggle({ k, label, options, onChange }: { k: BoolKey; label: string; op
   )
 }
 
-/** Shown, and off, until an entrance into Kunark is announced (eqlEdges.ts KUNARK_CLOSED). */
-function KunarkToggle(): JSX.Element {
+/**
+ * Kunark follows the calendar, not the user: off until Rulers of Kunark opens (Dec 8, 2026), on
+ * from that day, with a caption that says where the routes come from (kunarkEdges.ts).
+ */
+function KunarkToggle({ nowMs }: { nowMs: number }): JSX.Element {
   return (
     <Stack data-testid="travel-opt-kunark">
-      <FormControlLabel disabled control={<Checkbox size="small" checked={false} />} label={<Typography variant="body2">Include Kunark zones</Typography>} />
-      <Typography variant="caption" color="text.secondary" sx={{ mt: -0.75, ml: 4 }}>
-        {KUNARK_NOT_YET}
+      <FormControlLabel
+        disabled
+        control={<Checkbox size="small" checked={kunarkIsOut(nowMs)} />}
+        label={<Typography variant="body2">Include Kunark zones</Typography>}
+      />
+      <Typography variant="caption" color="text.secondary" sx={{ mt: -0.75, ml: 4, maxWidth: 360 }}>
+        {kunarkToggleText(nowMs)}
       </Typography>
     </Stack>
   )
@@ -62,10 +70,12 @@ function OneZone({
 export default function TravelOptionsRow({
   options,
   picks,
+  nowMs,
   onChange
 }: {
   options: TravelOptions
   picks: ZonePick[]
+  nowMs: number
   onChange: (o: TravelOptions) => void
 }): JSX.Element {
   const avoided = picksFor(picks, options.avoidZones)
@@ -74,7 +84,7 @@ export default function TravelOptionsRow({
     <Stack spacing={1} data-testid="travel-options">
       <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
         <Toggle k="avoidBoats" label="Avoid boats" {...common} />
-        <KunarkToggle />
+        <KunarkToggle nowMs={nowMs} />
         <Toggle k="questDoors" label="I have done the quests for locked doors" {...common} />
         <Toggle k="showLevels" label="Show mob levels" {...common} />
         <Autocomplete

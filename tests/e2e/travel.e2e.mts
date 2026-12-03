@@ -17,6 +17,10 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { ARTIFACTS, buildIfStale, check, countOf, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
+import { kunarkIsOut } from '../../src/shared/kunarkLaunch'
+
+/** The app reads the real clock, so the Kunark checks follow it: closed before Dec 8, 2026, open after. */
+const KUNARK_OUT = kunarkIsOut(Date.now())
 
 const NAV = '[data-testid="nav-travel"]'
 const VIEW = '[data-testid="travel-view"]'
@@ -68,8 +72,11 @@ async function stepOpen(page: Page): Promise<boolean> {
 
 async function stepHereAndKunark(page: Page): Promise<void> {
   const kunark = await textOf(page, '[data-testid="travel-opt-kunark"]')
-  check('the Kunark toggle says why it is off', kunark.includes('has not been announced yet'), kunark)
-  check('…and cannot be turned on', (await page.isDisabled('[data-testid="travel-opt-kunark"] input')) === true)
+  const out = KUNARK_OUT
+  check(out ? 'the Kunark toggle says Kunark is open' : 'the Kunark toggle says when it opens', kunark.includes(out ? 'Kunark is open' : 'Opens on Dec 8, 2026'), kunark)
+  check('…that its routes come from the patched game maps', kunark.includes('game maps in the Dec 1 patch'), kunark)
+  check('…and follows the date, not a click', (await page.isDisabled('[data-testid="travel-opt-kunark"] input')) === true)
+  check('…checked exactly when Kunark is out', (await page.isChecked('[data-testid="travel-opt-kunark"] input')) === out)
   await pick(page, FROM, 'South Qeynos')
   if (!check('a picked From offers "Use where I am"', await appears(page, '[data-testid="travel-use-here"]', 10_000))) return
   await page.click('[data-testid="travel-use-here"]')
@@ -102,7 +109,8 @@ async function stepLonger(page: Page): Promise<void> {
   await pick(page, TO, 'Rivervale')
   const steps = await settle(() => stepTexts(page), (s) => s.length > 4, { timeoutMs: 15_000 })
   check('Halas to Rivervale lists several steps', steps.length > 4, String(steps.length))
-  check('…each a zone line with a /loc', steps.every((s) => /zone line to .+ at loc \(/.test(s)), steps[0] ?? '')
+  // after Kunark opens the fastest way may use the translocators and the Timorous Deep hub
+  if (!KUNARK_OUT) check('…each a zone line with a /loc', steps.every((s) => /zone line to .+ at loc \(/.test(s)), steps[0] ?? '')
   check('…starting in Halas', steps[0]?.startsWith('Zone 1: Halas') === true, steps[0] ?? '')
 }
 
@@ -110,9 +118,14 @@ async function stepClosed(page: Page): Promise<void> {
   await pick(page, TO, 'Kael Drakkel')
   const ok = await appears(page, '[data-testid="travel-closed"]', 10_000)
   check('a Velious zone is refused with its reason', ok && (await textOf(page, '[data-testid="travel-closed"]')).includes('not open'))
-  await pick(page, TO, 'Cabilis East')
-  const kunark = await settle(() => textOf(page, '[data-testid="travel-closed"]'), (t) => t.includes('Cabilis'), { timeoutMs: 10_000 })
-  check('a Kunark zone reads the not-announced message', kunark.includes('has not been announced yet'), kunark)
+  await pick(page, TO, 'Cabilis')
+  if (KUNARK_OUT) {
+    const steps = await settle(() => stepTexts(page), (s) => s.length > 0, { timeoutMs: 10_000 })
+    check('after launch a Kunark zone (Cabilis) gets a route', steps.length > 0, String(steps.length))
+  } else {
+    const kunark = await settle(() => textOf(page, '[data-testid="travel-closed"]'), (t) => t.includes('Cabilis'), { timeoutMs: 10_000 })
+    check('before launch a Kunark zone (Cabilis) says when it opens', kunark.includes('Kunark opens on Dec 8, 2026'), kunark)
+  }
   await pick(page, TO, 'Rivervale')
 }
 

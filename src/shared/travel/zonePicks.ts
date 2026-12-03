@@ -14,13 +14,13 @@ export interface ZonePick {
   closed: string | null
 }
 
-/** Every zone in the zone table, by name. */
-export function zonePicks(): ZonePick[] {
+/** Every zone in the zone table, by name, with why it is closed on the day `nowMs` falls on. */
+export function zonePicks(nowMs: number = Date.now()): ZonePick[] {
   return ZONES.map((z) => ({
     short: z.short,
     name: z.name,
     also: [...(z.aliases ?? []), ...(z.mobCatalogNames ?? [])],
-    closed: closedZone(z.short)?.reason ?? null
+    closed: closedZone(z.short, nowMs)?.reason ?? null
   })).sort((a, b) => a.name.localeCompare(b.name))
 }
 

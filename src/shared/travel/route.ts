@@ -92,12 +92,21 @@ function better(a: State, aKey: string, b: State, bKey: string): boolean {
   return aKey < bKey
 }
 
+/**
+ * The options plus the clock the search reads closed zones at (Kunark opens on a date). `nowMs`
+ * defaults to the real clock; tests pass one so both sides of launch day are testable.
+ */
+export interface RouteOptions extends TravelOptions {
+  nowMs?: number
+}
+
 /** One search's fixed inputs. */
 interface Search {
   from: ZoneShort
   to: ZoneShort
   opts: TravelOptions
   avoid: ReadonlySet<string>
+  nowMs: number
 }
 
 function allowed(edge: Edge, q: Search): boolean {
@@ -105,7 +114,7 @@ function allowed(edge: Edge, q: Search): boolean {
   if (edge.requires !== undefined && !q.opts.questDoors) return false
   if (edge.to === q.from) return false
   if (edge.to === q.to) return true
-  return !q.avoid.has(edge.to) && closedZone(edge.to) === null
+  return !q.avoid.has(edge.to) && closedZone(edge.to, q.nowMs) === null
 }
 
 /** Offer every allowed edge out of the settled state `key` to the open set. */
@@ -140,13 +149,14 @@ function legsOf(states: ReadonlyMap<string, State>, endKey: string): RouteLeg[] 
 }
 
 /** Dijkstra over a given edge list. Pure: the tests hand it small graphs. */
-export function findRoute(edges: readonly Edge[], from: ZoneShort, to: ZoneShort, opts: TravelOptions): RouteResult {
+export function findRoute(edges: readonly Edge[], from: ZoneShort, to: ZoneShort, opts: RouteOptions): RouteResult {
   if (from === to) return { ok: false, reason: 'same' }
-  if (closedZone(from) !== null) return { ok: false, reason: 'closed', zone: from }
-  if (closedZone(to) !== null) return { ok: false, reason: 'closed', zone: to }
+  const nowMs = opts.nowMs ?? Date.now()
+  const shut = [from, to].find((z) => closedZone(z, nowMs) !== null)
+  if (shut !== undefined) return { ok: false, reason: 'closed', zone: shut }
   const byFrom = new Map<string, Edge[]>()
   for (const e of edges) byFrom.set(e.from, [...(byFrom.get(e.from) ?? []), e])
-  const q: Search = { from, to, opts, avoid: new Set(opts.avoidZones.filter((z) => z !== from && z !== to)) }
+  const q: Search = { from, to, opts, nowMs, avoid: new Set(opts.avoidZones.filter((z) => z !== from && z !== to)) }
   const start: State = { cost: 0, hops: 0, zone: from, at: safePoint(from), edge: null, prev: null }
   const sets = { open: new Map<string, State>([['start', start]]), done: new Map<string, State>() }
   for (let next = pickNext(sets.open); next !== null; next = pickNext(sets.open)) {
@@ -168,7 +178,7 @@ function unreachable(edges: readonly Edge[], to: ZoneShort, opts: TravelOptions)
   return locked?.requires !== undefined ? { ok: false, reason: 'unreachable', requires: locked.requires } : { ok: false, reason: 'unreachable' }
 }
 
-/** The fastest route in the real graph under these options. */
-export function planRoute(from: ZoneShort, to: ZoneShort, opts: TravelOptions): RouteResult {
-  return findRoute(buildEdges(opts), from, to, opts)
+/** The fastest route in the real graph under these options, on the day `nowMs` falls on. */
+export function planRoute(from: ZoneShort, to: ZoneShort, opts: TravelOptions, nowMs: number = Date.now()): RouteResult {
+  return findRoute(buildEdges(opts), from, to, { ...opts, nowMs })
 }

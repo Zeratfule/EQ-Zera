@@ -25,6 +25,8 @@ import {
   type ClosedZone,
   type LineNote
 } from './eqlEdges'
+import { KUNARK_EDGES, KUNARK_SAFE_POINTS, RETIRED_ZONES } from './kunarkEdges'
+import { kunarkIsOut } from '../kunarkLaunch'
 import type { TravelOptions } from './options'
 import type { Confidence, Pt, SpecialEdge, TravelSource, ZoneLine, ZoneLineData } from './types'
 import zoneLinesJson from './zoneLines.json'
@@ -161,11 +163,19 @@ function selfEdges(opts: TravelOptions): Edge[] {
   return out
 }
 
+/** Every hand-authored edge: EQ Legends' own and the Kunark entrances from the 2026-12-01 patch. */
+export const SPECIAL_EDGES: readonly SpecialEdge[] = [...EQL_EDGES, ...KUNARK_EDGES]
+
+/** A generated line the patch made wrong: it touches a zone folded into another (Cabilis West). */
+function retired(l: ZoneLine): boolean {
+  return RETIRED_ZONES.has(l.from) || RETIRED_ZONES.has(l.to)
+}
+
 /** Every database line and hand-authored edge, before options (the data the integrity tests read). */
 export function baseEdges(): Edge[] {
-  const special = EQL_EDGES.filter((s) => s.disabled !== true)
+  const special = SPECIAL_EDGES.filter((s) => s.disabled !== true)
   const covered = new Set(special.map((s) => `${s.from}>${s.to}`))
-  const lines = ZONE_LINES.lines.filter((l) => !covered.has(`${l.from}>${l.to}`)).map(fromLine)
+  const lines = ZONE_LINES.lines.filter((l) => !retired(l) && !covered.has(`${l.from}>${l.to}`)).map(fromLine)
   return [...lines, ...special.map(fromSpecial)]
 }
 
@@ -182,20 +192,21 @@ export function zoneName(short: string): string {
 }
 
 /**
- * Why a zone is closed in EQ Legends, or null when it is open. Kunark is closed with no option to
- * open it: no entrance into Kunark exists yet (eqlEdges.ts KUNARK_CLOSED says why).
+ * Why a zone is closed in EQ Legends on the day `nowMs` falls on, or null when it is open. Kunark
+ * is closed until KUNARK_DATE and open from that local day on (its entrances are already in the
+ * graph, kunarkEdges.ts). The clock is passed in so both sides of launch day are testable.
  */
-export function closedZone(short: string): ClosedZone | null {
+export function closedZone(short: string, nowMs: number = Date.now()): ClosedZone | null {
   const hub = CLOSED_HUBS[short]
   if (hub) return hub
   if (OPEN_IN_EQL.has(short)) return null
   const era = ENTRY.get(short)?.era
   if (era === 'velious') return VELIOUS_CLOSED
-  if (era === 'kunark') return KUNARK_CLOSED
+  if (era === 'kunark') return kunarkIsOut(nowMs) ? null : KUNARK_CLOSED
   return null
 }
 
 /** Where a route starting in `short` begins: the database's safe point, or EQ Legends' own. */
 export function safePoint(short: string): Pt | null {
-  return SAFE_POINTS[short] ?? ZONE_LINES.safe[short] ?? null
+  return SAFE_POINTS[short] ?? KUNARK_SAFE_POINTS[short] ?? ZONE_LINES.safe[short] ?? null
 }

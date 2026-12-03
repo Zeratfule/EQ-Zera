@@ -41,6 +41,8 @@ export interface TravelState {
   toIsHere: boolean
   /** The zone the log last put the character in, or null. */
   here: string | null
+  /** The clock the tab reads Kunark's launch day at, fixed when the tab mounts. */
+  nowMs: number
   /** Point From back at the log's zone. */
   followHere: () => void
   options: TravelOptions
@@ -59,8 +61,10 @@ export function useTravel(): TravelState {
   const here = useMemo(() => zoneShortNameFromCatalog(zone), [zone])
   const from = resolvePick(route.from, here, true)
   const to = resolvePick(route.to, here, false)
-  const picks = useMemo(() => zonePicks(), [])
-  const result = useMemo(() => (from !== null && to !== null ? planRoute(from, to, options) : null), [from, to, options])
+  // one clock per mount: a tab switch remounts the view, so launch day is picked up on the next visit
+  const nowMs = useMemo(() => Date.now(), [])
+  const picks = useMemo(() => zonePicks(nowMs), [nowMs])
+  const result = useMemo(() => (from !== null && to !== null ? planRoute(from, to, options, nowMs) : null), [from, to, options, nowMs])
   const steps = useMemo(() => (result ? routeSteps(result) : []), [result])
   const setFrom = useCallback((z: string | null) => setRoute({ ...route, from: z }), [route, setRoute])
   const setTo = useCallback((z: string | null) => setRoute({ ...route, to: z }), [route, setRoute])
@@ -75,6 +79,7 @@ export function useTravel(): TravelState {
     fromIsHere: isHere(route.from, true),
     toIsHere: isHere(route.to, false),
     here,
+    nowMs,
     options,
     result,
     steps,

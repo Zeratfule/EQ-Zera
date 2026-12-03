@@ -4,6 +4,7 @@
 
 import type { GearTier, PlayMode } from './types'
 import { hasRole, type RoleCoverage } from './roles'
+import { KUNARK_DATE, kunarkIsOut } from '../kunarkLaunch'
 
 export interface GearChoice {
   id: GearTier
@@ -101,8 +102,8 @@ export function trioArchetype(cov: RoleCoverage, mode: PlayMode): TrioArchetype 
   return TRIO_ARCHETYPES.find((a) => a.matches(cov, mode)) ?? null
 }
 
-/** Rulers of Kunark lands on this date, and the guide says what it will change. */
-export const KUNARK_DATE = '2026-12-08'
+/** Rulers of Kunark lands on this date (shared/kunarkLaunch.ts), and the guide says what it will change. */
+export { KUNARK_DATE }
 
 const KUNARK_BEFORE =
   'Rulers of Kunark arrives December 8, 2026. Expect levels 35-50 to change: new zones open, and the ' +
@@ -111,16 +112,9 @@ const KUNARK_AFTER =
   'Rulers of Kunark is out, so the 35-50 picks here may be out of date: they were checked before ' +
   'the Kunark zones opened, and this guide has no Kunark data yet.'
 
-/** `YYYY-MM-DD` of an instant on the player's own calendar - the day Kunark opens is a local day. */
-function localDay(nowMs: number): string {
-  const d = new Date(nowMs)
-  const pad = (n: number): string => String(n).padStart(2, '0')
-  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
 /** The Kunark note for the day `nowMs` falls on. The clock is passed in so the switch is testable. */
 export function kunarkNote(nowMs: number): string {
-  return localDay(nowMs) < KUNARK_DATE ? KUNARK_BEFORE : KUNARK_AFTER
+  return kunarkIsOut(nowMs) ? KUNARK_AFTER : KUNARK_BEFORE
 }
 
 /** The Kunark note is shown for levels it will change, with a little lead-in. */

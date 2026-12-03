@@ -12,8 +12,13 @@ import { durationText, locText, routeSteps } from '../src/shared/travel/steps'
 const OPTS = DEFAULT_TRAVEL_OPTIONS
 const opts = (o: Partial<TravelOptions>): TravelOptions => ({ ...OPTS, ...o })
 
-function zonesOf(from: string, to: string, o: TravelOptions = OPTS): string[] {
-  const r = planRoute(from, to, o)
+/** Local-time instants on each side of Rulers of Kunark (2026-12-08, a local day). */
+const PRE_LAUNCH = new Date(2026, 11, 3, 12).getTime()
+const LAST_DAY_BEFORE = new Date(2026, 11, 7, 23, 59).getTime()
+const LAUNCH_MORNING = new Date(2026, 11, 8, 0, 1).getTime()
+
+function zonesOf(from: string, to: string, o: TravelOptions = OPTS, nowMs = PRE_LAUNCH): string[] {
+  const r = planRoute(from, to, o, nowMs)
   assert.ok(r.ok, `${from} > ${to}: ${r.ok ? '' : r.reason}`)
   return r.zones
 }
@@ -81,7 +86,7 @@ test('a route starting in an EQ Legends zone measures its first run (a safe poin
 test('same zone, closed destination, closed start, and unreachable are each said', () => {
   assert.deepEqual(planRoute('qeynos', 'qeynos', OPTS), { ok: false, reason: 'same' })
   assert.deepEqual(planRoute('qeynos', 'kael', OPTS), { ok: false, reason: 'closed', zone: 'kael' })
-  assert.deepEqual(planRoute('timorous', 'rivervale', OPTS), { ok: false, reason: 'closed', zone: 'timorous' })
+  assert.deepEqual(planRoute('timorous', 'rivervale', OPTS, PRE_LAUNCH), { ok: false, reason: 'closed', zone: 'timorous' })
   // The Plane of Hate has no way out but Gate, a port or death.
   const out = planRoute('hateplane', 'qeynos', OPTS)
   assert.equal(out.ok ? '' : out.reason, 'unreachable')
@@ -110,8 +115,49 @@ test('avoid zones: a route around an avoided zone, and the start and end are nev
   assert.ok(endAvoided.ok)
 })
 
-test('Kunark is closed with no way to open it yet', () => {
-  assert.deepEqual(planRoute('butcher', 'firiona', OPTS), { ok: false, reason: 'closed', zone: 'firiona' })
+test('Kunark is closed until launch day, then open by the date alone', () => {
+  assert.deepEqual(planRoute('butcher', 'firiona', OPTS, PRE_LAUNCH), { ok: false, reason: 'closed', zone: 'firiona' })
+  assert.deepEqual(planRoute('butcher', 'firiona', OPTS, LAST_DAY_BEFORE), { ok: false, reason: 'closed', zone: 'firiona' })
+  const open = planRoute('butcher', 'firiona', OPTS, LAUNCH_MORNING)
+  assert.ok(open.ok, 'Tomar\'s Terrorfields is reachable on launch day')
+  assert.equal(open.zones[1], 'timorous', open.zones.join(' > '))
+})
+
+test('East Freeport to Cabilis: closed before launch, through Timorous Deep after', () => {
+  assert.deepEqual(planRoute('freporte', 'cabeast', OPTS, PRE_LAUNCH), { ok: false, reason: 'closed', zone: 'cabeast' })
+  const r = planRoute('freporte', 'cabeast', OPTS, LAUNCH_MORNING)
+  assert.ok(r.ok, r.ok ? '' : r.reason)
+  // the Field of Bone translocator then its Cabilis line beats the long swim to the city hub
+  assert.deepEqual(r.zones, ['freporte', 'oot', 'butcher', 'timorous', 'fieldofbone', 'cabeast'])
+})
+
+test('the Timorous Deep hub line to Cabilis: located, cited and one way', () => {
+  const r = planRoute('freporte', 'cabeast', opts({ avoidZones: ['fieldofbone'] }), LAUNCH_MORNING)
+  assert.ok(r.ok, r.ok ? '' : r.reason)
+  assert.deepEqual(r.zones.slice(-2), ['timorous', 'cabeast'], r.zones.join(' > '))
+  const steps = routeSteps(r)
+  const hub = steps.at(-1)
+  assert.match(hub?.text ?? '', /zone line to Cabilis at loc \(-12322, 4425\)/)
+  assert.ok(hub?.sources.some((s) => s.label === 'EQL client map, 2026-12-01 patch'), 'the hub step cites the patched map')
+  assert.ok(hub?.notes.some((n) => n.includes('One way')), 'the hub step says it is one way')
+})
+
+test('after launch: Cabilis is one city, Veksar is off the Lake of Ill Omen, Veeshan\'s Peak leads to Freeport', () => {
+  const west = planRoute('warslikswood', 'cabeast', OPTS, LAUNCH_MORNING)
+  assert.ok(west.ok)
+  assert.deepEqual(west.zones, ['warslikswood', 'cabeast'])
+  assert.match(routeSteps(west)[0]?.text ?? '', /loc \(-2321, -1017\)/)
+  assert.deepEqual(zonesOf('lakeofillomen', 'veksar', OPTS, LAUNCH_MORNING), ['lakeofillomen', 'veksar'])
+  assert.deepEqual(zonesOf('veksar', 'lakeofillomen', OPTS, LAUNCH_MORNING), ['veksar', 'lakeofillomen'])
+  assert.deepEqual(zonesOf('veeshan', 'freporte', OPTS, LAUNCH_MORNING), ['veeshan', 'freporte'])
+  // the hub is one way: Rivervale back to Timorous goes by translocator, never a hub line
+  const back = planRoute('rivervale', 'timorous', OPTS, LAUNCH_MORNING)
+  assert.ok(back.ok)
+  assert.ok(back.legs.every((l) => l.edge.from !== 'rivervale' || l.edge.to !== 'timorous'))
+})
+
+test('Halls of Betrayal stays closed after launch day', () => {
+  assert.deepEqual(planRoute('chardok', 'chardokb', OPTS, LAUNCH_MORNING), { ok: false, reason: 'closed', zone: 'chardokb' })
 })
 
 test('The Warrens and Stonebrunt are open in EQ Legends: Paineel > Warrens > Stonebrunt', () => {
