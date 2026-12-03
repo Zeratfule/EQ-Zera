@@ -27,7 +27,7 @@
         <a class="eqz-btn eqz-btn-primary" href="https://github.com/Zeratfule/EQ-Zera/releases/latest/download/eq-zera-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM4 19h16v2H4z"/></svg>Download for Windows</a>
         <a class="eqz-btn eqz-btn-ghost" href="https://github.com/Zeratfule/EQ-Zera/releases">All releases</a>
       </div>
-      <p class="eqz-meta"><span><b>v1.31.7</b></span><span>Windows 10 / 11, 64-bit</span><span>140 MB</span><span>Free, source on GitHub</span><span>Updates itself</span></p>
+      <p class="eqz-meta"><span><b>v1.31.8</b></span><span>Windows 10 / 11, 64-bit</span><span>140 MB</span><span>Free, source on GitHub</span><span>Updates itself</span></p>
     </div>
 
     <figure class="eqz-shot">
@@ -230,6 +230,16 @@
     <h2>Recent releases</h2>
     <div class="eqz-releases">
       <div class="eqz-release">
+        <div class="v">1.31.8<small>2026-12-03</small></div>
+        <ul>
+          <li><span class="eqz-tag eqz-tag-changed">Changed</span>EQ Zera now uses about 40% less memory. The log engine frees finished fights, item and quest data loads only when needed, and the app no longer starts unused audio and video services.</li>
+          <li><span class="eqz-tag eqz-tag-changed">Changed</span>Relaunching after a play session picks up where the engine left off instead of re-reading your whole log, so the meter is live in seconds. Every number is the same as before.</li>
+          <li><span class="eqz-tag eqz-tag-changed">Changed</span>The phone link now only works while a phone is actually connected, which cuts background CPU use to almost nothing. Open windows also share one read of your data instead of each fetching their own.</li>
+          <li><span class="eqz-tag eqz-tag-new">New</span>The Performance overlay now lists memory and CPU for every part of the app.</li>
+          <li><span class="eqz-tag eqz-tag-new">New</span>Ready for Rulers of Kunark: Firiona Vie is now Tomar's Terrorfields, Cabilis is one city, and Veksar is added. On December 8 the Travel tab adds the Timorous Deep hub and the Kunark translocators, with unconfirmed routes clearly marked.</li>
+        </ul>
+      </div>
+      <div class="eqz-release">
         <div class="v">1.31.7<small>2026-12-03</small></div>
         <ul>
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>The combat meter can no longer get stuck on "Reading log..." forever. A log line the meter cannot read is skipped and the fight is rebuilt without it, so the numbers stay exact, and that fight notes how many lines were skipped.</li>
@@ -246,16 +256,6 @@
           <li><span class="eqz-tag eqz-tag-new">New</span>"Used in quest" names on an item now link to that quest in the Quests tab, or to the Plane of Sky tracker for Sky tests.</li>
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Upgraded item stats (+1 to +10) now use the latest EQLWiki scaling engine, calibrated against in-game screenshots. It matches 32 of 33 known in-game readings, up from 18, and adds Backstab, Range, Weapon Accuracy and the newer SV Void rule.</li>
           <li><span class="eqz-tag eqz-tag-new">New</span>Preferences, Thanks now has a Supporters list. Thank you, Michael Y., for the first coffee.</li>
-        </ul>
-      </div>
-      <div class="eqz-release">
-        <div class="v">1.31.5<small>2026-11-29</small></div>
-        <ul>
-          <li><span class="eqz-tag eqz-tag-new">New</span>New Level Guide tab: the best places to level for your level, your three classes, your gear and solo or group play. Each spot shows its zone XP bonus, how many sources agree, what your trio is missing, and links to its sources.</li>
-          <li><span class="eqz-tag eqz-tag-new">New</span>The Level Guide also lists where you leveled fastest yourself, measured from your own log, and which trio you ran there.</li>
-          <li><span class="eqz-tag eqz-tag-new">New</span>New Travel tab: pick where you are and where you want to go, and get turn-by-turn directions with a /loc for every zone line. It uses NPC translocators and boats, never other players' ports, and each step opens that zone's map with the exit marked.</li>
-          <li><span class="eqz-tag eqz-tag-new">New</span>Travel can also use your own Gate, Origin or self ports if you turn them on, and can avoid boats or dangerous zones. Kunark routes switch on once the way in is known.</li>
-          <li><span class="eqz-tag eqz-tag-new">New</span>Preferences, Thanks now credits the ProjectEQ database behind the travel routes, Brewall's maps and the players behind the Level Guide.</li>
         </ul>
       </div>
     </div>
