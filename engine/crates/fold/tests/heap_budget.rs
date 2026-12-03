@@ -1,17 +1,18 @@
 //! THE FOLD'S HEAP, MEASURED EXACTLY, AND HELD TO A BUDGET (perf plan 2026-12-03, §4.3).
 //!
 //! A counting global allocator (this test binary's own; nothing that ships links it) reads the live
-//! heap around a fold of a synthetic log: every committed fixture slice, appended in name order with
-//! its stamps moved forward so the fights never overlap - the same construction as
+//! heap around a fold of a synthetic log: a PINNED list of committed fixture slices, appended with
+//! their stamps moved forward so the fights never overlap - the construction of
 //! `scripts/perf/synthLog.mts`, so it is deterministic and contains no owner data. Allocator bytes do
 //! not depend on the machine, so these bounds can be tight where a working set could not be.
 //!
 //! Three claims, each one a regression the perf plan measured on the owner's log:
 //!   * the inline fold's live heap stays under its budget (a finished fight that keeps a dead
 //!     timeline ring's capacity, E1, was +180 MB there);
-//!   * the combat lane's fold - the arrangement the app runs, with its rollback journal - stays
-//!     within 15% of the inline fold (a base that deep-copies every finished fight, E3, was +30%);
-//!   * cloning the engine (what each journal re-base does) costs a small fraction of the engine.
+//!   * the combat lane's fold - the arrangement the app runs - holds no more than the inline fold
+//!     plus 10% plus its capped journal;
+//!   * cloning the engine (what each journal re-base does) costs a small fraction of the engine (a
+//!     base that deep-copied every finished fight, E3, was +30% heap on the owner's log).
 //!
 //! ONE test, on purpose: the counter is process-wide, and a second test on another thread would be
 //! counted too. `ZENGINE_HEAP_ROUNDS=<n>` folds the slices n times over, to see how it scales.
@@ -31,17 +32,24 @@ static LIVE: AtomicUsize = AtomicUsize::new(0);
 // SAFETY: forwards every call unchanged to `System`; the counter is bookkeeping beside it.
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        LIVE.fetch_add(layout.size(), Ordering::Relaxed);
-        System.alloc(layout)
+        let p = System.alloc(layout);
+        if !p.is_null() {
+            LIVE.fetch_add(layout.size(), Ordering::Relaxed);
+        }
+        p
     }
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
         System.dealloc(ptr, layout);
     }
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        LIVE.fetch_add(new_size, Ordering::Relaxed);
-        LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
-        System.realloc(ptr, layout, new_size)
+        // A failed realloc leaves the old block allocated: count nothing.
+        let p = System.realloc(ptr, layout, new_size);
+        if !p.is_null() {
+            LIVE.fetch_add(new_size, Ordering::Relaxed);
+            LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+        }
+        p
     }
 }
 
@@ -52,14 +60,15 @@ fn live() -> usize {
     LIVE.load(Ordering::Relaxed)
 }
 
-/// The inline fold's live heap at its landing, one round of the fixtures (7.1 MB of log). MEASURED
-/// 2026-12-03, release and debug alike: 29.20 MB, with the lane at 25.89 MB and an engine clone
-/// 0.54 MB. The bound is ~10% above it (the perf gate's tolerance). A fixture added to the tree
-/// grows the corpus this folds, so re-measure (`-- --nocapture` prints the reading) and move the
-/// number in the same commit; a regression of the kind E1 fixed is far outside it.
-const INLINE_BUDGET_BYTES: usize = 32 << 20;
-/// The lane's fold may hold this much more than the inline fold (its journal and its roster).
-const LANE_OVER_INLINE: f64 = 0.15;
+/// The inline fold's live heap at its landing, one round of the pinned slices (3.1 MB of log).
+/// MEASURED 2026-12-03 (allocator bytes, release and debug alike): 19.61 MB, with the lane at
+/// 22.23 MB and an engine clone 0.38 MB. The bound is ~10% above it (the perf gate's tolerance).
+/// The corpus is pinned (`FIXTURES`), so only an engine change can move it; a regression of the
+/// kind E1 fixed is far outside it.
+const INLINE_BUDGET_BYTES: usize = (43 << 20) / 2;
+/// The lane's fold may hold the inline fold, this share more (its roster, buffers), and its journal,
+/// whose size the lane caps (`JOURNAL_MAX_BYTES`) independently of the log.
+const LANE_OVER_INLINE: f64 = 0.10;
 /// A clone of the landed engine may cost at most this share of the engine's own heap.
 const CLONE_SHARE: f64 = 0.25;
 
@@ -122,19 +131,33 @@ fn stamp_of(secs: i64) -> String {
     format!("[{dow} {month} {d:02} {h:02}:{mi:02}:{s:02} {y}]")
 }
 
-/// Every fixture slice, `rounds` times over, each starting an hour after the last one ended.
+/// THE PINNED CORPUS: the twelve largest fixture slices as of 2026-12-03 (3.2 MB, ~1,000 kills, so
+/// well past the 60 fights that keep a timeline). Pinned by name, not discovered, so a fixture
+/// added to the tree cannot move this budget; a pinned one that is edited or removed fails loudly.
+const FIXTURES: [&str; 12] = [
+    "befallen-run.log",
+    "cw1-who-anchored.log",
+    "cw2-loadout-swap-aug2.log",
+    "cw6-swap-back-aug9.log",
+    "e2e-combat.log",
+    "jos437-finishing-blow.log",
+    "p4-pet-buff-kill-credit.log",
+    "w40-nife-buff.log",
+    "w44-foreign-charm-player-hostile.log",
+    "w44-poison-slow-per-mob.log",
+    "w59-proc-cast-split.log",
+    "wl44-swap-boundary.log",
+];
+
+/// The pinned slices, `rounds` times over, each starting an hour after the last one ended.
 fn synthetic(rounds: usize) -> Vec<u8> {
     let dir = repo_root().join("tests").join("fixtures");
-    let mut logs: Vec<PathBuf> = fs::read_dir(&dir)
-        .expect("tests/fixtures")
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x == "log"))
-        .collect();
-    logs.sort();
-    let slices: Vec<String> = logs
+    let slices: Vec<String> = FIXTURES
         .iter()
-        .map(|p| String::from_utf8_lossy(&fs::read(p).expect("a fixture")).into_owned())
+        .map(|name| {
+            let bytes = fs::read(dir.join(name)).expect("a pinned fixture");
+            String::from_utf8_lossy(&bytes).into_owned()
+        })
         .collect();
     let mut out = String::new();
     let mut cursor = days_from_civil(2026, 8, 1) * 86_400 + 8 * 3600;
@@ -236,7 +259,8 @@ fn the_fold_holds_its_heap_budget_inline_and_on_the_lane() {
         );
     }
     assert!(
-        lane_heap as f64 <= inline_heap as f64 * (1.0 + LANE_OVER_INLINE),
+        lane_heap as f64
+            <= inline_heap as f64 * (1.0 + LANE_OVER_INLINE) + fold::lane::JOURNAL_MAX_BYTES as f64,
         "the lane's fold holds {lane_heap} bytes against the inline fold's {inline_heap}"
     );
     assert!(

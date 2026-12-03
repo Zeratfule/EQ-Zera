@@ -208,6 +208,33 @@ pub fn load_quests() -> Vec<Value> {
     file["quests"].as_array().cloned().unwrap_or_default()
 }
 
+/// Everything the corpus derives from the quest catalog, built off one parse of `quests.json`:
+/// the item-side uses, the mob-side `relatedNpcs` cross-ref, and the search rows.
+pub struct QuestIndexes {
+    pub local: LocalQuests,
+    pub by_mob: crate::mobs::MobQuestIndex,
+    pub search: Vec<(String, Option<String>)>,
+}
+
+impl QuestIndexes {
+    #[must_use]
+    pub fn build() -> Self {
+        let quests = load_quests();
+        let search = quests
+            .iter()
+            .map(|q| {
+                let name = q["name"].as_str().unwrap_or_default().to_owned();
+                (name, q["page"].as_str().map(str::to_owned))
+            })
+            .collect();
+        Self {
+            local: LocalQuests::build(&quests),
+            by_mob: crate::mobs::quests_by_mob(&quests),
+            search,
+        }
+    }
+}
+
 /// Both local item→quest indexes, built once.
 pub struct LocalQuests {
     posky: QuestUseIndex,

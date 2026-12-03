@@ -32,12 +32,11 @@ use serde_json::{json, Value};
 use fold::knowledge::{Answer, Knowledge, Miss, OwnLoot};
 use fold::modules::consider::mob_key;
 use items::{
-    display_of, item_search_rows, knowledge_from_db, load_item_db, load_quests, merge_local,
-    ItemDb, LocalQuests,
+    display_of, item_search_rows, knowledge_from_db, load_item_db, merge_local, ItemDb,
+    LocalQuests, QuestIndexes,
 };
 use mobs::{
-    annotate_drop_eras, knowledge_from_catalog, merge_local_knowledge, quests_by_mob, MobIndex,
-    MobQuestIndex,
+    annotate_drop_eras, knowledge_from_catalog, merge_local_knowledge, MobIndex, MobQuestIndex,
 };
 use names::item_key;
 
@@ -64,14 +63,12 @@ pub const SEARCH_MAX_LIMIT: usize = 100;
 #[derive(Default)]
 pub struct Corpus {
     items: OnceLock<ItemDb>,
-    /// `(name, page)` per item and per quest, for `knowledge.search` - the only thing search reads,
-    /// kept instead of the parsed corpora (perf plan 2026-12-03, E4). The quest catalog itself is
-    /// parsed once per index built from it and dropped.
+    /// `(name, page)` per item, for `knowledge.search` - the only thing search reads, kept instead of
+    /// the parsed corpus (perf plan 2026-12-03, E4).
     item_search: OnceLock<Vec<(String, Option<String>)>>,
-    quest_search: OnceLock<Vec<(String, Option<String>)>>,
-    local_quests: OnceLock<LocalQuests>,
+    /// Everything derived from the quest catalog, built off ONE parse of it, which is then dropped.
+    quests: OnceLock<QuestIndexes>,
     mob_index: OnceLock<MobIndex>,
-    mob_quests: OnceLock<MobQuestIndex>,
     /// domain → key → the record the app pushed. See [`Corpus::define`].
     overlay: RwLock<HashMap<&'static str, HashMap<String, Value>>>,
     /// Names this process could not answer, waiting to be announced.
@@ -105,21 +102,16 @@ impl Corpus {
             .get_or_init(|| item_search_rows(self.items()))
     }
 
+    fn quests(&self) -> &QuestIndexes {
+        self.quests.get_or_init(QuestIndexes::build)
+    }
+
     fn quest_search(&self) -> &[(String, Option<String>)] {
-        self.quest_search.get_or_init(|| {
-            load_quests()
-                .iter()
-                .map(|q| {
-                    let name = q["name"].as_str().unwrap_or_default().to_owned();
-                    (name, q["page"].as_str().map(str::to_owned))
-                })
-                .collect()
-        })
+        &self.quests().search
     }
 
     fn local_quests(&self) -> &LocalQuests {
-        self.local_quests
-            .get_or_init(|| LocalQuests::build(&load_quests()))
+        &self.quests().local
     }
 
     fn mob_index(&self) -> &MobIndex {
@@ -127,8 +119,7 @@ impl Corpus {
     }
 
     fn mob_quests(&self) -> &MobQuestIndex {
-        self.mob_quests
-            .get_or_init(|| quests_by_mob(&load_quests()))
+        &self.quests().by_mob
     }
 
     /// Take one pushed answer — `knowledge.define`.

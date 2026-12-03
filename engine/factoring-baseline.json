@@ -298,7 +298,7 @@
       "file": "crates/knowledge/src/lib.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 501
+      "value": 491
     },
     {
       "file": "crates/parity/src/main.rs",

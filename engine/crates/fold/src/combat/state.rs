@@ -123,11 +123,13 @@ pub struct EngineState {
     pub seq: u64,
     pub current: Option<Encounter>,
     /// The finalized fights, oldest first. SHARED, not owned (perf plan 2026-12-03, E3): a finished
-    /// fight never changes again except to drop its timeline ring (`lifecycle::finalize_current`) or
-    /// a charm retraction (`retract_recorded_row`), so the combat lane's rollback base
-    /// (`lane.rs`) clones a pointer per fight rather than the fight, and the two copies of the
-    /// engine hold one copy of the history. Both writes go through `Arc::make_mut`, which copies a
-    /// fight only while the base still shares it, so the base keeps exactly what it had. An `Arc<T>`
+    /// fight never changes again except to drop its timeline ring (`Encounter::drop_timeline`) or a
+    /// charm retraction (`Encounter::drop_out_row`), so the combat lane's rollback base (`lane.rs`)
+    /// clones a pointer per fight rather than the fight, and the two copies of the engine hold one
+    /// copy of the history. Neither write can reach a shared fight in place: the timeline drop
+    /// writes through `Arc::get_mut` when this slot is the only owner and otherwise REBUILDS the
+    /// fight field by field without its ring; the retraction goes through `Arc::make_mut`, which
+    /// copies the fight first. Either way the base keeps exactly what it had. An `Arc<T>`
     /// serializes as its `T`: the checkpoint is byte-for-byte what it was.
     pub history: Vec<std::sync::Arc<Encounter>>,
     pub zone_agg: Agg,

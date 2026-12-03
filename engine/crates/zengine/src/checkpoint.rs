@@ -187,8 +187,14 @@ fn seeds_identity(dir: &Path, own_key: &str, h: &mut std::hash::DefaultHasher) {
 
 /// One file's buckets in order: each key, and each bucket's content unless it is this character's.
 /// A file with no bucket of this character's hashes as if it had one, empty, LAST - which is where
-/// `begin_source` puts the key it inserts - so the first session's own write (which adds that
-/// bucket at the end) does not cost a warm start either.
+/// `begin_source` puts the key it inserts. The two writers differ on where they file it:
+///   * the message overlay is written in register order, so the first session's write puts this
+///     character's bucket last, exactly where the seed had it, and that launch still warm-starts;
+///   * the resist ledger is written in KEY order (`ResistLedgerStore::source_keys`), so its first
+///     write puts this character's bucket at its sorted place. Unless that is last, the key moves
+///     once - one cold fold, the conservative direction - and every later session leaves it put.
+///
+/// Ordering is kept in the key at all because a re-seeded key keeps its position in both stores.
 fn buckets_identity<'a, B: Serialize + 'a>(
     buckets: impl Iterator<Item = (&'a str, &'a B)>,
     own_key: &str,

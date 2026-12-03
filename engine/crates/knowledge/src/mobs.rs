@@ -73,7 +73,9 @@ impl MobIndex {
             .get("mobs")
             .and_then(|raw| serde_json::from_str(raw.get()).ok())
             .unwrap_or_default();
-        // Parsed once here for the two names each is keyed by; only the raw slice is kept.
+        // Each mob is parsed here for the two names it is keyed by, and again on every lookup; only
+        // the raw slice is kept between. The double parse is deliberate: it is one 1.8 MB parse at
+        // build time plus one small record per `/con`, against holding the whole tree resident.
         let mobs: Vec<(Value, &'static RawValue)> = raws
             .into_iter()
             .map(|raw| (serde_json::from_str(raw.get()).unwrap_or(Value::Null), raw))

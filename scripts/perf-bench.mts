@@ -253,7 +253,9 @@ function flatten(rec: Record<string, unknown>, prefix = ''): Record<string, numb
 }
 
 /** Budget metrics that are noise at their size get an absolute floor before the % applies. */
-const FLOOR: Record<string, number> = { 'idle.cpuPct': 0.3, 'polled.cpuPct': 0.5, 'polled.p50Ms': 15, 'polled.p95Ms': 40 }
+// `warm.scanMs` is 0 on a hit; the floor lets a restore fold a few appended lines without failing,
+// while a miss (a whole re-scan, seconds) still fails it by orders of magnitude.
+const FLOOR: Record<string, number> = { 'warm.scanMs': 50, 'idle.cpuPct': 0.3, 'polled.cpuPct': 0.5, 'polled.p50Ms': 15, 'polled.p95Ms': 40 }
 const GATED = /^(cold|warm)\.(scanMs|peakPrivateMb|livePrivateMb)$|^(idle|polled)\.|^modules\./
 
 function gate(rec: Record<string, unknown>, tolerance: number): string[] {
