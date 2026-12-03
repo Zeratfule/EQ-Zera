@@ -34,6 +34,7 @@ import { app } from 'electron'
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { IPC } from '../shared/ipc'
+import { appMetricsDetail, processSampleRows } from './perfProcesses'
 import {
   addMark,
   aggregateMetrics,
@@ -51,7 +52,6 @@ import {
   totalsOf,
   type BlockSample,
   type PerfSample,
-  type RawProcessMetric,
   type ReplayDutyStats,
   type StartupBlockStats,
   type StartupMark,
@@ -527,7 +527,7 @@ function startLagProbe(): void {
 
 /** One sample: fold Electron's per-process metrics, drain the drift window, push. */
 function emitSample(): void {
-  const metrics = app.getAppMetrics() as unknown as RawProcessMetric[]
+  const metrics = appMetricsDetail()
   const byType = aggregateMetrics(metrics)
   const totals = totalsOf(byType)
   const lag = lagStats(drifts)
@@ -537,7 +537,8 @@ function emitSample(): void {
     cpuPercent: totals.cpuPercent,
     memoryMb: totals.memoryMb,
     byType,
-    lag
+    lag,
+    ...processSampleRows(metrics)
   }
   sendToMain(IPC.onPerfSample, sample)
 }

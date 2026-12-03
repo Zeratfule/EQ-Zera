@@ -101,6 +101,38 @@ function TypeTable({ sample }: { sample: PerfHudSample }): JSX.Element {
   )
 }
 
+/**
+ * EVERY PROCESS, ONE ROW EACH (perf plan M4): which window a renderer is, its CPU, its working set
+ * and its private bytes, then main's own heap. The type table above says how much a KIND of process
+ * costs; this says which one, which is the question every finding of the perf plan started from.
+ */
+function ProcessTable({ sample }: { sample: PerfHudSample }): JSX.Element | null {
+  const rows = sample.processes ?? []
+  if (rows.length === 0) return null
+  const heap = sample.mainHeap
+  return (
+    <Stack spacing={0.25} data-testid="perf-popover-processes">
+      {rows.map((row) => (
+        <Fact
+          key={row.pid}
+          label={row.label}
+          value={`${formatCpu(row.cpuPercent)} · ${formatMemory(row.memoryMb)}${
+            row.privateMb === null ? '' : ` (${formatMemory(row.privateMb)} private)`
+          }`}
+        />
+      ))}
+      {heap && (
+        <Fact
+          label="main heap"
+          value={`${formatMemory(heap.heapUsedMb)} of ${formatMemory(heap.heapTotalMb)} · ${formatMemory(
+            heap.externalMb
+          )} external`}
+        />
+      )}
+    </Stack>
+  )
+}
+
 /** The lag block: the numbers the chip's colour came from, stated rather than implied. */
 function LagFacts({ sample, longtasks }: { sample: PerfHudSample; longtasks: number }): JSX.Element {
   const measured = sample.lag.samples > 0
@@ -146,6 +178,8 @@ function PerfDetail({
       </Typography>
       <Divider />
       <TypeTable sample={latest} />
+      <Divider />
+      <ProcessTable sample={latest} />
       <Divider />
       <LagFacts sample={latest} longtasks={longtasks} />
       {/* The engine is a process this app spawned rather than one Chromium did, so it is absent

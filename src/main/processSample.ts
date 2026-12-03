@@ -70,6 +70,8 @@ export interface ProcessReading {
    * there would be a measurement nobody took.
    */
   workingSetBytes: number | null
+  /** Private commit in BYTES, read beside the working set; absent or `null` when not read. */
+  privateBytes?: number | null
 }
 
 /** The seam. Injected so the fold above it is unit-testable with no DLL in the room. */
@@ -88,6 +90,8 @@ export interface ProcessSample {
   cpuPercent: number | null
   /** Resident working set in MB, or `null` when it could not be read. */
   memoryMb: number | null
+  /** Private commit in MB, or `null` when it could not be read. */
+  privateMb: number | null
 }
 
 /** The previous reading of one pid, and when it was taken. */
@@ -146,7 +150,8 @@ export function createProcessSampler(
       for (const key of marks.keys()) if (key !== pid) marks.delete(key)
       return {
         cpuPercent: previous === undefined ? null : cpuPercentBetween(previous, { cpuMs: reading.cpuMs, at }),
-        memoryMb: toMb(reading.workingSetBytes)
+        memoryMb: toMb(reading.workingSetBytes),
+        privateMb: toMb(reading.privateBytes ?? null)
       }
     },
     forget(): void {
@@ -181,6 +186,9 @@ const FILETIME_BYTES = 8
  *  working set. `cb` is written before every call because the API reads it. */
 const COUNTERS_BYTES = 72
 const WORKING_SET_OFFSET = 16
+/** `PagefileUsage`, the seventh `SIZE_T`: the process's private commit, which is what Task
+ *  Manager calls "Commit size" and Electron calls `privateBytes` (perf plan M4). */
+const PAGEFILE_USAGE_OFFSET = 56
 
 /** A FILETIME is 100-nanosecond intervals; this is the divisor to milliseconds. */
 const TICKS_PER_MS = 10_000
@@ -277,14 +285,16 @@ function loadNative(): Native {
         const ticks = kernel.readBigUInt64LE(0) + user.readBigUInt64LE(0)
         const cpuMs = Number(ticks) / TICKS_PER_MS
         let workingSetBytes: number | null = null
+        let privateBytes: number | null = null
         if (wide) {
           counters.fill(0)
           counters.writeUInt32LE(COUNTERS_BYTES, 0)
           if (GetProcessMemoryInfo(handle, counters, COUNTERS_BYTES) === true) {
             workingSetBytes = Number(counters.readBigUInt64LE(WORKING_SET_OFFSET))
+            privateBytes = Number(counters.readBigUInt64LE(PAGEFILE_USAGE_OFFSET))
           }
         }
-        return { cpuMs, workingSetBytes }
+        return { cpuMs, workingSetBytes, privateBytes }
       } catch {
         // A call that threw is a reading nobody took. It is never an error the user hears about.
         return null

@@ -27,6 +27,7 @@
  * bucket rather than a dropped row: memory that exists must appear somewhere or the total lies.
  */
 import type { DataWeightLedger } from './dataWeight'
+import type { PerfMainHeap, PerfProcessDetail } from './perfProcesses'
 
 export type PerfProcessType = 'main' | 'renderer' | 'gpu' | 'utility' | 'other'
 
@@ -87,6 +88,11 @@ export interface PerfSample {
   memoryMb: number
   byType: PerfProcessRow[]
   lag: PerfLagStats
+  /** Every process, one row each, with private bytes (perf plan M4, `perfProcesses.ts`). Optional
+   *  so a sample built by an older caller still type-checks; the popover draws it when present. */
+  processes?: PerfProcessDetail[]
+  /** Main's own heap (`process.memoryUsage()`), beside its working set. */
+  mainHeap?: PerfMainHeap
 }
 
 /**
