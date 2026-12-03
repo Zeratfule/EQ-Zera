@@ -135,6 +135,21 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Kunark 51-60 disciplines from the player's own spell file, shown from launch day.
+  {
+    version: '1.31.9',
+    date: '2026-12-03',
+    entries: [
+      {
+        kind: 'new',
+        text: 'On December 8 the Leveling tab adds the level 51-60 disciplines for every melee and hybrid class. No wiki lists them yet, so EQ Zera reads them from your own game files, and each one opens a spell card with its endurance cost, reuse time and effects.'
+      },
+      {
+        kind: 'new',
+        text: 'From launch day, spell cards also cover the new Bloodbound and Vigor Convert spells and the patch changes to existing spells, such as the new Manifest Elements cast time. Nothing appears early, and it shows up without restarting the app.'
+      }
+    ]
+  },
   // Performance pass and Kunark zone/travel prep.
   {
     version: '1.31.8',
