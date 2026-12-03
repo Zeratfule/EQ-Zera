@@ -135,6 +135,33 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Combat never spins forever, EQL News, spells_us.txt after the Dec 1 patch, spell lines.
+  {
+    version: '1.31.7',
+    date: '2026-12-03',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'The combat meter can no longer get stuck on "Reading log..." forever. A log line the meter cannot read is skipped and the fight is rebuilt without it, so the numbers stay exact, and that fight notes how many lines were skipped.'
+      },
+      {
+        kind: 'fixed',
+        text: 'If the combat meter ever cannot answer, it now says so with a Send a bug report button instead of spinning, and the engine shows a notice if it keeps restarting.'
+      },
+      {
+        kind: 'fixed',
+        text: "Mob resist estimates and spell figures work again after the December 1 game patch changed spells_us.txt."
+      },
+      {
+        kind: 'new',
+        text: 'The Patch Notes tab is now EQL News: developer news posts and patch notes in one list, with filters and unread counts for each.'
+      },
+      {
+        kind: 'fixed',
+        text: "Summon Companion no longer claims to replace Vigilant Spirit. Pet utility spells, weapon proc hits and recourse effects are no longer listed as upgrades in spell lines (Ranger Call of Fire, Shadow Knight Shroud of Hate)."
+      }
+    ]
+  },
   // Effect tooltips, quest links, item scaling rev 4, supporters.
   {
     version: '1.31.6',
