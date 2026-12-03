@@ -122,14 +122,25 @@ pub struct EngineState {
     pub zone: Option<String>,
     pub seq: u64,
     pub current: Option<Encounter>,
-    pub history: Vec<Encounter>,
+    /// The finalized fights, oldest first. SHARED, not owned (perf plan 2026-12-03, E3): a finished
+    /// fight never changes again except to drop its timeline ring (`Encounter::drop_timeline`) or a
+    /// charm retraction (`Encounter::drop_out_row`), so the combat lane's rollback base (`lane.rs`)
+    /// clones a pointer per fight rather than the fight, and the two copies of the engine hold one
+    /// copy of the history. Neither write can reach a shared fight in place: the timeline drop
+    /// writes through `Arc::get_mut` when this slot is the only owner and otherwise REBUILDS the
+    /// fight field by field without its ring; the retraction goes through `Arc::make_mut`, which
+    /// copies the fight first. Either way the base keeps exactly what it had. An `Arc<T>`
+    /// serializes as its `T`: the checkpoint is byte-for-byte what it was.
+    pub history: Vec<std::sync::Arc<Encounter>>,
     pub zone_agg: Agg,
     pub zone_finalized_ms: i64,
     pub zone_active_ms: i64,
     /// First/last attributed-damage ts in the LIVE zone session (0 = none yet).
     pub zone_start_ts: i64,
     pub zone_last_ts: i64,
-    pub zone_history: Vec<ZoneSession>,
+    /// The finalized zone stays, shared the same way and for the same reason as `history`. Nothing
+    /// writes one after it is pushed.
+    pub zone_history: Vec<std::sync::Arc<ZoneSession>>,
     pub zone_seq: u64,
 
     /// True from `reset()` until `set_live()`; gates the snapshot-time sweeps.
@@ -484,9 +495,7 @@ impl EngineState {
             }
         }
         for enc in &mut self.history {
-            if enc.agg.drop_out(&id) {
-                enc.summary = None;
-            }
+            Encounter::drop_out_row(enc, &id);
         }
         // The last activity ts, not a clock: a retraction is triggered by a line the engine folded,
         // so it is stamped with the fight's own last instant.
@@ -752,7 +761,7 @@ impl EngineState {
         let id = format!("zs{}", self.zone_seq);
         let zone = self.zone.clone().unwrap_or_else(|| "Session".to_string());
         let agg = std::mem::replace(&mut self.zone_agg, Agg::new());
-        self.zone_history.push(ZoneSession {
+        self.zone_history.push(std::sync::Arc::new(ZoneSession {
             id,
             zone,
             agg,
@@ -761,7 +770,7 @@ impl EngineState {
             last_ts: self.zone_last_ts,
             finalized_ms: self.zone_finalized_ms,
             active_ms: self.zone_active_ms,
-        });
+        }));
         if self.zone_history.len() > crate::combat::encounter::ZONE_HISTORY_CAP {
             self.zone_history.remove(0);
         }

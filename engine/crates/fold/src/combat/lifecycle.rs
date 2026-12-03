@@ -17,6 +17,7 @@ use crate::combat::encounter::{
 use crate::combat::poisons::is_slow_capable;
 use crate::combat::state::EngineState;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 /// One row of the snapshot's `segments` array.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -210,13 +211,15 @@ pub fn finalize_current(st: &mut EngineState) {
     // Compute the immutable summary once, now that the encounter is frozen. A finalized fight's
     // summary never uses `now`, so 0 is a safe sentinel.
     enc.summary = Some(enc_summary(&enc, "fight", 0));
-    st.history.push(enc);
+    enc.shrink_rings();
+    st.history.push(Arc::new(enc));
     // Timeline memory bound: keep the event ring only for the most recent `TIMELINE_HISTORY_CAP`
     // finalized encounters. The aggregate and the summary are untouched — only the raw per-event
-    // ring is released, and the view says so by returning no timeline for that fight.
+    // ring is released (its memory too), and the view says so by returning no timeline for that
+    // fight.
     if st.history.len() > TIMELINE_HISTORY_CAP {
         let drop_idx = st.history.len() - 1 - TIMELINE_HISTORY_CAP;
-        st.history[drop_idx].events.clear();
+        Encounter::drop_timeline(&mut st.history[drop_idx]);
     }
 }
 

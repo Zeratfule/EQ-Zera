@@ -157,7 +157,7 @@ pub fn build_timeline(st: &EngineState, id: &str, now: i64) -> Option<TimelineVi
     let is_current = st.current.as_ref().is_some_and(|c| c.id == id);
     let e = match &st.current {
         Some(cur) if cur.id == id => Some(cur),
-        _ => st.history.iter().find(|h| h.id == id),
+        _ => st.history.iter().find(|h| h.id == id).map(|h| &**h),
     }?;
     if e.events.is_empty() && !is_current {
         return None;

@@ -187,6 +187,63 @@ impl Encounter {
             combat_at_engage: Vec::new(),
         }
     }
+
+    /// RELEASE A FINISHED FIGHT'S TIMELINE RING - its memory, not just its contents (perf plan
+    /// 2026-12-03, E1). `VecDeque::clear` kept the capacity, up to 8,192 records (~1.4 MB) per fight,
+    /// for every fight older than the newest `TIMELINE_HISTORY_CAP`: ~180 MB on the owner's log,
+    /// holding nothing. The fight's aggregate, summary and every other field are untouched.
+    ///
+    /// The fight may be shared with the combat lane's rollback base (`EngineState::history`). Then
+    /// the base keeps its copy as it was, and this slot gets a copy WITHOUT the ring - built field by
+    /// field, so the ring is never copied just to be dropped (a field added to `Encounter` fails to
+    /// compile here until it is decided).
+    pub fn drop_timeline(slot: &mut std::sync::Arc<Encounter>) {
+        if let Some(e) = std::sync::Arc::get_mut(slot) {
+            e.events = VecDeque::new();
+            return;
+        }
+        let e = &**slot;
+        *slot = std::sync::Arc::new(Encounter {
+            id: e.id.clone(),
+            zone: e.zone.clone(),
+            start_ts: e.start_ts,
+            last_ts: e.last_ts,
+            agg: e.agg.clone(),
+            engaged: e.engaged.clone(),
+            engaged_seen: e.engaged_seen.clone(),
+            active_ms: e.active_ms,
+            prev_damage_ts: e.prev_damage_ts,
+            cc_active_until: e.cc_active_until.clone(),
+            last_out_target: e.last_out_target.clone(),
+            summary: e.summary.clone(),
+            events: VecDeque::new(),
+            events_total: e.events_total,
+            stance_spans: e.stance_spans.clone(),
+            markers: e.markers.clone(),
+            coat_at_engage: e.coat_at_engage.clone(),
+            combat_at_engage: e.combat_at_engage.clone(),
+        });
+    }
+
+    /// A charm retraction's write to a finished fight (`EngineState::retract_other`): drop the
+    /// recorded row `id` and the memoized summary with it. The fight is shared with the lane's
+    /// rollback base, so it is copied (`make_mut`) only when it holds the row, and the base keeps
+    /// its own copy untouched.
+    pub fn drop_out_row(slot: &mut std::sync::Arc<Encounter>, id: &str) {
+        if slot.agg.out.contains_key(id) {
+            let enc = std::sync::Arc::make_mut(slot);
+            enc.agg.drop_out(id);
+            enc.summary = None;
+        }
+    }
+
+    /// Give back the slack a growing ring left behind, once the fight is finished and nothing will
+    /// be appended again. A `VecDeque` doubles, so a 5,000-instant fight held 8,192 slots.
+    pub fn shrink_rings(&mut self) {
+        self.events.shrink_to_fit();
+        self.markers.shrink_to_fit();
+        self.stance_spans.shrink_to_fit();
+    }
 }
 
 pub const LINGER_MS: i64 = 5_000;

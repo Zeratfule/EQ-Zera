@@ -207,10 +207,16 @@ fn cluster_deps(inputs: &SinkInputs<'_>, launch_ms: i64) -> fold::ClusterDeps {
 /// `log`: a fold that cannot say whose log it is cannot file its counts under a character. A real
 /// attach cannot reach it — `ingest::run` already refuses a nameless log.
 fn source_key(inputs: &SinkInputs<'_>) -> String {
-    let Some(name) = inputs.character else {
+    source_key_of(inputs.log, inputs.character)
+}
+
+/// [`source_key`] from its two inputs, for the checkpoint key, which has to name the same bucket
+/// the seed discards.
+pub fn source_key_of(log: &std::path::Path, character: Option<&str>) -> String {
+    let Some(name) = character else {
         return "log".to_owned();
     };
-    let server = server_of(inputs.log).unwrap_or_default();
+    let server = server_of(log).unwrap_or_default();
     format!("{name}_{server}").to_lowercase()
 }
 

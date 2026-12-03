@@ -72,19 +72,27 @@ const BATCH: usize = 2_048;
 const IN_FLIGHT: usize = 8;
 /// How many events the journal holds before it re-bases (clones the engine afresh).
 ///
-/// MEASURED on a 71 MB log (971,770 events, release): a clone of the end-of-fold engine is
-/// ~116-126 ms against a ~7 s fold, so a re-base every 131,072 events costs a few percent of a
-/// whole-log replay, and the most a rollback replays is that many events (about a second).
-pub const JOURNAL_MAX_EVENTS: usize = 131_072;
+/// A RE-BASE IS CHEAP NOW (perf plan 2026-12-03, E3). It used to deep-copy every finished fight:
+/// ~116-126 ms per clone of a 71 MB log's engine, ~104 MB of heap on the owner's 164 MB log, and
+/// the lane's fold measured +30% heap and +21-31% scan time over the inline engine for it. Finished
+/// fights are now `Arc`-shared between the live engine and the base (`EngineState::history`), so a
+/// clone copies the open fight and the session-level models only - 0.5 MB on the fixture corpus
+/// (`tests/heap_budget.rs`), 3 MB at the end of the owner's log. That is what lets both caps come
+/// down: the journal's events are now most of what the lane holds beyond the inline engine, and a
+/// rollback replays at most this many.
+///
+/// WHERE THEY SIT, MEASURED on the owner's 164 MB log (2.0M events, release; a re-base timed
+/// around the clone, the old base's drop included), caps → re-bases, lane CPU in them, fold heap:
+///    16,384 /  4 MB → 275 × 5.4 ms = 1.48 s, 116.6 MB
+///    32,768 /  8 MB → 137 × 6.4 ms = 0.88 s, 120.8 MB
+///    65,536 / 16 MB →  68 × 7.6 ms = 0.52 s, 133.4 MB
+///   131,072 / 32 MB →  34 × 9.9 ms = 0.34 s, 143.7 MB
+/// Wall-clock fold time was 15.4-16.6 s in every row (the lane runs beside the fold thread) against
+/// 16.0-16.3 s before the sharing. The middle row: under a second of lane CPU, +4 MB.
+pub const JOURNAL_MAX_EVENTS: usize = 32_768;
 /// …and the most memory the journalled events may hold (estimated per event, `event_bytes`), so a
 /// stream of heavy events re-bases sooner rather than growing the process.
-///
-/// MEMORY, MEASURED on the same 71 MB log (peak working set of a laned fold): ~320 MB without the
-/// journal, ~502 MB with it. The difference is the BASE - a second copy of the engine and roster -
-/// not the events: a 4 MB cap peaked at the same ~501 MB and folded in 12.7 s instead of 7.5 s,
-/// because it re-based (cloned) four times as often. Shrinking the base is the lever that would
-/// matter (sharing finalized fights between the copies), not this cap.
-pub const JOURNAL_MAX_BYTES: usize = 32 * 1024 * 1024;
+pub const JOURNAL_MAX_BYTES: usize = 8 * 1024 * 1024;
 /// How many panics are rolled back before the rest are skipped without a rollback (see the header).
 /// 32 rollbacks cost at most 32 clones and replays of a journal that each rollback empties.
 pub const ROLLBACK_BUDGET: u32 = 32;

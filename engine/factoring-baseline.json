@@ -148,7 +148,7 @@
       "file": "crates/fold/src/combat/state.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 486
+      "value": 484
     },
     {
       "file": "crates/fold/src/combat/views.rs",
@@ -296,21 +296,15 @@
     },
     {
       "file": "crates/knowledge/src/lib.rs",
-      "metric": "complexity",
-      "name": "Corpus::search",
-      "value": 15
-    },
-    {
-      "file": "crates/knowledge/src/lib.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 509
+      "value": 491
     },
     {
       "file": "crates/parity/src/main.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 495
+      "value": 459
     },
     {
       "file": "crates/parity/src/main.rs",

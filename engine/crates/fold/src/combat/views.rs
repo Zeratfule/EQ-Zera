@@ -910,7 +910,7 @@ pub fn build_selected(st: &EngineState, id: &str, now: i64) -> Option<SegmentVie
     let is_current = st.current.as_ref().is_some_and(|e| e.id == id);
     let e = match &st.current {
         Some(cur) if cur.id == id => Some(cur),
-        _ => st.history.iter().find(|h| h.id == id),
+        _ => st.history.iter().find(|h| h.id == id).map(|h| &**h),
     }?;
     let dur = f64::max(1.0, (e.last_ts - e.start_ts) as f64 / 1000.0);
     Some(build_view(ViewSpec {

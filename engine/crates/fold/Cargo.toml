@@ -9,7 +9,10 @@ publish.workspace = true
 
 [dependencies]
 eqlog = { path = "../eqlog" }
-serde.workspace = true
+# `rc`: finished fights are `Arc`-shared between the live engine and the combat lane's rollback
+# base (`lane.rs`), and an `Arc<T>` serializes exactly as its `T`, so the checkpoint bytes are
+# unchanged.
+serde = { workspace = true, features = ["rc"] }
 serde_json.workspace = true
 regex = "1"
 

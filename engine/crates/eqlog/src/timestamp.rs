@@ -158,9 +158,31 @@ fn agrees(tz: Tz, utc_offset_min: Option<i32>, now: chrono::DateTime<chrono::Utc
 /// A `utc` answer is the one outcome that is always a defect — every stamp will be read hours away
 /// from the wall clock the game wrote it with — so it says so on stderr rather than passing for a
 /// choice. `utc` reached because the HINT names UTC is not that case and stays quiet.
+///
+/// THE PLATFORM PROBE RUNS ONLY WHEN IT CAN DECIDE SOMETHING (2026-12-03). It is a WinRT call
+/// (`Windows.Globalization`, through COM) - the one foreign-code path in the engine - and the app's
+/// attach always names a zone, which outranks the probe. So when the hint's name resolves, the probe
+/// is never made; the answer is the one [`resolve_zone_at`] gives either way. Hardening after the
+/// 2026-11-28 heap-corruption exit (0xC0000374): no cause was found in this tree, which has no
+/// `unsafe`, and this was the only place native code outside std runs in the engine's process.
 #[must_use]
 pub fn resolve_zone(hint: &ZoneHint) -> ResolvedZone {
-    resolve_zone_at(hint, now_utc(), platform_timezone())
+    let now = now_utc();
+    if let Some(tz) = hinted_zone(hint, now) {
+        return ResolvedZone {
+            zone: Zone::Iana(tz),
+            source: ZoneSource::Host,
+        };
+    }
+    resolve_zone_at(hint, now, platform_timezone())
+}
+
+/// Rung (a): the hint's own IANA name, when it parses and the hinted offset does not veto it.
+fn hinted_zone(hint: &ZoneHint, now: chrono::DateTime<chrono::Utc>) -> Option<Tz> {
+    hint.tz
+        .as_deref()
+        .and_then(|n| n.parse::<Tz>().ok())
+        .filter(|tz| agrees(*tz, hint.utc_offset_min, now))
 }
 
 /// This process's wall clock. `chrono`'s own `Utc::now` is behind the `clock` feature, which this
@@ -182,12 +204,7 @@ pub fn resolve_zone_at(
     now: chrono::DateTime<chrono::Utc>,
     platform: Option<Tz>,
 ) -> ResolvedZone {
-    let named = hint
-        .tz
-        .as_deref()
-        .and_then(|n| n.parse::<Tz>().ok())
-        .filter(|tz| agrees(*tz, hint.utc_offset_min, now));
-    if let Some(tz) = named {
+    if let Some(tz) = hinted_zone(hint, now) {
         return ResolvedZone {
             zone: Zone::Iana(tz),
             source: ZoneSource::Host,

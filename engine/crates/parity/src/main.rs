@@ -4,6 +4,7 @@
 //!     parity <logfile> --golden <path>     diff it internally, report the FIRST divergence
 //!     parity <logfile> --snapshots         fold it and write every module's snapshot as JSON
 //!     parity <logfile> --tz <IANA zone>    resolve local time through that zone (default: host)
+//!     parity <logfile> --answers [--lane]  every answer a surface can read, NDJSON (`answers.rs`)
 //!
 //! `--golden` diffs INTERNALLY because the recorded goldens are hundreds of megabytes of NDJSON and
 //! piping them through a Node comparator would make the pipe the measurement. `--snapshots` does
@@ -17,9 +18,12 @@
 
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{BufRead, BufReader, BufWriter, Read, Write};
+use std::io::{BufWriter, Read, Write};
 use std::process::ExitCode;
 
+mod answers;
+mod golden;
+mod heap;
 mod profile;
 
 struct Args {
@@ -31,11 +35,13 @@ struct Args {
     character: Option<String>,
     snapshots: bool,
     stages: bool,
+    /// `--answers`, and whether the engine folds on the combat lane (`--lane`).
+    answers: Option<bool>,
 }
 
 fn parse_args() -> Result<Args, String> {
     let (mut log, mut golden, mut tz, mut character) = (None, None, None, None);
-    let (mut snapshots, mut stages) = (false, false);
+    let (mut snapshots, mut stages, mut answers, mut lane) = (false, false, false, false);
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -44,19 +50,23 @@ fn parse_args() -> Result<Args, String> {
             "--character" => character = Some(it.next().ok_or("--character needs a name")?),
             "--snapshots" => snapshots = true,
             "--stages" => stages = true,
+            "--answers" => answers = true,
+            "--lane" => lane = true,
             other if other.starts_with("--") => return Err(format!("unknown flag {other}")),
             other => log = Some(other.to_string()),
         }
     }
     Ok(Args {
         log: log.ok_or(
-            "usage: parity <logfile> [--golden <path>] [--snapshots] [--stages] [--tz <zone>] [--character <name>]",
+            "usage: parity <logfile> [--golden <path>] [--snapshots] [--answers [--lane]] [--stages] [--tz <zone>] [--character <name>]",
         )?,
         golden,
         tz,
         character,
-        snapshots,
+        // `--answers` is a `--snapshots` run that writes every answer instead of the envelope.
+        snapshots: snapshots | answers,
         stages,
+        answers: answers.then_some(lane),
     })
 }
 
@@ -104,7 +114,15 @@ fn main() -> ExitCode {
         return stages(&parser, &bytes, tz, &character, &file_name, &args.log);
     }
     if args.snapshots {
-        return snapshots(&parser, &bytes, tz, &character, &file_name, &args.log);
+        return snapshots(
+            &parser,
+            &bytes,
+            tz,
+            &character,
+            &file_name,
+            &args.log,
+            args.answers,
+        );
     }
     match args.golden {
         None => {
@@ -118,7 +136,7 @@ fn main() -> ExitCode {
             eprintln!("parity: {n} events, tz={tz}, character={character}");
             ExitCode::SUCCESS
         }
-        Some(golden) => diff(&parser, &bytes, &golden, &character, tz),
+        Some(golden) => golden::diff(&parser, &bytes, &golden, &character, tz),
     }
 }
 
@@ -152,6 +170,7 @@ fn snapshots(
     character: &str,
     file_name: &str,
     log_path: &str,
+    answers: Option<bool>,
 ) -> ExitCode {
     let known: HashSet<String> = parser
         .spell_db()
@@ -185,6 +204,16 @@ fn snapshots(
             .map(fold::spell_facts::SpellFacts::project)
             .unwrap_or_default(),
     };
+    if let Some(lane) = answers {
+        return answers::answers(answers::Run {
+            parser,
+            bytes,
+            deps,
+            launch_ms,
+            character,
+            lane,
+        });
+    }
     let started = std::time::Instant::now();
     // Constructed exactly as the golden recorder constructs it: roster seam installed (structurally,
     // since `Fold` hands the registry's roster module to the engine on every delivery), then
@@ -533,71 +562,4 @@ fn last_timestamp_of(clock: &eqlog::Clock, bytes: &[u8]) -> Option<i64> {
         }
     }
     None
-}
-
-/// Compare against the recorded stream, latching the FIRST divergence and folding on so the counts
-/// are still reported: "diverged at event N, and the rest folded" is a different diagnosis from
-/// "diverged, and nothing else happened".
-fn diff(
-    parser: &eqlog::Parser,
-    bytes: &[u8],
-    golden: &str,
-    character: &str,
-    tz: eqlog::Tz,
-) -> ExitCode {
-    let f = match File::open(golden) {
-        Ok(f) => f,
-        Err(e) => {
-            eprintln!("parity: cannot read {golden}: {e}");
-            return ExitCode::from(2);
-        }
-    };
-    let mut reader = BufReader::with_capacity(1 << 20, f);
-    let mut want = String::new();
-    let mut first: Option<(u64, String, String)> = None;
-    let mut at: u64 = 0;
-    let started = std::time::Instant::now();
-    let n = eqlog::scan::scan_bytes(parser, bytes, |got, _payload| {
-        if first.is_some() {
-            return;
-        }
-        at += 1;
-        want.clear();
-        let read = reader.read_line(&mut want).unwrap_or(0);
-        let expected = if read == 0 {
-            "(golden ended)".to_string()
-        } else {
-            want.trim_end_matches('\n')
-                .trim_end_matches('\r')
-                .to_string()
-        };
-        if expected != got {
-            first = Some((at, expected, got.to_string()));
-        }
-    });
-    let ms = started.elapsed().as_millis();
-    let stamps = parser.unparsed_stamps.get();
-    if stamps > 0 {
-        println!("  note   : {stamps} timestamped lines whose stamp the pattern declined");
-    }
-    match first {
-        None => {
-            // A golden with more lines than the re-fold produced is a divergence too.
-            want.clear();
-            if reader.read_line(&mut want).unwrap_or(0) > 0 {
-                println!("DIVERGED at event {} (the golden has more)", n + 1);
-                println!("  golden : {}", want.trim_end());
-                println!("  rust   : (re-fold ended)");
-                return ExitCode::FAILURE;
-            }
-            println!("OK {n} events in {ms} ms (character={character}, tz={tz})");
-            ExitCode::SUCCESS
-        }
-        Some((at, expected, got)) => {
-            println!("DIVERGED at event {at} (character={character}, tz={tz}); {n} events folded in {ms} ms");
-            println!("  golden : {expected}");
-            println!("  rust   : {got}");
-            ExitCode::FAILURE
-        }
-    }
 }

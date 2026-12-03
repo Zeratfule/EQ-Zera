@@ -49,6 +49,7 @@
     "check:rust-factoring": "tsx scripts/checkRustFactoring.mts",
     "budget:ci": "cargo test --release --manifest-path engine/Cargo.toml -p zengine --test budget the_synthetic -- --nocapture",
     "budget:g3": "tsx scripts/budget-g3.mts",
+    "perf:bench": "tsx scripts/perf-bench.mts",
     "gen:engine-spell-overlay": "tsx scripts/gen-engine-spell-overlay.mts",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
