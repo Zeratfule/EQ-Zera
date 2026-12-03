@@ -12,8 +12,10 @@
 //!   * the engine build (this binary's size and mtime, its crate version, the protocol version,
 //!     the checkpoint format),
 //!   * the inputs the fold is a function of besides the log: every held define, the persisted
-//!     seeds (the resist ledger and the message overlay files), the client's spell table's size
-//!     and mtime, the resolved clock zone and the character,
+//!     seeds AS THE FOLD READS THEM (every other character's resist and overlay buckets, and the
+//!     buckets' order - never this character's own counts, which the seed discards and the engine
+//!     rewrites every minute; see [`seeds_identity`]), the client's spell table's size and mtime,
+//!     the resolved clock zone and the character,
 //!   * the log itself: its path, and a hash of every byte up to the checkpoint's offset - a
 //!     rolled, truncated or replaced log cannot match.
 //!
@@ -47,6 +49,9 @@ pub struct Ctx {
     pub defines: Vec<(String, serde_json::Value)>,
     pub zone: String,
     pub character: Option<String>,
+    /// The bucket this fold files its own observations under (`foldsink::source_key_of`), which
+    /// the seed discards - see [`seeds_identity`].
+    pub source_key: String,
 }
 
 impl Ctx {
@@ -64,6 +69,7 @@ impl Ctx {
             defines: world.held_defines(),
             zone: format!("{zone:?}"),
             character: character.map(str::to_owned),
+            source_key: crate::foldsink::source_key_of(&attach.log, character),
         }
     }
 }
@@ -136,12 +142,7 @@ fn inputs_identity(ctx: &Ctx) -> String {
         payload.to_string().hash(&mut h);
     }
     if let Some(dir) = &ctx.state_dir {
-        for seed in [crate::state::RESIST_LEDGER, crate::state::MESSAGE_OVERLAY] {
-            match fs::read(dir.join(seed)) {
-                Ok(bytes) => bytes.hash(&mut h),
-                Err(_) => "absent".hash(&mut h),
-            }
-        }
+        seeds_identity(dir, &ctx.source_key, &mut h);
     }
     if let Some(root) = ctx.log.parent().and_then(Path::parent) {
         file_stamp(&root.join("spells_us.txt"), &mut h);
@@ -149,6 +150,62 @@ fn inputs_identity(ctx: &Ctx) -> String {
     ctx.zone.hash(&mut h);
     ctx.character.hash(&mut h);
     hex(h.finish())
+}
+
+/// THE PERSISTED SEEDS, AS THE FOLD READS THEM (perf plan 2026-12-03, E6).
+///
+/// The key used to hash both files' raw bytes, and the engine itself rewrites both every 60 s while
+/// live - so after any play session the next launch missed its checkpoint and scanned the whole log
+/// cold. But the fold does not read the files' bytes. `StateDir::read` parses them and
+/// `Registry::seed_persisted` seeds every bucket and then DISCARDS this character's own
+/// (`begin_source`: the log about to be folded restates it in full). So what decides the fold is:
+///
+///   * every OTHER character's bucket, in full - nothing re-derives those;
+///   * the ORDER of the buckets, this character's included: `begin_source` re-inserts its key in
+///     place, so its position is kept even though its content is not;
+///   * and nothing else: not this character's counts, not the formatting, not `updatedAt`.
+///
+/// So that is exactly what is hashed: each bucket's key in file order, and its content unless it is
+/// this character's. The files are read with the very readers the seed uses (the shipped baseline
+/// and unreadable buckets already dropped), and each bucket is re-serialized from its typed form,
+/// whose field and histogram order are fixed. A session that only taught this character more
+/// leaves the key where it was; anything that would seed a different fold moves it.
+fn seeds_identity(dir: &Path, own_key: &str, h: &mut std::hash::DefaultHasher) {
+    let text = |name: &str| fs::read_to_string(dir.join(name)).unwrap_or_default();
+    let ledger =
+        fold::modules::resist::ledger_file::read_ledger(&text(crate::state::RESIST_LEDGER));
+    "resist".hash(h);
+    buckets_identity(
+        ledger.sources.iter().map(|s| (s.key.as_str(), s)),
+        own_key,
+        h,
+    );
+    "overlay".hash(h);
+    let overlay = fold::overlay_file::read_register(&text(crate::state::MESSAGE_OVERLAY));
+    buckets_identity(overlay.iter().map(|s| (s.key.as_str(), s)), own_key, h);
+}
+
+/// One file's buckets in order: each key, and each bucket's content unless it is this character's.
+/// A file with no bucket of this character's hashes as if it had one, empty, LAST - which is where
+/// `begin_source` puts the key it inserts - so the first session's own write (which adds that
+/// bucket at the end) does not cost a warm start either.
+fn buckets_identity<'a, B: Serialize + 'a>(
+    buckets: impl Iterator<Item = (&'a str, &'a B)>,
+    own_key: &str,
+    h: &mut impl Hasher,
+) {
+    let mut own_seen = false;
+    for (key, bucket) in buckets {
+        key.hash(h);
+        if key == own_key {
+            own_seen = true;
+        } else {
+            serde_json::to_string(bucket).unwrap_or_default().hash(h);
+        }
+    }
+    if !own_seen {
+        own_key.hash(h);
+    }
 }
 
 /// The hash of the log's first `offset` bytes - the log's identity as of the checkpoint.

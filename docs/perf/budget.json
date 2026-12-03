@@ -1,0 +1,33 @@
+{
+  "$comment": "npm run perf:bench budget (synthetic log). Lower is better; the gate allows +10%. Re-baseline with --write-budget, on purpose only.",
+  "measuredAt": "2026-12-03T06:43:01.234Z",
+  "metrics": {
+    "cold.scanMs": 3352,
+    "cold.peakPrivateMb": 220.1,
+    "cold.livePrivateMb": 151.7,
+    "idle.cpuPct": 0.05,
+    "polled.cpuPct": 0.13,
+    "polled.kbPerSec": 49,
+    "polled.p50Ms": 25.5,
+    "polled.p95Ms": 26,
+    "modules.character.kb": 0.3,
+    "modules.outputFiles.kb": 0,
+    "modules.roster.kb": 0.3,
+    "modules.buffs.kb": 477.1,
+    "modules.buffTimers.kb": 0.2,
+    "modules.loot.kb": 1603.1,
+    "modules.resist.kb": 0.1,
+    "modules.respawn.kb": 5.5,
+    "modules.progression.kb": 732.5,
+    "modules.kills.kb": 111,
+    "modules.combo.kb": 103.1,
+    "modules.coin.kb": 992.3,
+    "modules.consider.kb": 9.2,
+    "modules.deaths.kb": 29,
+    "modules.eventFeed.kb": 0,
+    "modules.alerts.kb": 6.5,
+    "warm.scanMs": 0,
+    "warm.peakPrivateMb": 162.2,
+    "warm.livePrivateMb": 119
+  }
+}

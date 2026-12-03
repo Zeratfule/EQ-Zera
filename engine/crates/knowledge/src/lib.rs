@@ -27,11 +27,14 @@ pub mod names;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use fold::knowledge::{Answer, Knowledge, Miss, OwnLoot};
 use fold::modules::consider::mob_key;
-use items::{display_of, knowledge_from_db, load_item_db, load_quests, merge_local, LocalQuests};
+use items::{
+    display_of, item_search_rows, knowledge_from_db, load_item_db, load_quests, merge_local,
+    ItemDb, LocalQuests,
+};
 use mobs::{
     annotate_drop_eras, knowledge_from_catalog, merge_local_knowledge, quests_by_mob, MobIndex,
     MobQuestIndex,
@@ -60,8 +63,12 @@ pub const SEARCH_MAX_LIMIT: usize = 100;
 /// read through a seam rather than shared.
 #[derive(Default)]
 pub struct Corpus {
-    items: OnceLock<Map<String, Value>>,
-    quests: OnceLock<Vec<Value>>,
+    items: OnceLock<ItemDb>,
+    /// `(name, page)` per item and per quest, for `knowledge.search` - the only thing search reads,
+    /// kept instead of the parsed corpora (perf plan 2026-12-03, E4). The quest catalog itself is
+    /// parsed once per index built from it and dropped.
+    item_search: OnceLock<Vec<(String, Option<String>)>>,
+    quest_search: OnceLock<Vec<(String, Option<String>)>>,
     local_quests: OnceLock<LocalQuests>,
     mob_index: OnceLock<MobIndex>,
     mob_quests: OnceLock<MobQuestIndex>,
@@ -89,17 +96,30 @@ impl Corpus {
         Self::default()
     }
 
-    fn items(&self) -> &Map<String, Value> {
+    fn items(&self) -> &ItemDb {
         self.items.get_or_init(load_item_db)
     }
 
-    fn quests(&self) -> &Vec<Value> {
-        self.quests.get_or_init(load_quests)
+    fn item_search(&self) -> &[(String, Option<String>)] {
+        self.item_search
+            .get_or_init(|| item_search_rows(self.items()))
+    }
+
+    fn quest_search(&self) -> &[(String, Option<String>)] {
+        self.quest_search.get_or_init(|| {
+            load_quests()
+                .iter()
+                .map(|q| {
+                    let name = q["name"].as_str().unwrap_or_default().to_owned();
+                    (name, q["page"].as_str().map(str::to_owned))
+                })
+                .collect()
+        })
     }
 
     fn local_quests(&self) -> &LocalQuests {
         self.local_quests
-            .get_or_init(|| LocalQuests::build(self.quests()))
+            .get_or_init(|| LocalQuests::build(&load_quests()))
     }
 
     fn mob_index(&self) -> &MobIndex {
@@ -107,7 +127,8 @@ impl Corpus {
     }
 
     fn mob_quests(&self) -> &MobQuestIndex {
-        self.mob_quests.get_or_init(|| quests_by_mob(self.quests()))
+        self.mob_quests
+            .get_or_init(|| quests_by_mob(&load_quests()))
     }
 
     /// Take one pushed answer — `knowledge.define`.
@@ -240,46 +261,21 @@ impl Corpus {
         }
         let mut scored: Vec<(u8, usize, String, &'static str, Option<String>)> = Vec::new();
         let wants = |d: &str| domain.is_none_or(|only| only == d);
-        if wants("item") {
-            for (_, entry) in self.items() {
-                let page = entry["page"].as_str();
-                let name = entry["name"].as_str().or(page).unwrap_or_default();
+        let mut rows = |domain: &'static str, rows: &[(String, Option<String>)]| {
+            for (name, page) in rows {
                 if let Some(rank) = rank_of(name, &needle) {
-                    scored.push((
-                        rank,
-                        name.len(),
-                        name.to_owned(),
-                        "item",
-                        page.map(str::to_owned),
-                    ));
+                    scored.push((rank, name.len(), name.clone(), domain, page.clone()));
                 }
             }
+        };
+        if wants("item") {
+            rows("item", self.item_search());
         }
         if wants("mob") {
-            for name in self.mob_index().names() {
-                if let Some(rank) = rank_of(name, &needle) {
-                    let page = self
-                        .mob_index()
-                        .entry(name)
-                        .and_then(|e| e["page"].as_str())
-                        .map(str::to_owned);
-                    scored.push((rank, name.len(), name.clone(), "mob", page));
-                }
-            }
+            rows("mob", self.mob_index().search_rows());
         }
         if wants("quest") {
-            for q in self.quests() {
-                let name = q["name"].as_str().unwrap_or_default();
-                if let Some(rank) = rank_of(name, &needle) {
-                    scored.push((
-                        rank,
-                        name.len(),
-                        name.to_owned(),
-                        "quest",
-                        q["page"].as_str().map(str::to_owned),
-                    ));
-                }
-            }
+            rows("quest", self.quest_search());
         }
         if wants("spell") {
             for entry in &eqlog::spelldb::shared().spells {
@@ -361,7 +357,7 @@ impl Knowledge for Corpus {
         // Primary: the committed database. Answered here, an item costs no overlay read and no
         // announcement, so a miss describes only names the corpus lacks.
         if let Some(entry) = self.items().get(&key) {
-            let mut record = merge_local(knowledge_from_db(entry, &display), &local);
+            let mut record = merge_local(knowledge_from_db(&entry, &display), &local);
             // `cached: true` because this is knowledge we already had, not a fresh lookup.
             record["cached"] = json!(true);
             return Answer {
@@ -397,7 +393,7 @@ impl Knowledge for Corpus {
         // roster does not spell two ways, which is nearly all of them.
         let ask = id.canonical.clone();
         let (base, found) = if let Some(entry) = self.mob_index().entry(&ask) {
-            (knowledge_from_catalog(display, entry), true)
+            (knowledge_from_catalog(display, &entry), true)
         } else if let Some(entry) = self.overlay_entry("mob", &mob_key(&ask)) {
             let found = overlay_found(&entry);
             let mut record = entry;
@@ -420,7 +416,7 @@ impl Knowledge for Corpus {
     /// The committed catalog, and NOTHING ELSE: no overlay read, no alias resolution, and — the
     /// load-bearing half — no miss. See [`Knowledge::known_mob`].
     fn known_mob(&self, name: &str) -> bool {
-        self.mob_index().entry(name.trim()).is_some()
+        self.mob_index().has_entry(name.trim())
     }
 
     fn take_misses(&self) -> Vec<Miss> {

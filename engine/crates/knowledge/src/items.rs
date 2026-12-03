@@ -11,16 +11,20 @@
 //! 2. THE RUNTIME OVERLAY, where a `knowledge.define` lands after the app has fetched a miss.
 //!
 //! The JSON is `include_str!`d out of the app's own data directories — one copy of each file in the
-//! tree, so a re-scrape reaches every reader at once — and parsed behind a `OnceLock`, because an
-//! attach must not pay for a corpus no client has queried (the item corpus alone measured ~42 ms of
-//! parse and a ~20 MB retained graph).
+//! tree, so a re-scrape reaches every reader at once — and indexed behind a `OnceLock`, because an
+//! attach must not pay for a corpus no client has queried.
 //!
 //! A record is LITERALLY the scraper's own fields: no projection, no renaming, no translation layer.
 //! Mirroring twenty-odd fields into Rust structs would only lose one the day the scraper grows it,
-//! so the entry stays a `serde_json::Value` and the sole thing done to it is restoring the compact
-//! form's omitted defaults.
+//! so an entry is answered as a `serde_json::Value` and the sole thing done to it is restoring the
+//! compact form's omitted defaults. It is HELD as its own bytes and parsed per lookup ([`ItemDb`]):
+//! the corpora as resident `Value` trees measured 110.7 MB of heap, indexed slices 12.5 MB
+//! (`tests/heap_budget.rs`), with every answer byte-identical (`tests/answers_golden.rs`).
 
-use serde_json::{json, Map, Value};
+use serde_json::value::RawValue;
+use serde_json::{json, Value};
+use std::borrow::Cow;
+use std::collections::BTreeMap;
 
 use crate::names::{item_key, normalize_item_name, quest_item_key};
 
@@ -36,19 +40,76 @@ const MAX_ATTACHED_REWARDS: usize = 4;
 
 /// The committed corpus, keyed by [`item_key`]. The file's `items` map is already that index, so
 /// there is nothing to build.
-pub type ItemDb = Map<String, Value>;
+///
+/// HELD AS THE BINARY'S OWN BYTES, NOT AS A TREE (perf plan 2026-12-03, E4). Each entry is a slice
+/// of the `include_str!`d file (`&'static RawValue`, no copy), sorted by key exactly as the
+/// `serde_json::Map` it replaces was, and parsed on lookup. As a `Value` tree the 9 MB file held
+/// tens of MB of heap for the life of the process; this holds a key and a pointer per item. A
+/// lookup parses one entry with the same parser, so it is the same `Value` the tree held.
+pub struct ItemDb {
+    entries: Vec<(Cow<'static, str>, &'static RawValue)>,
+}
 
-/// Parse `items.json` and hand back its `items` map.
+impl ItemDb {
+    /// One entry, parsed, or `None` when the corpus has no such key.
+    #[must_use]
+    pub fn get(&self, key: &str) -> Option<Value> {
+        let at = self
+            .entries
+            .binary_search_by(|(k, _)| k.as_ref().cmp(key))
+            .ok()?;
+        serde_json::from_str(self.entries[at].1.get()).ok()
+    }
+
+    /// A corpus of the given `{ key: entry }` object, for tests. The text is leaked to give it the
+    /// `'static` lifetime the committed bytes have.
+    #[cfg(test)]
+    pub(crate) fn of(items: &Value) -> ItemDb {
+        let text: &'static str = Box::leak(items.to_string().into_boxed_str());
+        let map: BTreeMap<Cow<'static, str>, &'static RawValue> =
+            serde_json::from_str(text).expect("an object of entries");
+        ItemDb {
+            entries: map.into_iter().collect(),
+        }
+    }
+
+    /// Every entry, parsed one at a time, in key order (the order the `Map` iterated in).
+    pub fn values(&self) -> impl Iterator<Item = Value> + '_ {
+        self.entries
+            .iter()
+            .filter_map(|(_, raw)| serde_json::from_str(raw.get()).ok())
+    }
+}
+
+/// Parse `items.json`'s `items` map into its index. Anything but an object there is an empty
+/// corpus, as the tree reader had it.
 #[must_use]
 pub fn load_item_db() -> ItemDb {
-    let file: Value = serde_json::from_str(ITEMS_JSON).expect("items.json is not readable");
-    match file {
-        Value::Object(mut o) => match o.remove("items") {
-            Some(Value::Object(items)) => items,
-            _ => Map::new(),
-        },
-        _ => Map::new(),
+    let file: BTreeMap<Cow<'static, str>, &'static RawValue> =
+        serde_json::from_str(ITEMS_JSON).expect("items.json is not readable");
+    let items = file
+        .get("items")
+        .and_then(|raw| {
+            serde_json::from_str::<BTreeMap<Cow<'static, str>, &'static RawValue>>(raw.get()).ok()
+        })
+        .unwrap_or_default();
+    ItemDb {
+        entries: items.into_iter().collect(),
     }
+}
+
+/// `(name, page)` for every item, in key order: what `knowledge.search` ranks, read once rather
+/// than parsing the corpus on every keystroke. `name` falls back to the page title, as the search
+/// always read it.
+#[must_use]
+pub fn item_search_rows(db: &ItemDb) -> Vec<(String, Option<String>)> {
+    db.values()
+        .map(|entry| {
+            let page = entry["page"].as_str();
+            let name = entry["name"].as_str().or(page).unwrap_or_default();
+            (name.to_owned(), page.map(str::to_owned))
+        })
+        .collect()
 }
 
 /// item key → the quests that use it, from both local catalogs: posky FIRST (it carries the

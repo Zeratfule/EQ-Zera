@@ -20,8 +20,10 @@
 //! page's era banner token and the zones that page named — and reaches no verdict: there is exactly
 //! one era rule in this app, and a second opinion computed here would be the beginning of a third.
 
-use serde_json::{json, Map, Value};
+use serde_json::value::RawValue;
+use serde_json::{json, Value};
 
+use crate::items::ItemDb;
 use crate::names::item_key;
 use fold::knowledge::{OwnLoot, SeenDrop};
 use fold::modules::consider::mob_key;
@@ -44,12 +46,16 @@ pub struct Identity {
 }
 
 /// The catalog, keyed BOTH ways a mob can be named, and the alias table.
+///
+/// Each entry is a slice of the `include_str!`d catalog (`&'static RawValue`), parsed per lookup
+/// (perf plan 2026-12-03, E4): the `Value` tree it replaces held every mob twice over, once per key.
 pub struct MobIndex {
-    by_name: std::collections::HashMap<String, Value>,
+    by_name: std::collections::HashMap<String, &'static RawValue>,
     /// Every alias key of every multi-spelling roster target → its identity.
     identity_by_key: std::collections::HashMap<String, Identity>,
-    /// Catalog display names in file order, for `knowledge.search`.
-    names: Vec<String>,
+    /// Catalog display names in file order, with the page title their key resolves to, for
+    /// `knowledge.search`.
+    search: Vec<(String, Option<String>)>,
 }
 
 impl MobIndex {
@@ -61,39 +67,65 @@ impl MobIndex {
     /// displaced by another page's title.
     #[must_use]
     pub fn build() -> Self {
-        let file: Value = serde_json::from_str(MOBS_JSON).expect("mobs.json is not readable");
-        let mobs = file["mobs"].as_array().cloned().unwrap_or_default();
-        let mut by_name: std::collections::HashMap<String, Value> =
+        let file: std::collections::HashMap<String, &'static RawValue> =
+            serde_json::from_str(MOBS_JSON).expect("mobs.json is not readable");
+        let raws: Vec<&'static RawValue> = file
+            .get("mobs")
+            .and_then(|raw| serde_json::from_str(raw.get()).ok())
+            .unwrap_or_default();
+        // Parsed once here for the two names each is keyed by; only the raw slice is kept.
+        let mobs: Vec<(Value, &'static RawValue)> = raws
+            .into_iter()
+            .map(|raw| (serde_json::from_str(raw.get()).unwrap_or(Value::Null), raw))
+            .collect();
+        let mut by_name: std::collections::HashMap<String, &'static RawValue> =
             std::collections::HashMap::with_capacity(mobs.len() * 2);
         let mut names: Vec<String> = Vec::with_capacity(mobs.len());
-        for m in &mobs {
+        for (m, raw) in &mobs {
             if let Some(name) = m["name"].as_str() {
                 let key = mob_key(name);
                 if !key.is_empty() {
                     names.push(name.to_owned());
-                    by_name.entry(key).or_insert_with(|| m.clone());
+                    by_name.entry(key).or_insert(raw);
                 }
             }
         }
-        for m in &mobs {
+        for (m, raw) in &mobs {
             if let Some(page) = m["page"].as_str() {
                 let key = mob_key(page);
                 if !key.is_empty() {
-                    by_name.entry(key).or_insert_with(|| m.clone());
+                    by_name.entry(key).or_insert(raw);
                 }
             }
         }
-        Self {
+        let mut index = Self {
             by_name,
             identity_by_key: build_identities(),
-            names,
-        }
+            search: Vec::new(),
+        };
+        index.search = names
+            .into_iter()
+            .map(|name| {
+                let page = index
+                    .entry(&name)
+                    .and_then(|e| e["page"].as_str().map(str::to_owned));
+                (name, page)
+            })
+            .collect();
+        index
     }
 
-    /// The catalog's entry for a mob, or `None` when it has none.
+    /// The catalog's entry for a mob, parsed, or `None` when it has none.
     #[must_use]
-    pub fn entry(&self, name: &str) -> Option<&Value> {
-        self.by_name.get(&mob_key(name))
+    pub fn entry(&self, name: &str) -> Option<Value> {
+        let raw = self.by_name.get(&mob_key(name))?;
+        serde_json::from_str(raw.get()).ok()
+    }
+
+    /// Is there a catalog entry for this mob? `entry(..).is_some()` without the parse.
+    #[must_use]
+    pub fn has_entry(&self, name: &str) -> bool {
+        self.by_name.contains_key(&mob_key(name))
     }
 
     /// Resolve any spelling to the one identity the roster states, or to itself when the roster has
@@ -119,10 +151,10 @@ impl MobIndex {
         }
     }
 
-    /// Every catalog display name, for the search surface.
+    /// Every catalog display name in file order, with its page title, for the search surface.
     #[must_use]
-    pub fn names(&self) -> &[String] {
-        &self.names
+    pub fn search_rows(&self) -> &[(String, Option<String>)] {
+        &self.search
     }
 }
 
@@ -303,7 +335,7 @@ fn seen_drop(d: &SeenDrop) -> Value {
 /// rather than as a verdict. `dropsSeen` is deliberately untouched — those are items YOU pulled off
 /// this corpse, a fact about your own play and not a claim about what the server ships.
 #[must_use]
-pub fn annotate_drop_eras(mut record: Value, items: &Map<String, Value>) -> Value {
+pub fn annotate_drop_eras(mut record: Value, items: &ItemDb) -> Value {
     let Some(drops) = record["dropsWiki"].as_array() else {
         return record;
     };
@@ -320,7 +352,7 @@ pub fn annotate_drop_eras(mut record: Value, items: &Map<String, Value>) -> Valu
 
 /// One drop, annotated. Only the ZONE half of the page's drop-source list is era evidence, and a
 /// zone named by several of its mobs is one zone. Order is the page's, which no fold depends on.
-fn annotate_drop(drop: &Value, items: &Map<String, Value>) -> Value {
+fn annotate_drop(drop: &Value, items: &ItemDb) -> Value {
     let Some(item) = drop["item"].as_str() else {
         return drop.clone();
     };
@@ -359,137 +391,4 @@ pub fn unanswered(display: &str) -> Value {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{
-        annotate_drop_eras, knowledge_from_catalog, merge_local_knowledge, quests_by_mob, Identity,
-    };
-    use fold::knowledge::{NoOwnLoot, OwnLoot, SeenDrop};
-    use serde_json::{json, Map, Value};
-
-    struct Looted(Vec<SeenDrop>);
-    impl OwnLoot for Looted {
-        fn drops_across(&self, _spellings: &[String]) -> Vec<SeenDrop> {
-            self.0.clone()
-        }
-    }
-
-    fn id(name: &str) -> Identity {
-        Identity {
-            canonical: name.to_owned(),
-            keys: vec![name.to_lowercase()],
-            aliased: false,
-        }
-    }
-
-    #[test]
-    fn a_catalog_entry_states_only_what_the_page_states() {
-        let entry = json!({
-            "page": "A zol ghoul knight", "name": "a zol ghoul knight",
-            "level": "36-40", "zones": ["Lower Guk"], "drops": ["Amber"]
-        });
-        let out = knowledge_from_catalog("A zol ghoul knight", &entry);
-        assert_eq!(out["levelText"], "36-40");
-        assert_eq!(out["zone"], "Lower Guk");
-        assert_eq!(out["dropsWiki"][0], json!({ "item": "Amber" }));
-        assert_eq!(
-            out["dropsWiki"][0].get("rarity"),
-            None,
-            "the catalog states no rarity"
-        );
-
-        // A merchant page states no loot at all and comes back with no drop list rather than an
-        // empty one — reading a vendor's stock as loot would be a claim the page does not make.
-        let merchant = json!({ "page": "Key Master", "name": "Key Master" });
-        let out = knowledge_from_catalog("Key Master", &merchant);
-        assert_eq!(out.get("dropsWiki"), None);
-        assert_eq!(out.get("levelText"), None);
-    }
-
-    #[test]
-    fn your_own_loot_is_attached_as_its_own_list_and_never_as_drops() {
-        let base = knowledge_from_catalog(
-            "a sand giant",
-            &json!({ "page": "A sand giant", "drops": ["Amber"] }),
-        );
-        let loot = Looted(vec![SeenDrop {
-            item: "Giant Toe".into(),
-            count: 3,
-            last_ts: 7,
-        }]);
-        let out = merge_local_knowledge(
-            base,
-            &id("a sand giant"),
-            &super::MobQuestIndex::new(),
-            &loot,
-        );
-        assert_eq!(out["dropsWiki"].as_array().expect("wiki drops").len(), 1);
-        assert_eq!(
-            out["dropsSeen"][0],
-            json!({ "item": "Giant Toe", "count": 3, "lastTs": 7 })
-        );
-    }
-
-    #[test]
-    fn a_mob_you_have_never_looted_carries_no_drops_seen_key_at_all() {
-        let base =
-            json!({ "name": "a sand giant", "cached": true, "dropsSeen": [{ "item": "stale" }] });
-        let out = merge_local_knowledge(
-            base,
-            &id("a sand giant"),
-            &super::MobQuestIndex::new(),
-            &NoOwnLoot,
-        );
-        assert_eq!(out.get("dropsSeen"), None, "absent, never an empty claim");
-    }
-
-    #[test]
-    fn the_quest_cross_ref_is_read_off_related_npcs() {
-        let quests = vec![json!({
-            "name": "Corrupt Guards", "page": "Corrupt Guards", "giver": "Vhalen", "startZone": "Qeynos",
-            "relatedNpcs": ["A Corrupt Qeynos Guard", "a corrupt qeynos guard"]
-        })];
-        let index = quests_by_mob(&quests);
-        let base = json!({ "name": "a corrupt qeynos guard", "cached": true });
-        let out = merge_local_knowledge(
-            base,
-            &Identity {
-                canonical: "a corrupt qeynos guard".into(),
-                keys: vec!["a corrupt qeynos guard".into()],
-                aliased: false,
-            },
-            &index,
-            &NoOwnLoot,
-        );
-        let uses = out["quests"].as_array().expect("quests");
-        assert_eq!(uses.len(), 1, "two spellings of one NPC are one quest use");
-        assert_eq!(uses[0]["giver"], "Vhalen");
-        assert_eq!(uses[0]["zone"], "Qeynos");
-    }
-
-    #[test]
-    fn the_era_annotation_attaches_evidence_and_reaches_no_verdict() {
-        let mut items = Map::new();
-        items.insert(
-            "brain of cazic thule".to_owned(),
-            json!({ "page": "Brain of Cazic Thule", "eraTag": "FearHateRevamp",
-                    "dropsFrom": [{ "mob": "Cazic Thule", "zone": "Plane of Fear" }, { "mob": "x", "zone": "Plane of Fear" }] }),
-        );
-        let record = json!({ "name": "Cazic-Thule", "cached": true,
-                             "dropsWiki": [{ "item": "Brain of Cazic Thule" }, { "item": "Amber" }] });
-        let out = annotate_drop_eras(record, &items);
-        assert_eq!(out["dropsWiki"][0]["eraTag"], "FearHateRevamp");
-        assert_eq!(
-            out["dropsWiki"][0]["eraZones"],
-            json!(["Plane of Fear"]),
-            "deduped"
-        );
-        assert_eq!(
-            out["dropsWiki"][1].get("eraTag"),
-            None,
-            "an item the corpus lacks is unchanged"
-        );
-        // No verdict of any kind is written.
-        assert_eq!(out["dropsWiki"][0].get("outOfEra"), None);
-        let _: &Value = &out;
-    }
-}
+mod tests;
