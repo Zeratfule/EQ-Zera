@@ -135,6 +135,17 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The EQ Zera community Discord.
+  {
+    version: '1.31.10',
+    date: '2026-12-03',
+    entries: [
+      {
+        kind: 'new',
+        text: 'EQ Zera has a Discord! Preferences, Feedback has a Join the Discord button. It has help, bug reports, feature requests, patch notes for EQ Zera and the game, and a channel for every EverQuest Legends server.'
+      }
+    ]
+  },
   // Kunark 51-60 disciplines from the player's own spell file, shown from launch day.
   {
     version: '1.31.9',
