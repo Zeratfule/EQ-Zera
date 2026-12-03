@@ -40,7 +40,7 @@ pub struct PetSummonNudge {
 
 /// The one-slot state machine: the summon cast currently awaiting a bind, and when a shown nudge
 /// last timed out unheeded.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct PetNudgeState {
     /// The summon cast waiting on a bind, or `None` when nothing is armed.
     armed_ts: Option<i64>,

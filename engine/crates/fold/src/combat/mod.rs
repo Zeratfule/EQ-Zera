@@ -131,6 +131,7 @@ struct StanceState {
 }
 
 /// One engine owning one `EngineState`, plus snapshot assembly.
+#[derive(Clone)]
 pub struct CombatEngine {
     /// `snapshot()` is a mutating read when live — it ages the model, and the deferred closure it
     /// evaluates finalizes the open fight, so the answer has to stick. The cell keeps that mutation
@@ -178,6 +179,13 @@ impl CombatEngine {
     /// sweeps are unreachable there rather than skipped by a flag somebody remembered to set.
     pub fn set_live(&mut self) {
         self.st.get_mut().set_live();
+    }
+
+    /// The id of the fight that is open right now, if any - what the combat lane marks when it had to
+    /// skip a line (`lane.rs`).
+    #[must_use]
+    pub fn open_fight_id(&self) -> Option<String> {
+        self.st.borrow().current.as_ref().map(|e| e.id.clone())
     }
 
     /// Is this engine still replaying? The flag the snapshot publishes, for a caller that needs it

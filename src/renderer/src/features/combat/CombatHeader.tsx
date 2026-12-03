@@ -25,6 +25,7 @@ import { formatDateTime } from '../../lib/formatDate'
 import { formatNum as fmt, formatRate } from '../../lib/formatRate'
 import type { BladeCoatState, CoatSlot, CombatSnapshot, SegmentView } from '@shared/combat'
 import { PALETTE } from '../../../../shared/palette'
+import { skippedLinesNote } from '../../../../shared/combatUnavailable'
 
 type StanceState = NonNullable<CombatSnapshot['stance']>
 type PoisonState = CombatSnapshot['poison']
@@ -181,6 +182,13 @@ function HeadlineStat({ seg }: { seg: SegmentView | null }): React.JSX.Element |
       <Typography variant="caption" noWrap sx={{ color: 'text.disabled', fontVariantNumeric: 'tabular-nums' }}>
         {fmt(seg.outTotal)} · {fmtDur(seg.durationSec)}
       </Typography>
+      {/* A line the engine could not read in THIS fight (the v1.31.0 report's fix): the numbers are
+          exact without it, and this says it was left out. Quiet on purpose - it is a footnote. */}
+      {(seg.skippedLines ?? 0) > 0 && (
+        <Typography variant="caption" noWrap data-testid="skipped-lines-note" sx={{ color: 'text.disabled' }}>
+          · {skippedLinesNote(seg.skippedLines ?? 0)}
+        </Typography>
+      )}
     </Stack>
   )
 }

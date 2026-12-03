@@ -19,7 +19,7 @@
 //   * A REFUSAL, a TIMEOUT or an answer that was not one, while the engine is otherwise ready, IS
 //     about combat. One of them is a hiccup (a two-second deadline missed under load); a run of
 //     them lasting `COMBAT_STUCK_MS` is a meter that will never draw, and is said as such.
-//   * The ENGINE'S OWN FAULT (`CombatSnapshot.engineFault`, the combat lane's panic budget spent)
+//   * The ENGINE'S OWN FAULT (`CombatSnapshot.engineFault`: the combat lane's thread is gone)
 //     is a statement rather than a symptom, so it is said at once.
 //
 // Pure: the clock is an argument, so `tests/combatServeWatch.test.mts` drives the whole matrix.
@@ -54,22 +54,45 @@ export class CombatServeWatch {
     this.failingSince = null
   }
 
-  /** The engine said its combat fold stopped. Definitive, so it is said at once. */
-  engineFault(detail: string): CombatUnavailable {
+  /**
+   * The engine said its combat fold stopped. Definitive, so it is said at once. The engine's own
+   * text is NOT carried: it is code-level, and a panic can quote the log line it failed on, so it
+   * stays in the dev log at most and the card gets a fixed sentence.
+   */
+  engineFault(): CombatUnavailable {
     this.failingSince = null
-    return { reason: 'engine-fault', detail }
+    return { reason: 'engine-fault', detail: ENGINE_FAULT_WORDS }
   }
 
   /**
    * One read fell back. Returns what to draw instead of the loading state, or null to keep loading.
+   * The detail is the reason in plain words - never the request's own error text.
    */
-  fellBack(why: FallbackReason, detail: string, now: number): CombatUnavailable | null {
+  fellBack(why: FallbackReason, now: number): CombatUnavailable | null {
     if (READINESS.has(why)) {
       this.failingSince = null
       return null
     }
     this.failingSince ??= now
     if (now - this.failingSince < this.stuckMs) return null
-    return { reason: 'not-answering', detail }
+    return { reason: 'not-answering', detail: FALLBACK_WORDS[why] }
   }
+}
+
+/** What the card says happened when the engine's combat fold stopped. */
+export const ENGINE_FAULT_WORDS = 'An internal error stopped the combat part of the data engine.'
+
+/**
+ * What the card says happened, per fallback reason, for a person: no op names, no error codes, no
+ * em dashes. The readiness reasons never reach a card (see `READINESS`) but are worded anyway, so
+ * the table is total and no future caller can put an empty line on screen.
+ */
+export const FALLBACK_WORDS: Readonly<Record<FallbackReason, string>> = {
+  noClient: 'The data engine is not running.',
+  notConnected: 'EQ Zera lost its connection to the data engine.',
+  notAttached: 'The data engine is reading a different log.',
+  notLive: 'The data engine is still reading your log.',
+  refused: 'The data engine turned the request down.',
+  timedOut: 'The data engine took too long to answer.',
+  guess: 'The data engine answered with out of date combat data.'
 }

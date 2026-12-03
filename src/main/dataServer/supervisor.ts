@@ -70,7 +70,6 @@ import {
 } from './supervisorHealth'
 import {
   ENGINE_ANNOUNCE_TIMEOUT_MS,
-  ENGINE_SERVED_CYCLE_STREAK,
   ENGINE_STOP_GRACE_MS,
   NEW_ENGINE_EXIT_TRAIL,
   NEW_ENGINE_SERVED_TRAIL,
@@ -80,6 +79,7 @@ import {
   engineRestartDelayMs,
   engineServedCycleStep,
   engineShutdownExitLog,
+  restartCardStep,
   parseAnnounce,
   redactToken,
   type EngineAnnounce,
@@ -272,6 +272,9 @@ export class EngineSupervisor {
   /** THE OTHER TRAIL (JOS-519), and it is deliberately NOT reset anywhere in this file: it counts
    *  engines that WORKED and then died, so a launch reaching READY is what feeds it. */
   private servedTrail: EngineServedTrail = NEW_ENGINE_SERVED_TRAIL
+  /** When each served launch died, inside `ENGINE_RESTART_CARD_WINDOW_MS` — the restart card's
+   *  count, kept apart from `servedTrail`'s session total, which the error-store entry reads. */
+  private recentServedDeaths: readonly number[] = []
   private failures = 0
   private cancelRestart: (() => void) | null = null
   /** Set by `stop()`. A stop must survive a launch that is mid-handshake, so it is a latch rather
@@ -689,14 +692,16 @@ export class EngineSupervisor {
     const step = engineServedCycleStep(this.servedTrail, cause)
     this.servedTrail = step.trail
     this.deps.onServedExit?.()
-    // …AND FROM THE THIRD, A PERSON IS TOLD (the v1.31.0 "spins on reading logs over and over"
+    // …AND WHEN THEY CLUSTER, A PERSON IS TOLD (the v1.31.0 "spins on reading logs over and over"
     // report). The entry below has always gone to the error store, but nothing reached the screen:
     // every respawn reached READY, which resets the crash-loop trail, so the card never came and the
-    // catch-up bar simply started again. Said on every death from the streak on, with the count, so
-    // a card a live engine took down comes back with the next death.
-    if (step.trail.cycles >= ENGINE_SERVED_CYCLE_STREAK) {
-      this.deps.onRestarting?.({ kind: 'restarting', attempts: step.trail.cycles, detail: cause.detail })
-    }
+    // catch-up bar simply started again. The card counts deaths inside a WINDOW rather than the
+    // session's total: three sleeps across a twelve-hour session are not an engine that keeps
+    // restarting, three deaths in half an hour are. Said on every death while the window holds the
+    // streak, so a card a live engine took down comes back with the next one (`restartCardStep`).
+    const card = restartCardStep(this.recentServedDeaths, this.deps.now(), cause.detail)
+    this.recentServedDeaths = card.recent
+    if (card.card) this.deps.onRestarting?.(card.card)
     this.deps.debug(
       `data-server engine: a serving engine died (${String(step.trail.cycles)} this session)`
     )

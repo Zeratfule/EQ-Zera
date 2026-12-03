@@ -42,13 +42,24 @@ export function combatUnavailableWords(u: CombatUnavailable): CombatUnavailableW
   return words[u.reason]
 }
 
+/**
+ * The footnote a fight carries when the engine skipped lines in it (`SegmentView.skippedLines`).
+ * Non-alarming by design: the numbers are exact without the line (the engine rolled it back), so
+ * this is a statement that something was left out, not a warning that the meter is wrong.
+ */
+export function skippedLinesNote(n: number): string {
+  return n === 1
+    ? '1 log line could not be read in this fight'
+    : `${String(n)} log lines could not be read in this fight`
+}
+
 /** The one-line version, for an overlay header with room for a few words and no buttons. */
 export const COMBAT_UNAVAILABLE_SHORT = 'Meter unavailable'
 
 /**
  * What the report button seeds the feedback form with: the class, as a greppable marker, and
- * nothing else. The `detail` stays on the card: it is code-level text, but a panic message can quote
- * the string it failed on, and a string out of a log is the user's to send, not the app's to seed.
+ * nothing else. The card's `detail` is a fixed sentence and could ride along, but the class says the
+ * same thing in the form triage greps for.
  */
 export function combatReportPrefill(u: CombatUnavailable): string {
   return `combat-unavailable: ${u.reason}\n\nWhat happened just before this appeared:\n`

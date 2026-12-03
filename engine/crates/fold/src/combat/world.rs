@@ -90,7 +90,7 @@ pub struct DeathResolution {
     pub reason: String,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 pub struct WorldModel {
     /// Every instance ever spawned, in spawn order; the indices below are handles into it.
     insts: Vec<Instance>,

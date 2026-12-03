@@ -343,6 +343,17 @@ export const NO_ENGINE_CONSEQUENCE =
   'Your log file and your settings are untouched.'
 
 /**
+ * The consequence line a card carries. Every class says "no data at all" except `restarting`: that
+ * engine DOES read your log, it keeps being replaced mid-read, and the panels fill whenever one
+ * finishes - so the sentence that is true there is only the reassurance half.
+ */
+export function consequenceOf(fault: EngineFaultSay): string {
+  return fault.kind === 'restarting'
+    ? 'Your log file and your settings are untouched.'
+    : NO_ENGINE_CONSEQUENCE
+}
+
+/**
  * THE ANTIVIRUS SENTENCE, and it is on exactly the two classes where it is the likeliest cause.
  *
  * A missing file and a refused launch are what quarantine looks like from inside the app: the

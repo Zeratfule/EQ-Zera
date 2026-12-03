@@ -271,10 +271,16 @@ test('`noteFoldProgress` ASKS THAT QUESTION rather than spelling its own', () =>
   // caller cannot be imported here at all (`engineLaunchState.ts` reaches `windows.ts`, which
   // imports Electron), so the seam is asserted over the source. Same instrument
   // `serveDeltaArm.test.mts` uses on `engineClientHost.ts`, for the same reason.
+  //
+  // THE TRANSITIONS MOVED to `engineLaunchMachine.ts` (the restart card made them worth a unit
+  // suite of their own), so the seam is asserted in two halves: the state file hands every frame
+  // to the machine, and the machine asks the predicate.
   const state = readFileSync(join(ROOT, 'src', 'main', 'dataServer', 'engineLaunchState.ts'), 'utf8')
-  assert.match(state, /if \(!foldFrameCounts\(say\.phase, progress\.live\)\) return/)
+  const machine = readFileSync(join(ROOT, 'src', 'main', 'dataServer', 'engineLaunchMachine.ts'), 'utf8')
+  assert.match(state, /publish\(machine\.progress\(progress, at\)\)/)
+  assert.match(machine, /if \(!foldFrameCounts\(this\.current\.phase, progress\.live\)\) return/)
   assert.doesNotMatch(
-    state,
+    machine,
     /if \(say\.phase !== 'folding'\) return[\s\S]{0,40}const fold: FoldSay/,
     'the phase-only test came back — it is the defence that failed'
   )

@@ -27,6 +27,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   ENGINE_RESTART_BACKOFF_MS,
+  ENGINE_RESTART_CARD_WINDOW_MS,
   ENGINE_SERVED_CYCLE_ERROR_NAME,
   ENGINE_SERVED_CYCLE_STREAK,
   type EngineExitLog
@@ -140,4 +141,15 @@ test('FROM THE THIRD MID-SESSION DEATH A PERSON IS TOLD, with the count and the 
     [3, 4]
   )
   assert.equal(h.faults.filter((f) => f !== null).length, 0, 'never through `onFault`, which READY clears')
+})
+
+test('THE CARD COUNTS A WINDOW, NOT A SESSION - three deaths across a long day say nothing', async () => {
+  const h = harness()
+  await launched(h)
+  for (let i = 0; i < ENGINE_SERVED_CYCLE_STREAK; i += 1) {
+    h.clock.advance(ENGINE_RESTART_CARD_WINDOW_MS)
+    await cycle(h)
+  }
+  assert.deepEqual(h.restartings, [], 'each death fell outside the last one’s window')
+  assert.equal(cyclingReports(h).length, 1, 'the session-scoped error-store entry still counts all three')
 })

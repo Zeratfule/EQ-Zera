@@ -20,7 +20,7 @@ use crate::jsmap::JsMap;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 pub struct OtherCombatants {
     /// nameKey → is it shaped like a player? Cached because the SHAPE of a name cannot change and
     /// the question is asked on every mob-vs-mob line a busy raid log carries.
@@ -140,7 +140,7 @@ impl OtherCombatants {
 ///
 /// SELF ONLY. The state line has no third-person grammar, so nothing here can ever be known about a
 /// mob, a pet or another player; the caller gates on the attacker being You.
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 pub struct SpecialAttacks {
     /// verb lane → the special the log last SAID was active there.
     active: HashMap<String, String>,

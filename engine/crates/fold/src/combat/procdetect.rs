@@ -87,7 +87,7 @@ struct CastRecord {
 ///
 /// Only the player prints `You begin casting`, which is the gate this detector needs: a mob's or
 /// another player's cast of the same spell never enters here and so can never explain away a proc.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RecentCasts {
     casts: HashMap<String, CastRecord>,
     /// The record `forget()` most recently dropped, held for a `resume()`.

@@ -138,6 +138,11 @@ test('the redactor over the rest of the nasty catalogue', () => {
       'Failed to fetch file:///C:/Users/jmoye/app/out/renderer/index.html',
       'Failed to fetch <path>'
     ],
+    [
+      'a Rust panic quotes the string it failed on in backticks, and that string is a log line',
+      "byte index 5 is not a char boundary; it is inside 'ë' (bytes 4..6) of `Zoë hits a bat for 10 points of damage.`",
+      'byte index 5 is not a char boundary; it is inside <str> (bytes 4..6) of <str>'
+    ],
     ['nothing to redact is left completely alone', 'Maximum call stack size exceeded', 'Maximum call stack size exceeded'],
     ['whitespace the redaction left behind is collapsed', "open   'x'    now", 'open <str> now']
   ]

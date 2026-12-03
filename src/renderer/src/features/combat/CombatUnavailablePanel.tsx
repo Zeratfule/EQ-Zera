@@ -39,7 +39,9 @@ export function useCombatNoMeter(snap: CombatSnapshot | null): CombatNoMeter | n
   const { say } = useEngineLaunch()
   if (snap !== null && !snap.hydrating) return null
   if (snap?.unavailable !== undefined) return { kind: 'meter', unavailable: snap.unavailable }
-  if (say.fault !== null) return { kind: 'engine' }
+  // A RESTART card is not "cannot read your log": the engine does read it, keeps being replaced,
+  // and the banner shows the catch-up bar beside its card. Loading is the true word there.
+  if (say.fault !== null && say.fault.kind !== 'restarting') return { kind: 'engine' }
   return null
 }
 
@@ -101,7 +103,7 @@ function MeterDown({
         {words.body}
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ wordBreak: 'break-word' }}>
-        It last said: {unavailable.detail}
+        What happened: {unavailable.detail}
       </Typography>
       {onReport !== null && (
         <Stack direction="row" sx={{ mt: 0.5 }}>

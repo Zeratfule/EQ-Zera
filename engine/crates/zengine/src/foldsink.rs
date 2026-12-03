@@ -452,11 +452,13 @@ impl EventSink for FoldSink {
     /// Anywhere else would be a second answer to "who am I grouped with" beside the one the meter's
     /// rows were attributed under, and the scope chip and the rows it filters must not disagree.
     ///
-    /// A LANE THAT HAS STOPPED SAYS SO IN THE ANSWER (`fold::lane`'s header has the report). Its
-    /// engine is frozen wherever it stopped - usually still `hydrating` - and a snapshot of it is a
-    /// well-formed lie a meter would draw as "still loading" forever. The snapshot is still built,
-    /// so the shape stays the app's `CombatSnapshot`, and `engineFault` carries the reason beside
-    /// it; the app reads the field and draws an error instead of the state.
+    /// TWO THINGS THE LANE KNOWS RIDE THE ANSWER (`fold::lane`'s header has the report):
+    ///
+    ///   * `engineFault` - the lane's thread is gone, so its engine is frozen wherever it stopped
+    ///     (usually still `hydrating`) and the meter would otherwise draw "still loading" forever.
+    ///   * the lines it SKIPPED because folding them panicked: `combatSkipped` for the session, and
+    ///     `skippedLines` on the selected fight when that fight had one, so the meter can say so on
+    ///     the fight it is about. The numbers themselves are exact - the lane rolled the line back.
     fn combat_snapshot(&self, opts: &CombatOpts) -> Option<CombatSnapshot> {
         let lane = self.fold.lane.as_ref()?;
         let now = self.combat_now();
@@ -464,6 +466,16 @@ impl EventSink for FoldSink {
             lane.with(|engine, roster| engine.snapshot(now, &snapshot_opts(opts), Some(roster)));
         if let Some(fault) = lane.fault() {
             state["engineFault"] = serde_json::Value::String(fault);
+        }
+        let skipped = lane.skipped();
+        if skipped > 0 {
+            state["combatSkipped"] = serde_json::Value::from(skipped);
+            let in_selected = state["selectedId"]
+                .as_str()
+                .map_or(0, |id| lane.skipped_in(id));
+            if in_selected > 0 && state["selected"].is_object() {
+                state["selected"]["skippedLines"] = serde_json::Value::from(in_selected);
+            }
         }
         Some(CombatSnapshot { now, state })
     }

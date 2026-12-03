@@ -84,17 +84,6 @@ function textOf(page: Page, sel: string): Promise<string> {
 }
 
 /**
- * CLAIM 5 — the failure is a VISIBLE, GRACEFUL STATE with options, and the words are the product's.
- *
- * BY DOM, NEVER BY A LOG LINE. Claim 2 above exists only because the narration this spec wanted is
- * printed before any tap can attach; that argument does not reach this claim at all, because the
- * card is a thing on a screen and a screen can be read whenever we like.
- *
- * THE SENTENCES ARE THE ONES `tests/engineLaunch.test.mts` PINS, read here from the other end. That
- * suite drives `failureWords` directly and this one reads what the user sees, so prose that drifted
- * in only one of the two places fails in the other rather than passing in both.
- */
-/**
  * CLAIM 6 — THE METER DOES NOT SAY "Reading log…" FOREVER (the v1.31.0 report: "it just spins on
  * reading logs over and over, only the combat side").
  *
@@ -116,6 +105,17 @@ async function stepNoEndlessSpinner(page: Page): Promise<void> {
   )
 }
 
+/**
+ * CLAIM 5 — the failure is a VISIBLE, GRACEFUL STATE with options, and the words are the product's.
+ *
+ * BY DOM, NEVER BY A LOG LINE. Claim 2 above exists only because the narration this spec wanted is
+ * printed before any tap can attach; that argument does not reach this claim at all, because the
+ * card is a thing on a screen and a screen can be read whenever we like.
+ *
+ * THE SENTENCES ARE THE ONES `tests/engineLaunch.test.mts` PINS, read here from the other end. That
+ * suite drives `failureWords` directly and this one reads what the user sees, so prose that drifted
+ * in only one of the two places fails in the other rather than passing in both.
+ */
 async function stepFailureCard(page: Page): Promise<void> {
   const card = await settle(() => textOf(page, CARD), (t) => t !== '')
   if (!check('the app SAYS the engine is missing, on screen, in its own words', card !== '', card || '(no card)')) {

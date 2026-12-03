@@ -322,7 +322,7 @@ pub struct CoatMark {
 
 /// The per-segment proc accumulator. Pure counters, incremented on ingest from lines the game
 /// printed, so a downsampled or truncated timeline can never move a number here.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ProcAccum {
     pub strikes: JsMap<StrikeLane>,
     /// Weakening-Strike landings — broken out because it is the one we time.
@@ -436,7 +436,7 @@ fn bump_state(map: &mut JsMap<i64>, key: &str, by: i64) {
 /// The per-segment aggregate. Keyed by instance id (or `you` / `pet:<instanceId>` / `member:<key>` /
 /// `allypet:<charmer>:<pet>`); `name` holds the display spelling, refreshed on every arrival because
 /// the log's latest spelling wins.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Agg {
     pub out: JsMap<SourceStat>,
     pub inc: JsMap<SourceStat>,

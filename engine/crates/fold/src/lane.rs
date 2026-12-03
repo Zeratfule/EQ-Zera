@@ -22,21 +22,33 @@
 //!
 //! ONE THREAD, NAMED, at the process's own priority. It ends when the lane is dropped.
 //!
-//! A PANIC IN THE ENGINE COSTS ONE EVENT, NEVER THE METER (a v1.31.0 report: "it just spins on
-//! reading logs, only the combat side"). This thread used to have no guard at all, and a panic on
-//! it failed in the worst possible way: the thread died, every later `send` was dropped in silence,
-//! `SetLive` never arrived, and `with` went on serving the engine exactly as it stood at the panic -
-//! `hydrating: true` for good, while every other module (folded on the ingest thread) carried on.
-//! The app drew that as "Reading log..." for the rest of the session, and for every launch after,
-//! because a re-fold reaches the same line. So every message is folded under `catch_unwind` now: a
-//! panicking event is skipped and counted, the next one is folded, and after [`PANIC_BUDGET`] of
-//! them the lane STOPS and says so through [`CombatLane::fault`], which the engine turns into a
-//! stated refusal rather than a meter that looks like it is still loading.
+//! A LINE THAT PANICS IS SKIPPED, AND THE METER STAYS EXACT (a v1.31.0 report: "it just spins on
+//! reading logs, only the combat side"; owner ruling, 2026-12-02). This thread used to have no guard
+//! at all: one panic killed it, every later message (`SetLive` included) was dropped in silence, and
+//! the meter stayed `hydrating` for the rest of the session and every launch after. Now every unit
+//! of work runs under `catch_unwind`, and a panic is ROLLED BACK rather than merely survived: a
+//! panic mid-event can leave a fight's totals half-updated, so the lane keeps a JOURNAL - a clone of
+//! the engine and roster as of a recent moment, and every event folded since - and on a panic it
+//! restores that clone and re-folds the journal without the bad line. The result is exactly the
+//! fold of the log minus that one line: every other fight, before and after, is byte-identical to a
+//! run that never saw it. The fight the line fell in is marked ([`CombatLane::skipped_in`]) so the
+//! app can say "1 log line could not be read in this fight", and nothing else changes.
+//!
+//! WHAT THE JOURNAL COSTS, MEASURED (2026-12-02, a 71 MB concatenation of every fixture, release):
+//! a clone of the end-of-fold engine is ~116 ms, and the journal re-bases every [`JOURNAL_MAX`]
+//! events, so a full replay pays a handful of clones - see `JOURNAL_MAX` for the numbers. In the live
+//! tail the journal re-bases on the same count, which at play rates is hours apart.
+//!
+//! AND NO PANIC TEXT LEAVES THIS FILE. A Rust panic can quote the string it failed on, and here that
+//! string is a line out of somebody's log. The lane keeps no panic message at all, and the thread's
+//! panic output is replaced by one fixed line (`quiet_lane_panics`), so the engine's stderr - which
+//! the app keeps as a failure's `detail` - never carries one either.
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, Once};
 use std::thread;
 
 use serde_json::Value;
@@ -50,12 +62,18 @@ use crate::EqModule;
 const BATCH: usize = 2_048;
 /// Batches the lane may run behind by before the fold thread waits on it.
 const IN_FLIGHT: usize = 8;
-/// How many panicking messages the lane survives before it stops folding. More than one, because a
-/// single malformed line should cost that line and nothing else; few enough that an engine whose
-/// state has gone bad cannot print a panic per event for the rest of a session.
-pub const PANIC_BUDGET: u32 = 8;
-/// The longest panic message a fault carries. It ends up in a dev log and on an error card.
-const FAULT_DETAIL_MAX: usize = 200;
+/// How many events the journal holds before it re-bases (clones the engine afresh).
+///
+/// The trade is clone cost against the replay a panic pays. MEASURED on a 71 MB log: a clone of
+/// the end-of-fold engine is ~116 ms and the fold itself is ~7 s, so re-basing every 131,072 events
+/// adds a few hundred milliseconds to a whole-log replay (a few percent), and the worst replay a
+/// panic can cost is that many events - about a second, once, and only when a line actually panics.
+pub const JOURNAL_MAX: usize = 131_072;
+/// The lane thread's name. The panic hook keys on it (`quiet_lane_panics`).
+const LANE_THREAD: &str = "zengine-combat";
+/// The key a skipped line is ALSO counted under, beside its fight: the live zone aggregate, which
+/// every line of the session folds into.
+const ZONE_KEY: &str = "zone";
 
 /// What the lane owns: the engine and its private roster.
 pub struct LaneState {
@@ -63,15 +81,15 @@ pub struct LaneState {
     pub roster: RosterModule,
 }
 
-/// What has gone wrong on the lane, shared between the lane thread and its readers.
+/// What the lane has had to skip, and whether it is still running, shared with its readers.
 #[derive(Debug, Default)]
-struct LaneFault {
-    /// Panics caught so far.
-    panics: u32,
-    /// The last panic's message, bounded.
-    last: Option<String>,
-    /// The lane has stopped folding: the budget is spent, or its thread is gone.
-    stopped: bool,
+struct LaneHealth {
+    /// Every line or message skipped because folding it panicked.
+    skipped: u32,
+    /// The same, by the fight that was open after the skip (and `ZONE_KEY`).
+    by_fight: HashMap<String, u32>,
+    /// The thread is gone, so nothing is being folded at all.
+    gone: bool,
 }
 
 enum Msg {
@@ -91,49 +109,54 @@ pub struct CombatLane {
     tx: SyncSender<Msg>,
     state: Arc<Mutex<LaneState>>,
     buf: RefCell<Vec<(Event<'static>, bool)>>,
-    fault: Arc<Mutex<LaneFault>>,
+    health: Arc<Mutex<LaneHealth>>,
 }
 
 impl CombatLane {
     /// Start the lane around an engine and the roster it will read. The engine is expected reset
     /// and named already, exactly as `Fold::with_combat` expects it.
     pub fn start(engine: CombatEngine, roster: RosterModule) -> Self {
+        quiet_lane_panics();
+        let journal = Journal::from(&engine, &roster);
         let state = Arc::new(Mutex::new(LaneState { engine, roster }));
-        let fault = Arc::new(Mutex::new(LaneFault::default()));
+        let health = Arc::new(Mutex::new(LaneHealth::default()));
         let (tx, rx) = sync_channel::<Msg>(IN_FLIGHT);
         let worker = Arc::clone(&state);
-        let worker_fault = Arc::clone(&fault);
+        let worker_health = Arc::clone(&health);
         // A thread that could not be started leaves every send failing, and `send` turns the first
         // failure into a stated fault - so a lane with no thread says so rather than serving an
         // engine that never folded anything.
         let _handle = thread::Builder::new()
-            .name("zengine-combat".to_owned())
-            .spawn(move || run(&worker, &rx, &worker_fault));
+            .name(LANE_THREAD.to_owned())
+            .spawn(move || run(&worker, &rx, &worker_health, journal));
         Self {
             tx,
             state,
             buf: RefCell::new(Vec::with_capacity(BATCH)),
-            fault,
+            health,
         }
     }
 
-    /// WHY THIS LANE CAN NO LONGER ANSWER, or `None` while it can. `Some` once the lane has stopped
-    /// folding - its panic budget is spent, or its thread is gone - because from then on the
-    /// engine's state is frozen wherever it stopped and every answer read off it would be stale
-    /// (typically still `hydrating`, which a meter draws as loading). Panics inside the budget are
-    /// not a fault: the lane skipped those events and is still folding.
+    /// WHY THIS LANE CAN NO LONGER ANSWER, or `None` while it can. The only such state is a lane
+    /// whose thread is gone: a panic never stops the lane (see the header).
     pub fn fault(&self) -> Option<String> {
-        let f = lock_fault(&self.fault);
-        if !f.stopped {
-            return None;
-        }
-        Some(match &f.last {
-            Some(last) => format!(
-                "the combat engine stopped after {} internal error(s); the last was: {last}",
-                f.panics
-            ),
-            None => "the combat engine's thread is gone".to_owned(),
-        })
+        lock_health(&self.health)
+            .gone
+            .then(|| "the combat engine's thread is gone".to_owned())
+    }
+
+    /// How many lines (or messages) this lane has skipped because folding them panicked.
+    pub fn skipped(&self) -> u32 {
+        lock_health(&self.health).skipped
+    }
+
+    /// How many of those fell in the fight (or zone aggregate) with this id.
+    pub fn skipped_in(&self, id: &str) -> u32 {
+        lock_health(&self.health)
+            .by_fight
+            .get(id)
+            .copied()
+            .unwrap_or(0)
     }
 
     /// One event on the bus, as `Fold::observe` saw it. Buffered; sent when the batch is full.
@@ -159,7 +182,7 @@ impl CombatLane {
         // and the reader's `with` will then serve whatever the engine last was - so the drop is
         // recorded as a fault, which is what lets the engine refuse rather than serve that.
         if self.tx.send(msg).is_err() {
-            lock_fault(&self.fault).stopped = true;
+            lock_health(&self.health).gone = true;
         }
     }
 
@@ -224,93 +247,168 @@ impl CombatLane {
     }
 }
 
-/// The fault, locked. A poisoned lock is read through: the fault is plain data, and the panic that
-/// could have poisoned it is the very thing it records.
-fn lock_fault(fault: &Mutex<LaneFault>) -> MutexGuard<'_, LaneFault> {
-    fault
+/// THE ROLLBACK POINT: the engine and roster as of a recent moment, and every event folded since.
+///
+/// A panic restores the clones and re-folds the events, which is the fold of the log minus the line
+/// that panicked - exact, because the fold is a pure function of its events and defines in order.
+/// Every message that is not a batch (a define, a reset, going live, a mark, a restore) re-bases,
+/// so the journal only ever has to replay EVENTS. Snapshot-time sweeps a reader runs between two
+/// batches are not journalled: they age the model to "now", which the next read re-applies.
+struct Journal {
+    engine: CombatEngine,
+    roster: RosterModule,
+    events: Vec<(Event<'static>, bool)>,
+}
+
+impl Journal {
+    fn from(engine: &CombatEngine, roster: &RosterModule) -> Self {
+        Self {
+            engine: engine.clone(),
+            roster: roster.clone(),
+            events: Vec::new(),
+        }
+    }
+
+    fn rebase(&mut self, engine: &CombatEngine, roster: &RosterModule) {
+        *self = Self::from(engine, roster);
+    }
+
+    /// Put the state back to the base and re-fold every journalled event. An event that panics on
+    /// the replay (it should not: it did not the first time) is dropped from the journal too, so the
+    /// journal stays exactly the events the state holds.
+    fn roll_back(&mut self, engine: &mut CombatEngine, roster: &mut RosterModule) -> u32 {
+        *engine = self.engine.clone();
+        *roster = self.roster.clone();
+        let before = self.events.len();
+        self.events
+            .retain(|(ev, live)| guarded(|| fold_one(engine, roster, ev, *live)));
+        u32::try_from(before - self.events.len()).unwrap_or(u32::MAX)
+    }
+}
+
+/// REPLACE THIS THREAD'S PANIC OUTPUT WITH ONE FIXED LINE, once per process.
+///
+/// The default hook prints the panic's message, and a message can quote the log line it failed on.
+/// The engine's stderr is what the app keeps as a failure's `detail` (and shows on a card, and
+/// files in a report), so on this thread the hook prints where it happened - a source location,
+/// which is code - and nothing else. Every other thread keeps whatever hook was installed before.
+fn quiet_lane_panics() {
+    static INSTALL: Once = Once::new();
+    INSTALL.call_once(|| {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            if thread::current().name() == Some(LANE_THREAD) {
+                let at = info
+                    .location()
+                    .map(|l| format!(" at {}:{}", l.file(), l.line()))
+                    .unwrap_or_default();
+                eprintln!(
+                    "the combat lane skipped a line it could not fold{at} (message withheld)"
+                );
+            } else {
+                previous(info);
+            }
+        }));
+    });
+}
+
+/// The health, locked. A poisoned lock is read through: it is plain counters.
+fn lock_health(health: &Mutex<LaneHealth>) -> MutexGuard<'_, LaneHealth> {
+    health
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// The text a panic was raised with, bounded. A payload that is not a string says so.
-fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
-    let text = payload
-        .downcast_ref::<&str>()
-        .map(|s| (*s).to_owned())
-        .or_else(|| payload.downcast_ref::<String>().cloned())
-        .unwrap_or_else(|| "a panic with no message".to_owned());
-    text.chars().take(FAULT_DETAIL_MAX).collect()
+/// Run one unit of work under `catch_unwind`; `false` when it panicked. The panic's payload is
+/// dropped unread - see the header.
+fn guarded(work: impl FnOnce()) -> bool {
+    catch_unwind(AssertUnwindSafe(work)).is_ok()
 }
 
-/// Run one unit of work under `catch_unwind`. `false` when it panicked, after counting the panic
-/// and - once the budget is spent - stopping the lane.
-fn guarded(fault: &Mutex<LaneFault>, work: impl FnOnce()) -> bool {
-    let Err(payload) = catch_unwind(AssertUnwindSafe(work)) else {
-        return true;
-    };
-    let mut f = lock_fault(fault);
-    f.panics = f.panics.saturating_add(1);
-    f.last = Some(panic_text(&*payload));
-    if f.panics >= PANIC_BUDGET {
-        f.stopped = true;
+/// One event, as `Fold::observe` delivers it: the roster first, then the engine reads it.
+fn fold_one(engine: &mut CombatEngine, roster: &mut RosterModule, ev: &Event<'_>, live: bool) {
+    roster.on_event(ev, live);
+    // The tests' panicking LINE: folded into the roster and half-way into the engine's world before
+    // it panics, which is exactly the half-update the journal exists to undo.
+    #[cfg(test)]
+    if ev.raw() == tests::EXPLODING_RAW {
+        engine.on_event(ev, live, Some(&*roster));
+        panic!("a test line panicked mid-fold over `a log line`");
     }
-    false
+    engine.on_event(ev, live, Some(&*roster));
 }
 
-/// Is the lane still folding?
-fn folding(fault: &Mutex<LaneFault>) -> bool {
-    !lock_fault(fault).stopped
+/// Count `n` skipped lines against the fight that is open now (and the zone aggregate).
+fn note_skipped(health: &Mutex<LaneHealth>, engine: &CombatEngine, n: u32) {
+    if n == 0 {
+        return;
+    }
+    let mut h = lock_health(health);
+    h.skipped = h.skipped.saturating_add(n);
+    if let Some(id) = engine.open_fight_id() {
+        *h.by_fight.entry(id).or_default() += n;
+    }
+    *h.by_fight.entry(ZONE_KEY.to_owned()).or_default() += n;
 }
 
 /// The lane thread: every message in order, the state locked only for the length of one message.
-///
-/// The state lock is taken OUTSIDE the guard, so a caught panic never poisons it. Once the lane has
-/// stopped, messages are still received - so no sender blocks on a full channel - and every reply
-/// that is owed is still sent, but nothing is folded: the state stays where the last good event
-/// left it, and [`CombatLane::fault`] says so.
-fn run(state: &Mutex<LaneState>, rx: &Receiver<Msg>, fault: &Mutex<LaneFault>) {
+/// The state lock is taken OUTSIDE every guard, so a caught panic never poisons it.
+fn run(
+    state: &Mutex<LaneState>,
+    rx: &Receiver<Msg>,
+    health: &Mutex<LaneHealth>,
+    mut journal: Journal,
+) {
     while let Ok(msg) = rx.recv() {
         let mut guard = state
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let LaneState { engine, roster } = &mut *guard;
-        if !folding(fault) {
-            refuse(msg);
-            continue;
-        }
         match msg {
-            Msg::Fold(batch) => fold_batch(engine, roster, &batch, fault),
+            Msg::Fold(batch) => fold_batch(engine, roster, batch, health, &mut journal),
+            Msg::Sync(done) => {
+                let _dropped = done.send(());
+            }
             other => {
-                let _survived = guarded(fault, || apply(engine, roster, other));
+                if !guarded(|| apply(engine, roster, other)) {
+                    let lost = journal.roll_back(engine, roster);
+                    note_skipped(health, engine, lost.saturating_add(1));
+                }
+                journal.rebase(engine, roster);
             }
         }
     }
 }
 
-/// One batch, one guard per EVENT: a panicking line costs that line, not the 2,047 beside it.
+/// One batch, one guard per event. A panicking event is rolled back (see [`Journal`]) and skipped;
+/// every other one is journalled.
 fn fold_batch(
     engine: &mut CombatEngine,
     roster: &mut RosterModule,
-    batch: &[(Event<'static>, bool)],
-    fault: &Mutex<LaneFault>,
+    batch: Vec<(Event<'static>, bool)>,
+    health: &Mutex<LaneHealth>,
+    journal: &mut Journal,
 ) {
+    if journal.events.len() >= JOURNAL_MAX {
+        journal.rebase(engine, roster);
+    }
     for (ev, live) in batch {
-        let survived = guarded(fault, || {
-            // The roster first, then the engine reads it - the order `Fold::observe` keeps (the
-            // modules take the line before the engine does).
-            roster.on_event(ev, *live);
-            engine.on_event(ev, *live, Some(&*roster));
-        });
-        if !survived && !folding(fault) {
-            return;
+        if guarded(|| fold_one(engine, roster, &ev, live)) {
+            journal.events.push((ev, live));
+        } else {
+            let lost = journal.roll_back(engine, roster);
+            note_skipped(health, engine, lost.saturating_add(1));
         }
     }
 }
 
-/// Every message but a batch, which [`fold_batch`] guards one event at a time.
+/// Every message but a batch and a sync.
 fn apply(engine: &mut CombatEngine, roster: &mut RosterModule, msg: Msg) {
     match msg {
         Msg::Fold(_) => {}
+        Msg::Sync(done) => {
+            let _dropped = done.send(());
+        }
         Msg::Define(payload) => {
             if let Some(d) = roster.as_defines() {
                 d.define(&payload);
@@ -324,104 +422,14 @@ fn apply(engine: &mut CombatEngine, roster: &mut RosterModule, msg: Msg) {
         Msg::Mark(at, reply) => {
             let _dropped = reply.send(engine.session_mark(at));
         }
-        Msg::Sync(done) => {
-            let _dropped = done.send(());
-        }
         Msg::Restore(bytes, roster_bytes, reply) => {
             let roster_ok = roster_bytes.is_none_or(|b| roster.restore(&b));
             let _dropped = reply.send(roster_ok && engine.restore(&bytes));
         }
         #[cfg(test)]
-        Msg::Explode => panic!("a test asked the lane to panic"),
-    }
-}
-
-/// A stopped lane's answer to every message: whatever reply is owed, with nothing folded.
-fn refuse(msg: Msg) {
-    match msg {
-        Msg::Mark(_, reply) | Msg::Restore(_, _, reply) => {
-            let _dropped = reply.send(false);
-        }
-        Msg::Sync(done) => {
-            let _dropped = done.send(());
-        }
-        _ => {}
+        Msg::Explode => panic!("a test asked the lane to panic over `a log line`"),
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::combat::SnapshotOpts;
-
-    fn lane() -> CombatLane {
-        let mut engine = CombatEngine::new();
-        engine.reset();
-        engine.set_player_name("Primitive");
-        CombatLane::start(engine, RosterModule::new(Some("Primitive")))
-    }
-
-    fn hit(seq: i64, ts: i64) -> Event<'static> {
-        let line = format!(
-            r#"{{"kind":"damage","seq":{seq},"ts":{ts},"raw":"r","attacker":"You","target":"a bat","amount":10,"dtype":"melee","skill":"slash","crit":false}}"#
-        );
-        Event::from_json(&line).expect("a JSON object")
-    }
-
-    fn hydrating(lane: &CombatLane) -> bool {
-        lane.with(|e, r| e.snapshot(0, &SnapshotOpts::full(), Some(r)))["hydrating"]
-            .as_bool()
-            .expect("a boolean")
-    }
-
-    /// THE REPORT, held: one panic on the lane used to kill its thread, swallow `SetLive`, and leave
-    /// the meter `hydrating` for good. Now the panic costs that message and the lane goes live.
-    #[test]
-    fn a_panic_on_the_lane_does_not_strand_the_meter_hydrating() {
-        let lane = lane();
-        lane.push(&hit(0, 1_000), false);
-        lane.flush();
-        lane.send(Msg::Explode);
-        lane.push(&hit(1, 2_000), false);
-        lane.set_live();
-        assert!(
-            !hydrating(&lane),
-            "SetLive reached the engine after the panic"
-        );
-        assert_eq!(
-            lane.fault(),
-            None,
-            "one panic is inside the budget, so it is not a fault"
-        );
-        let snap = lane.with(|e, r| e.snapshot(2_000, &SnapshotOpts::full(), Some(r)));
-        assert_eq!(
-            snap["segments"][0]["total"],
-            serde_json::json!(20),
-            "both hits either side of it were folded"
-        );
-    }
-
-    /// …and an engine that keeps panicking stops, and SAYS so, rather than folding on in silence
-    /// or serving a frozen state as if it were loading.
-    #[test]
-    fn a_lane_that_spends_its_budget_stops_and_states_a_fault() {
-        let lane = lane();
-        for _ in 0..PANIC_BUDGET {
-            lane.send(Msg::Explode);
-        }
-        lane.set_live();
-        // `with` drains the lane first, so the fault below is read after every message landed.
-        assert!(
-            hydrating(&lane),
-            "a stopped lane folds nothing, SetLive included"
-        );
-        let fault = lane
-            .fault()
-            .expect("the budget is spent, so the lane has stopped");
-        assert!(fault.contains("a test asked the lane to panic"), "{fault}");
-        assert!(
-            !lane.session_mark(0),
-            "every owed reply is still sent, as a refusal"
-        );
-    }
-}
+mod tests;

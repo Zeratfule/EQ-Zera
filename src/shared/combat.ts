@@ -373,6 +373,12 @@ export interface SegmentView {
   id: string
   kind: 'fight' | 'zone'
   name: string
+  /**
+   * Log lines the engine skipped in this fight because folding them failed (zengine's combat lane
+   * rolls such a line back, so every number here is exact without it). Absent when none were.
+   * Drawn as a quiet footnote (`combatUnavailable.ts skippedLinesNote`).
+   */
+  skippedLines?: number
   zone?: string
   durationSec: number
   active: boolean
@@ -1051,8 +1057,8 @@ export interface PetSummonNudge {
  *
  * `engine-fault` is the engine saying its combat fold stopped; `not-answering` is main observing
  * that the engine is up and live and yet every combat answer has failed for a while (a refusal, a
- * timeout, an answer that was not one). `detail` is the last thing that went wrong, for the card's
- * small print - it is code-level text, never a log line.
+ * timeout, an answer that was not one). `detail` is what went wrong in plain words, for the card's
+ * small print - a fixed sentence from `combatServeWatch.ts`, never engine or error text.
  */
 export interface CombatUnavailable {
   readonly reason: 'engine-fault' | 'not-answering'
@@ -1097,12 +1103,19 @@ export interface CombatSnapshot {
    */
   hydrating: boolean
   /**
-   * THE ENGINE'S OWN STATEMENT THAT ITS COMBAT FOLD HAS STOPPED (zengine `foldsink.rs`, the lane's
-   * panic budget spent). A snapshot carrying it is a frozen state, usually still `hydrating`, and
+   * THE ENGINE'S OWN STATEMENT THAT ITS COMBAT FOLD HAS STOPPED (zengine `foldsink.rs`: the lane's
+   * thread is gone; a line that panics never stops it). A snapshot carrying it is a frozen state, and
    * main never forwards one: `serveShim.ts serveCombatSnapshot` turns it into `unavailable` on the
    * empty meter instead. Absent on every healthy answer.
    */
   engineFault?: string
+  /**
+   * How many log lines the engine's combat lane skipped this session because folding them
+   * panicked. Each was rolled back, so every number is exact without it; the fight it fell in
+   * carries its own count (`SegmentView.skippedLines`), which is what the meter draws. Absent when
+   * none were. Main records the defect once, as a count and nothing else.
+   */
+  combatSkipped?: number
   /**
    * WHY THERE IS NO METER, WHEN WAITING WILL NOT PRODUCE ONE (the v1.31.0 "it just spins on reading
    * logs, only the combat side" report). Set by main, only on the empty meter, and only when the

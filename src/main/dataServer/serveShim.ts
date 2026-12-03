@@ -286,37 +286,58 @@ export async function serveCombatSnapshot(
     { opts: engineOpts(opts) },
     (r) =>
       Math.abs(r.now - Date.now()) > NOW_SKEW_MS ? null : (r.snapshot as unknown as CombatSnapshot),
-    (why, detail) => {
+    (why) => {
       fell.at = true
-      fell.said = combatWatch.fellBack(why, detail, Date.now())
+      fell.said = combatWatch.fellBack(why, Date.now())
       return own()
     }
   )
   if (!fell.at && typeof snap.engineFault === 'string') {
-    return { ...own(), unavailable: sayUnavailable(combatWatch.engineFault(snap.engineFault)) }
+    return { ...own(), unavailable: sayUnavailable(combatWatch.engineFault()) }
   }
   if (!fell.at) {
     combatWatch.served()
     saidUnavailable = null
+    saySkipped(snap.combatSkipped)
   }
   return fell.said === null ? snap : { ...snap, unavailable: sayUnavailable(fell.said) }
 }
 
 /**
  * Put an unavailable meter on the record - once per cause until a real answer arrives, not once
- * per poll (every meter window asks every second, and a failing engine's detail can vary between
- * polls). `errors.log` rather than the dev log because it is what a bug report attaches, and the
- * person looking at this card is being offered exactly that button.
+ * per poll (every meter window asks every second). `errors.log` rather than the dev log because it
+ * is what a bug report attaches, and the person looking at this card is being offered exactly that
+ * button.
+ *
+ * THE MESSAGE IS FIXED TEXT AND THE REASON CLASS, NOTHING ELSE. errors.log feeds the error reports,
+ * and the engine's own words can quote a log line (a Rust panic quotes the string it failed on in
+ * backticks); a line out of somebody's log is theirs to send, never the app's.
  */
 function sayUnavailable(u: CombatUnavailable): CombatUnavailable {
-  const key = u.reason
-  if (key !== saidUnavailable) {
-    saidUnavailable = key
-    const err = new Error(`the combat meter is unavailable (${u.reason}): ${u.detail}`)
+  if (u.reason !== saidUnavailable) {
+    saidUnavailable = u.reason
+    const err = new Error(`the combat meter is unavailable (${u.reason})`)
     err.name = 'CombatMeterUnavailable'
     logError('combat.snapshot', err)
   }
   return u
+}
+
+/** Has the skipped-event entry been written this session? See `saySkipped`. */
+let saidSkipped = false
+
+/**
+ * THE ENGINE SKIPPED LINES IT COULD NOT FOLD (`CombatSnapshot.combatSkipped`, zengine's combat
+ * lane). The meter is still drawn and exact - the lane rolled each line back - but it is a defect
+ * worth one record, with the same fixed-text rule as `sayUnavailable`: a fixed sentence, nothing
+ * from the line.
+ */
+function saySkipped(skipped: number | undefined): void {
+  if (saidSkipped || skipped === undefined || skipped <= 0) return
+  saidSkipped = true
+  const err = new Error('the combat engine skipped events it could not fold')
+  err.name = 'CombatEventsSkipped'
+  logError('combat.snapshot', err)
 }
 
 /** `combat:searchFights`, served. The clamp stays in `world.ts`: the schema mirrors this app's own

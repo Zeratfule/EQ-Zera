@@ -44,7 +44,7 @@ import { type JSX, useState } from 'react'
 import { Box, Button, Collapse, LinearProgress, Stack, Typography, useTheme } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import type { EngineFaultSay, FoldReadout } from '../../../shared/engineLaunch'
-import { NO_ENGINE_CONSEQUENCE, failureWords, reportPrefill } from '../../../shared/engineLaunch'
+import { consequenceOf, failureWords, reportPrefill } from '../../../shared/engineLaunch'
 import { useEngineLaunch } from '../lib/engineLaunchHud'
 
 export interface EngineLaunchBannerProps {
@@ -61,6 +61,17 @@ export interface EngineLaunchBannerProps {
 
 export function EngineLaunchBanner({ onReport }: EngineLaunchBannerProps): JSX.Element | null {
   const { say, readout } = useEngineLaunch()
+  // THE RESTART CARD RIDES WITH THE BAR (the v1.31.0 "spins on reading logs over and over" report):
+  // the engine IS reading, it just keeps being replaced, so the person sees both the reason and the
+  // read in progress rather than one hiding the other.
+  if (say.fault?.kind === 'restarting') {
+    return (
+      <>
+        <FailureCard fault={say.fault} onReport={onReport} />
+        {say.phase === 'folding' && readout !== null && <FoldBar readout={readout} />}
+      </>
+    )
+  }
   if (say.fault !== null) return <FailureCard fault={say.fault} onReport={onReport} />
   if (say.phase === 'folding' && readout !== null) return <FoldBar readout={readout} />
   return null
@@ -171,7 +182,7 @@ function FailureCard({ fault, onReport }: EngineLaunchBannerProps & { fault: Eng
             sx={{ mt: 0.5 }}
             data-testid="engine-launch-failure-consequence"
           >
-            {NO_ENGINE_CONSEQUENCE}
+            {consequenceOf(fault)}
           </Typography>
           {fault.detail !== null && (
             <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.5 }}>
@@ -245,7 +256,7 @@ function CardActions({
           })
         }}
       >
-        Try again
+        {fault.kind === 'restarting' ? 'Dismiss' : 'Try again'}
       </Button>
       <Button
         size="small"

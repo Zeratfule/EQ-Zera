@@ -126,7 +126,7 @@ struct AllyArm {
     until: i64,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 pub struct AllyCharms {
     /// Third-party charm casts in flight, keyed by caster rather than the single slot your own model
     /// uses: a zone can hold three enchanters, and collapsing them would make every one of their

@@ -10,12 +10,18 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COMBAT_STUCK_MS, CombatServeWatch } from '../src/main/dataServer/combatServeWatch'
+import {
+  COMBAT_STUCK_MS,
+  CombatServeWatch,
+  ENGINE_FAULT_WORDS,
+  FALLBACK_WORDS
+} from '../src/main/dataServer/combatServeWatch'
 import { createReadShim, SERVABLE, type FallbackReason } from '../src/main/dataServer/readShim'
 import {
   COMBAT_UNAVAILABLE_SHORT,
   combatReportPrefill,
-  combatUnavailableWords
+  combatUnavailableWords,
+  skippedLinesNote
 } from '../src/shared/combatUnavailable'
 import type { CombatUnavailable } from '../src/shared/combat'
 import type { ParamsFor, RequestOp, ResultFor } from '../src/shared/dataServer/ops'
@@ -28,20 +34,20 @@ test('A RUN OF COMBAT FAILURES WITH THE ENGINE UP BECOMES "not answering" - and 
   const w = new CombatServeWatch()
   // One poll a second, refused every time: the first fifteen seconds are a hiccup, said as loading.
   for (let s = 0; s < COMBAT_STUCK_MS / 1000; s += 1) {
-    assert.equal(w.fellBack('refused', 'internal: boom', T0 + s * 1000), null, `still loading at ${String(s)}s`)
+    assert.equal(w.fellBack('refused', T0 + s * 1000), null, `still loading at ${String(s)}s`)
   }
-  assert.deepEqual(w.fellBack('timedOut', 'combat.snapshot after 2000 ms', T0 + COMBAT_STUCK_MS), {
+  assert.deepEqual(w.fellBack('timedOut', T0 + COMBAT_STUCK_MS), {
     reason: 'not-answering',
-    detail: 'combat.snapshot after 2000 ms'
+    detail: FALLBACK_WORDS.timedOut
   })
 })
 
 test('ONE REAL ANSWER FORGIVES THE RUN - a loaded machine missing a few deadlines never trips it', () => {
   const w = new CombatServeWatch()
-  w.fellBack('timedOut', 'late', T0)
-  w.fellBack('timedOut', 'late', T0 + COMBAT_STUCK_MS - 1)
+  w.fellBack('timedOut', T0)
+  w.fellBack('timedOut', T0 + COMBAT_STUCK_MS - 1)
   w.served()
-  assert.equal(w.fellBack('timedOut', 'late', T0 + COMBAT_STUCK_MS + 1), null, 'the clock restarted')
+  assert.equal(w.fellBack('timedOut', T0 + COMBAT_STUCK_MS + 1), null, 'the clock restarted')
 })
 
 test('THE ENGINE NOT BEING READY IS THE BANNER’S STORY, NOT COMBAT’S - it keeps loading and resets', () => {
@@ -51,21 +57,27 @@ test('THE ENGINE NOT BEING READY IS THE BANNER’S STORY, NOT COMBAT’S - it ke
   const readiness: FallbackReason[] = ['noClient', 'notConnected', 'notAttached', 'notLive']
   for (const why of readiness) {
     const w = new CombatServeWatch()
-    for (let s = 0; s <= 600; s += 1) assert.equal(w.fellBack(why, 'x', T0 + s * 1000), null, why)
+    for (let s = 0; s <= 600; s += 1) assert.equal(w.fellBack(why, T0 + s * 1000), null, why)
   }
   // …and one of them in the middle of a combat-specific run starts that run over.
   const w = new CombatServeWatch()
-  w.fellBack('refused', 'x', T0)
-  w.fellBack('notLive', 'x', T0 + 10_000)
-  assert.equal(w.fellBack('refused', 'x', T0 + COMBAT_STUCK_MS + 1), null)
+  w.fellBack('refused', T0)
+  w.fellBack('notLive', T0 + 10_000)
+  assert.equal(w.fellBack('refused', T0 + COMBAT_STUCK_MS + 1), null)
 })
 
 test('THE ENGINE’S OWN FAULT IS A STATEMENT, SO IT IS SAID AT ONCE', () => {
   const w = new CombatServeWatch()
-  assert.deepEqual(w.engineFault('the combat engine stopped after 8 internal error(s)'), {
-    reason: 'engine-fault',
-    detail: 'the combat engine stopped after 8 internal error(s)'
-  })
+  assert.deepEqual(w.engineFault(), { reason: 'engine-fault', detail: ENGINE_FAULT_WORDS })
+})
+
+test('WHAT THE CARD SAYS HAPPENED IS PLAIN WORDS - never an op name, an error code or quoted text', () => {
+  // The card's "What happened" line used to be the request's own error text
+  // ("combat.snapshot — unavailable: …"). It is a fixed sentence per reason now.
+  for (const words of [ENGINE_FAULT_WORDS, ...Object.values(FALLBACK_WORDS)]) {
+    assert.ok(words.length > 10, 'a real sentence')
+    assert.doesNotMatch(words, /—|combat\.snapshot|`|'|"|[a-z][A-Z]/, words)
+  }
 })
 
 // ---- the reason reaches the empty shape --------------------------------------------------------
@@ -107,6 +119,12 @@ test('EVERY CAUSE HAS WORDS, AND THEY SAY THE REST OF THE APP STILL WORKS', () =
     assert.doesNotMatch(`${words.headline} ${words.body}`, /—/, `${u.reason} has an em dash`)
   }
   assert.doesNotMatch(COMBAT_UNAVAILABLE_SHORT, /—|Reading/)
+})
+
+test('A SKIPPED LINE IS A QUIET FOOTNOTE ON ITS FIGHT, counted and nothing more', () => {
+  assert.equal(skippedLinesNote(1), '1 log line could not be read in this fight')
+  assert.equal(skippedLinesNote(3), '3 log lines could not be read in this fight')
+  assert.doesNotMatch(skippedLinesNote(2), /—|error|wrong|warning/i, 'non-alarming, no em dash')
 })
 
 test('THE REPORT PREFILL CARRIES THE CLASS AND NEVER THE DETAIL', () => {
