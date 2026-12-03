@@ -162,7 +162,16 @@ export const SPA_MEANINGS: Readonly<Record<number, SpaMeaning>> = {
   143: custom((s) => `Limit: cast time of at least ${String(s.base / 1000)}s`),
   167: stat('Pet Power'),
   159: stat('All Stats'),
+  // SE_MeleeMitigation: a NEGATIVE base is less melee damage taken, a positive one more.
+  168: custom((s) => `${s.base < 0 ? 'Decrease' : 'Increase'} melee damage taken by ${String(Math.abs(s.base))}%`),
   169: custom((s) => signed(s.base, `critical hit chance (${skillOf(s.limit)})`, '%')),
+  171: stat('Crippling Blow chance', '%'),
+  // SE_AllInstrumentMod: a percent modifier on every instrument type (spdat.h).
+  179: custom((s) => `${s.base < 0 ? 'Decrease' : 'Increase'} all instrument modifiers by ${String(Math.abs(s.base))}%`),
+  180: stat('chance to resist spells', '%'),
+  181: stat('chance to resist fear', '%'),
+  183: custom((s) => signed(s.base, `skill check chance (${skillOf(s.limit)})`, '%')),
+  186: custom((s) => signed(s.base, `minimum damage (${skillOf(s.limit)})`, '%')),
   172: stat('chance to avoid melee', '%'),
   173: stat('Riposte chance', '%'),
   174: stat('Dodge chance', '%'),
@@ -178,13 +187,22 @@ export const SPA_MEANINGS: Readonly<Record<number, SpaMeaning>> = {
   226: flag('Allows bashing with a two-handed weapon'),
   227: custom((s) => `Reduce ${skillOf(s.limit)} timer by ${String(s.base)}s`),
   311: custom((s) => `Limit: ${s.base === 0 ? 'excludes combat skills' : 'combat skills only'}`),
+  320: stat('Shield Block chance', '%'),
   323: custom((s, n) => `Add defensive proc: ${spellRef(s.base, n)}`),
+  348: custom((s) => `Limit: spells costing at least ${String(s.base)} mana`),
   419: custom((s, n) => `Add melee proc: ${spellRef(s.base, n)}`),
   457: custom((s) => {
     const pool = s.limit === 1 ? 'mana' : s.limit === 2 ? 'endurance' : 'hitpoints'
     const cap = s.max > 0 ? ` (up to ${String(s.max)} per hit)` : ''
     return `Return ${String(s.base / 10)}% of this spell's damage as ${pool}${cap}`
-  })
+  }),
+  // Two SPAs new with the 2026-12-01 patch, past EQEmu's list, each used by one spell (Bloodbound,
+  // Vigor Convert). Their meaning was read off the client's own description placeholders for those
+  // spells, where `#1` names the slot's base, `$1` its max and `@1` its limit: 559 scales lifetap
+  // damage by the base percent and cuts all other healing received to the max percent; 560 converts
+  // base mana into limit endurance.
+  559: custom((s) => `Lifetaps deal ${String(s.base)}% of normal damage; other healing you receive is reduced to ${String(s.max)}%`),
+  560: custom((s) => `Convert ${String(s.base)} mana into ${String(s.limit)} endurance`)
 }
 
 /** Slots the file uses as empty filler: SPA 254, and SPA 10 (Charisma) with a zero magnitude. */

@@ -239,7 +239,28 @@ export interface SpellDetail {
    * its own on screen.
    */
   outOfEra?: boolean
+  /**
+   * `'client'` when the record was read from the game's own spell file because the wiki has no page
+   * for it (`SpellEntry.source`). The card says so in its header, so a row the wiki never wrote is
+   * never passed off as the wiki's. Absent on every wiki record.
+   */
+  source?: 'client'
+  /** `'discipline'` for a combat ability or discipline (`SpellEntry.kind`). */
+  kind?: 'discipline'
+  /** endurance cost as the client file states it. Absent when nothing states one. */
+  endurance?: number
 }
+
+/** The header pill for a record read from the game's spell file, or null for a wiki record. */
+export function spellSourceLabel(d: Pick<SpellDetail, 'source' | 'kind'>): string | null {
+  if (d.source !== 'client') return null
+  return d.kind === 'discipline' ? 'discipline, from game file' : 'from game file'
+}
+
+/** The pill's hover text: where the record came from and what that does and does not promise. */
+export const CLIENT_SOURCE_NOTE =
+  "Not on the wiki yet. Read from the game's own spell file on this PC (spells_us.txt): " +
+  'the numbers and effects are the file\'s, there is no description, and the server decides whether it is available on EQ Legends.'
 
 /** One drawn row of the card's stat block. */
 export interface SpellStatRow {
@@ -270,6 +291,7 @@ export function spellStatRows(d: SpellDetail): SpellStatRow[] {
   // Beside the cast, because the two are one sentence: the cycle is the first plus the second.
   if (d.recastMs !== undefined) rows.push({ id: 'recast', label: 'Recast', value: seconds(d.recastMs) })
   if (d.mana !== undefined) rows.push({ id: 'mana', label: 'Mana', value: String(d.mana) })
+  if (d.endurance !== undefined) rows.push({ id: 'endurance', label: 'Endurance', value: String(d.endurance) })
   if (d.durationText !== undefined) rows.push({ id: 'duration', label: 'Duration', value: d.durationText })
   if (d.instrumentEnhanced !== undefined) {
     rows.push({ id: 'instrument', label: 'Instrument', value: d.instrumentEnhanced })

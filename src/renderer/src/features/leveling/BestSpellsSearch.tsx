@@ -46,7 +46,7 @@ import type { ObservedSpellRanksSnap } from '@shared/spellRanks'
 import type { SearchClassLevel } from '@shared/spellSearch'
 import { classLevelLabel } from '@shared/unlockSearch'
 import { HeadCell, SpellRow, widthOf } from './BestSpellsRows'
-import { OutOfEraChip } from './UnlockList'
+import { ClientSourceChip, OutOfEraChip } from './UnlockList'
 
 /**
  * SHORT, BECAUSE THE COLUMN IS. The panel opposite spells its grammar out in the placeholder
@@ -212,6 +212,7 @@ export function BestSpellsResults({
                 extra={
                   <Stack direction="row" spacing={0.5} alignItems="baseline" flexWrap="wrap" useFlexGap>
                     <OutOfEraChip outOfEra={r.outOfEra} />
+                    <ClientSourceChip source={r.source} />
                     <ClassLevelChips levels={r.levels} loadout={loadout} />
                   </Stack>
                 }
