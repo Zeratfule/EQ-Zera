@@ -84,6 +84,28 @@ function textOf(page: Page, sel: string): Promise<string> {
 }
 
 /**
+ * CLAIM 6 — THE METER DOES NOT SAY "Reading log…" FOREVER (the v1.31.0 report: "it just spins on
+ * reading logs over and over, only the combat side").
+ *
+ * With no engine, every combat read falls back to the loading shape, and the Overview's NOW row
+ * (the landing view) used to draw exactly that for the life of the window while the banner above
+ * it said nothing will ever load. It now points at the banner instead. Asserted on the landing view
+ * because that is the meter a person sees first; the Combat tab draws the same panel.
+ */
+async function stepNoEndlessSpinner(page: Page): Promise<void> {
+  const panel = await settle(
+    () => textOf(page, '[data-testid="overview-unavailable"]'),
+    (t) => t !== ''
+  )
+  const spinner = await textOf(page, '[data-testid="overview-hydrating"]')
+  check(
+    'the meter says combat data is unavailable rather than "Reading log…" forever',
+    /Combat data is unavailable/.test(panel) && spinner === '',
+    panel !== '' ? panel.replace(/\s+/g, ' ').slice(0, 120) : spinner !== '' ? 'still spinning' : 'neither panel'
+  )
+}
+
+/**
  * CLAIM 5 — the failure is a VISIBLE, GRACEFUL STATE with options, and the words are the product's.
  *
  * BY DOM, NEVER BY A LOG LINE. Claim 2 above exists only because the narration this spec wanted is
@@ -190,6 +212,8 @@ async function main(): Promise<void> {
 
     // CLAIM 5 — and it says so, on screen, with something to do about it.
     await stepFailureCard(page)
+    // CLAIM 6 — and no meter spins forever under it.
+    await stepNoEndlessSpinner(page)
 
     // CLAIM 4 — it does not fall over.
     for (const bad of ['main:uncaughtException', 'renderer:ErrorBoundary', 'main:unhandledRejection']) {

@@ -141,7 +141,8 @@ export interface ReadShim {
    * `null` to say the reply was not an answer (see the header). `own` carries THE EMPTY SHAPE this
    * channel owes a caller it cannot answer — it is a thunk so it is not built at all when the
    * engine served. It was the TypeScript arm until JOS-499 deleted that fold; nothing behind it
-   * folds anything now, and the note this file prints says so.
+   * folds anything now, and the note this file prints says so. It is handed WHY the engine could
+   * not answer, for the one channel that draws the difference (`serveShim.ts serveCombatSnapshot`).
    *
    * `null` IS RESERVED FOR "NOT AN ANSWER", even where `T` is itself nullable — which the module
    * channel's is, since `registry.snapshot` answers `null` for an id this build does not carry.
@@ -153,7 +154,7 @@ export interface ReadShim {
     op: O,
     params: ParamsFor<O>,
     project: (result: ResultFor<O>) => T | null,
-    own: () => T
+    own: (why: FallbackReason, detail: string) => T
   ) => Promise<T>
   /**
    * THE ENGINE ARM ALONE — no fallback, no note. It exists for the e2e's parity seam, which must be
@@ -269,12 +270,12 @@ export function createReadShim(deps: ShimDeps): ReadShim {
     op: O,
     params: ParamsFor<O>,
     project: (result: ResultFor<O>) => T | null,
-    own: () => T
+    own: (why: FallbackReason, detail: string) => T
   ): Promise<T> => {
     const outcome = await ask(op, params, project)
     if (outcome.served) return outcome.value
     tallyFallback(deps, tally, outcome.why)
-    return own()
+    return own(outcome.why, outcome.detail)
   }
 
   return {

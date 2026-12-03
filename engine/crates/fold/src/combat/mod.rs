@@ -131,6 +131,7 @@ struct StanceState {
 }
 
 /// One engine owning one `EngineState`, plus snapshot assembly.
+#[derive(Clone)]
 pub struct CombatEngine {
     /// `snapshot()` is a mutating read when live — it ages the model, and the deferred closure it
     /// evaluates finalizes the open fight, so the answer has to stick. The cell keeps that mutation
@@ -178,6 +179,30 @@ impl CombatEngine {
     /// sweeps are unreachable there rather than skipped by a flag somebody remembered to set.
     pub fn set_live(&mut self) {
         self.st.get_mut().set_live();
+    }
+
+    /// THE SPAN OF LOG TIME A SKIPPED LINE BELONGS TO FIGHT `id` OVER (`lane.rs` counts skipped lines
+    /// by their timestamp and asks this at read time): `(after, upto]` - after the previous fight's
+    /// last line, up to this fight's last line (open-ended for the fight still open). A line that
+    /// fell between two fights therefore belongs to the NEXT one, the fight it would have opened or
+    /// joined. `zone` is the live zone stay, from its start. `None` for an id nobody holds.
+    #[must_use]
+    pub fn skip_window(&self, id: &str) -> Option<(i64, i64)> {
+        let st = self.st.borrow();
+        if id == "zone" {
+            return Some((st.zone_start_ts.saturating_sub(1), i64::MAX));
+        }
+        let mut after = i64::MIN;
+        for e in &st.history {
+            if e.id == id {
+                return Some((after, e.last_ts));
+            }
+            after = e.last_ts;
+        }
+        st.current
+            .as_ref()
+            .filter(|e| e.id == id)
+            .map(|_| (after, i64::MAX))
     }
 
     /// Is this engine still replaying? The flag the snapshot publishes, for a caller that needs it

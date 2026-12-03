@@ -600,6 +600,42 @@ export function engineExitStep(
  */
 export const ENGINE_SERVED_CYCLE_STREAK = 3
 
+/**
+ * THE WINDOW THE RESTART CARD COUNTS IN (the v1.31.0 "spins on reading logs over and over" report).
+ * The error-store entry above counts a whole session, which is right for a fleet asking "does this
+ * ever happen"; a PERSON's card must not fire because three sleeps over a long day each cost a
+ * respawn. Three deaths inside half an hour is an engine that keeps restarting while you watch.
+ */
+export const ENGINE_RESTART_CARD_WINDOW_MS = 30 * 60_000
+
+/** The restart card's step: the deaths still inside the window, and the card to raise, if any. */
+export interface RestartCardStep {
+  readonly recent: readonly number[]
+  readonly card: { readonly kind: 'restarting'; readonly attempts: number; readonly detail: string | null } | null
+}
+
+/**
+ * Fold one served death at `now` into the window and say whether a person is told. Pure, like
+ * `engineServedCycleStep`, so the supervisor holds one array and the policy stays testable. The card
+ * is raised on EVERY death while the window holds the streak, so a card a live engine took down
+ * comes back with the next one.
+ */
+export function restartCardStep(
+  recent: readonly number[],
+  now: number,
+  detail: string | null,
+  windowMs: number = ENGINE_RESTART_CARD_WINDOW_MS
+): RestartCardStep {
+  const kept = [...recent.filter((at) => now - at < windowMs), now]
+  return {
+    recent: kept,
+    card:
+      kept.length >= ENGINE_SERVED_CYCLE_STREAK
+        ? { kind: 'restarting', attempts: kept.length, detail }
+        : null
+  }
+}
+
 /** The NAME the one cycling entry carries — its own row in the error store, distinct from every
  *  `FAILURE_NAMES` entry and from the launch-loop name, because it is its own ticket. */
 export const ENGINE_SERVED_CYCLE_ERROR_NAME = 'EngineServedCycling'

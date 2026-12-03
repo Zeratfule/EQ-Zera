@@ -93,12 +93,12 @@ pub struct RosterMember {
 /// carries the identical timestamp, so a wider window could only merge casts the game kept apart.
 /// HoT ticks are excluded — a tick is cast-detached, so two unrelated single-target HoTs could tick
 /// in the same second and look exactly like one cast reaching both.
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 struct BuffFanOut {
     bucket: Option<Bucket>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 struct Bucket {
     ts: i64,
     /// Canonical spell key — two casts of two different spells in one second are two casts.
@@ -159,7 +159,7 @@ impl BuffFanOut {
     }
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 pub struct RosterModule {
     /// The log-derived roster, keyed canonically. INSERTION ORDER IS JOIN ORDER, which is what the
     /// published `members` array carries — a `JsMap`, never a hash.

@@ -95,7 +95,7 @@ impl ZoneSessionClose {
 
 /// A finalized zone session: the live zone aggregate frozen at a zone line into a capped ring, so a
 /// past zone's overall meter stays selectable.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ZoneSession {
     pub id: String,
     pub zone: String,
@@ -111,7 +111,7 @@ pub struct ZoneSession {
 }
 
 /// One in-progress or finalized FIGHT.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Encounter {
     pub id: String,
     /// The zone this fight happened in, stamped at open. Absent — never null — for a session that

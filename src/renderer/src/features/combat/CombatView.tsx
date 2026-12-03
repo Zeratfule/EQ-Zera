@@ -19,6 +19,7 @@ import {
 import { useMeterScope } from './useCombatPrefs'
 import { useDrillMemory, type DrillMemoryApi } from './useDrillMemory'
 import { AbilityExpandProvider } from './abilityExpand'
+import { CombatUnavailablePanel, useCombatNoMeter } from './CombatUnavailablePanel'
 // SHARING A FIGHT (owner, 2026-09-11). The derivation and the dialog live together in their own
 // file; this view gains a mount, not a wire shape - see FightShareSlot's header.
 import { FightShareSlot, useFightShare } from './share/FightShareSlot'
@@ -402,7 +403,7 @@ export default function CombatView({
         body={
           <AbilityExpandProvider value={abilityExpand}>
             <CombatBody
-              hydrating={hydrating}
+              snap={snap}
               view={view}
               seg={seg}
               tl={tl}
@@ -465,16 +466,20 @@ function ringlessOf(tl: TimelineView | null, seg: SegmentView | null): Ringless 
   return seg?.kind === 'zone' ? 'zone' : 'evicted'
 }
 
-/** The one body slot: loading, the timeline, the 2x2 dashboard, or the honest empty state. */
+/**
+ * The one body slot: loading, the timeline, the 2x2 dashboard, or the honest empty state - and,
+ * when loading would be a lie, the unavailable card (the v1.31.0 "only the combat side spins"
+ * report; CombatUnavailablePanel.tsx says when that is).
+ */
 function CombatBody({
-  hydrating,
+  snap,
   view,
   seg,
   tl,
   scope,
   ...rest
 }: {
-  hydrating: boolean
+  snap: CombatSnapshot | null
   view: 'dash' | 'timeline'
   seg: SegmentView | null
   tl: TimelineView | null
@@ -487,7 +492,10 @@ function CombatBody({
   ringless: Ringless
   scope: 'fight' | 'overall'
 }): React.JSX.Element {
-  if (hydrating) return <HydratingPanel />
+  const noMeter = useCombatNoMeter(snap)
+  if (noMeter !== null) return <CombatUnavailablePanel noMeter={noMeter} testId="combat-unavailable" />
+  // `snap === null` (first fetch in flight) reads as loading, exactly as CombatView's own flag does.
+  if (snap?.hydrating ?? true) return <HydratingPanel />
   if (view === 'timeline') {
     // Defensive only: the Timeline option now disables (and this view falls back to the
     // dashboard) whenever the selection has no event ring, so the fallback pane should be

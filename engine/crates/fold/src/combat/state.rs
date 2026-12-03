@@ -46,7 +46,7 @@ pub struct Modifier {
 /// by the time the engine folds a line the roster has already advanced for it, and nothing on the
 /// engine's dispatch path can write it. The property the live pull exists for — a user edit between
 /// two log lines reaching the very next one — is untouched, because the refresh is per event.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RosterFacts {
     /// Keys currently in the roster — the "never a hostile" test.
     pub members: HashSet<String>,
@@ -87,7 +87,7 @@ pub struct ClassifiedLine {
 }
 
 /// Everything the engine folds into.
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct EngineState {
     /// Canonical name keys of your live pets — charmed and summoned alike — kept in lockstep with
     /// the world model's pet instances so the pure `classify()` stays cheap. An ATTRIBUTION set, not

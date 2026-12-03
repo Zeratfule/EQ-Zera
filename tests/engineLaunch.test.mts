@@ -162,7 +162,8 @@ const EVERY_KIND: readonly EngineFaultKind[] = [
   'announce-timeout',
   'bad-announce',
   'unhealthy',
-  'exited'
+  'exited',
+  'restarting'
 ]
 
 function fault(kind: EngineFaultKind, attempts = 3): EngineFaultSay {
@@ -191,6 +192,20 @@ test('THE QUARANTINE REMEDY IS ON THE TWO CLASSES IT EXPLAINS, AND NOT THE OTHER
     assert.equal(failureWords(fault(kind)).remedy, null, `${kind} has nothing honest to suggest`)
   }
   assert.match(failureWords(fault('bad-announce')).remedy ?? '', /[Rr]einstall/)
+})
+
+test('THE RESTART CARD SAYS WHAT A PERSON WAS WATCHING, AND HOW MANY TIMES (v1.31.0 report)', () => {
+  // "It just spins on reading logs over and over": the card has to name that experience, not an
+  // engine state, and give the count it is built from.
+  const words = failureWords(fault('restarting', 4))
+  assert.match(words.body, /restarted 4 times/)
+  assert.match(words.body, /reads your log from the beginning again/)
+  assert.match(words.remedy ?? '', /bug report/, 'the button beside it is the useful next step')
+  // No em dashes in anything a person reads (owner rule), on any card.
+  for (const kind of EVERY_KIND) {
+    const w = failureWords(fault(kind))
+    assert.doesNotMatch(`${w.headline} ${w.body} ${w.remedy ?? ''}`, /—/, `${kind} has an em dash`)
+  }
 })
 
 test('THE CARD NEVER LIES ABOUT DEGRADED FUNCTION', () => {
@@ -256,10 +271,16 @@ test('`noteFoldProgress` ASKS THAT QUESTION rather than spelling its own', () =>
   // caller cannot be imported here at all (`engineLaunchState.ts` reaches `windows.ts`, which
   // imports Electron), so the seam is asserted over the source. Same instrument
   // `serveDeltaArm.test.mts` uses on `engineClientHost.ts`, for the same reason.
+  //
+  // THE TRANSITIONS MOVED to `engineLaunchMachine.ts` (the restart card made them worth a unit
+  // suite of their own), so the seam is asserted in two halves: the state file hands every frame
+  // to the machine, and the machine asks the predicate.
   const state = readFileSync(join(ROOT, 'src', 'main', 'dataServer', 'engineLaunchState.ts'), 'utf8')
-  assert.match(state, /if \(!foldFrameCounts\(say\.phase, progress\.live\)\) return/)
+  const machine = readFileSync(join(ROOT, 'src', 'main', 'dataServer', 'engineLaunchMachine.ts'), 'utf8')
+  assert.match(state, /publish\(machine\.progress\(progress, at\)\)/)
+  assert.match(machine, /if \(!foldFrameCounts\(this\.current\.phase, progress\.live\)\) return/)
   assert.doesNotMatch(
-    state,
+    machine,
     /if \(say\.phase !== 'folding'\) return[\s\S]{0,40}const fold: FoldSay/,
     'the phase-only test came back — it is the defence that failed'
   )

@@ -38,21 +38,25 @@
 // pacing); before and after it, the channel is silent. That is the polling discipline
 // `enginePerfWatch.ts` keeps for the same reason, arrived at from the other direction: that one
 // polls only while somebody is looking, this one never polls at all.
+//
+// ── THE TRANSITIONS LIVE NEXT DOOR ────────────────────────────────────────────────────────────
+//
+// `engineLaunchMachine.ts` holds the state and every transition, with no IO, so a unit suite can
+// drive it (this file imports `windows.ts`, which imports Electron). What is left here is the push,
+// the candidate-path graft, and the one timer the restart card needs.
 
-import type {
-  EngineFaultSay,
-  EngineLaunchPhase,
-  EngineLaunchSay,
-  FoldSay
-} from '../../shared/engineLaunch'
-import { ENGINE_LAUNCH_STARTING, foldFrameCounts } from '../../shared/engineLaunch'
+import type { EngineFaultSay, EngineLaunchSay, FoldSay } from '../../shared/engineLaunch'
 import type { FoldProgress } from '../../shared/dataServer/protocol.generated'
 import { IPC } from '../../shared/ipc'
 import { sendToMain } from '../windows'
+import { EngineLaunchMachine } from './engineLaunchMachine'
 import type { EngineFaultCause } from './supervisor'
 
-/** The current answer. Module-level like every other singleton in `src/main`: one app, one engine. */
-let say: EngineLaunchSay = ENGINE_LAUNCH_STARTING
+/** The state and its transitions. Module-level like every other singleton in `src/main`. */
+const machine = new EngineLaunchMachine()
+
+/** What was last pushed - what a change is measured against. */
+let pushed: EngineLaunchSay = machine.say()
 
 /**
  * WHERE THE RESOLVER LOOKED, held here rather than travelling through the supervisor.
@@ -64,9 +68,16 @@ let say: EngineLaunchSay = ENGINE_LAUNCH_STARTING
  */
 let lookedIn: readonly string[] = []
 
+/**
+ * How long after a READY with a restart card up the card waits for a fold to begin before it is
+ * taken down (`EngineLaunchMachine.readyIdle`). An attach follows READY within a second when there
+ * is a character to attach; a minute of nothing means there is no fold coming to restart.
+ */
+const READY_IDLE_MS = 60_000
+
 /** What `onEngineLaunch` last pushed — the mount-time read behind `IPC.engineLaunchState`. */
 export function engineLaunchSay(): EngineLaunchSay {
-  return say
+  return pushed
 }
 
 /** `engineHost.ts` recording what `engineBinaryCandidates` produced on the last resolution. */
@@ -75,16 +86,16 @@ export function noteEngineCandidates(candidates: readonly string[]): void {
 }
 
 /**
- * Replace the state and push it, IF it changed.
+ * Push the machine's state, IF it changed.
  *
  * The comparison is field-by-field over a shape that is two scalars and two small objects, which is
  * cheaper than the alternative (a JSON round trip) and — more to the point — cannot be fooled by key
  * order. What it buys is silence: an unchanged state pushed four times a second would make every
  * window re-render for nothing.
  */
-function set(next: EngineLaunchSay): void {
-  if (same(say, next)) return
-  say = next
+function publish(next: EngineLaunchSay): void {
+  if (same(pushed, next)) return
+  pushed = next
   sendToMain(IPC.onEngineLaunch, next)
 }
 
@@ -113,75 +124,56 @@ function sameFault(a: EngineFaultSay | null, b: EngineFaultSay | null): boolean 
  * is cleared by `noteEngineFault(null)`, which is the READY edge, i.e. by something working.
  */
 export function noteEngineStarting(): void {
-  if (say.fault !== null) return
-  set({ phase: 'starting', fold: null, fault: null })
+  publish(machine.starting())
 }
 
-/** The retry button: the card comes down NOW, because the person just asked for something. */
+/** The card's button: it comes down NOW, because the person just asked for something. */
 export function noteEngineRetrying(): void {
-  set({ phase: 'starting', fold: null, fault: null })
+  publish(machine.retrying())
+}
+
+/**
+ * THE RESTART CARD (the v1.31.0 "spins on reading logs over and over" report) — the supervisor's
+ * served-cycling edge, with the count in its window. `engineLaunchMachine.ts` says why it outlives
+ * the edges that clear every other card.
+ */
+export function noteEngineRestarting(cause: EngineFaultCause): void {
+  publish(machine.restart(cause))
 }
 
 /**
  * A HISTORICAL FOLD HAS BEGUN — a launch's first attach, a character switch, or a respawn's
  * re-fold. Called from `engineClientHost.ts` where the attach is ACCEPTED, which is the earliest
  * instant this is true and is before any progress frame can arrive.
- *
- * The fold measurement starts null on purpose: a bar drawn from the previous fold's bytes would
- * show the new one starting at 100%.
  */
 export function noteEngineFolding(): void {
-  set({ phase: 'folding', fold: null, fault: null })
+  publish(machine.folding())
 }
 
 /** The go-live edge — the fold landed and the engine is answering. The bar resolves and goes. */
 export function noteEngineLive(): void {
-  set({ phase: 'live', fold: null, fault: null })
+  publish(machine.live())
 }
 
-/** One progress frame, stamped with the host clock the estimate is taken against. */
+/** One progress frame, stamped with the host clock the estimate is taken against. Which frames
+ *  count is `foldFrameCounts`, asked inside the machine. */
 export function noteFoldProgress(progress: FoldProgress, at: number): void {
-  // TWO REASONS A FRAME IS NOT RECORDED, and the decision is `foldFrameCounts` rather than an `if`
-  // here so the whole matrix is drivable in a unit test (this file imports `windows.ts`, which
-  // imports Electron, so nothing can call it under plain node). Its header carries the argument for
-  // why the flag AND the phase are both asked.
-  if (!foldFrameCounts(say.phase, progress.live)) return
-  const fold: FoldSay = {
-    pct: progress.pct,
-    offset: progress.offset,
-    logSize: progress.logSize,
-    events: progress.events,
-    at
-  }
-  set({ phase: 'folding', fold, fault: null })
+  publish(machine.progress(progress, at))
 }
 
 /**
  * THE SUPERVISOR'S FAULT EDGE — a diagnosis, or `null` for a launch that reached READY.
  *
- * The phase is DERIVED from the kind rather than sent alongside it, because the two can never
- * disagree: `no-binary` is an app that never launched anything (`absent`) and everything else is an
- * app whose launches kept failing (`failed`). A caller free to pair them differently would be a
- * caller able to say something untrue.
+ * A READY with a restart card standing arms the idle check: if no fold begins, nothing is going to
+ * restart or go live, and the card would otherwise stay up for the rest of the session.
  */
 export function noteEngineFault(cause: EngineFaultCause | null): void {
-  if (cause === null) {
-    set({ phase: 'starting', fold: null, fault: null })
-    return
+  publish(machine.fault(cause, lookedIn))
+  if (cause === null && machine.say().fault?.kind === 'restarting') {
+    setTimeout(() => {
+      publish(machine.readyIdle())
+    }, READY_IDLE_MS).unref()
   }
-  const phase: EngineLaunchPhase = cause.kind === 'no-binary' ? 'absent' : 'failed'
-  set({
-    phase,
-    fold: null,
-    fault: {
-      kind: cause.kind,
-      attempts: cause.attempts,
-      // The paths are the actionable half of an absence and mean nothing for any other class, so
-      // they are attached where they are true rather than carried on every fault.
-      lookedIn: cause.kind === 'no-binary' ? lookedIn : [],
-      detail: cause.detail
-    }
-  })
 }
 
 // THERE IS NO RESET, AND THE ABSENCE IS THE DECISION. A `resetEngineLaunchState()` was written here

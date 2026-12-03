@@ -38,6 +38,7 @@ import { isGearAreaView, type View } from '../appViews'
 // THE PER-VIEW COMMIT COUNTER (JOS-513). Dev-only; the gate below is spelled inline because that
 // is the form vite folds at transform time — see lib/renderMeter.tsx's header for the measurement.
 import { RenderProfiler } from '../lib/renderMeter'
+import { BugReportContext } from '../lib/bugReport'
 
 export default function MainColumn({
   view,
@@ -69,7 +70,11 @@ export default function MainColumn({
             named `overview` / `combat` / … in the app's own vocabulary. It counts the SCROLLER's
             contents only: the launch banner and the gear tabs above are fixed bands and belong to
             the app-wide row, not to the view's. */}
-        {import.meta.env.DEV ? <RenderProfiler id={view}>{children}</RenderProfiler> : children}
+        {/* …and the same report opener the banner gets, for a VIEW that has to say it stopped
+            working (the combat meter's unavailable card, lib/bugReport.ts). */}
+        <BugReportContext.Provider value={onReport}>
+          {import.meta.env.DEV ? <RenderProfiler id={view}>{children}</RenderProfiler> : children}
+        </BugReportContext.Provider>
       </Box>
     </Box>
   )

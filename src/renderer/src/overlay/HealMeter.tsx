@@ -16,6 +16,7 @@ import { FOOTER_ROW } from './overlayScale'
 import { useOverlayChrome, type OverlayChrome } from './useOverlayChrome'
 import { useOverlayCombat } from './useOverlayCombat'
 import { PALETTE, withAlpha } from '../../../shared/palette'
+import { loadingHeader } from './loadingHeader'
 
 /**
  * The floating HEALING overlay (Task #59) — the 'heal-fight' / 'heal-overall' twin of the DPS
@@ -101,12 +102,11 @@ function healView(snap: CombatSnapshot | null, isFight: boolean): HealView {
   // The RATE is not resolved here any more (JOS-158): the aggregate — and the restored/absorbed
   // sentence that used to ride its hover — are stated from the panel's own header row, off the
   // same segment, by overlay/healBars.tsx.
-  return { seg, live, headerName: headerNameFor(hydrating, seg, isFight) }
+  return { seg, live, headerName: hydrating ? loadingHeader(snap) : headerNameFor(seg, isFight) }
 }
 
-/** "Reading log…" during hydration, then the segment's name — never a borrowed one. */
-function headerNameFor(hydrating: boolean, seg: SegmentView | undefined, isFight: boolean): string {
-  if (hydrating) return 'Reading log…'
+/** The segment's name once the meter is drawing - never a borrowed one. (`loadingHeader` before.) */
+function headerNameFor(seg: SegmentView | undefined, isFight: boolean): string {
   return seg?.name ?? (isFight ? 'No fight' : 'No zone')
 }
 

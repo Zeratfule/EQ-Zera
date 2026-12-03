@@ -80,6 +80,15 @@ export type EngineFaultKind =
   | 'bad-announce'
   | 'unhealthy'
   | 'exited'
+  /**
+   * THE ENGINE STARTS, AND THEN KEEPS DYING WHILE IT READS (the v1.31.0 "it just spins on reading
+   * logs over and over" report). Every launch reaches READY, so the crash-loop trail above resets
+   * each time and never collapses - and every respawn re-reads the log from the start, which a
+   * person sees as one catch-up after another with no explanation. Raised by the supervisor's
+   * served-cycling count (`supervisor.ts noteServedExit`), it is NOT terminal: the supervisor keeps
+   * trying underneath, and the card comes down the moment an engine goes live.
+   */
+  | 'restarting'
 
 /** Why the engine is not going to start, as much of it as can be said safely. */
 export interface EngineFaultSay {
@@ -334,6 +343,17 @@ export const NO_ENGINE_CONSEQUENCE =
   'Your log file and your settings are untouched.'
 
 /**
+ * The consequence line a card carries. Every class says "no data at all" except `restarting`: that
+ * engine DOES read your log, it keeps being replaced mid-read, and the panels fill whenever one
+ * finishes - so the sentence that is true there is only the reassurance half.
+ */
+export function consequenceOf(fault: EngineFaultSay): string {
+  return fault.kind === 'restarting'
+    ? 'Your log file and your settings are untouched.'
+    : NO_ENGINE_CONSEQUENCE
+}
+
+/**
  * THE ANTIVIRUS SENTENCE, and it is on exactly the two classes where it is the likeliest cause.
  *
  * A missing file and a refused launch are what quarantine looks like from inside the app: the
@@ -389,6 +409,16 @@ export function failureWords(fault: EngineFaultSay): FailureWords {
       headline: 'The data engine keeps shutting down',
       body: `It starts and then exits immediately.${tries}`,
       remedy: null
+    },
+    restarting: {
+      headline: 'The data engine keeps restarting while it reads your log',
+      body:
+        `The program that reads your log file has stopped and restarted ${String(fault.attempts)} ` +
+        'times this session. Each restart reads your log from the beginning again, so the panels ' +
+        'keep going back to loading. EQ Zera keeps trying in the background.',
+      remedy:
+        'A security product stopping it, or the computer running short of memory on a very large ' +
+        'log file, can cause this. Sending a bug report helps us find out which.'
     }
   }
   return words[fault.kind]

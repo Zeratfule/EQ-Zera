@@ -373,6 +373,18 @@ export interface SegmentView {
   id: string
   kind: 'fight' | 'zone'
   name: string
+  /**
+   * Log lines the engine skipped in this fight because folding them failed (zengine's combat lane
+   * rolls such a line back while its budget lasts, so these numbers are exact without it unless
+   * `skippedApproximate` says otherwise). Absent when none were.
+   * Drawn as a quiet footnote (`combatUnavailable.ts skippedLinesNote`).
+   */
+  skippedLines?: number
+  /**
+   * True when one of those lines was skipped past the lane's rollback budget, so this fight's
+   * numbers may carry part of it. Absent otherwise; the footnote then says they may be slightly off.
+   */
+  skippedApproximate?: boolean
   zone?: string
   durationSec: number
   active: boolean
@@ -1046,6 +1058,19 @@ export interface PetSummonNudge {
   expiresTs: number
 }
 
+/**
+ * Why the meter cannot be drawn, as `CombatSnapshot.unavailable` carries it.
+ *
+ * `engine-fault` is the engine saying its combat fold stopped; `not-answering` is main observing
+ * that the engine is up and live and yet every combat answer has failed for a while (a refusal, a
+ * timeout, an answer that was not one). `detail` is what went wrong in plain words, for the card's
+ * small print - a fixed sentence from `combatServeWatch.ts`, never engine or error text.
+ */
+export interface CombatUnavailable {
+  readonly reason: 'engine-fault' | 'not-answering'
+  readonly detail: string
+}
+
 export interface CombatSnapshot {
   selectedId: string
   selected: SegmentView | null
@@ -1083,6 +1108,32 @@ export interface CombatSnapshot {
    * churning fake-live meter; this is the only honest signal for it.
    */
   hydrating: boolean
+  /**
+   * THE ENGINE'S OWN STATEMENT THAT ITS COMBAT FOLD HAS STOPPED (zengine `foldsink.rs`: the lane's
+   * thread is gone; a line that panics never stops it). A snapshot carrying it is a frozen state, and
+   * main never forwards one: `serveShim.ts serveCombatSnapshot` turns it into `unavailable` on the
+   * empty meter instead. Absent on every healthy answer.
+   */
+  engineFault?: string
+  /**
+   * How many log lines the engine's combat lane skipped this session because folding them
+   * panicked. Each was rolled back (within the lane's rollback budget); the fight it fell in
+   * carries its own count (`SegmentView.skippedLines`), which is what the meter draws. Absent when
+   * none were. Main records the defect once, as a count and nothing else.
+   */
+  combatSkipped?: number
+  /**
+   * Engine messages (not log lines: a define, a mark, …) the combat lane skipped because applying
+   * them panicked. Absent when none were. Recorded once by main, as a count; nothing draws it.
+   */
+  combatSkippedMessages?: number
+  /**
+   * WHY THERE IS NO METER, WHEN WAITING WILL NOT PRODUCE ONE (the v1.31.0 "it just spins on reading
+   * logs, only the combat side" report). Set by main, only on the empty meter, and only when the
+   * engine is otherwise up and live but the combat answer keeps failing - the case `hydrating`
+   * alone drew as "Reading log…" forever. Absent while the app is honestly still loading.
+   */
+  unavailable?: CombatUnavailable
   /**
    * WHO YOU ARE GROUPED WITH right now (docs/plans/group-model.md). Carried on the combat
    * snapshot rather than reached through the module transport because BOTH meter surfaces need

@@ -107,7 +107,7 @@ pub struct WindowFold {
 /// The minute-window ledger. Lives on `Agg` for the same reason the healing and proc ledgers do: an
 /// encounter and a finalized zone session inherit it frozen, and every number is folded on ingest so
 /// nothing here depends on a capped or truncated event ring.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct WindowAccum {
     /// Keyed by minute, insertion-ordered because the drop-oldest cap evicts the first key inserted.
     windows: JsMap<ProcWindow>,

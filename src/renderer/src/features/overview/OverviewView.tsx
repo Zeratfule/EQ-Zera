@@ -43,6 +43,8 @@
 import type { JSX } from 'react'
 import { Box, CircularProgress, Paper, Skeleton, Stack, Typography } from '@mui/material'
 import type { CombatFocus } from '../combat/combatFocus'
+import { CombatUnavailablePanel, useCombatNoMeter } from '../combat/CombatUnavailablePanel'
+import type { CombatSnapshot } from '@shared/combat'
 import type { MobTarget } from '../mobs/mobTarget'
 import { DpsCard } from './DpsCard'
 import { DpsCurveCard } from './DpsCurveCard'
@@ -103,7 +105,11 @@ const NOW_ROW_MIN_PX = 304
  * `HydratingPanel` — state ("Reading log…"), never process — with its own testid so the e2e can
  * tell the two surfaces apart.
  */
-function OverviewHydrating(): JSX.Element {
+function OverviewHydrating({ snap }: { snap: CombatSnapshot | null }): JSX.Element {
+  // …unless loading is the wrong word: a meter that has failed for good says so here too, the
+  // same card the Combat tab draws (the v1.31.0 "only the combat side spins" report).
+  const noMeter = useCombatNoMeter(snap)
+  if (noMeter !== null) return <CombatUnavailablePanel noMeter={noMeter} testId="overview-unavailable" />
   return (
     <Paper variant="outlined" data-testid="overview-hydrating" sx={{ p: 1.5, minWidth: 0 }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
@@ -161,7 +167,7 @@ export default function OverviewView({
         }}
       >
         {hydrating ? (
-          <OverviewHydrating />
+          <OverviewHydrating snap={snap} />
         ) : (
           <>
             {/* THE NOW RANK — three peers, one height. 1 → 2 → 3 across: at md the pair-plus-one

@@ -20,13 +20,14 @@
 // that file owns the state machine, the fault file owns the person's edge, this one owns the
 // instrument. All three drive `dataServerSupervisorHarness.mts`.
 //
-// INSTRUMENTATION ONLY. Nothing here asserts a change to respawn, backoff or the failure card,
-// because the ticket changed none of them.
+// INSTRUMENTATION FIRST. The tests above the last section assert no change to respawn, backoff or
+// the failure card, because JOS-519 changed none of them; the last section is the card it lacked.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   ENGINE_RESTART_BACKOFF_MS,
+  ENGINE_RESTART_CARD_WINDOW_MS,
   ENGINE_SERVED_CYCLE_ERROR_NAME,
   ENGINE_SERVED_CYCLE_STREAK,
   type EngineExitLog
@@ -113,4 +114,44 @@ test('A LAUNCH THAT NEVER SERVED IS THE OTHER BUG, and this counter never sees i
   assert.deepEqual(h.servedExits, [], 'a crash loop is a LAUNCH loop - the exit trail owns it')
   assert.deepEqual(cyclingReports(h), [])
   assert.equal(h.reports[h.reports.length - 1].name, 'EngineLaunchLoop', 'and it still collapses')
+  assert.deepEqual(h.restartings, [], 'and it never raises the restart card - it has its own')
+})
+
+// ---- the person's edge (the v1.31.0 "it just spins on reading logs over and over" report) --------
+//
+// Everything above was instrumentation, and the report that followed is what that left out: a
+// person watching one catch-up after another was told nothing at all, because every respawn reaches
+// READY and READY clears the only card there was. `onRestarting` is the edge the new card rides.
+
+test('FROM THE THIRD MID-SESSION DEATH A PERSON IS TOLD, with the count and the last word', async () => {
+  const h = harness()
+  await launched(h)
+  for (let i = 0; i < ENGINE_SERVED_CYCLE_STREAK - 1; i += 1) await cycle(h)
+  assert.deepEqual(h.restartings, [], 'two deaths say nothing to a person either')
+  // The engine's last word, as a person's card may show it: REDACTED. A long number folds, and a
+  // quoted span (Rust quotes the string a panic failed on in backticks - a log line) never survives.
+  h.children[h.children.length - 1].stderr.emit('memory allocation of 1048576 bytes failed near `Zoe hits a bat`\n')
+  await cycle(h)
+  assert.deepEqual(h.restartings, [
+    { kind: 'restarting', attempts: 3, detail: 'memory allocation of <n> bytes failed near <str>' }
+  ])
+  // …and EVERY death after it, with the running count, so a card an engine going live took down
+  // comes straight back with the next death.
+  await cycle(h)
+  assert.deepEqual(
+    h.restartings.map((f) => f.attempts),
+    [3, 4]
+  )
+  assert.equal(h.faults.filter((f) => f !== null).length, 0, 'never through `onFault`, which READY clears')
+})
+
+test('THE CARD COUNTS A WINDOW, NOT A SESSION - three deaths across a long day say nothing', async () => {
+  const h = harness()
+  await launched(h)
+  for (let i = 0; i < ENGINE_SERVED_CYCLE_STREAK; i += 1) {
+    h.clock.advance(ENGINE_RESTART_CARD_WINDOW_MS)
+    await cycle(h)
+  }
+  assert.deepEqual(h.restartings, [], 'each death fell outside the last one’s window')
+  assert.equal(cyclingReports(h).length, 1, 'the session-scoped error-store entry still counts all three')
 })

@@ -55,7 +55,7 @@ struct Provisional {
     display: String,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 pub struct CharmModel {
     /// The single pending own cast. You cast one spell at a time, so this is not a map.
     arm: Option<Arm>,

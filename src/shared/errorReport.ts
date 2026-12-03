@@ -133,12 +133,16 @@ const EQ_LOG_LINE_RE =
  * `Cannot read properties of undefined (reading 'characterName')` quotes a property name.
  * Every one of those is either gameplay data or a detail the frames already carry better.
  *
+ * …AND BACKTICKS, which are RUST's tell: a panic quotes the string it failed on in backticks
+ * (`byte index 5 is not a char boundary; … of \`<the whole log line>\``), and the data engine's
+ * panic text can reach a report through its stderr. Same rule, same placeholder.
+ *
  * IT RUNS AFTER THE PATH PASS, and the callback is why: `open 'C:\Users\…\alerts.json'` should
  * read `open <path>` and not `open <str>`. The path pass has already turned the body into the
  * placeholder, so a quoted body that is EXACTLY a placeholder is unwrapped rather than
  * collapsed — the reader keeps the fact that the thing was a path, and keeps nothing else.
  */
-const QUOTED_RE = /'[^']*'|"[^"]*"/g
+const QUOTED_RE = /'[^']*'|"[^"]*"|`[^`]*`/g
 
 /**
  * A LONG NUMBER: five digits or more. Short numbers stay, and that is a decision rather than a

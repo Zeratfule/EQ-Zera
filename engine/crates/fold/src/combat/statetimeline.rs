@@ -104,7 +104,7 @@ pub struct OpenState<'a> {
 }
 
 /// The session-level span ring plus its live open index.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct StateTimeline {
     spans: Vec<SpanRecord>,
     /// `<kind>:<key>` of every open span. Read-only to callers; mutated here only.

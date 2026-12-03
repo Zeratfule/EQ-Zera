@@ -53,6 +53,7 @@
 // The supervisor still knows nothing about what the client then says.
 
 import type { EngineFaultKind } from '../../shared/engineLaunch'
+import { redactedDetail } from './redactedDetail'
 // THE CHILD'S OWN SHAPES AND ITS LINE READER, split out at the measured 400-code-line ceiling
 // (JOS-503) — where the house rule is to split rather than to ratchet. See `supervisorChild.ts`'s
 // header for why that is the natural seam, and note that nothing about this file's structural
@@ -79,6 +80,7 @@ import {
   engineRestartDelayMs,
   engineServedCycleStep,
   engineShutdownExitLog,
+  restartCardStep,
   parseAnnounce,
   redactToken,
   type EngineAnnounce,
@@ -212,6 +214,13 @@ export interface EngineSupervisorDeps extends HealthWatchDeps {
    */
   onServedExit?(): void
   /**
+   * A SERVING ENGINE HAS NOW DIED `ENGINE_SERVED_CYCLE_STREAK` OR MORE TIMES THIS SESSION — the
+   * person's edge for `onServedExit`'s pattern, called on every such death from the streak on with
+   * the running count. Not `onFault`: that edge is cleared by READY, and every one of these engines
+   * reaches READY before it dies (`engineLaunchState.ts noteEngineRestarting`).
+   */
+  onRestarting?(fault: EngineFaultCause): void
+  /**
    * THE MACHINE'S OWN SLEEP, seamed like the clock (`EnginePowerHandlers`): the composition root
    * subscribes to Electron's `powerMonitor` and calls these; this file never learns the word.
    * Registered ONCE, from the constructor — a supervisor outlives every launch it makes, and the
@@ -264,6 +273,9 @@ export class EngineSupervisor {
   /** THE OTHER TRAIL (JOS-519), and it is deliberately NOT reset anywhere in this file: it counts
    *  engines that WORKED and then died, so a launch reaching READY is what feeds it. */
   private servedTrail: EngineServedTrail = NEW_ENGINE_SERVED_TRAIL
+  /** When each served launch died, inside `ENGINE_RESTART_CARD_WINDOW_MS` — the restart card's
+   *  count, kept apart from `servedTrail`'s session total, which the error-store entry reads. */
+  private recentServedDeaths: readonly number[] = []
   private failures = 0
   private cancelRestart: (() => void) | null = null
   /** Set by `stop()`. A stop must survive a launch that is mid-handshake, so it is a latch rather
@@ -651,7 +663,7 @@ export class EngineSupervisor {
       exitCode: info.exitCode ?? null,
       signal: info.signal ?? null,
       lifetimeMs: Math.max(0, this.deps.now() - l.startedAt),
-      detail: boundedDetail(info.detail) ?? l.lastStderr,
+      detail: redactedDetail(boundedDetail(info.detail) ?? l.lastStderr),
       ...info.health
     }
     this.fold(cause)
@@ -681,9 +693,17 @@ export class EngineSupervisor {
     const step = engineServedCycleStep(this.servedTrail, cause)
     this.servedTrail = step.trail
     this.deps.onServedExit?.()
-    this.deps.debug(
-      `data-server engine: a serving engine died (${String(step.trail.cycles)} this session)`
-    )
+    // …AND WHEN THEY CLUSTER, A PERSON IS TOLD (the v1.31.0 "spins on reading logs over and over"
+    // report). The entry below has always gone to the error store, but nothing reached the screen:
+    // every respawn reached READY, which resets the crash-loop trail, so the card never came and the
+    // catch-up bar simply started again. The card counts deaths inside a WINDOW rather than the
+    // session's total: three sleeps across a twelve-hour session are not an engine that keeps
+    // restarting, three deaths in half an hour are. Said on every death while the window holds the
+    // streak, so a card a live engine took down comes back with the next one (`restartCardStep`).
+    const card = restartCardStep(this.recentServedDeaths, this.deps.now(), cause.detail)
+    this.recentServedDeaths = card.recent
+    if (card.card) this.deps.onRestarting?.(card.card)
+    this.deps.debug(`data-server engine: a serving engine died (${String(step.trail.cycles)} this session)`)
     if (step.log) this.deps.report(step.log)
   }
 
