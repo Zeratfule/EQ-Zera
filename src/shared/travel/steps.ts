@@ -108,7 +108,7 @@ export function routeSteps(result: RouteResult): RouteStep[] {
       zoneName: zoneName(leg.zone),
       to: e.to,
       toName: zoneName(e.to),
-      text: e.action ?? actionText(e),
+      text: e.unconfirmed === true ? `Unconfirmed: ${e.action ?? actionText(e)}` : (e.action ?? actionText(e)),
       loc: stepLoc(e.mark ?? e.exit),
       dungeon: e.dungeon === true,
       notes: notesFor(leg),

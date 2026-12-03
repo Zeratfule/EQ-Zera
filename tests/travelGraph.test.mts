@@ -12,7 +12,8 @@ import {
   KUNARK_TOGGLE_AFTER,
   KUNARK_TOGGLE_BEFORE,
   kunarkToggleText,
-  RETIRED_ZONES
+  RETIRED_ZONES,
+  UNCONFIRMED_NOTE
 } from '../src/shared/travel/kunarkEdges'
 import { DEFAULT_TRAVEL_OPTIONS } from '../src/shared/travel/options'
 import { zonePicks } from '../src/shared/travel/zonePicks'
@@ -124,7 +125,7 @@ test('the Kunark edges cite the patched map or say what else they rest on', () =
     const cites = e.sources.map((s) => s.label)
     const inferred = e.confidence === 'low'
     assert.ok(cites.includes(CLIENT_MAP_1201.label) || e.note !== undefined, `${e.from}>${e.to} has no patched-map source and no note`)
-    if (inferred) assert.match(e.note ?? '', /^Inferred/, `${e.from}>${e.to} is low confidence but does not say it is inferred`)
+    if (inferred) assert.ok(e.unconfirmed === true && e.note === UNCONFIRMED_NOTE, `${e.from}>${e.to} is low confidence but not marked unconfirmed`)
   }
 })
 

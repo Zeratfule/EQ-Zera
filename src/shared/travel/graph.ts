@@ -70,6 +70,8 @@ export interface Edge {
   crossingSec?: number
   /** The way runs through a dungeon. */
   dungeon?: boolean
+  /** Implied by a source but shown by none (types.ts SpecialEdge.unconfirmed); the step says so. */
+  unconfirmed?: boolean
 }
 
 const PEQ_SOURCE: TravelSource = { label: 'ProjectEQ database (EQEmu), zone_points and doors' }
@@ -128,6 +130,7 @@ function fromSpecial(s: SpecialEdge): Edge {
     ...(s.say !== undefined ? { say: s.say } : {}),
     ...(s.note !== undefined ? { note: s.note } : {}),
     ...(s.requires !== undefined ? { requires: s.requires } : {}),
+    ...(s.unconfirmed === true ? { unconfirmed: true } : {}),
     sources: s.sources,
     confidence: s.confidence,
     mapConfirmed: false
@@ -185,6 +188,11 @@ export function buildEdges(opts: TravelOptions): Edge[] {
 }
 
 const ENTRY = new Map<string, ZoneEntry>(ZONES.map((z) => [z.short, z]))
+
+/** Is this a Kunark zone (zones.ts era)? Trips into or out of Kunark may use unconfirmed edges. */
+export function isKunarkZone(short: string): boolean {
+  return ENTRY.get(short)?.era === 'kunark'
+}
 
 /** The zone's display name, or the short itself. */
 export function zoneName(short: string): string {

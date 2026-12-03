@@ -4,7 +4,8 @@
 // SOURCE: the zone-line labels in the patched game maps (`<eqRoot>\maps\<zone>_1.txt`, dated
 // 2026-12-01), read READ ONLY and through the same transform as eqlEdges.ts (/loc ns = -mapY,
 // ew = -mapX). Every edge cites the map it came from; an edge no map draws but the patch implies
-// is marked inferred, with low confidence, and says so on the step.
+// is marked UNCONFIRMED (low confidence, a step note that says so) and the router uses it only for
+// a trip into or out of Kunark, or when nothing else gets there (route.ts).
 //
 // GATED BY DATE, NOT BY THIS FILE: every edge here leads into a Kunark zone or starts in one, and
 // graph.ts `closedZone` keeps the Kunark zones closed until KUNARK_DATE (shared/kunarkLaunch.ts).
@@ -29,12 +30,30 @@ import type { Pt, SpecialEdge, TravelSource } from './types'
 export const CLIENT_MAP_1201: TravelSource = { label: 'EQL client map, 2026-12-01 patch' }
 /** A label from the older Brewall map pack the game also ships (not updated by the patch). */
 const BREWALL_LABEL: TravelSource = { label: 'Zone-line label in the Brewall map pack (older than the 2026-12-01 patch)' }
+/**
+ * The news post, at the address the app's own patch-notes fetcher reads it from: the site's news
+ * index lists `pageName: "eql-kunark-producers-letter"` (tests/fixtures/patch-notes/news/index.html)
+ * and `articleUrl` (shared/patchNotes.ts) builds `/news/<pageName>`, which is how the committed
+ * article fixture beside it was fetched.
+ */
 const PRODUCERS_LETTER: TravelSource = {
-  label: 'EverQuest Legends: Kunark producers letter (Cabilis East and West joined as one city)',
+  label: "EverQuest Legends: Producer's Letter: Rulers of Kunark (Cabilis East and West joined as one city)",
   url: 'https://www.everquestlegends.com/news/eql-kunark-producers-letter'
 }
 
-/** Zones the patch folded into another: their generated lines are dropped (graph.ts). */
+/**
+ * Zones the patch folded into another: their generated lines are dropped (graph.ts).
+ *
+ * TO RESTORE CABILIS WEST AS ITS OWN ZONE (if the live game turns out to keep zone 82 separate,
+ * e.g. logs print "You have entered Cabilis West." AND the place is not the unified city):
+ *   1. zones.ts: move `Cabilis West` / `West Cabilis` off the `cabeast` aliases back onto a
+ *      `{ short: 'cabwest', name: 'Cabilis West', aliases: ['West Cabilis'], era: 'kunark' }` row.
+ *   2. Here: take `cabwest` out of this set (its generated lines come back from zoneLines.json),
+ *      and retarget `lakeofillomen>cabeast` / `cabeast>lakeofillomen` (and the Warsliks pair, if
+ *      Warsliks' map says Cabilis West again) to `cabwest`.
+ *   3. tests: zonesKunark.test.mts's Cabilis West cases and zoneLoot.test.mts's option count (+1).
+ * Until then the alias keeps that log line resolving, to the one city.
+ */
 export const RETIRED_ZONES: ReadonlySet<string> = new Set(['cabwest'])
 
 // ---- the patched maps' points, in /loc order ------------------------------------------------
@@ -89,8 +108,9 @@ const HUB_EDGES: SpecialEdge[] = HUB_LINES.map(([to, at]) => ({
 // ---- translocators --------------------------------------------------------------------------
 
 const PORT_NOTE = 'From the patched game map. The translocator has no name or price on file yet.'
-const INFERRED_NOTE =
-  'Inferred: the Timorous Deep translocator offers this trip, so one is expected here too, but this map shows none yet.'
+/** The note on an unconfirmed step (whose text steps.ts prefixes with "Unconfirmed:"). */
+export const UNCONFIRMED_NOTE =
+  'No game map shows this translocator yet. The Timorous Deep translocator offers the trip the other way, so one is expected here.'
 
 /** A translocator hop: `ends` is [where the NPC stands, where you land], either unknown. */
 function port(from: string, to: string, ends: readonly [Pt | undefined, Pt | undefined], inferred = false): SpecialEdge {
@@ -102,9 +122,10 @@ function port(from: string, to: string, ends: readonly [Pt | undefined, Pt | und
     ...(at ? { at } : {}),
     ...(arrive ? { arrive } : {}),
     sec: TRANSLOCATOR_SEC,
-    note: inferred ? INFERRED_NOTE : PORT_NOTE,
+    note: inferred ? UNCONFIRMED_NOTE : PORT_NOTE,
     sources: [CLIENT_MAP_1201],
-    confidence: inferred ? 'low' : 'medium'
+    confidence: inferred ? 'low' : 'medium',
+    ...(inferred ? { unconfirmed: true } : {})
   }
 }
 

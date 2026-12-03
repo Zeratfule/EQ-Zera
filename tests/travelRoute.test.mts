@@ -156,6 +156,38 @@ test('after launch: Cabilis is one city, Veksar is off the Lake of Ill Omen, Vee
   assert.ok(back.legs.every((l) => l.edge.from !== 'rivervale' || l.edge.to !== 'timorous'))
 })
 
+test('unconfirmed translocators never reroute a classic trip: the same route before and after launch', () => {
+  const cities = ['butcher', 'gfaydark', 'akanon', 'kaladima', 'freporte', 'qeynos', 'halas', 'rivervale', 'neriakb', 'oasis', 'erudnext', 'oggok', 'grobb']
+  for (const a of cities) {
+    for (const b of cities) {
+      if (a === b) continue
+      const pre = planRoute(a, b, OPTS, PRE_LAUNCH)
+      const post = planRoute(a, b, OPTS, LAUNCH_MORNING)
+      assert.deepEqual(post.ok ? post.zones : post, pre.ok ? pre.zones : pre, `${a} > ${b}`)
+    }
+  }
+})
+
+test('an unconfirmed step is labelled, and used for a trip into Kunark', () => {
+  const r = planRoute('butcher', 'timorous', OPTS, LAUNCH_MORNING)
+  assert.ok(r.ok)
+  const step = routeSteps(r)[0]
+  assert.match(step?.text ?? '', /^Unconfirmed: Talk to the translocator/)
+  assert.ok(step?.notes.some((n) => n.startsWith('No game map shows this translocator yet')))
+  assert.equal(step?.confidence, 'low')
+})
+
+test('a classic trip takes an unconfirmed edge only when nothing else gets there', () => {
+  const guess: Edge = { ...edge('za>zb', [0, 0], [0, 0]), unconfirmed: true }
+  const r = findRoute([guess], 'za', 'zb', OPTS)
+  assert.ok(r.ok, 'the only way is the guess, so it is used')
+  const sure = edge('za>zc', [0, 0], [0, 0])
+  const onward = edge('zc>zb', [0, 0], [0, 0])
+  const r2 = findRoute([guess, sure, onward], 'za', 'zb', OPTS)
+  assert.ok(r2.ok)
+  assert.deepEqual(r2.zones, ['za', 'zc', 'zb'], 'a confirmed way wins even when slower')
+})
+
 test('Halls of Betrayal stays closed after launch day', () => {
   assert.deepEqual(planRoute('chardok', 'chardokb', OPTS, LAUNCH_MORNING), { ok: false, reason: 'closed', zone: 'chardokb' })
 })

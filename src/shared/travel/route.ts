@@ -17,7 +17,7 @@
 // answer never depends on the order the data was listed in.
 
 import type { ZoneShort } from '../maps'
-import { buildEdges, closedZone, safePoint, ZONE_LINES, type Edge } from './graph'
+import { buildEdges, closedZone, isKunarkZone, safePoint, ZONE_LINES, type Edge } from './graph'
 import type { TravelOptions } from './options'
 import type { Pt } from './types'
 
@@ -107,9 +107,12 @@ interface Search {
   opts: TravelOptions
   avoid: ReadonlySet<string>
   nowMs: number
+  /** May the search use unconfirmed edges (types.ts SpecialEdge.unconfirmed)? */
+  guesses: boolean
 }
 
 function allowed(edge: Edge, q: Search): boolean {
+  if (edge.unconfirmed === true && !q.guesses) return false
   if (q.opts.avoidBoats && edge.kind === 'boat') return false
   if (edge.requires !== undefined && !q.opts.questDoors) return false
   if (edge.to === q.from) return false
@@ -156,20 +159,30 @@ export function findRoute(edges: readonly Edge[], from: ZoneShort, to: ZoneShort
   if (shut !== undefined) return { ok: false, reason: 'closed', zone: shut }
   const byFrom = new Map<string, Edge[]>()
   for (const e of edges) byFrom.set(e.from, [...(byFrom.get(e.from) ?? []), e])
-  const q: Search = { from, to, opts, nowMs, avoid: new Set(opts.avoidZones.filter((z) => z !== from && z !== to)) }
-  const start: State = { cost: 0, hops: 0, zone: from, at: safePoint(from), edge: null, prev: null }
+  // An unconfirmed edge (a guessed translocator) is for trips into or out of Kunark only; any
+  // other trip gets it only when there is no way at all without it, so a guess never reroutes a
+  // trip that worked without one.
+  const guesses = isKunarkZone(from) || isKunarkZone(to)
+  const q: Search = { from, to, opts, nowMs, guesses, avoid: new Set(opts.avoidZones.filter((z) => z !== from && z !== to)) }
+  const found = search(byFrom, q) ?? (guesses ? null : search(byFrom, { ...q, guesses: true }))
+  return found ?? unreachable(edges, to, opts)
+}
+
+/** One Dijkstra pass; null when `q.to` is not reached. */
+function search(byFrom: ReadonlyMap<string, Edge[]>, q: Search): RouteResult | null {
+  const start: State = { cost: 0, hops: 0, zone: q.from, at: safePoint(q.from), edge: null, prev: null }
   const sets = { open: new Map<string, State>([['start', start]]), done: new Map<string, State>() }
   for (let next = pickNext(sets.open); next !== null; next = pickNext(sets.open)) {
     const [key, s] = next
     sets.open.delete(key)
     sets.done.set(key, s)
-    if (s.zone === to) {
+    if (s.zone === q.to) {
       const legs = legsOf(sets.done, key)
-      return { ok: true, legs, totalSec: s.cost, zones: [from, ...legs.map((l) => l.edge.to)] }
+      return { ok: true, legs, totalSec: s.cost, zones: [q.from, ...legs.map((l) => l.edge.to)] }
     }
     relax(next, byFrom.get(s.zone) ?? [], q, sets)
   }
-  return unreachable(edges, to, opts)
+  return null
 }
 
 /** No way there. When a quest door into `to` was skipped, say which quest would open it. */

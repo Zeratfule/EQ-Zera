@@ -109,8 +109,8 @@ async function stepLonger(page: Page): Promise<void> {
   await pick(page, TO, 'Rivervale')
   const steps = await settle(() => stepTexts(page), (s) => s.length > 4, { timeoutMs: 15_000 })
   check('Halas to Rivervale lists several steps', steps.length > 4, String(steps.length))
-  // after Kunark opens the fastest way may use the translocators and the Timorous Deep hub
-  if (!KUNARK_OUT) check('…each a zone line with a /loc', steps.every((s) => /zone line to .+ at loc \(/.test(s)), steps[0] ?? '')
+  // a classic trip: unchanged by Kunark (unconfirmed translocators are kept off classic routes)
+  check('…each a zone line with a /loc', steps.every((s) => /zone line to .+ at loc \(/.test(s)), steps[0] ?? '')
   check('…starting in Halas', steps[0]?.startsWith('Zone 1: Halas') === true, steps[0] ?? '')
 }
 
