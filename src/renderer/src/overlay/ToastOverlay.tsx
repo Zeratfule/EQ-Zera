@@ -280,10 +280,15 @@ export default function ToastOverlay(): JSX.Element {
     return window.eqOverlay.onToast((payload: ToastPayload) => dispatch({ type: 'show', payload }))
   }, [])
 
+  // THE CLOCK RUNS ONLY WHILE A CARD IS UP (perf plan R5). An empty strip has nothing to age, and
+  // a 10 Hz timer in a window that is open all session is a wake-up per 100 ms for nothing. The
+  // first card arms it on the render that adds it, exactly as `useCardTick` does for the other lanes.
+  const hasCards = cards.length > 0
   useEffect(() => {
+    if (!hasCards) return
     const id = setInterval(() => dispatch({ type: 'tick', dtMs: TICK_MS }), TICK_MS)
     return () => clearInterval(id)
-  }, [])
+  }, [hasCards])
 
   useMouseCapture(chrome.ready, chrome.locked, cards.length > 0)
   // A pointer that left without saying so must not leave a card pinned forever (JOS-381) — the
