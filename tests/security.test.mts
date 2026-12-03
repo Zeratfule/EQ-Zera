@@ -24,7 +24,7 @@ import {
   isSafeSourceRef,
   isSafeSourceRepo
 } from '../src/main/security'
-import { formatReport, githubIssueUrl } from '../src/shared/feedbackReport'
+import { EQ_ZERA_DISCORD_URL, formatReport, githubIssueUrl } from '../src/shared/feedbackReport'
 
 const WIN = process.platform === 'win32'
 
@@ -471,4 +471,11 @@ test('YouTube is admitted video by video, never by a bare section like /watch (L
   assert.equal(allowedExternalUrl('https://youtu.be/0jByV2L0SMc'), 'https://youtu.be/0jByV2L0SMc')
   assert.equal(allowedExternalUrl('https://youtu.be/dQw4w9WgXcQ'), null)
   assert.equal(allowedExternalUrl('https://www.youtube.com/watch?v=0jByV2L0SMc'), null)
+})
+
+test('the Discord invite opens, and only that invite on discord.gg does', () => {
+  assert.equal(allowedExternalUrl(EQ_ZERA_DISCORD_URL), EQ_ZERA_DISCORD_URL)
+  assert.equal(allowedExternalUrl('https://discord.gg/someOtherServer'), null)
+  assert.equal(allowedExternalUrl('https://discord.gg/'), null)
+  assert.equal(allowedExternalUrl('https://discord.com/invite/ekKTXN7PMa'), null)
 })

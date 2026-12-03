@@ -86,6 +86,10 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   // whole `/api` surface are main's business and stay shut, which is the narrowest scope that
   // serves the link (owner ruling, JOS-263).
   { host: 'share.eqzera.com', pathPrefix: '/s' },
+  // The EQ Zera community server's permanent invite, from Preferences > Feedback
+  // (`EQ_ZERA_DISCORD_URL`, src/shared/feedbackReport.ts). Scoped to that ONE invite code:
+  // discord.gg is every server's invite host, and this app links to exactly one of them.
+  { host: 'discord.gg', pathPrefix: '/ekKTXN7PMa' },
   // The EverQuest Legends patch notes tab's "Open on everquestlegends.com" link, and any link in a
   // note's body that points at another note (src/main/patchNotes.ts). Only the patch-notes and
   // news subtrees (the same tab shows EQL News posts): the rest of the developer's site is not

@@ -411,7 +411,7 @@ function buildSections({ version, status, onSendFeedback, onWhatsNew }: SectionI
         {
           id: 'send-feedback',
           label: 'Send feedback',
-          keywords: 'feedback bug report problem crash issue feature request idea suggest contact support log',
+          keywords: 'feedback bug report problem crash issue feature request idea suggest contact support log discord community server',
           content: <FeedbackSetting onSend={onSendFeedback} />
         }
       ]

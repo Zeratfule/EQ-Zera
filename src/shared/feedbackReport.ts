@@ -40,6 +40,10 @@ export const FEEDBACK_MAIL_TO = 'Zeratfule@gmail.com'
  *  does. */
 export const FEEDBACK_ISSUES_URL = 'https://github.com/Zeratfule/EQ-Zera/issues/new'
 
+/** The EQ Zera community Discord's permanent invite (never expires). `EXTERNAL_LINK_ALLOWLIST`
+ *  scopes `discord.gg` to this one invite code, so changing it means changing that entry too. */
+export const EQ_ZERA_DISCORD_URL = 'https://discord.gg/ekKTXN7PMa'
+
 /**
  * How much report a `mailto:` body may carry.
  *

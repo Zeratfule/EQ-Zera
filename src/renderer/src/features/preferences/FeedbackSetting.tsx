@@ -11,6 +11,8 @@ import type { JSX } from 'react'
 import { Button, Stack, Typography } from '@mui/material'
 import BugReportIcon from '@mui/icons-material/BugReport'
 import LightbulbIcon from '@mui/icons-material/Lightbulb'
+import ForumIcon from '@mui/icons-material/Forum'
+import { EQ_ZERA_DISCORD_URL } from '@shared/feedbackReport'
 import type { FeedbackPrefill } from '../feedback/useFeedback'
 
 /** Opens the app-level feedback dialog, optionally preselecting a type. */
@@ -38,10 +40,22 @@ export function FeedbackSetting({ onSend }: { onSend: OpenFeedback }): JSX.Eleme
         >
           Report a problem
         </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<ForumIcon />}
+          data-testid="prefs-feedback-discord"
+          href={EQ_ZERA_DISCORD_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Join the Discord
+        </Button>
       </Stack>
       <Typography variant="caption" color="text.secondary">
         A bug report can attach a scrubbed slice of your EverQuest log - chat, tells, group and
         /who lines are removed, and you read every line that remains before it leaves the machine.
+        The EQ Zera Discord has help, bug reports, ideas and a channel for every server.
       </Typography>
     </Stack>
   )
