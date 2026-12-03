@@ -1,31 +1,42 @@
-// PatchNotesView — the EverQuest Legends developers' patch and hotfix notes.
+// PatchNotesView — EQL News: the EverQuest Legends developers' news posts and their patch and
+// hotfix notes, in one list.
 //
-// A list on the left (newest first, as main sends it), the selected note on the right. Opening a
-// note marks it read; the dot on a row and the count on the nav row are main's unread answer, so
-// the renderer never counts anything. Main downloads on launch and on "Check now"; this view only
-// reads the cache, which is why it opens instantly and works offline.
+// A list on the left (newest first, as main sends it), the selected post on the right. A filter
+// above the list narrows it to News or Patch notes; each row's chip says which it is (News, Patch,
+// Hotfix). Opening a post marks it read; the dot on a row and the count on the nav row are main's
+// unread answer, so the renderer never counts anything. Main downloads on launch and on "Check
+// now"; this view only reads the cache, which is why it opens instantly and works offline.
+//
+// The view id stays 'patchnotes' (persisted tab, deep links, the notice's "Read"); only the label
+// changed.
 
 import { type JSX, useEffect, useState } from 'react'
-import { Alert, Box, Button, Chip, Link, List, ListItemButton, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, Link, List, ListItemButton, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
-import { noteDay, type PatchNoteRow, type PatchNotesView as View } from '@shared/patchNotes'
-import type { PatchNoteArticle } from '@shared/patchNotesParse'
+import { noteDay, type NewsFilter, type PatchNoteRow, type PatchNotesView as View } from '@shared/patchNotes'
+import type { PatchNoteArticle, PatchNoteKind } from '@shared/patchNotesParse'
 import { formatAge, formatDate } from '../../lib/formatDate'
 import PatchNoteBody from './PatchNoteBody'
-import { loadSelectedNote, rememberSelectedNote, usePatchNotes } from './usePatchNotes'
+import { loadFilter, loadSelectedNote, rememberFilter, rememberSelectedNote, usePatchNotes } from './usePatchNotes'
 
 const LIST_WIDTH = 300
 // A calendar day pinned to noon UTC by `noteDay`, read back in UTC so no time zone moves it.
 const DATE_OPTS: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }
 
+const KIND_CHIP: Readonly<Record<PatchNoteKind, { label: string; color: 'primary' | 'warning' | 'success' }>> = {
+  news: { label: 'News', color: 'success' },
+  patch: { label: 'Patch', color: 'primary' },
+  hotfix: { label: 'Hotfix', color: 'warning' }
+}
+
 function KindChip({ row }: { row: PatchNoteRow }): JSX.Element {
-  const hotfix = row.kind === 'hotfix'
+  const chip = KIND_CHIP[row.kind]
   return (
     <Chip
       size="small"
       variant="outlined"
-      color={hotfix ? 'warning' : 'primary'}
-      label={hotfix ? 'Hotfix' : 'Patch'}
+      color={chip.color}
+      label={chip.label}
       data-testid="patchnotes-kind"
       sx={{ height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.75 } }}
     />
@@ -46,6 +57,7 @@ function NoteRow({ row, selected, onPick }: { row: PatchNoteRow; selected: boole
     <ListItemButton
       data-testid="patchnotes-row"
       data-page={row.pageName}
+      data-kind={row.kind}
       data-read={row.read ? 'true' : 'false'}
       selected={selected}
       onClick={() => onPick(row)}
@@ -97,6 +109,12 @@ function OpenOnSite({ row }: { row: PatchNoteRow }): JSX.Element {
   )
 }
 
+function notDownloadedText(row: PatchNoteRow): string {
+  if (row.downloaded) return 'Loading...'
+  if (row.unreadable) return 'This app could not read this post. Read it on the site; the app will try it again in a few days.'
+  return 'Not downloaded yet. It will be on the next check, or read it on the site.'
+}
+
 function NoteDetail({ row }: { row: PatchNoteRow }): JSX.Element {
   const article = useArticle(row)
   return (
@@ -113,11 +131,16 @@ function NoteDetail({ row }: { row: PatchNoteRow }): JSX.Element {
           <OpenOnSite row={row} />
         </Stack>
       </Stack>
+      {article?.pictures && (
+        <Typography variant="caption" color="text.secondary" data-testid="patchnotes-pictures">
+          This post has pictures or video. Open it on everquestlegends.com to see them.
+        </Typography>
+      )}
       {article ? (
         <PatchNoteBody nodes={article.body} />
       ) : (
         <Typography variant="body2" color="text.secondary" data-testid="patchnotes-not-downloaded">
-          {row.downloaded ? 'Loading...' : 'Not downloaded yet. It will be on the next check, or read it on the site.'}
+          {notDownloadedText(row)}
         </Typography>
       )}
     </Stack>
@@ -134,7 +157,7 @@ function Header({ view }: { view: View }): JSX.Element {
   return (
     <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexWrap: 'nowrap' }}>
       <Stack sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography variant="h6">EverQuest Legends patch notes</Typography>
+        <Typography variant="h6">EverQuest Legends news and patch notes</Typography>
         <Typography variant="caption" color="text.secondary" data-testid="patchnotes-status">
           {statusLine(view)}
         </Typography>
@@ -162,9 +185,9 @@ function Header({ view }: { view: View }): JSX.Element {
 }
 
 function EmptyState({ view }: { view: View }): JSX.Element {
-  let text = 'No patch notes saved yet. Check now to download them.'
-  if (!view.available) text = 'Patch notes are not available in this build.'
-  else if (view.checking) text = 'Downloading the patch notes...'
+  let text = 'No news or patch notes saved yet. Check now to download them.'
+  if (!view.available) text = 'News and patch notes are not available in this build.'
+  else if (view.checking) text = 'Downloading the news and patch notes...'
   return (
     <Typography variant="body2" color="text.secondary" data-testid="patchnotes-empty" sx={{ p: 2 }}>
       {text}
@@ -172,14 +195,47 @@ function EmptyState({ view }: { view: View }): JSX.Element {
   )
 }
 
-/** Which row is on screen: the remembered one, else the newest. */
-function pickRow(view: View, selected: string | null): PatchNoteRow | null {
-  return view.rows.find((r) => r.pageName === selected) ?? view.rows[0] ?? null
+/** Which row is on screen: the remembered one if the filter shows it, else the newest shown. */
+function pickRow(rows: readonly PatchNoteRow[], selected: string | null): PatchNoteRow | null {
+  return rows.find((r) => r.pageName === selected) ?? rows[0] ?? null
+}
+
+const FILTERS: readonly { value: NewsFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'news', label: 'News' },
+  { value: 'notes', label: 'Patch notes' }
+]
+
+function FilterBar({ view, filter, onChange }: { view: View; filter: NewsFilter; onChange: (f: NewsFilter) => void }): JSX.Element {
+  return (
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      value={filter}
+      onChange={(_e, v: NewsFilter | null) => {
+        if (v !== null) onChange(v)
+      }}
+      data-testid="patchnotes-filter"
+      sx={{ alignSelf: 'flex-start' }}
+    >
+      {FILTERS.map((f) => {
+        const unread = view.lists[f.value].unread
+        return (
+          <ToggleButton key={f.value} value={f.value} data-testid={`patchnotes-filter-${f.value}`} sx={{ px: 1.5, py: 0.25, textTransform: 'none' }}>
+            {f.label}
+            {unread > 0 ? ` (${String(unread)})` : ''}
+          </ToggleButton>
+        )
+      })}
+    </ToggleButtonGroup>
+  )
 }
 
 function NotesPanes({ view }: { view: View }): JSX.Element {
   const [selected, setSelected] = useState<string | null>(loadSelectedNote)
-  const row = pickRow(view, selected)
+  const [filter, setFilter] = useState<NewsFilter>(loadFilter)
+  const rows = view.lists[filter].rows
+  const row = pickRow(rows, selected)
   const rowName = row?.pageName ?? null
   const rowRead = row?.read ?? true
   // Whatever is on screen has been read - including the note the tab opened on.
@@ -190,17 +246,30 @@ function NotesPanes({ view }: { view: View }): JSX.Element {
     setSelected(r.pageName)
     rememberSelectedNote(r.pageName)
   }
+  const onFilter = (f: NewsFilter): void => {
+    setFilter(f)
+    rememberFilter(f)
+  }
   return (
     <Stack direction="row" spacing={2} sx={{ flexGrow: 1, minHeight: 0 }}>
-      <Paper variant="outlined" sx={{ width: LIST_WIDTH, flexShrink: 0, overflow: 'auto', overscrollBehavior: 'contain' }}>
-        <List dense disablePadding data-testid="patchnotes-list">
-          {view.rows.map((r) => (
-            <NoteRow key={r.pageName} row={r} selected={r.pageName === rowName} onPick={onPick} />
-          ))}
-        </List>
-      </Paper>
+      <Stack spacing={1} sx={{ width: LIST_WIDTH, flexShrink: 0, minHeight: 0 }}>
+        <FilterBar view={view} filter={filter} onChange={onFilter} />
+        <Paper variant="outlined" sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }}>
+          <List dense disablePadding data-testid="patchnotes-list">
+            {rows.map((r) => (
+              <NoteRow key={r.pageName} row={r} selected={r.pageName === rowName} onPick={onPick} />
+            ))}
+          </List>
+        </Paper>
+      </Stack>
       <Paper variant="outlined" sx={{ flexGrow: 1, minWidth: 0, overflow: 'auto', overscrollBehavior: 'contain', p: 2.5 }}>
-        {row && <NoteDetail row={row} />}
+        {row ? (
+          <NoteDetail row={row} />
+        ) : (
+          <Typography variant="body2" color="text.secondary" data-testid="patchnotes-filter-empty">
+            Nothing saved in this section yet. Check now to download it.
+          </Typography>
+        )}
       </Paper>
     </Stack>
   )

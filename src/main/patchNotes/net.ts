@@ -1,9 +1,12 @@
-// patchNotes/net.ts — the one outbound origin the patch notes use, and the GET that reaches it.
+// patchNotes/net.ts — the one outbound origin the patch notes and EQL News use, and the GET that
+// reaches it.
 //
 // A DELIBERATE OUTBOUND ORIGIN (AGENTS.md "Cloud"): `https://www.everquestlegends.com`, GET only,
 // from main only, 15 s per request, a plain browser User-Agent and nothing else in the request.
 // No cookie, no id, no version, no character: the developer's site learns that somebody read
-// its public patch notes page, which is what a browser visit tells it too.
+// its public patch notes and news pages, which is what a browser visit tells it too. The news
+// posts come from that same origin (`/news`, `/news/<pageName>`); their pictures live on a CDN
+// host and are never requested.
 //
 // UNDER `EQ_E2E` THE ORIGIN IS DARK unless the harness names a LOOPBACK stub in
 // `EQ_E2E_PATCH_NOTES_ORIGIN` (tests/e2e/patch-notes.e2e.mts serves committed fixtures there), so
@@ -55,7 +58,30 @@ export async function fetchPageText(url: string, origin: string, fetchImpl: type
   if (!res.ok) throw new Error(`HTTP ${String(res.status)}`)
   const declared = Number(res.headers.get('content-length') ?? '0')
   if (declared > MAX_PAGE_BYTES) throw new Error('page too large')
-  const buf = await res.arrayBuffer()
-  if (buf.byteLength > MAX_PAGE_BYTES) throw new Error('page too large')
-  return new TextDecoder('utf-8').decode(buf)
+  return new TextDecoder('utf-8').decode(await readCapped(res, MAX_PAGE_BYTES))
+}
+
+/** The body, read chunk by chunk and abandoned the moment it passes `cap`: never buffered whole first. */
+export async function readCapped(res: Response, cap: number): Promise<Uint8Array> {
+  if (res.body === null) return new Uint8Array(0)
+  const reader = res.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > cap) {
+      await reader.cancel().catch(() => undefined)
+      throw new Error('page too large')
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) {
+    out.set(c, at)
+    at += c.byteLength
+  }
+  return out
 }

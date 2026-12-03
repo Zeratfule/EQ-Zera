@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import {
   balancedArray,
   extractArticlesArray,
+  declaresOtherSection,
   kindOf,
   parseArticle,
   parseIndex,
@@ -43,7 +44,7 @@ function tags(nodes: readonly PatchNoteNode[]): string[] {
   return out
 }
 
-const ALLOWED = new Set(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'u', 's', 'br', 'a'])
+const ALLOWED = new Set(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'u', 's', 'br', 'a', 'table', 'tr', 'th', 'td'])
 
 // ---- the index ---------------------------------------------------------------------------------
 
@@ -246,4 +247,120 @@ test('a tree read back from disk is re-checked', () => {
     { tag: 'a', href: 'https://www.everquestlegends.com/patch-notes/x', children: ['good'] }
   ])
   assert.deepEqual(normalizeNodes('not an array'), [])
+})
+
+// ---- EQL News ----------------------------------------------------------------------------------
+//
+// Fixtures: tests/fixtures/patch-notes/news/*.html, trimmed from www.everquestlegends.com/news on
+// 2026-12-02 (the index's articles script block with 4 of its 27 rows, and each post's header plus
+// its body section byte for byte). Public developer posts; no user data.
+
+const NEWS_POSTS = ['eql-kunark-epics', 'eql-artes-kunark-feature', 'eql-kunark-producers-letter', 'eql-halloween-pet-illusions-event-2026']
+
+test('the news index parses to its four posts, newest first, every one of kind News', () => {
+  const rows = parseIndex(fixture('news/index.html'), 'news')
+  assert.ok(rows)
+  assert.deepEqual(rows.map((r) => r.pageName), NEWS_POSTS)
+  assert.ok(rows.every((r) => r.kind === 'news'))
+  assert.equal(rows[0].title, 'Your Epic Awaits. Legendary Weapons Return.')
+  assert.equal(rows[0].postedAt, 1796241600 * 1000)
+  assert.equal(rows[2].title, "Producer's Letter: Rulers of Kunark")
+})
+
+test('a list page that declares the OTHER section is refused, both ways', () => {
+  assert.equal(parseIndex(fixture('news/index.html'), 'notes'), null)
+  assert.equal(parseIndex(fixture('index.html'), 'news'), null)
+  assert.equal(declaresOtherSection(fixture('news/index.html'), 'news'), false)
+  // A page that declares no type at all is not refused for that.
+  assert.equal(declaresOtherSection('<script>window.EQL.News.articles = []</script>', 'news'), false)
+  assert.equal(kindOf('Hotfix Notes', 'news'), 'news')
+  // A type this app has never seen is NOT the other section: the page is read on its own merits.
+  const renamed = fixture('news/index.html').replace("window.EQL.News.type = 'news'", "window.EQL.News.type = 'eql-news'")
+  assert.equal(declaresOtherSection(renamed, 'news'), false)
+  assert.equal(parseIndex(renamed, 'news')?.length, 4)
+})
+
+test('pictures OR video: any embed the sanitizer drops sets the flag', () => {
+  const page = (body: string): string => `<section class="news-article-body"><p>x</p>${body}</section>`
+  for (const embed of ['<img src="a.jpg">', '<iframe src="https://www.youtube.com/embed/x"></iframe>', '<video src="a.mp4"></video>', '<picture><source srcset="a.webp"></picture>']) {
+    assert.equal(parseArticle(page(embed), 'x', opts)?.pictures, true, embed)
+  }
+  assert.equal(parseArticle(page('<p>text only</p>'), 'x', opts)?.pictures, false)
+})
+
+test('a row outside a table, or a cell outside a row, is unwrapped to its text', () => {
+  assert.deepEqual(sanitizeHtml('<p>a</p><td>loose cell</td><tr><td>loose row</td></tr>', ALLOW_ALL), [
+    { tag: 'p', children: ['a'] },
+    'loose cellloose row'
+  ])
+  assert.deepEqual(sanitizeHtml('<ul><li><td>x</td></li></ul>', ALLOW_ALL), [{ tag: 'ul', children: [{ tag: 'li', children: ['x'] }] }])
+  // The same rule for a tree read back from disk.
+  assert.deepEqual(normalizeNodes([{ tag: 'tr', children: [{ tag: 'td', children: ['y'] }] }, { tag: 'p', children: [{ tag: 'th', children: ['z'] }] }]), [
+    'y',
+    { tag: 'p', children: ['z'] }
+  ])
+})
+
+test('every news post parses: title, date, a body of allowed tags only', () => {
+  for (const name of NEWS_POSTS) {
+    const a = parseArticle(fixture(`news/${name}.html`), name, opts)
+    assert.ok(a, name)
+    assert.ok(a.title.length > 0, name)
+    assert.ok(a.posted?.startsWith('2026-'), name)
+    assert.ok(a.body.length > 0, name)
+    assert.ok(tags(a.body).every((x) => ALLOWED.has(x)), name)
+    assert.ok(!nodesText(a.body).includes('<'), `${name}: no markup leaks into the text`)
+  }
+})
+
+test('the epics post: its class table survives as rows and cells; its pictures are noted, not kept', () => {
+  const a = parseArticle(fixture('news/eql-kunark-epics.html'), 'eql-kunark-epics', opts)
+  assert.ok(a)
+  assert.equal(a.title, 'Your Epic Awaits. Legendary Weapons Return.')
+  assert.equal(a.posted, '2026-12-02 12:00:00')
+  const table = a.body.find((n) => typeof n !== 'string' && n.tag === 'table')
+  assert.ok(table && typeof table !== 'string')
+  const rows = table.children.filter((n) => typeof n !== 'string' && n.tag === 'tr')
+  // A header row plus one row per class (16).
+  assert.equal(rows.length, 17)
+  const bard = rows[1]
+  assert.ok(typeof bard !== 'string')
+  assert.deepEqual(bard.children.map((c) => nodesText([c]).trim()), ['Bard', 'Singing Short Sword'])
+  assert.equal(a.pictures, true)
+  assert.ok(!tags(a.body).includes('img'))
+})
+
+test('the producer letter: lists, and links only where keepHref allows', () => {
+  const onlyNews = (href: string): boolean => href.startsWith('https://www.everquestlegends.com/news')
+  const a = parseArticle(fixture('news/eql-kunark-producers-letter.html'), 'eql-kunark-producers-letter', { keepHref: onlyNews, now: 1 })
+  assert.ok(a)
+  const t = tags(a.body)
+  assert.ok(t.includes('ul') && t.includes('li'))
+  // Its links point at the shop and social pages, which the app does not open: text only.
+  assert.ok(!t.includes('a'))
+  assert.ok(nodesText(a.body).includes('Kunark'))
+  const all = parseArticle(fixture('news/eql-kunark-producers-letter.html'), 'x', opts)
+  assert.ok(all && tags(all.body).includes('a'))
+})
+
+test('a patch note has no pictures', () => {
+  const a = parseArticle(fixture('eql-hotfix-notes-11-3-2026.html'), 'eql-hotfix-notes-11-3-2026', opts)
+  assert.equal(a?.pictures, false)
+})
+
+test('tables: thead/tbody unwrap, stray text between rows goes, unclosed cells close on the next', () => {
+  const out = sanitizeHtml('<table border="1"><thead><tr><th>A<th>B</tr></thead>\n<tbody><tr><td onclick="x">1<td>2</tbody></table>', ALLOW_ALL)
+  assert.deepEqual(out, [
+    {
+      tag: 'table',
+      children: [
+        { tag: 'tr', children: [{ tag: 'th', children: ['A'] }, { tag: 'th', children: ['B'] }] },
+        { tag: 'tr', children: [{ tag: 'td', children: ['1'] }, { tag: 'td', children: ['2'] }] }
+      ]
+    }
+  ])
+  // A stored table is re-checked like any other node.
+  assert.deepEqual(normalizeNodes([{ tag: 'table', children: [{ tag: 'tr', children: [{ tag: 'td', children: ['x'] }] }] }]), [
+    { tag: 'table', children: [{ tag: 'tr', children: [{ tag: 'td', children: ['x'] }] }] }
+  ])
 })

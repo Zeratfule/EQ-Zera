@@ -11,8 +11,8 @@ import NewReleasesOutlinedIcon from '@mui/icons-material/NewReleasesOutlined'
 import type { PrefSection } from './PreferencesView'
 import { usePatchNotes } from '../patchnotes/usePatchNotes'
 
-const ON = 'Each launch, the app downloads the patch notes list from www.everquestlegends.com, plus any notes it has not saved yet. Nothing about you or your game is sent.'
-const OFF = 'Off. The app never contacts everquestlegends.com by itself. Check now on the Patch Notes tab still works.'
+const ON = 'Each launch, the app downloads the news and patch notes lists from www.everquestlegends.com, plus any posts it has not saved yet. Nothing about you or your game is sent.'
+const OFF = 'Off. The app never contacts everquestlegends.com by itself. Check now on the EQL News tab still works.'
 
 export function PatchNotesSetting(): JSX.Element {
   const view = usePatchNotes()
@@ -29,7 +29,7 @@ export function PatchNotesSetting(): JSX.Element {
             onChange={(e) => void window.eq.setPatchNotesEnabled(e.target.checked)}
           />
         }
-        label={<Typography variant="body2">Check for EverQuest Legends patch notes on launch</Typography>}
+        label={<Typography variant="body2">Check for EverQuest Legends news and patch notes on launch</Typography>}
       />
       <Typography variant="caption" color="text.secondary">
         {enabled ? ON : OFF}
@@ -41,13 +41,13 @@ export function PatchNotesSetting(): JSX.Element {
 export function patchNotesSection(): PrefSection {
   return {
     id: 'patchnotes',
-    label: 'Patch notes',
+    label: 'News & patch notes',
     icon: <NewReleasesOutlinedIcon fontSize="small" />,
     items: [
       {
         id: 'patch-notes-launch',
-        label: 'EverQuest Legends patch notes',
-        keywords: 'patch notes hotfix developer devs everquestlegends news update launch check download network internet offline',
+        label: 'EverQuest Legends news and patch notes',
+        keywords: 'eql news announcements producer letter events patch notes hotfix developer devs everquestlegends news update launch check download network internet offline',
         content: <PatchNotesSetting />
       }
     ]

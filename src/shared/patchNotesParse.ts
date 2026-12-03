@@ -1,10 +1,14 @@
-// patchNotesParse.ts — reads the two pages everquestlegends.com serves for its patch notes.
+// patchNotesParse.ts — reads the pages everquestlegends.com serves for its patch notes and its
+// EQL News feed. The two sections are built the same way, so one reader serves both.
 //
-// THE INDEX (`/patch-notes`) is server-rendered HTML that carries the list as one JSON array:
+// AN INDEX (`/patch-notes` or `/news`) is server-rendered HTML that carries the list as one JSON array:
 // `window.EQL.News.articles = [ {...}, ... ]`. It is cut out by bracket balancing (string-aware, so
 // a `]` inside a title cannot end it early) and handed to JSON.parse. It is never evaluated.
 //
-// AN ARTICLE (`/patch-notes/<pageName>`) carries its body as the inner HTML of
+// The same script declares `window.EQL.News.type = 'patch-notes' | 'news'`; a page that declares
+// the OTHER section is refused, so a misrouted answer can never file news as patch notes.
+//
+// AN ARTICLE (`/patch-notes/<pageName>` or `/news/<pageName>`) carries its body as the inner HTML of
 // `<section class="news-article-body">`, its title in `<h1 class="news-article-title">`, and its
 // date in `<time datetime>`. The body goes through `sanitizeHtml` (patchNotesHtml.ts).
 //
@@ -13,7 +17,15 @@
 
 import { plainText, sanitizeHtml, type KeepHref, type PatchNoteNode } from './patchNotesHtml'
 
-export type PatchNoteKind = 'patch' | 'hotfix'
+/** A patch or a hotfix (the Patch notes section), or a post from the EQL News section. */
+export type PatchNoteKind = 'patch' | 'hotfix' | 'news'
+
+/** The two lists the site serves: patch notes (patches and hotfixes) and EQL News. */
+export type PatchNoteSection = 'notes' | 'news'
+
+export function sectionOf(kind: PatchNoteKind): PatchNoteSection {
+  return kind === 'news' ? 'news' : 'notes'
+}
 
 /** One row of the index. */
 export interface PatchNoteSummary {
@@ -31,6 +43,8 @@ export interface PatchNoteArticle {
   /** The page's own `<time datetime>` text, as written (it carries no zone). */
   posted: string | null
   body: PatchNoteNode[]
+  /** The page had pictures or video. They live on other hosts and are never fetched, so the tab says so. */
+  pictures: boolean
   fetchedAt: number
 }
 
@@ -82,8 +96,25 @@ export function extractArticlesArray(html: string): unknown[] | null {
 }
 
 /** Hotfix or a full patch, read from the title (the page names do not say: one hotfix is `update-notes`). */
-export function kindOf(title: string): PatchNoteKind {
+export function kindOf(title: string, section: PatchNoteSection = 'notes'): PatchNoteKind {
+  if (section === 'news') return 'news'
   return /hotfix/i.test(title) ? 'hotfix' : 'patch'
+}
+
+/** Pictures and video the sanitizer drops: an image, a picture/source set, an embedded player. */
+const MEDIA_RE = /<(img|picture|source|video|iframe|embed|object)\b/i
+
+const TYPE_RE =/window\.EQL\.News\.type\s*=\s*['"]([a-z-]{1,40})['"]/
+const SECTION_TYPE: Readonly<Record<PatchNoteSection, string>> = { notes: 'patch-notes', news: 'news' }
+
+/**
+ * Does the page declare the OTHER section's known type? Only that is refused: a page that
+ * declares none, or a type this app has never seen, is read on its own merits.
+ */
+export function declaresOtherSection(html: string, section: PatchNoteSection): boolean {
+  const m = TYPE_RE.exec(html)
+  const other: PatchNoteSection = section === 'news' ? 'notes' : 'news'
+  return m !== null && m[1] === SECTION_TYPE[other]
 }
 
 function epochMs(raw: unknown): number | null {
@@ -92,7 +123,7 @@ function epochMs(raw: unknown): number | null {
 }
 
 /** One index row, validated, or null. */
-export function parseIndexRow(raw: unknown): PatchNoteSummary | null {
+export function parseIndexRow(raw: unknown, section: PatchNoteSection = 'notes'): PatchNoteSummary | null {
   if (typeof raw !== 'object' || raw === null) return null
   const r = raw as Record<string, unknown>
   const pageName = typeof r.pageName === 'string' ? r.pageName.trim() : ''
@@ -100,7 +131,7 @@ export function parseIndexRow(raw: unknown): PatchNoteSummary | null {
   const title = typeof r.title === 'string' ? plainText(r.title).slice(0, MAX_TITLE_CHARS) : ''
   const postedAt = epochMs(r.start_date_epoch)
   if (title.length === 0 || postedAt === null) return null
-  return { pageName, title, postedAt, kind: kindOf(title) }
+  return { pageName, title, postedAt, kind: kindOf(title, section) }
 }
 
 /** Newest first; ties broken by page name so the order is stable. */
@@ -108,14 +139,15 @@ export function sortNewestFirst(rows: PatchNoteSummary[]): PatchNoteSummary[] {
   return [...rows].sort((a, b) => b.postedAt - a.postedAt || a.pageName.localeCompare(b.pageName))
 }
 
-/** The index page, as validated rows newest first (duplicates dropped), or null when unreadable. */
-export function parseIndex(html: string): PatchNoteSummary[] | null {
+/** An index page, as validated rows newest first (duplicates dropped), or null when unreadable. */
+export function parseIndex(html: string, section: PatchNoteSection = 'notes'): PatchNoteSummary[] | null {
+  if (declaresOtherSection(html, section)) return null
   const arr = extractArticlesArray(html)
   if (arr === null) return null
   const seen = new Set<string>()
   const rows: PatchNoteSummary[] = []
   for (const raw of arr.slice(0, MAX_INDEX_ROWS)) {
-    const row = parseIndexRow(raw)
+    const row = parseIndexRow(raw, section)
     if (!row || seen.has(row.pageName)) continue
     seen.add(row.pageName)
     rows.push(row)
@@ -165,6 +197,7 @@ export function parseArticle(
     title: articleTitle(html),
     posted: articlePosted(html),
     body: sanitizeHtml(inner, opts.keepHref),
+    pictures: MEDIA_RE.test(inner),
     fetchedAt: opts.now
   }
 }

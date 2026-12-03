@@ -9,7 +9,7 @@
 
 import type { JSX } from 'react'
 import { Alert, Box, Button, Snackbar } from '@mui/material'
-import { rememberSelectedNote, usePatchNotes } from './usePatchNotes'
+import { rememberOpenPost, usePatchNotes } from './usePatchNotes'
 import { PALETTE } from '../../../../shared/palette'
 
 const AUTO_HIDE_MS = 15_000
@@ -41,7 +41,7 @@ export function PatchNotesNotice({ onOpen }: { onOpen: () => void }): JSX.Elemen
             data-testid="patchnotes-notice-open"
             onClick={() => {
               // The tab opens on the note this line named, not the one it showed last.
-              rememberSelectedNote(notice.pageName)
+              rememberOpenPost(notice.pageName)
               dismiss()
               onOpen()
             }}
@@ -52,7 +52,7 @@ export function PatchNotesNotice({ onOpen }: { onOpen: () => void }): JSX.Elemen
         sx={{ alignItems: 'center', maxWidth: 460 }}
       >
         <span data-testid="patchnotes-notice-text">
-          New EverQuest Legends notes: {notice.title}
+          New from EverQuest Legends: {notice.title}
           {more}
         </span>
       </Alert>
