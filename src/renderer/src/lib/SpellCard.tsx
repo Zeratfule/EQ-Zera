@@ -31,6 +31,8 @@
 import { cloneElement, type JSX, type ReactElement, useEffect, useMemo, useState } from 'react'
 import type { SpellDetail } from '@shared/spellDetail'
 import {
+  CLIENT_SOURCE_NOTE,
+  spellSourceLabel,
   spellClassLine,
   spellEffectClassLabels,
   spellFactsAreForLine,
@@ -66,6 +68,24 @@ const ERA_PILL: React.CSSProperties = {
   lineHeight: 1.4,
   padding: '0 3px',
   whiteSpace: 'nowrap'
+}
+
+/**
+ * THE GAME-FILE PILL (Rulers of Kunark prep, 2026-12-03): a record the wiki never wrote, read from
+ * the game's own spell file (`SpellDetail.source`). Beside the name for the era pill's reason: it
+ * governs how far everything under it can be trusted. The card already sits inside a tooltip, so
+ * the explanation rides the native `title` rather than a second, nested tooltip.
+ */
+const SOURCE_PILL: React.CSSProperties = { ...ERA_PILL, color: '#8fb8e0', border: '1px solid #8fb8e066' }
+
+function SourcePill({ detail }: { detail: SpellDetail | null }): JSX.Element | null {
+  const label = detail === null ? null : spellSourceLabel(detail)
+  if (label === null) return null
+  return (
+    <span style={SOURCE_PILL} title={CLIENT_SOURCE_NOTE} data-testid="spell-card-client-source">
+      {label}
+    </span>
+  )
 }
 
 /**
@@ -442,6 +462,7 @@ function CardHeader({
           out of era
         </span>
       )}
+      <SourcePill detail={detail} />
       {rankPill !== null && (
         <span style={RANK_PILL} data-testid="spell-card-observed-rank">
           {rankPill}

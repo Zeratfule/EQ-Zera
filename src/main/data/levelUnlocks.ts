@@ -62,7 +62,8 @@ import { rainWaves } from './rainSpells'
 import { aeHits, aeMaxTargets } from '../../shared/aoeSpells'
 import { replacedBy } from './spellLineLookup'
 import type { SpellResistTable } from '../../shared/resistTypes'
-import type { SpellDbFile } from '../../shared/types'
+import type { SpellDbFile, SpellEntry } from '../../shared/types'
+import { mergeClientSpells, type ClientSupplement } from './clientSpellMerge'
 
 /**
  * The level `parseHpLine` is asked at when the question is "is this a hitpoint line at all".
@@ -280,16 +281,32 @@ function writeInputs(
  * The snapshot above stays exactly as it was — it is the level the unlock row is about — and the
  * far end recomputes only when it wants another one.
  */
-function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
+/**
+ * The client-file provenance (`SpellEntry.source`, `kind`, `endurance`), carried across unchanged
+ * so the renderer labels a row the wiki never wrote and draws a discipline as a discipline.
+ * Its own function so `unlockSpells` stays under the complexity ceiling.
+ */
+function copyClientFields(s: SpellEntry, spell: UnlockSpell): void {
+  if (s.source === 'client') spell.source = 'client'
+  if (s.kind === 'discipline') spell.kind = 'discipline'
+  if (typeof s.endurance === 'number') spell.endurance = s.endurance
+}
+
+function unlockSpells(client: SpellResistTable | null, supplement: ClientSupplement | null): UnlockSpell[] {
   const file = spellsJson as SpellDbFile
   const out: UnlockSpell[] = []
-  for (const s of applySpellCorrections(applySpellEra(applySpellRemovals(file.spells).spells).spells).spells) {
+  const wiki = applySpellCorrections(applySpellEra(applySpellRemovals(file.spells).spells).spells).spells
+  // The rows the player's own spell file adds (clientSpellMerge.ts): after every wiki layer, so the
+  // wiki wins on presence and a client row never wears a wiki verdict.
+  const rows = supplement ? mergeClientSpells(wiki, supplement).spells : wiki
+  for (const s of rows) {
     const at = parseSpellClasses(s.classes)
     if (at.length === 0) continue
     const spell: UnlockSpell = { name: s.name, at }
     // `true` or absent, never `false` — the field's own law (`SpellEntry.outOfEra`), carried across
     // the wire unchanged so the renderer has nothing to decide.
     if (s.outOfEra === true) spell.outOfEra = true
+    copyClientFields(s, spell)
     if (typeof s.castTimeMs === 'number') spell.castTimeMs = s.castTimeMs
     // `mana` is written by `writeFigures`, which is the only place holding the client row it may
     // have to fall back to (JOS-451) — one resolution, so the row's column and its `dmg/mana` can
@@ -314,6 +331,8 @@ function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
 let cached: LevelUnlockData | null = null
 /** Was `cached` built with the client table in hand? See `buildLevelUnlocks`. */
 let cachedWithClient = false
+/** The client-file supplement `cached` was merged with (null = none). */
+let cachedSupplement: ClientSupplement | null = null
 
 /**
  * The whole dataset, built once — and REBUILT ONCE MORE if the client's spell table shows up after
@@ -327,8 +346,15 @@ let cachedWithClient = false
  * rebuilt the first time a read arrives with one. The rebuild costs the same ~2,000-row fold the
  * first one did and happens at most once per run, because the table never becomes null again.
  */
-export function buildLevelUnlocks(client: SpellResistTable | null = null): LevelUnlockData {
-  if (cached && (cachedWithClient || !client)) return cached
+export function buildLevelUnlocks(
+  client: SpellResistTable | null = null,
+  supplement: ClientSupplement | null = null
+): LevelUnlockData {
+  // THE SUPPLEMENT IS PART OF THE KEY (2026-12-03): the rows read off the player's spell file appear
+  // on Kunark's launch day and once the file is first read, so a dataset folded without them is
+  // rebuilt the first time a read arrives with a different one. `clientSpellCatalog.ts` hands out
+  // one object per file version, so identity is the right test.
+  if (cached && (cachedWithClient || !client) && cachedSupplement === supplement) return cached
   const skillTable = classesJson.skillUnlocks as Record<string, RawUnlock[]>
   const discTable = classesJson.discUnlocks as Record<string, RawUnlock[]>
   const disputed: string[] = classesJson.disputed
@@ -337,8 +363,9 @@ export function buildLevelUnlocks(client: SpellResistTable | null = null): Level
     if (!isClassAbbr(code)) continue
     skills[code] = skillsFor(code, skillTable[code] ?? [], discTable[code] ?? [], disputed)
   }
-  cached = { spells: unlockSpells(client), skills, scrapedAt: classesJson.scrapedAt }
+  cached = { spells: unlockSpells(client, supplement), skills, scrapedAt: classesJson.scrapedAt }
   cachedWithClient = client !== null
+  cachedSupplement = supplement
   return cached
 }
 
@@ -346,6 +373,7 @@ export function buildLevelUnlocks(client: SpellResistTable | null = null): Level
 export function resetLevelUnlocksCache(): void {
   cached = null
   cachedWithClient = false
+  cachedSupplement = null
 }
 
 /**

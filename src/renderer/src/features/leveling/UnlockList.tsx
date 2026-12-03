@@ -71,6 +71,7 @@ import { Box, Chip, Collapse, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { ClassAbbr } from '@shared/classCombo'
 import { ownershipPhrase, replacesEntries, replacesPhrase, type UnlockRow } from '@shared/levelUnlocks'
+import { CLIENT_SOURCE_NOTE } from '@shared/spellDetail'
 import { spellMetricsParts } from '@shared/spellMetrics'
 import { memorizedClause, type SpellSetsSnap } from '@shared/spellSets'
 import { observedRankLabel, type ObservedSpellRanksSnap } from '@shared/spellRanks'
@@ -198,6 +199,27 @@ export function OutOfEraChip({ outOfEra }: { outOfEra: boolean | undefined }): J
         label="out of era"
         data-testid="unlock-out-of-era"
         color="warning"
+        variant="outlined"
+        sx={{ height: 17, fontSize: 10, '& .MuiChip-label': { px: 0.6 } }}
+      />
+    </Tooltip>
+  )
+}
+
+/**
+ * THE GAME-FILE CHIP (Rulers of Kunark prep, 2026-12-03) — the row was read from the game's own
+ * spell file because the wiki has no page for it (`UnlockSpell.source`). Null on every wiki row.
+ * The words are the spell card's (`CLIENT_SOURCE_NOTE`), so the two surfaces say one thing.
+ */
+export function ClientSourceChip({ source }: { source: 'client' | undefined }): JSX.Element | null {
+  if (source !== 'client') return null
+  return (
+    <Tooltip title={CLIENT_SOURCE_NOTE}>
+      <Chip
+        size="small"
+        label="game file"
+        data-testid="unlock-client-source"
+        color="info"
         variant="outlined"
         sx={{ height: 17, fontSize: 10, '& .MuiChip-label': { px: 0.6 } }}
       />
@@ -369,10 +391,17 @@ const Row = memo(function Row({
   sets: SpellSetsSnap
   ranks: ObservedSpellRanksSnap | null
 }): JSX.Element {
+  // A disc row the catalog also carries (a discipline read from the game's spell file) hovers the
+  // same card a spell row does: it is the only place the row can say what the discipline does.
   const name =
-    row.kind === 'spell' ? (
+    row.kind === 'spell' || row.spell !== undefined ? (
       <SpellTooltip name={row.name}>
-        <Typography variant="caption" data-testid="unlock-spell-name" sx={{ fontWeight: 600 }} noWrap>
+        <Typography
+          variant="caption"
+          data-testid={row.kind === 'spell' ? 'unlock-spell-name' : 'unlock-disc-name'}
+          sx={{ fontWeight: 600 }}
+          noWrap
+        >
           {row.name}
         </Typography>
       </SpellTooltip>
@@ -419,6 +448,7 @@ const Row = memo(function Row({
       )}
       {/* THE ERA CHIP, its own component since JOS-450 so the readout next door draws the same one. */}
       <OutOfEraChip outOfEra={row.spell?.outOfEra} />
+      <ClientSourceChip source={row.spell?.source} />
       <ClassChips row={row} resolved={resolved} />
     </Stack>
       <RowDetail row={row} resolved={resolved} sets={sets} />

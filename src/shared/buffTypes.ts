@@ -389,6 +389,26 @@ export interface SpellEntry {
    */
   instrumentEnhanced?: string
   /**
+   * WHERE THIS ROW CAME FROM, when it is NOT the wiki (Rulers of Kunark prep, 2026-12-03).
+   *
+   * `'client'` marks a row read from the game's own `spells_us.txt` because the wiki has no page for
+   * it, on the player's own machine at runtime (`src/main/resist/clientSpellEntries.ts`, merged by
+   * `src/main/data/clientSpellMerge.ts`; nothing of the file is committed). Such a row states only
+   * what the file states: name, class levels, numbers, and effect lines decoded by
+   * `shared/clientSpellEffects.ts`. It has no description and no log messages, and every surface
+   * that draws it labels it as coming from the game's spell file. Absent on every wiki row.
+   */
+  source?: 'client'
+  /** The client file's spell id, on a `source: 'client'` row only. */
+  clientSpellId?: number
+  /** Endurance cost as the client file states it, on a `source: 'client'` row only (never 0). */
+  endurance?: number
+  /**
+   * `'discipline'` for a combat ability or discipline (the /disc window's rows: Evasive Discipline,
+   * Bellow, Phantom Echo), on a `source: 'client'` row. Absent means an ordinary spell.
+   */
+  kind?: 'discipline'
+  /**
    * THE WIKI BADGES THIS SPELL'S PAGE OUT OF ERA (JOS-393) — DERIVED AT LOAD, never in spells.json.
    *
    * `src/main/data/spellEra.ts` joins it from the era sidecar (`pageEra.json`, written by

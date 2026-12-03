@@ -31,6 +31,7 @@ import { spellNature, type SpellDb } from './spellDb'
 // `dbRowFor` moved there so this file can import it without the dependency pointing both ways.
 import { buildSpellLinePath, dbRowFor } from './spellLinePath'
 import type { ClassAbbr } from '../../shared/classCombo'
+import { clientRowFor, withClientOverrides, type ClientSupplement } from './clientSpellMerge'
 
 /** The outside witnesses the join consults when the caller has them. All optional, all default off. */
 export interface SpellDetailSources {
@@ -48,6 +49,26 @@ export interface SpellDetailSources {
    * "when do I get it" column goes honest instead of numeric.
    */
   combo?: readonly ClassAbbr[]
+  /**
+   * The rows the player's own spell file adds, and the numbers a patch moved
+   * (`resist/clientSpellCatalog.ts`; null before Kunark's launch or with no accepted file). A wiki
+   * row wins on presence and takes the overrides; a name only the file carries is answered from it.
+   */
+  supplement?: ClientSupplement | null
+}
+
+/**
+ * The wiki row with the client overrides, or the client row for a name the wiki lacks. A name a
+ * client RENAME produced is answered from the wiki row it renamed, so a card hovered under the new
+ * name finds the page written under the old one.
+ */
+function effectiveEntry(db: SpellDb, name: string, supplement: ClientSupplement | null | undefined): SpellEntry | undefined {
+  const wiki = dbRowFor(db, name)
+  if (!supplement) return wiki
+  if (wiki) return withClientOverrides(wiki, supplement)
+  const renamed = supplement.overrides.find((o) => o.field === 'name' && String(o.to).toLowerCase() === name.toLowerCase())
+  const old = renamed ? dbRowFor(db, renamed.spell) : undefined
+  return old ? withClientOverrides(old, supplement) : clientRowFor(supplement, name)
 }
 
 /**
@@ -149,7 +170,7 @@ export function buildSpellDetail(
   const name = queried.trim()
   const combo = sources.combo ?? []
   if (!name) return notFound(queried, combo)
-  const entry: SpellEntry | undefined = dbRowFor(db, name)
+  const entry = effectiveEntry(db, name, sources.supplement)
   if (!entry) return notFound(name, combo)
   const classLevels = parseSpellClassLevels(entry.classes)
   return {
@@ -270,8 +291,20 @@ function focusFields(
  * STATED zero survives, because the test is `!== undefined` and not truthiness: `mana: 0` is what
  * every bard song's page says, and it is a fact.
  */
+/**
+ * The client-file provenance (`SpellEntry.source` / `kind` / `endurance`), under the same rule as
+ * every stated field: copied only when present. Split out for `messageFields`' reason below.
+ */
+function clientFields(e: SpellEntry): Partial<SpellDetail> {
+  const out: Partial<SpellDetail> = {}
+  if (e.source === 'client') out.source = 'client'
+  if (e.kind === 'discipline') out.kind = 'discipline'
+  if (e.endurance !== undefined) out.endurance = e.endurance
+  return out
+}
+
 function statedFields(e: SpellEntry): Partial<SpellDetail> {
-  const out: Partial<SpellDetail> = { ...messageFields(e) }
+  const out: Partial<SpellDetail> = { ...messageFields(e), ...clientFields(e) }
   if (e.durationText !== undefined) out.durationText = e.durationText
   if (e.castTimeMs !== undefined) out.castTimeMs = e.castTimeMs
   if (e.recastMs !== undefined) out.recastMs = e.recastMs

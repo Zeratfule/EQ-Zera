@@ -568,6 +568,8 @@ function ownedRows(
     // creature has no max-target figure at all, and giving it one would put every nuke in the game
     // in a tab about pulls.
     if (fold.area && !isAeTargetType(spell.targetType)) continue
+    // A discipline is not a spell (the level view's rule, `shared/levelUnlocks.ts` spellRows).
+    if (spell.kind === 'discipline') continue
     const owned = ownedBy(spell, want, level)
     if (!owned) continue
     const key = spell.name.toLowerCase()

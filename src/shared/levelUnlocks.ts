@@ -57,6 +57,18 @@ export interface UnlockSpell {
   /** the DB's illusion flag, so `type:illusion` can be answered here too */
   illusion?: boolean
   /**
+   * `'client'` when the row came from the game's spell file rather than the wiki
+   * (`SpellEntry.source`), so a surface can say so. Absent on every wiki row.
+   */
+  source?: 'client'
+  /**
+   * `'discipline'` for a combat ability or discipline (`SpellEntry.kind`). Such a row is drawn in
+   * the level's skills list as a `disc` row, never as a spell to buy (`skillRows`).
+   */
+  kind?: 'discipline'
+  /** endurance cost, as the client file states it (`SpellEntry.endurance`) */
+  endurance?: number
+  /**
    * WHAT THE SPELL IS WORTH (JOS-391), read off the effect lines MAIN-SIDE at the LOWEST level
    * any class gains it (`shared/spellMetrics.ts`).
    *
@@ -289,6 +301,8 @@ function emptyUnlocks(level: number, ambiguous: boolean): LevelUnlocks {
 function spellRows(data: LevelUnlockData, want: ReadonlySet<string>, level: number): UnlockRow[] {
   const byName = new Map<string, UnlockRow>()
   for (const spell of data.spells) {
+    // A discipline is not a spell to buy: `skillRows` draws it as a `disc` row.
+    if (spell.kind === 'discipline') continue
     const classes = spell.at.filter((p) => p.level === level && want.has(p.cls)).map((p) => p.cls)
     if (classes.length === 0) continue
     const key = spell.name.toLowerCase()
@@ -385,8 +399,44 @@ function skillRows(data: LevelUnlockData, classes: readonly ClassAbbr[], level: 
   for (const cls of classes) {
     for (const s of (data.skills[cls] ?? []).filter((r) => r.level === level)) addSkillRow(byKey, cls, s)
   }
+  addDisciplineRows(byKey, data, classes, level)
   for (const row of byKey.values()) row.classes.sort((a, b) => a.localeCompare(b))
   return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/**
+ * THE CATALOG'S DISCIPLINES (`UnlockSpell.kind === 'discipline'`, read from the game's spell file
+ * because the wiki has no page for them), folded into the same `disc:<name>` rows classes.json makes.
+ *
+ * THE CLASS PAGE WINS ON PRESENCE. A class whose page already states the discipline (the monk's
+ * whole 51-60 table) keeps ITS level and ITS dispute label; the catalog row only rides along as the
+ * row's `spell`, so the hover card can say what the discipline does. A class the class page is
+ * silent for gets the catalog's placement. Either way one name is one row.
+ */
+function classPageStates(data: LevelUnlockData, cls: ClassAbbr, spell: UnlockSpell): boolean {
+  if (spell.kind !== 'discipline') return false
+  const name = spell.name.toLowerCase()
+  return (data.skills[cls] ?? []).some((s) => s.kind === 'disc' && s.name.toLowerCase() === name)
+}
+
+function addDisciplineRows(
+  byKey: Map<string, UnlockRow>,
+  data: LevelUnlockData,
+  classes: readonly ClassAbbr[],
+  level: number
+): void {
+  for (const spell of data.spells) {
+    if (spell.kind !== 'discipline') continue
+    const key = `disc:${spell.name.toLowerCase()}`
+    const existing = byKey.get(key)
+    if (existing) existing.spell ??= spell
+    for (const p of spell.at) {
+      if (p.level !== level || !classes.includes(p.cls) || classPageStates(data, p.cls, spell)) continue
+      const row = byKey.get(key) ?? { kind: 'disc', name: spell.name, classes: [], level, spell }
+      if (!row.classes.includes(p.cls)) row.classes.push(p.cls)
+      byKey.set(key, row)
+    }
+  }
 }
 
 /**
@@ -498,7 +548,7 @@ export function unlockLevels(data: LevelUnlockData, classes: readonly ClassAbbr[
   const want = new Set<string>(classes)
   const levels = new Set<number>()
   for (const spell of data.spells) {
-    for (const p of spell.at.filter((x) => want.has(x.cls))) levels.add(p.level)
+    for (const p of spell.at.filter((x) => want.has(x.cls) && !classPageStates(data, x.cls, spell))) levels.add(p.level)
   }
   for (const cls of classes) for (const s of data.skills[cls] ?? []) levels.add(s.level)
   return [...levels].sort((a, b) => a - b)

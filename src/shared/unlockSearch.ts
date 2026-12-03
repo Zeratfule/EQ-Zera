@@ -121,7 +121,8 @@ function searchRow(spell: UnlockSpell, pairs: readonly SearchClassLevel[], q: Co
   const matched = matchedClassLevels(levels, q)
   const sortOn = matched.length > 0 ? matched : levels
   const row: UnlockRow = {
-    kind: 'spell',
+    // A discipline read off the game file is labelled as one, the way the level view draws it.
+    kind: spell.kind === 'discipline' ? 'disc' : 'spell',
     name: spell.name,
     classes: levels.map((p) => p.cls).filter((c) => ctx.classes.includes(c)).sort((a, b) => a.localeCompare(b)),
     level: sortOn.length > 0 ? Math.min(...sortOn.map((p) => p.level)) : 0,

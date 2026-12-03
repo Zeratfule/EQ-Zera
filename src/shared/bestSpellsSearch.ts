@@ -97,6 +97,8 @@ export interface BestSpellSearchRow extends BestSpellRow {
   levels: SearchClassLevel[]
   /** true when a loadout class has this spell AT OR BELOW the viewed level: it is really yours */
   owned: boolean
+  /** 'client' when the spell was read off the game's spell file (`UnlockSpell.source`); else absent */
+  source?: 'client'
 }
 
 /** The rows to draw, and the honest counts behind them. */
@@ -168,6 +170,9 @@ interface FoldedMatch {
 function matchingSpells(spells: readonly UnlockSpell[], q: CompiledSpellQuery): FoldedMatch[] {
   const byName = new Map<string, FoldedMatch>()
   for (const spell of spells) {
+    // A discipline is not a spell this readout ranks (the level view's rule); the Leveling search
+    // lists it, labelled as a discipline, and the "no reading" count would only mislead.
+    if (spell.kind === 'discipline') continue
     if (!matchesCompiledQuery(unlockSearchSurface(spell), q)) continue
     const key = spell.name.toLowerCase()
     const seen = byName.get(key)
@@ -250,7 +255,8 @@ function searchRow(found: FoldedMatch, ask: BestSpellSearchAsk, want: ReadonlySe
     hits: spellHitsFor(found.spell, reading.targets),
     ...(reading.focus.length > 0 ? { focus: reading.focus } : {}),
     levels,
-    owned: owned !== null
+    owned: owned !== null,
+    ...(found.spell.source === 'client' ? { source: 'client' as const } : {})
   }
 }
 
