@@ -53,6 +53,7 @@
 // The supervisor still knows nothing about what the client then says.
 
 import type { EngineFaultKind } from '../../shared/engineLaunch'
+import { redactedDetail } from './redactedDetail'
 // THE CHILD'S OWN SHAPES AND ITS LINE READER, split out at the measured 400-code-line ceiling
 // (JOS-503) — where the house rule is to split rather than to ratchet. See `supervisorChild.ts`'s
 // header for why that is the natural seam, and note that nothing about this file's structural
@@ -662,7 +663,7 @@ export class EngineSupervisor {
       exitCode: info.exitCode ?? null,
       signal: info.signal ?? null,
       lifetimeMs: Math.max(0, this.deps.now() - l.startedAt),
-      detail: boundedDetail(info.detail) ?? l.lastStderr,
+      detail: redactedDetail(boundedDetail(info.detail) ?? l.lastStderr),
       ...info.health
     }
     this.fold(cause)
@@ -702,9 +703,7 @@ export class EngineSupervisor {
     const card = restartCardStep(this.recentServedDeaths, this.deps.now(), cause.detail)
     this.recentServedDeaths = card.recent
     if (card.card) this.deps.onRestarting?.(card.card)
-    this.deps.debug(
-      `data-server engine: a serving engine died (${String(step.trail.cycles)} this session)`
-    )
+    this.deps.debug(`data-server engine: a serving engine died (${String(step.trail.cycles)} this session)`)
     if (step.log) this.deps.report(step.log)
   }
 

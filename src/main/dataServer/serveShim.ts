@@ -298,7 +298,7 @@ export async function serveCombatSnapshot(
   if (!fell.at) {
     combatWatch.served()
     saidUnavailable = null
-    saySkipped(snap.combatSkipped)
+    saySkipped(snap)
   }
   return fell.said === null ? snap : { ...snap, unavailable: sayUnavailable(fell.said) }
 }
@@ -323,21 +323,28 @@ function sayUnavailable(u: CombatUnavailable): CombatUnavailable {
   return u
 }
 
-/** Has the skipped-event entry been written this session? See `saySkipped`. */
-let saidSkipped = false
+/** Which skipped-work entries have been written this session. See `saySkipped`. */
+const saidSkipped = new Set<string>()
 
 /**
- * THE ENGINE SKIPPED LINES IT COULD NOT FOLD (`CombatSnapshot.combatSkipped`, zengine's combat
- * lane). The meter is still drawn and exact - the lane rolled each line back - but it is a defect
- * worth one record, with the same fixed-text rule as `sayUnavailable`: a fixed sentence, nothing
- * from the line.
+ * THE ENGINE SKIPPED WORK IT COULD NOT FOLD (zengine's combat lane): LOG LINES
+ * (`CombatSnapshot.combatSkipped`, which the meter footnotes on the fight) and, apart from them,
+ * engine MESSAGES (`combatSkippedMessages`: a define, a mark). The meter is still drawn, but each is
+ * a defect worth one record per session, under its own name, with the same fixed-text rule as
+ * `sayUnavailable`: a fixed sentence, nothing from the line.
  */
-function saySkipped(skipped: number | undefined): void {
-  if (saidSkipped || skipped === undefined || skipped <= 0) return
-  saidSkipped = true
-  const err = new Error('the combat engine skipped events it could not fold')
-  err.name = 'CombatEventsSkipped'
-  logError('combat.snapshot', err)
+function saySkipped(snap: CombatSnapshot): void {
+  const kinds: [number | undefined, string, string][] = [
+    [snap.combatSkipped, 'CombatEventsSkipped', 'the combat engine skipped log lines it could not fold'],
+    [snap.combatSkippedMessages, 'CombatMessagesSkipped', 'the combat engine skipped messages it could not apply']
+  ]
+  for (const [count, name, sentence] of kinds) {
+    if (saidSkipped.has(name) || count === undefined || count <= 0) continue
+    saidSkipped.add(name)
+    const err = new Error(sentence)
+    err.name = name
+    logError('combat.snapshot', err)
+  }
 }
 
 /** `combat:searchFights`, served. The clamp stays in `world.ts`: the schema mirrors this app's own

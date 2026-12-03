@@ -128,10 +128,12 @@ test('FROM THE THIRD MID-SESSION DEATH A PERSON IS TOLD, with the count and the 
   await launched(h)
   for (let i = 0; i < ENGINE_SERVED_CYCLE_STREAK - 1; i += 1) await cycle(h)
   assert.deepEqual(h.restartings, [], 'two deaths say nothing to a person either')
-  h.children[h.children.length - 1].stderr.emit('memory allocation of 1048576 bytes failed\n')
+  // The engine's last word, as a person's card may show it: REDACTED. A long number folds, and a
+  // quoted span (Rust quotes the string a panic failed on in backticks - a log line) never survives.
+  h.children[h.children.length - 1].stderr.emit('memory allocation of 1048576 bytes failed near `Zoe hits a bat`\n')
   await cycle(h)
   assert.deepEqual(h.restartings, [
-    { kind: 'restarting', attempts: 3, detail: 'memory allocation of 1048576 bytes failed' }
+    { kind: 'restarting', attempts: 3, detail: 'memory allocation of <n> bytes failed near <str>' }
   ])
   // …and EVERY death after it, with the running count, so a card an engine going live took down
   // comes straight back with the next death.

@@ -47,10 +47,14 @@ export function combatUnavailableWords(u: CombatUnavailable): CombatUnavailableW
  * Non-alarming by design: the numbers are exact without the line (the engine rolled it back), so
  * this is a statement that something was left out, not a warning that the meter is wrong.
  */
-export function skippedLinesNote(n: number): string {
-  return n === 1
-    ? '1 log line could not be read in this fight'
-    : `${String(n)} log lines could not be read in this fight`
+export function skippedLinesNote(n: number, approximate = false): string {
+  const lines =
+    n === 1
+      ? '1 log line could not be read in this fight'
+      : `${String(n)} log lines could not be read in this fight`
+  // Past the engine's rollback budget a skipped line may have left part of itself behind, and only
+  // then does the note say the numbers may be off - quietly, as the rest of it is said.
+  return approximate ? `${lines}; its numbers may be slightly off` : lines
 }
 
 /** The one-line version, for an overlay header with room for a few words and no buttons. */

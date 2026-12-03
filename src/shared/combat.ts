@@ -375,10 +375,16 @@ export interface SegmentView {
   name: string
   /**
    * Log lines the engine skipped in this fight because folding them failed (zengine's combat lane
-   * rolls such a line back, so every number here is exact without it). Absent when none were.
+   * rolls such a line back while its budget lasts, so these numbers are exact without it unless
+   * `skippedApproximate` says otherwise). Absent when none were.
    * Drawn as a quiet footnote (`combatUnavailable.ts skippedLinesNote`).
    */
   skippedLines?: number
+  /**
+   * True when one of those lines was skipped past the lane's rollback budget, so this fight's
+   * numbers may carry part of it. Absent otherwise; the footnote then says they may be slightly off.
+   */
+  skippedApproximate?: boolean
   zone?: string
   durationSec: number
   active: boolean
@@ -1111,11 +1117,16 @@ export interface CombatSnapshot {
   engineFault?: string
   /**
    * How many log lines the engine's combat lane skipped this session because folding them
-   * panicked. Each was rolled back, so every number is exact without it; the fight it fell in
+   * panicked. Each was rolled back (within the lane's rollback budget); the fight it fell in
    * carries its own count (`SegmentView.skippedLines`), which is what the meter draws. Absent when
    * none were. Main records the defect once, as a count and nothing else.
    */
   combatSkipped?: number
+  /**
+   * Engine messages (not log lines: a define, a mark, …) the combat lane skipped because applying
+   * them panicked. Absent when none were. Recorded once by main, as a count; nothing draws it.
+   */
+  combatSkippedMessages?: number
   /**
    * WHY THERE IS NO METER, WHEN WAITING WILL NOT PRODUCE ONE (the v1.31.0 "it just spins on reading
    * logs, only the combat side" report). Set by main, only on the empty meter, and only when the

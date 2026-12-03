@@ -125,6 +125,12 @@ test('A SKIPPED LINE IS A QUIET FOOTNOTE ON ITS FIGHT, counted and nothing more'
   assert.equal(skippedLinesNote(1), '1 log line could not be read in this fight')
   assert.equal(skippedLinesNote(3), '3 log lines could not be read in this fight')
   assert.doesNotMatch(skippedLinesNote(2), /—|error|wrong|warning/i, 'non-alarming, no em dash')
+  // Past the engine's rollback budget the fight's numbers may carry part of a line, and only then
+  // does the note say so.
+  assert.equal(
+    skippedLinesNote(1, true),
+    '1 log line could not be read in this fight; its numbers may be slightly off'
+  )
 })
 
 test('THE REPORT PREFILL CARRIES THE CLASS AND NEVER THE DETAIL', () => {

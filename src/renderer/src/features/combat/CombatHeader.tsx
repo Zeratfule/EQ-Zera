@@ -186,7 +186,7 @@ function HeadlineStat({ seg }: { seg: SegmentView | null }): React.JSX.Element |
           exact without it, and this says it was left out. Quiet on purpose - it is a footnote. */}
       {(seg.skippedLines ?? 0) > 0 && (
         <Typography variant="caption" noWrap data-testid="skipped-lines-note" sx={{ color: 'text.disabled' }}>
-          · {skippedLinesNote(seg.skippedLines ?? 0)}
+          · {skippedLinesNote(seg.skippedLines ?? 0, seg.skippedApproximate === true)}
         </Typography>
       )}
     </Stack>
