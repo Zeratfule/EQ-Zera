@@ -38,12 +38,15 @@ export const CURSOR_GATED_MODULES: ReadonlySet<string> = new Set([
   'combo'
 ])
 
+/** Why a gate was reset: the engine's world changed hands, or the app switched character. */
+export type ResetReason = 'world' | 'character'
+
 export class CursorGate {
   private readonly held = new Map<string, { seq: number; at: number }>()
   private readonly dirty = new Set<string>()
   /** Bumped by every reset, so a reply from the previous world cannot be recorded in this one. */
   private generation = 0
-  private resetListener: (() => void) | null = null
+  private resetListener: ((reason: ResetReason) => void) | null = null
 
   /** A `moduleChanged` cursor. Only a cursor above what is held makes the module due. */
   note(module: string, seq: number): void {
@@ -52,20 +55,33 @@ export class CursorGate {
     this.dirty.add(module)
   }
 
-  /** The world changed hands: nothing held describes it any more. Tells the one listener after. */
-  reset(): void {
+  /**
+   * The world changed hands: nothing held describes it any more. The generation moves FIRST, then
+   * the one listener is told, so anything it starts already belongs to the new generation.
+   */
+  reset(reason: ResetReason = 'world'): void {
     this.held.clear()
     this.dirty.clear()
     this.generation += 1
-    this.resetListener?.()
+    this.resetListener?.(reason)
   }
 
   /**
-   * Who hears a reset (one slot). `phone/snapshots.ts` uses it to take ONE read of a newly live
-   * world while nobody is looking, so the room's held frames describe it when the next phone attaches.
+   * Who hears a reset (one slot). `phone/snapshots.ts` uses it to drop everything it holds and to
+   * schedule ONE read of the new world, so the room never keeps the previous character's frames.
    */
-  onReset(listener: (() => void) | null): void {
+  onReset(listener: ((reason: ResetReason) => void) | null): void {
     this.resetListener = listener
+  }
+
+  /** The generation now, for a caller that must know after an `await` whether a reset happened. */
+  current(): number {
+    return this.generation
+  }
+
+  /** Is `generation` still the gate's? False once any reset has happened since it was taken. */
+  isCurrent(generation: number): boolean {
+    return generation === this.generation
   }
 
   /** Should this module be asked again? */
@@ -88,12 +104,20 @@ export class CursorGate {
 
   /**
    * What the fetch got. `null` (the engine could not serve) holds nothing, so it is asked again.
-   * False when the world changed hands while it was in flight: the caller must drop the answer.
+   *
+   * FALSE MEANS "DO NOT KEEP THIS ANSWER", in two cases: the world changed hands while it was in
+   * flight, or it is OLDER than what is already held (two fetches of one module can land out of
+   * order). `isCurrent(generation)` tells the two apart.
    */
   took(module: string, seq: number | null, now: number, generation: number): boolean {
     if (generation !== this.generation) return false
-    if (seq === null) this.held.delete(module)
-    else this.held.set(module, { seq, at: now })
+    if (seq === null) {
+      this.held.delete(module)
+      return true
+    }
+    const held = this.held.get(module)
+    if (held !== undefined && seq < held.seq) return false
+    this.held.set(module, { seq, at: now })
     return true
   }
 }

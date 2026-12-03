@@ -35,9 +35,14 @@
 // re-asked when its engine cursor moved, and `buffs` is asked for its `active` list alone. Both
 // decisions live in `demand.ts`, where they are unit-tested; this file only does the asking.
 
-import { serveCombatSnapshot, serveModuleSnapshot, serveModuleSnapshotOnly } from '../dataServer/serveShim'
-import { createPhoneDemand, phoneCursors } from './demand'
-import { CURSOR_GATED_MODULES } from '../dataServer/cursorGate'
+import {
+  serveCombatSnapshot,
+  serveModuleSnapshot,
+  serveModuleSnapshotOnly,
+  type ModuleSnap
+} from '../dataServer/serveShim'
+import { createPhoneDemand, phoneCursors, phoneWorldEdge } from './demand'
+import { CURSOR_GATED_MODULES, type ResetReason } from '../dataServer/cursorGate'
 import { logError } from '../errorLog'
 import { buildCharacterSheet } from '../ipc/characterSheet'
 import { getActiveCharacter } from '../session'
@@ -93,20 +98,25 @@ interface Bundle {
   character: ReturnType<typeof phoneCharacter>
 }
 
-const bundle: Bundle = {
-  who: null,
-  classes: [],
-  combat: null,
-  progression: null,
-  kills: null,
-  loot: [],
-  coin: null,
-  deaths: null,
-  respawn: null,
-  buffs: null,
-  timers: null,
-  character: null
+/** A bundle that knows nothing: launch, and the moment a world changes hands. */
+function emptyBundle(): Bundle {
+  return {
+    who: null,
+    classes: [],
+    combat: null,
+    progression: null,
+    kills: null,
+    loot: [],
+    coin: null,
+    deaths: null,
+    respawn: null,
+    buffs: null,
+    timers: null,
+    character: null
+  }
 }
+
+let bundle: Bundle = emptyBundle()
 
 /** The rolling event list, newest last. Filled by `notePhoneEvent`, bounded by the builder. */
 const events: PhoneEventInput[] = []
@@ -129,37 +139,50 @@ const states = new Map<string, unknown>()
 /** What the phone reads of `buffs`: its `active` list (`phoneBuffs` -> `buildTimerRows`). */
 const BUFFS_ONLY = ['active'] as const
 
-/**
- * One module's state: the held answer when its cursor has not moved, a fresh one when it has.
- * `null` is the shim's own answer when the engine cannot serve, and it is asked again next beat.
- */
 /** May the held answer stand? Only for a module whose state is a pure function of its events. */
 function heldStands(id: string): boolean {
   return CURSOR_GATED_MODULES.has(id) && !gate.due(id, Date.now())
 }
 
+/**
+ * One module's state: the held answer when its cursor has not moved, a fresh one when it has.
+ * `null` is the shim's own answer when the engine cannot serve, and it is asked again next beat.
+ *
+ * AN ANSWER FROM BEFORE A RESET IS NEVER KEPT: `took` refuses it and this answers null, so the
+ * previous world can never be written into the bundle. An out-of-order (older) answer in the SAME
+ * world is refused too, and the newer held one stands.
+ */
+/** One engine read, projected when asked. An engine built before the projection existed refuses
+ *  `only`; the whole state still serves, so a refusal falls back to it. */
+async function readModule(id: string, only?: readonly string[]): Promise<ModuleSnap | null> {
+  if (!only) return serveModuleSnapshot(id)
+  return (await serveModuleSnapshotOnly(id, only)) ?? serveModuleSnapshot(id)
+}
+
 async function moduleState<T>(id: string, only?: readonly string[]): Promise<T | null> {
   if (heldStands(id)) return (states.get(id) ?? null) as T | null
   const generation = gate.begin(id)
-  let snap = only ? await serveModuleSnapshotOnly(id, only) : await serveModuleSnapshot(id)
-  // An engine built before the projection existed refuses `only`; the whole state still serves.
-  if (snap === null && only) snap = await serveModuleSnapshot(id)
+  const snap = await readModule(id, only)
   if (gate.took(id, snap?.seq ?? null, Date.now(), generation)) {
     states.set(id, snap?.state ?? null)
     built = null
   }
+  if (!gate.isCurrent(generation)) return null
   return (states.get(id) ?? null) as T | null
 }
 
 async function refreshFast(): Promise<void> {
   if (busy.fast) return
   busy.fast = true
+  const generation = gate.current()
   try {
     const [combat, buffs, timersSnap] = await Promise.all([
       serveCombatSnapshot({ maxSegments: 1 }, () => NO_COMBAT),
       moduleState<BuffsSnap>('buffs', BUFFS_ONLY),
       moduleState<BuffTimersSnap>('buffTimers')
     ])
+    // A beat that straddled a reset describes the previous world: drop all of it.
+    if (!gate.isCurrent(generation)) return
     bundle.combat = combat
     bundle.buffs = buffs
     bundle.timers = timersSnap
@@ -196,6 +219,7 @@ async function refreshSlow(): Promise<void> {
 }
 
 async function refreshSlowModules(): Promise<void> {
+  const generation = gate.current()
   const [who, combo, progression, kills, loot, coin, deaths, respawn] = await Promise.all([
     moduleState<CharacterSnap>('character'),
     moduleState<ComboSnap>('combo'),
@@ -206,6 +230,7 @@ async function refreshSlowModules(): Promise<void> {
     moduleState<DeathSnap>('deaths'),
     moduleState<RespawnSnap>('respawn')
   ])
+  if (!gate.isCurrent(generation)) return
   bundle.who = who
   bundle.classes = classesOf(combo)
   bundle.progression = progression
@@ -333,12 +358,32 @@ function primeOnce(): void {
   }
 }
 
+/**
+ * A WORLD CHANGED HANDS (`demand.ts phoneWorldEdge`): everything held goes at once, so the next
+ * desk pass hands the room empty frames rather than the previous world's, and a character switch
+ * also forgets that character's celebrations. The re-read is deferred past the reset.
+ */
+function clearForNewWorld(reason: ResetReason): void {
+  states.clear()
+  bundle = emptyBundle()
+  if (reason === 'character') events.length = 0
+  built = null
+}
+
+const onWorldEdge = phoneWorldEdge({
+  clear: clearForNewWorld,
+  prime: primeOnce,
+  defer: (fn) => {
+    setImmediate(fn)
+  }
+})
+
 /** The switch went on. Idempotent. NO beat starts here: the first attached phone starts them. */
 export function startPhoneSnapshots(version: string): void {
   appVersion = version
   if (armed) return
   armed = true
-  gate.onReset(primeOnce)
+  gate.onReset(onWorldEdge)
   primeOnce()
 }
 

@@ -91,7 +91,7 @@ export function sendWorldRebuilt(character: CharacterRef | null): void {
   // Nothing held main-side describes the rebuilt world: the shared window snapshot memo and the
   // phone link's module gate are emptied BEFORE any window is told to re-hydrate (perf plan R6/M1).
   windowSnapshots.reset()
-  phoneCursors.reset()
+  phoneCursors.reset('character')
   timeSeam('worldRebuilt', () => {
     sendToMain(IPC.onCharacter, character)
     sendToModuleOverlays(IPC.onCharacter, character)

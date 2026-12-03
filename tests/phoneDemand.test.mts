@@ -14,9 +14,10 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CursorGate, GRACE_MS, MAX_AGE_MS, createPhoneDemand } from '../src/main/phone/demand'
+import { CursorGate, GRACE_MS, MAX_AGE_MS, createPhoneDemand, phoneWorldEdge } from '../src/main/phone/demand'
 import { createDesk, type DeskSocket, type DeskSocketHandlers } from '../src/main/phone/desk'
-import { mintPairing } from '../src/main/phone/crypto'
+import { decryptFrame, mintPairing } from '../src/main/phone/crypto'
+import { PHONE_CHANNELS, type PhoneChannel, type PhoneFrame } from '../src/shared/phone/types'
 
 class Clock {
   now = 0
@@ -136,6 +137,95 @@ test('a reset tells its one listener, after the gate is already cleared', () => 
   gate.onReset(null)
   gate.reset()
   assert.deepEqual(seen, [true])
+})
+
+test('an answer older than the one held is refused in the same world, and isCurrent says which refusal it was', () => {
+  const gate = new CursorGate()
+  const slow = gate.begin('loot')
+  const fast = gate.begin('loot')
+  assert.equal(gate.took('loot', 20, 0, fast), true)
+  assert.equal(gate.took('loot', 18, 1, slow), false, 'the slower, older reply does not replace the newer one')
+  assert.equal(gate.isCurrent(slow), true, 'same world: the caller keeps what is held')
+  assert.equal(gate.due('loot', 1), false)
+  const before = gate.current()
+  gate.reset('character')
+  assert.equal(gate.isCurrent(before), false, 'a reset: the caller must answer nothing')
+})
+
+test('the world edge clears synchronously inside the reset and primes only after it', () => {
+  const gate = new CursorGate()
+  const order: string[] = []
+  const deferred: (() => void)[] = []
+  gate.onReset(
+    phoneWorldEdge({
+      clear: (reason) => order.push(`clear:${reason}`),
+      prime: () => order.push(`prime@${String(gate.current())}`),
+      defer: (fn) => deferred.push(fn)
+    })
+  )
+  gate.reset('character')
+  assert.deepEqual(order, ['clear:character'], 'no read inside the reset')
+  for (const fn of deferred.splice(0)) fn()
+  assert.deepEqual(order, ['clear:character', 'prime@1'], 'the prime runs later, in the new generation')
+})
+
+test('a character switch with no viewer: the room never holds the previous character again', async () => {
+  // The desk sends what the bundle says; the bundle is what the world edge leaves it. Character A
+  // is on the wire, the switch happens with nobody watching, and from that moment no frame the
+  // room receives may decrypt to A.
+  const clock = new Clock()
+  const pairing = mintPairing()
+  const sent: PhoneFrame[] = []
+  let handlers: DeskSocketHandlers | null = null
+  let who: string | null = 'Alpha'
+  const channels = (): Record<PhoneChannel, unknown> =>
+    Object.fromEntries(PHONE_CHANNELS.map((c) => [c, who === null ? null : { who }])) as Record<PhoneChannel, unknown>
+  const desk = createDesk({
+    socket: (_url, _protocols, h) => {
+      handlers = h
+      return {
+        send: (d: string) => {
+          sent.push(JSON.parse(d) as PhoneFrame)
+        },
+        close: () => undefined
+      }
+    },
+    now: () => clock.now,
+    setTimer: clock.timer,
+    socketUrl: (room) => `wss://example.invalid/${room}`,
+    createRoom: () => Promise.resolve(true),
+    deleteRoom: () => Promise.resolve(),
+    channels: channels as never,
+    savePairing: () => undefined
+  })
+  await desk.start(pairing)
+  const live = handlers as DeskSocketHandlers | null
+  assert.ok(live)
+  live.onOpen()
+  assert.ok(sent.length > 0, 'character A reached the room first')
+  const gate = new CursorGate()
+  const deferred: (() => void)[] = []
+  gate.onReset(
+    phoneWorldEdge({
+      clear: () => {
+        who = null
+      },
+      prime: () => {
+        who = 'Beta' // the deferred read is answered by the NEW world
+      },
+      defer: (fn) => deferred.push(fn)
+    })
+  )
+  const switchAt = sent.length
+  gate.reset('character')
+  clock.advance(5_000)
+  for (const fn of deferred.splice(0)) fn()
+  clock.advance(5_000)
+  const after = sent.slice(switchAt).map((f) => JSON.stringify(decryptFrame(pairing.viewKey, f.c, f.s, f) ?? null))
+  assert.ok(after.length > 0, 'the switch reached the room')
+  assert.ok(after.every((b) => !b.includes('Alpha')), after.join(' | '))
+  assert.ok(after.some((b) => b.includes('Beta')), 'and the new character arrives')
+  desk.stop()
 })
 
 class FakeSocket implements DeskSocket {

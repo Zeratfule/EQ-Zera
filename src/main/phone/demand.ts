@@ -24,7 +24,7 @@
 // is held is older than MAX_AGE_MS (a backstop, never the mechanism): `dataServer/cursorGate.ts`,
 // the same bookkeeping the shared window snapshot memo uses.
 
-import { CursorGate } from '../dataServer/cursorGate'
+import { CursorGate, type ResetReason } from '../dataServer/cursorGate'
 
 export { CursorGate, MAX_AGE_MS } from '../dataServer/cursorGate'
 
@@ -81,6 +81,25 @@ export function createPhoneDemand(deps: DemandDeps): PhoneDemand {
       deps.stop()
     },
     running: () => running
+  }
+}
+
+/**
+ * ── 3. A NEW WORLD EMPTIES THE BUNDLE AT ONCE, AND READS IT AGAIN LATER ──────────────────────────
+ *
+ * The listener `snapshots.ts` hangs on the gate's reset. `clear` runs synchronously, inside the
+ * reset, so the very next desk pass sends EMPTY frames and the room stops holding the previous
+ * character's. `prime` is DEFERRED: a character switch resets the gate before the data server has
+ * re-attached, and a read taken inside the reset would be answered by the OLD world.
+ */
+export function phoneWorldEdge(deps: {
+  clear: (reason: ResetReason) => void
+  prime: () => void
+  defer: (fn: () => void) => void
+}): (reason: ResetReason) => void {
+  return (reason) => {
+    deps.clear(reason)
+    deps.defer(deps.prime)
   }
 }
 

@@ -106,6 +106,23 @@ test('a world change empties it, and a reply from before the change is not held'
   assert.equal(engine.reads, 2, 'but nobody else is handed it')
 })
 
+test('an out-of-order reply older than the held one is never held over it', async () => {
+  const memo = new SnapshotMemo<Snap>(() => 0)
+  let release: ((s: Snap) => void) | null = null
+  const slow = (): Promise<Snap | null> =>
+    new Promise((resolve) => {
+      release = resolve
+    })
+  const oldRead = memo.get('loot', slow, serving) // started first, will answer last
+  memo.note('loot', 9) // a cursor overtakes it, so the next ask reads afresh
+  const fresh = await memo.get('loot', () => Promise.resolve({ seq: 9, state: 'new' }), serving)
+  assert.equal(fresh?.seq, 9)
+  ;(release as ((s: Snap) => void) | null)?.({ seq: 5, state: 'old' })
+  assert.equal((await oldRead)?.seq, 5, 'its own caller still gets its answer')
+  const held = await memo.get('loot', () => Promise.reject(new Error('must not read')), serving)
+  assert.equal(held?.state, 'new', 'the newer answer stands')
+})
+
 test('a module outside CURSOR_GATED_MODULES (it ages with the clock) is read every time', async () => {
   const memo = new SnapshotMemo<Snap>(() => 0)
   const engine = new Engine()
