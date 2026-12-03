@@ -5,8 +5,10 @@
 // of a fixed dozen), the renderer maps each tag through its own switch, and no
 // `dangerouslySetInnerHTML` is ever involved. So the allowlist below is the whole surface:
 //
-//   * kept:      p, h2, h3, h4, ul, ol, li, strong, em, u, s, br, and a[href] (https only, and only
-//                where the caller's `keepHref` says the app could actually open it)
+//   * kept:      p, h2, h3, h4, ul, ol, li, strong, em, u, s, br, table, tr, th, td, and a[href]
+//                (https only, and only where the caller's `keepHref` says the app could actually
+//                open it). Tables are for the news posts (the Kunark epics list is one); thead,
+//                tbody and tfoot are unwrapped, since a row is a row.
 //   * renamed:   h1 -> h2, h5/h6 -> h4, b -> strong, i -> em, strike/del -> s, and a span whose
 //                style strikes its text through -> s (the devs strike reverted notes that way)
 //   * unwrapped: every other element (div, span, time, section...), keeping its text
@@ -15,7 +17,9 @@
 // No attribute survives except that one href, so `onclick`, `style` and `javascript:` have nowhere
 // to live. PURE: no imports beyond types, no DOM, safe in main, the renderer and node tests.
 
-export type PatchNoteTag = 'p' | 'h2' | 'h3' | 'h4' | 'ul' | 'ol' | 'li' | 'strong' | 'em' | 'u' | 's' | 'br' | 'a'
+export type PatchNoteTag =
+  | 'p' | 'h2' | 'h3' | 'h4' | 'ul' | 'ol' | 'li' | 'strong' | 'em' | 'u' | 's' | 'br' | 'a'
+  | 'table' | 'tr' | 'th' | 'td'
 
 export interface PatchNoteElement {
   tag: PatchNoteTag
@@ -48,7 +52,11 @@ const RENAME: Readonly<Record<string, PatchNoteTag>> = {
   s: 's',
   strike: 's',
   del: 's',
-  a: 'a'
+  a: 'a',
+  table: 'table',
+  tr: 'tr',
+  th: 'th',
+  td: 'td'
 }
 
 /** Elements whose CONTENT is dropped too, not just the tag. */
@@ -65,7 +73,10 @@ const VOID = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'area', 'base'
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title'])
 
 /** Opening one of these closes an open paragraph, as an HTML parser would. */
-const BLOCK = new Set(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li'])
+const BLOCK = new Set(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'table', 'tr', 'th', 'td'])
+
+/** Containers whose whitespace-only text is layout, not content. */
+const LAYOUT_PARENTS = new Set<PatchNoteTag | null>([null, 'ul', 'ol', 'table', 'tr'])
 
 /** Nesting deeper than this is unwrapped rather than built. Real notes reach 4. */
 const MAX_DEPTH = 24
@@ -310,10 +321,15 @@ function onOpen(b: Builder, tok: OpenToken): void {
   b.stack.push({ src: tok.name, node })
 }
 
-/** A block start ends an open paragraph; a list item ends its open sibling. */
+/** A block start ends an open paragraph; a list item, row or cell ends its open sibling. */
 function closeImplied(b: Builder, tag: PatchNoteTag): void {
   if (currentTag(b) === 'p') closeOpen(b, 'p', [])
   if (tag === 'li') closeOpen(b, 'li', ['ul', 'ol'])
+  if (tag === 'tr') closeOpen(b, 'tr', ['table'])
+  if (tag === 'td' || tag === 'th') {
+    closeOpen(b, 'td', ['tr', 'table'])
+    closeOpen(b, 'th', ['tr', 'table'])
+  }
 }
 
 function pushNode(b: Builder, node: PatchNoteNode): void {
@@ -344,11 +360,21 @@ function onText(b: Builder, raw: string): void {
   if (text.length === 0) return
   const parent = currentTag(b)
   // Whitespace between list items or blocks is layout, not content.
-  if (text.trim().length === 0 && (parent === null || parent === 'ul' || parent === 'ol')) return
+  if (text.trim().length === 0 && LAYOUT_PARENTS.has(parent)) return
   const siblings = parentChildren(b)
   const last = siblings[siblings.length - 1]
   if (typeof last === 'string') siblings[siblings.length - 1] = last + text
   else pushNode(b, text)
+}
+
+/** What a table or a row may hold in the DOM: rows, and cells. Anything else there is dropped. */
+const TABLE_CHILDREN: Partial<Record<PatchNoteTag, readonly PatchNoteTag[]>> = { table: ['tr'], tr: ['td', 'th'] }
+
+/** A table's or a row's children, cut to what may sit there; any other element's, unchanged. */
+export function tableSafe(tag: PatchNoteTag, children: PatchNoteNode[]): PatchNoteNode[] {
+  const allowed = TABLE_CHILDREN[tag]
+  if (allowed === undefined) return children
+  return children.filter((c) => typeof c !== 'string' && allowed.includes(c.tag))
 }
 
 /** Drop empty inline elements and whitespace at the edges of blocks; returns the cleaned list. */
@@ -359,7 +385,7 @@ function prune(nodes: PatchNoteNode[]): PatchNoteNode[] {
       out.push(n)
       continue
     }
-    const children = prune(n.children)
+    const children = tableSafe(n.tag, prune(n.children))
     if (children.length === 0 && n.tag !== 'br') continue
     out.push({ ...n, children })
   }
@@ -383,7 +409,7 @@ export function sanitizeHtml(html: string, keepHref: KeepHref): PatchNoteNode[] 
 
 // ---- validation of a stored tree ---------------------------------------------------------------
 
-const KNOWN_TAGS = new Set<string>(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'u', 's', 'br', 'a'])
+const KNOWN_TAGS = new Set<string>(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'u', 's', 'br', 'a', 'table', 'tr', 'th', 'td'])
 
 function isElementShape(v: unknown): v is { tag: unknown; href?: unknown; children: unknown } {
   return typeof v === 'object' && v !== null && 'tag' in v && 'children' in v
@@ -404,8 +430,8 @@ export function normalizeNodes(raw: unknown, depth = 0): PatchNoteNode[] {
 function normalizeNode(v: unknown, depth: number): PatchNoteNode[] {
   if (typeof v === 'string') return [v.replace(CONTROL_RE, '')]
   if (!isElementShape(v) || typeof v.tag !== 'string' || !KNOWN_TAGS.has(v.tag)) return []
-  const children = normalizeNodes(v.children, depth + 1)
   const tag = v.tag as PatchNoteTag
+  const children = tableSafe(tag, normalizeNodes(v.children, depth + 1))
   if (tag !== 'a') return [{ tag, children }]
   // A link that lost its href is still its text.
   if (typeof v.href !== 'string' || !v.href.startsWith('https://')) return children

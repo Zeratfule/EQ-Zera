@@ -5,7 +5,7 @@
 // disagree. Null until the first answer lands.
 
 import { useEffect, useState } from 'react'
-import type { PatchNotesView } from '@shared/patchNotes'
+import type { NewsFilter, PatchNotesView } from '@shared/patchNotes'
 
 export function usePatchNotes(): PatchNotesView | null {
   const [view, setView] = useState<PatchNotesView | null>(null)
@@ -48,4 +48,29 @@ export function rememberSelectedNote(pageName: string): void {
   } catch {
     // A pref that cannot be stored is a pref that defaults next time.
   }
+}
+
+const FILTER_KEY = 'eq.patchnotes.filter'
+
+export function loadFilter(): NewsFilter {
+  try {
+    const v = localStorage.getItem(FILTER_KEY)
+    return v === 'news' || v === 'notes' ? v : 'all'
+  } catch {
+    return 'all'
+  }
+}
+
+export function rememberFilter(filter: NewsFilter): void {
+  try {
+    localStorage.setItem(FILTER_KEY, filter)
+  } catch {
+    // As above.
+  }
+}
+
+/** Open the tab on one post: select it and clear a filter that would hide it. */
+export function rememberOpenPost(pageName: string): void {
+  rememberSelectedNote(pageName)
+  rememberFilter('all')
 }

@@ -1,9 +1,12 @@
-// patchNotes/net.ts — the one outbound origin the patch notes use, and the GET that reaches it.
+// patchNotes/net.ts — the one outbound origin the patch notes and EQL News use, and the GET that
+// reaches it.
 //
 // A DELIBERATE OUTBOUND ORIGIN (AGENTS.md "Cloud"): `https://www.everquestlegends.com`, GET only,
 // from main only, 15 s per request, a plain browser User-Agent and nothing else in the request.
 // No cookie, no id, no version, no character: the developer's site learns that somebody read
-// its public patch notes page, which is what a browser visit tells it too.
+// its public patch notes and news pages, which is what a browser visit tells it too. The news
+// posts come from that same origin (`/news`, `/news/<pageName>`); their pictures live on a CDN
+// host and are never requested.
 //
 // UNDER `EQ_E2E` THE ORIGIN IS DARK unless the harness names a LOOPBACK stub in
 // `EQ_E2E_PATCH_NOTES_ORIGIN` (tests/e2e/patch-notes.e2e.mts serves committed fixtures there), so

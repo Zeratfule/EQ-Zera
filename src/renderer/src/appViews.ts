@@ -137,7 +137,9 @@ export const VIEW_LABELS: Record<View, string> = {
   crafting: 'Crafting',
   buffs: 'Buffs',
   timers: 'Timers',
-  patchnotes: 'Patch Notes',
+  // EQL News (the tab also holds the patch and hotfix notes, behind a filter). The view id stays
+  // 'patchnotes' so a persisted tab and every deep link still land here.
+  patchnotes: 'EQL News',
   preferences: 'Preferences',
   triage: 'Triage',
   character: 'Character',

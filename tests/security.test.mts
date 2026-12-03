@@ -140,6 +140,15 @@ test('the patch-notes entry opens the developer notes and nothing else on that h
   assert.equal(allowedExternalUrl('https://www.everquestlegends.com.evil.com/patch-notes/x'), null)
 })
 
+test('the EQL News entry opens the developer news posts and nothing else on that host', () => {
+  const post = 'https://www.everquestlegends.com/news/eql-kunark-epics'
+  assert.equal(allowedExternalUrl(post), post)
+  assert.equal(allowedExternalUrl('https://www.everquestlegends.com/news'), 'https://www.everquestlegends.com/news')
+  assert.equal(allowedExternalUrl('https://www.everquestlegends.com/newsletter'), null)
+  assert.equal(allowedExternalUrl('https://www.everquestlegends.com/rulers-of-kunark'), null)
+  assert.equal(allowedExternalUrl('http://www.everquestlegends.com/news/x'), null)
+})
+
 test('the prefilled ISSUE link the feedback dialog builds actually opens', () => {
   // The dark-build ways-out row hands `githubIssueUrl`'s output to an `<a target="_blank">`, which
   // main turns into `shell.openExternal` THROUGH this function. Two ways that silently fails: a

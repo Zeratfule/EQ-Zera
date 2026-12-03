@@ -87,9 +87,11 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   // serves the link (owner ruling, JOS-263).
   { host: 'share.eqzera.com', pathPrefix: '/s' },
   // The EverQuest Legends patch notes tab's "Open on everquestlegends.com" link, and any link in a
-  // note's body that points at another note (src/main/patchNotes.ts). Only the patch-notes subtree:
-  // the rest of the developer's site is not something this app links to.
+  // note's body that points at another note (src/main/patchNotes.ts). Only the patch-notes and
+  // news subtrees (the same tab shows EQL News posts): the rest of the developer's site is not
+  // something this app links to.
   { host: 'www.everquestlegends.com', pathPrefix: '/patch-notes' },
+  { host: 'www.everquestlegends.com', pathPrefix: '/news' },
   // THE TRAVEL TAB'S SOURCES (shared/travel/eqlEdges.ts): the one developer page its EQ Legends
   // connections cite (the wiki pages are already allowed above), scoped to that page.
   { host: 'www.everquestlegends.com', pathPrefix: '/news/eql-nektropos-castle' },

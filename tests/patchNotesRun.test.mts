@@ -1,4 +1,4 @@
-// patchNotesRun.test.mts — one patch-notes check end to end against a FAKE site serving the
+// patchNotesRun.test.mts — one news + patch-notes check end to end against a FAKE site serving the
 // committed fixtures (src/main/patchNotes/run.ts), plus the origin gate and the GET itself
 // (src/main/patchNotes/net.ts). No Electron, no network.
 
@@ -9,19 +9,23 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { UNREACHABLE, UNREADABLE, runCheck, type CheckDeps } from '../src/main/patchNotes/run'
 import { BROWSER_UA, fetchPageText, loopbackOrigin, patchNotesOriginFor } from '../src/main/patchNotes/net'
-import { EMPTY_PATCH_NOTES_CACHE, PATCH_NOTES_ORIGIN, unreadCount, type PatchNotesCache } from '../src/shared/patchNotes'
+import { EMPTY_PATCH_NOTES_CACHE, PATCH_NOTES_ORIGIN, applyIndex, buildView, unreadCount, type PatchNotesCache } from '../src/shared/patchNotes'
+import { parseIndex } from '../src/shared/patchNotesParse'
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'patch-notes')
 const ORIGIN = 'http://127.0.0.1:9'
 const INDEX = readFileSync(join(FIX, 'index.html'), 'utf8')
+const NEWS = readFileSync(join(FIX, 'news', 'index.html'), 'utf8')
+const NEWEST_NOTE = 'eql-update-notes-11-10-2026'
+const NEWEST_NEWS = 'eql-kunark-epics'
 
-/** The index fixture with its newest row removed: the site as it stood before November 10. */
-function olderIndex(): string {
+/** An index fixture with its newest row removed: the site as it stood one post earlier. */
+function older(html: string): string {
   const marker = 'window.EQL.News.articles = '
-  const at = INDEX.indexOf(marker) + marker.length
-  const end = INDEX.indexOf('\n', at)
-  const rows = JSON.parse(INDEX.slice(at, end)) as unknown[]
-  return INDEX.slice(0, at) + JSON.stringify(rows.slice(1)) + INDEX.slice(end)
+  const at = html.indexOf(marker) + marker.length
+  const end = html.indexOf('\n', at)
+  const rows = JSON.parse(html.slice(at, end)) as unknown[]
+  return html.slice(0, at) + JSON.stringify(rows.slice(1)) + html.slice(end)
 }
 
 interface FakeSite {
@@ -30,7 +34,7 @@ interface FakeSite {
   maxInFlight: () => number
 }
 
-function fakeSite(opts: { index?: string; fail?: (url: string) => boolean } = {}): FakeSite {
+function fakeSite(opts: { index?: string; news?: string; fail?: (url: string) => boolean } = {}): FakeSite {
   const requested: string[] = []
   let inFlight = 0
   let max = 0
@@ -47,6 +51,8 @@ function fakeSite(opts: { index?: string; fail?: (url: string) => boolean } = {}
       inFlight--
       if (opts.fail?.(url)) throw new Error('HTTP 503')
       if (url === `${ORIGIN}/patch-notes`) return opts.index ?? INDEX
+      if (url === `${ORIGIN}/news`) return opts.news ?? NEWS
+      if (url.startsWith(`${ORIGIN}/news/`)) return readFileSync(join(FIX, 'news', `${url.slice(`${ORIGIN}/news/`.length)}.html`), 'utf8')
       const name = url.slice(`${ORIGIN}/patch-notes/`.length)
       return readFileSync(join(FIX, `${name}.html`), 'utf8')
     }
@@ -54,34 +60,73 @@ function fakeSite(opts: { index?: string; fail?: (url: string) => boolean } = {}
   return { deps, requested, maxInFlight: () => max }
 }
 
-test('a first check: the index, then every article ONE AT A TIME, and nothing announced', async () => {
+const path = (url: string): string => url.slice(ORIGIN.length)
+
+test('a first check: both indexes, then every article ONE AT A TIME, and nothing announced', async () => {
   const site = fakeSite()
   const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, site.deps)
   assert.equal(r.error, null)
-  assert.equal(r.requests, 5)
+  assert.equal(r.requests, 10)
   assert.equal(site.maxInFlight(), 1)
-  assert.equal(site.requested[0], `${ORIGIN}/patch-notes`)
-  assert.equal(site.requested[1], `${ORIGIN}/patch-notes/eql-update-notes-11-10-2026`)
-  assert.equal(Object.keys(r.cache.articles).length, 4)
+  assert.deepEqual(site.requested.slice(0, 4).map(path), [
+    '/patch-notes',
+    '/news',
+    // The newest of each section first (newest first), then the backlog.
+    `/news/${NEWEST_NEWS}`,
+    `/patch-notes/${NEWEST_NOTE}`
+  ])
+  assert.equal(Object.keys(r.cache.articles).length, 8)
   assert.deepEqual(r.arrived, [])
-  assert.equal(unreadCount(r.cache), 1)
+  // One baseline unread per section: the newest patch note and the newest news post.
+  assert.equal(unreadCount(r.cache), 2)
+  assert.deepEqual(r.cache.index.filter((x) => !r.cache.read.includes(x.pageName)).map((x) => x.pageName), [NEWEST_NEWS, NEWEST_NOTE])
 })
 
-test('a second check of an unchanged site asks for the index and the newest note only', async () => {
+test('news rows carry the News kind and link to /news on the real site', async () => {
+  const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite().deps)
+  const v = buildView(r.cache, { enabled: true, available: true, checking: false, error: null, notice: null })
+  const epics = v.rows.find((x) => x.pageName === NEWEST_NEWS)
+  assert.equal(epics?.kind, 'news')
+  assert.equal(epics?.url, `https://www.everquestlegends.com/news/${NEWEST_NEWS}`)
+  assert.equal(v.rows.find((x) => x.pageName === NEWEST_NOTE)?.url, `https://www.everquestlegends.com/patch-notes/${NEWEST_NOTE}`)
+  assert.deepEqual(v.rows.map((x) => x.kind), ['news', 'news', 'patch', 'news', 'hotfix', 'hotfix', 'hotfix', 'news'])
+  assert.equal(r.cache.articles[NEWEST_NEWS].pictures, true)
+  assert.equal(r.cache.articles['eql-hotfix-notes-11-3-2026'].pictures, false)
+})
+
+test('a second check of an unchanged site asks for both indexes and the newest post of each only', async () => {
   const first = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite().deps)
   const site = fakeSite()
   const r = await runCheck(first.cache, site.deps)
-  assert.deepEqual(site.requested, [`${ORIGIN}/patch-notes`, `${ORIGIN}/patch-notes/eql-update-notes-11-10-2026`])
+  assert.deepEqual(site.requested.map(path), ['/patch-notes', '/news', `/news/${NEWEST_NEWS}`, `/patch-notes/${NEWEST_NOTE}`])
   assert.deepEqual(r.arrived, [])
 })
 
 test('a note posted since the last check is announced and downloaded', async () => {
-  const before = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite({ index: olderIndex() }).deps)
-  assert.equal(before.cache.index.length, 3)
+  const before = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite({ index: older(INDEX) }).deps)
+  assert.equal(before.cache.index.length, 7)
   const r = await runCheck(before.cache, fakeSite().deps)
-  assert.deepEqual(r.arrived.map((x) => x.pageName), ['eql-update-notes-11-10-2026'])
-  assert.ok('eql-update-notes-11-10-2026' in r.cache.articles)
-  assert.equal(unreadCount(r.cache), 2)
+  assert.deepEqual(r.arrived.map((x) => x.pageName), [NEWEST_NOTE])
+  assert.ok(NEWEST_NOTE in r.cache.articles)
+  assert.equal(unreadCount(r.cache), 3)
+})
+
+test('a news post published since the last check is announced too, ahead of an older patch note', async () => {
+  const before = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite({ index: older(INDEX), news: older(NEWS) }).deps)
+  const r = await runCheck(before.cache, fakeSite().deps)
+  assert.deepEqual(r.arrived.map((x) => x.pageName), [NEWEST_NEWS, NEWEST_NOTE])
+  assert.ok(NEWEST_NEWS in r.cache.articles)
+})
+
+test('MIGRATION: a cache from before news existed gains one unread news post and announces nothing', async () => {
+  const patchOnly = applyIndex(EMPTY_PATCH_NOTES_CACHE, parseIndex(INDEX) ?? [], 1).cache
+  const readAll = { ...patchOnly, read: patchOnly.index.map((x) => x.pageName) }
+  const r = await runCheck(readAll, fakeSite().deps)
+  assert.deepEqual(r.arrived, [])
+  assert.equal(unreadCount(r.cache), 1)
+  assert.ok(!r.cache.read.includes(NEWEST_NEWS))
+  // Every patch note the user had read stays read.
+  for (const x of patchOnly.index) assert.ok(r.cache.read.includes(x.pageName), x.pageName)
 })
 
 test('an unreachable index stops the check before any article and starts the backoff', async () => {
@@ -93,29 +138,57 @@ test('an unreachable index stops the check before any article and starts the bac
   assert.equal(r.cache.index.length, 0)
 })
 
-test('a page that is not the patch notes list does not empty the cache', async () => {
+test('an unreachable news index keeps the patch notes it already read and stops there', async () => {
+  const site = fakeSite({ fail: (url) => url === `${ORIGIN}/news` })
+  const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, site.deps)
+  assert.equal(r.error, UNREACHABLE)
+  assert.deepEqual(site.requested.map(path), ['/patch-notes', '/news'])
+  assert.equal(r.cache.index.length, 4)
+  assert.equal(r.cache.failures, 1)
+})
+
+test('a page that is not a list at all does not empty the cache', async () => {
   const first = await runCheck(EMPTY_PATCH_NOTES_CACHE, fakeSite().deps)
-  const r = await runCheck(first.cache, fakeSite({ index: '<html>maintenance</html>' }).deps)
+  const r = await runCheck(first.cache, fakeSite({ index: '<html>maintenance</html>', news: '<html>maintenance</html>' }).deps)
+  assert.equal(r.error, UNREADABLE)
+  assert.equal(r.cache.index.length, 8)
+  assert.equal(Object.keys(r.cache.articles).length, 8)
+  assert.equal(r.cache.failures, 1)
+})
+
+test('an unreadable news page skips news only: the patch notes still update', async () => {
+  // The news URL answering with the patch-notes list is refused by its declared type.
+  const site = fakeSite({ news: INDEX })
+  const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, site.deps)
   assert.equal(r.error, UNREADABLE)
   assert.equal(r.cache.index.length, 4)
+  assert.ok(r.cache.index.every((x) => x.kind !== 'news'))
   assert.equal(Object.keys(r.cache.articles).length, 4)
+  assert.equal(r.cache.failures, 0, 'the site answered, so no backoff')
 })
 
 test('an article that fails stops the rest; what landed before it is kept', async () => {
   const site = fakeSite({ fail: (url) => url.endsWith('eql-hotfix-notes-11-3-2026') })
   const r = await runCheck(EMPTY_PATCH_NOTES_CACHE, site.deps)
   assert.equal(r.error, UNREACHABLE)
-  assert.equal(site.requested.length, 4)
-  assert.deepEqual(Object.keys(r.cache.articles).sort(), ['eql-hotfix-notes-11-4-2026', 'eql-update-notes-11-10-2026'])
+  assert.equal(site.requested.length, 8)
+  assert.deepEqual(Object.keys(r.cache.articles).sort(), [
+    'eql-artes-kunark-feature',
+    'eql-hotfix-notes-11-4-2026',
+    'eql-kunark-epics',
+    'eql-kunark-producers-letter',
+    NEWEST_NOTE
+  ])
   assert.equal(r.cache.failures, 1)
-  assert.equal(r.cache.index.length, 4)
+  assert.equal(r.cache.index.length, 8)
 })
 
-test('progress is published after the index and after every article', async () => {
+test('progress is published after each index and after every article', async () => {
   const seen: PatchNotesCache[] = []
   const site = fakeSite()
   await runCheck(EMPTY_PATCH_NOTES_CACHE, { ...site.deps, progress: (c) => (seen.push(c), Promise.resolve()) })
-  assert.deepEqual(seen.map((c) => Object.keys(c.articles).length), [0, 1, 2, 3, 4])
+  assert.deepEqual(seen.map((c) => Object.keys(c.articles).length), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8])
+  assert.deepEqual(seen.map((c) => c.index.length).slice(0, 2), [4, 8])
 })
 
 // ---- the origin and the GET ---------------------------------------------------------------------

@@ -1,15 +1,20 @@
-// patchNotes/run.ts — one check for EverQuest Legends patch notes, with every effect injected.
+// patchNotes/run.ts — one check for EverQuest Legends patch notes and EQL News, with every effect
+// injected.
 //
 // Electron-free so tests/patchNotesRun.test.mts drives it with a fake network and a fake clock.
 // The rules it carries out are in src/shared/patchNotes.ts; what this file adds is the ORDER:
 //
-//   1. the index, alone. A failure here stops the check and starts the backoff.
+//   1. the indexes, one per section (patch notes, then news), one at a time. A request that fails
+//      stops the check and starts the backoff. A page that answered but is not an index this app
+//      can read skips that section only (its cached rows stay as they were); only when NO section
+//      could be read does it count toward the backoff.
 //   2. the planned articles, ONE AT A TIME, never in parallel. The first failure stops the rest
 //      for this check (and counts toward the backoff); what already landed is kept.
-//   3. the cache is saved and the view pushed after the index and after every article, so the tab
-//      fills in as the downloads land and a quit mid-check loses nothing already fetched.
+//   3. the cache is saved and the view pushed after every index and after every article, so the
+//      tab fills in as the downloads land and a quit mid-check loses nothing already fetched.
 
 import {
+  SECTIONS,
   applyArticle,
   applyIndex,
   articleUrl,
@@ -33,29 +38,29 @@ export interface CheckDeps {
 
 export interface CheckResult {
   cache: PatchNotesCache
-  /** Notes new since the previous index, newest first. */
+  /** Posts new since the previous index of their section, newest first. */
   arrived: PatchNoteSummary[]
   /** The sentence for a check that failed part way, or null. */
   error: string | null
-  /** How many requests were made, index included. */
+  /** How many requests were made, indexes included. */
   requests: number
 }
 
-export const UNREACHABLE = 'Could not reach everquestlegends.com. The notes below are the ones saved on this PC.'
-export const UNREADABLE = 'everquestlegends.com answered, but not with patch notes this app can read.'
+export const UNREACHABLE = 'Could not reach everquestlegends.com. The posts below are the ones saved on this PC.'
+export const UNREADABLE = 'everquestlegends.com answered, but not with news or patch notes this app can read.'
 
 async function fetchArticles(start: PatchNotesCache, deps: CheckDeps): Promise<{ cache: PatchNotesCache; error: string | null; requests: number }> {
   let cache = start
   let requests = 0
-  for (const pageName of planArticleFetches(cache)) {
+  for (const row of planArticleFetches(cache)) {
     requests++
     let html: string
     try {
-      html = await deps.fetchText(articleUrl(deps.origin, pageName))
+      html = await deps.fetchText(articleUrl(deps.origin, row.pageName, row.kind))
     } catch {
       return { cache: noteFailure(cache, deps.now()), error: UNREACHABLE, requests }
     }
-    const article = parseArticle(html, pageName, { keepHref: deps.keepHref, now: deps.now() })
+    const article = parseArticle(html, row.pageName, { keepHref: deps.keepHref, now: deps.now() })
     if (article === null) return { cache: noteFailure(cache, deps.now()), error: UNREADABLE, requests }
     cache = applyArticle(cache, article)
     await deps.progress(cache)
@@ -63,21 +68,35 @@ async function fetchArticles(start: PatchNotesCache, deps: CheckDeps): Promise<{
   return { cache, error: null, requests }
 }
 
+function newestFirst(rows: PatchNoteSummary[]): PatchNoteSummary[] {
+  return [...rows].sort((a, b) => b.postedAt - a.postedAt || a.pageName.localeCompare(b.pageName))
+}
+
 /** One check, start to finish. Never throws: every failure is in the result. */
 export async function runCheck(start: PatchNotesCache, deps: CheckDeps): Promise<CheckResult> {
-  let html: string
-  try {
-    html = await deps.fetchText(indexUrl(deps.origin))
-  } catch {
-    return { cache: noteFailure(start, deps.now()), arrived: [], error: UNREACHABLE, requests: 1 }
+  let cache = start
+  let requests = 0
+  let readable = 0
+  const arrived: PatchNoteSummary[] = []
+  for (const section of SECTIONS) {
+    requests++
+    let html: string
+    try {
+      html = await deps.fetchText(indexUrl(deps.origin, section))
+    } catch {
+      return { cache: noteFailure(cache, deps.now()), arrived: newestFirst(arrived), error: UNREACHABLE, requests }
+    }
+    const index = parseIndex(html, section)
+    // An index with no posts at all is a page that changed shape; taking it in would empty the cache.
+    if (index === null || index.length === 0) continue
+    readable++
+    const applied = applyIndex(cache, index, deps.now(), section)
+    cache = applied.cache
+    arrived.push(...applied.arrived)
+    await deps.progress(cache)
   }
-  const index = parseIndex(html)
-  // An index with no notes at all is a page that changed shape; taking it in would empty the cache.
-  if (index === null || index.length === 0) {
-    return { cache: noteFailure(start, deps.now()), arrived: [], error: UNREADABLE, requests: 1 }
-  }
-  const applied = applyIndex(start, index, deps.now())
-  await deps.progress(applied.cache)
-  const rest = await fetchArticles(applied.cache, deps)
-  return { cache: rest.cache, arrived: applied.arrived, error: rest.error, requests: 1 + rest.requests }
+  if (readable === 0) return { cache: noteFailure(cache, deps.now()), arrived: [], error: UNREADABLE, requests }
+  const rest = await fetchArticles(cache, deps)
+  const error = rest.error ?? (readable < SECTIONS.length ? UNREADABLE : null)
+  return { cache: rest.cache, arrived: newestFirst(arrived), error, requests: requests + rest.requests }
 }

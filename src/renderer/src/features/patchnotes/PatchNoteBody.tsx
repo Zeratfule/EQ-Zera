@@ -10,7 +10,7 @@ import { createElement, type JSX, type ReactNode } from 'react'
 import { Box, Link } from '@mui/material'
 import type { PatchNoteNode, PatchNoteTag } from '@shared/patchNotesHtml'
 
-const ELEMENT: Readonly<Record<Exclude<PatchNoteTag, 'a' | 'br'>, string>> = {
+const ELEMENT: Readonly<Record<Exclude<PatchNoteTag, 'a' | 'br' | 'table' | 'tr'>, string>> = {
   p: 'p',
   h2: 'h2',
   h3: 'h3',
@@ -21,7 +21,9 @@ const ELEMENT: Readonly<Record<Exclude<PatchNoteTag, 'a' | 'br'>, string>> = {
   strong: 'strong',
   em: 'em',
   u: 'u',
-  s: 's'
+  s: 's',
+  th: 'th',
+  td: 'td'
 }
 
 function renderNodes(nodes: readonly PatchNoteNode[], prefix: string): ReactNode[] {
@@ -31,6 +33,15 @@ function renderNodes(nodes: readonly PatchNoteNode[], prefix: string): ReactNode
 function renderNode(n: PatchNoteNode, key: string): ReactNode {
   if (typeof n === 'string') return n
   if (n.tag === 'br') return <br key={key} />
+  // A table holds only rows and a row only cells: main's tree is cut that way (`tableSafe`).
+  if (n.tag === 'table') {
+    return (
+      <table key={key}>
+        <tbody>{renderNodes(n.children, key)}</tbody>
+      </table>
+    )
+  }
+  if (n.tag === 'tr') return <tr key={key}>{renderNodes(n.children, key)}</tr>
   const children = renderNodes(n.children, key)
   if (n.tag === 'a') {
     return (
@@ -54,6 +65,9 @@ const BODY_SX = {
   '& ul, & ol': { pl: 3, my: 1 },
   '& li': { my: 0.4 },
   '& s': { color: 'text.secondary' },
+  '& table': { borderCollapse: 'collapse', my: 1.5 },
+  '& td, & th': { border: 1, borderColor: 'divider', px: 1.25, py: 0.5, textAlign: 'left', verticalAlign: 'top' },
+  '& td > p, & th > p': { my: 0 },
   '& > :first-of-type': { mt: 0 }
 } as const
 
