@@ -39,23 +39,22 @@ import {
 import { loadInventoryDump } from '../outputs'
 import { getActiveCharacter } from '../session'
 import { buildItemDbIndex, itemKey, type ItemDbEntry, type ItemDbFile } from '../itemsDb'
-// The COMMITTED wiki item database — the same module itemLookup.ts imports, so the JSON is
-// inlined into the main bundle exactly once.
-import itemsJson from '../data/items.json'
-import itemModelsJson from '../data/itemModels.json'
+// The COMMITTED wiki item database and game item table, read from their files on first use
+// (data/bundledJson.ts).
+import { bundledJson } from '../data/bundledJson'
 
 interface ItemModelsFile {
   byId: Record<string, { name: string; model: string; material: number; color: number; itemtype: number }>
 }
 function itemModels(): ItemModelsFile {
-  return itemModelsJson
+  return bundledJson('itemModels') as ItemModelsFile
 }
 
 let index: Map<string, ItemDbEntry> | null = null
 
 /** The name→record index, built on first use and kept for the process's life (planner precedent). */
 function itemIndex(): Map<string, ItemDbEntry> {
-  index ??= buildItemDbIndex(itemsJson as unknown as ItemDbFile)
+  index ??= buildItemDbIndex((bundledJson('items') as ItemDbFile))
   return index
 }
 

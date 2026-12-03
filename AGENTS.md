@@ -353,9 +353,13 @@ docs/agents-archive.md.
   `%APPDATA%\everquest-companion\errors.log`. Info logs use the
   `[everquest-companion]` prefix. ErrorBoundary prevents blank windows. Check
   it first when anything's weird.
-- `npm run typecheck` (node+web) before done. Data JSONs (spells, overlay
-  baseline) are ES-imported so electron-vite INLINES them — a path-relative
-  readFile would miss in `out/main/`.
+- `npm run typecheck` (node+web) before done. Small data JSONs are
+  ES-imported so electron-vite INLINES them — a path-relative readFile would
+  miss in `out/main/`. The BIG main-side corpora (items, itemModels, mobs,
+  quests, resist + overlay baselines) are the exception: listed in
+  `src/main/data/bundledJsonFiles.ts`, emitted as `out/main/data/*.json` by
+  electron.vite.config.ts and read on first use via `bundledJson(name)`
+  (perf plan M2: they were 16 of index.js's 17.8 MB). Add a big one there.
 - TS: discriminated unions with union-typed tags need a single-guard
   narrowing (`if (ev.t !== 'dmg') return`); `@shared/*` value imports need
   the renderer `resolve.alias` in electron.vite.config.ts. Node-tested

@@ -15,10 +15,9 @@
 // `out/main/` in production. No `electron` import lives here on purpose — that is what lets a
 // unit test exercise the SHIPPED index rather than a mirror of it.
 
-import questsJson from '../renderer/src/data/eqlegends/quests.json'
+import { bundledJson } from './data/bundledJson'
 import type { QuestData, QuestEntry } from '../shared/types'
 
-const questData = questsJson as unknown as QuestData
 
 /**
  * The exact-title map and its case-insensitive fallback, built together in ONE pass the first
@@ -36,6 +35,7 @@ function pageIndex(): PageIndex {
   if (index) return index
   const exact = new Map<string, QuestEntry>()
   const lower = new Map<string, QuestEntry>()
+  const questData = bundledJson('quests') as QuestData
   for (const q of questData.quests) {
     // First entry wins on a duplicate title, so the answer does not depend on scrape order.
     if (!exact.has(q.page)) exact.set(q.page, q)

@@ -15,14 +15,14 @@ import {
 import type { ItemDbFile } from '../itemsDb'
 import { buildItemBrowseIndex, type ItemBrowseIndex } from '../itemBrowseIndex'
 import { itemBrowseFacets, queryItemBrowse } from '../itemBrowseQuery'
-// The same committed corpus itemLookup.ts imports, so the JSON is inlined once.
-import itemsJson from '../data/items.json'
+// The same committed corpus itemLookup.ts reads, from its file on first use (data/bundledJson.ts).
+import { bundledJson } from '../data/bundledJson'
 
 let index: ItemBrowseIndex | null = null
 let facets: ItemBrowseFacets | null = null
 
 function browseIndex(): ItemBrowseIndex {
-  index ??= buildItemBrowseIndex(itemsJson as unknown as ItemDbFile)
+  index ??= buildItemBrowseIndex((bundledJson('items') as ItemDbFile))
   return index
 }
 

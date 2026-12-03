@@ -34,21 +34,32 @@
 
 import { corpusItemTest, corpusScrollTest, itemKey, type ItemDbFile } from './itemsDb'
 import type { MobDrop, MobKnowledge } from '../shared/types'
-// ES-imported so electron-vite INLINES it into the main bundle — a path-relative readFile would
-// miss in out/main/ (AGENTS.md toolchain note). Same module instance as itemLookup.ts's import.
-import itemsJson from './data/items.json'
+// Read from its file on first use (data/bundledJson.ts, perf plan M2); the same parsed corpus
+// itemLookup.ts reads.
+import { bundledJson } from './data/bundledJson'
 
-const items = (itemsJson as unknown as ItemDbFile).items
+/** The corpus's item record, read on first use. */
+function corpusItems(): ItemDbFile['items'] {
+  return (bundledJson('items') as ItemDbFile).items
+}
 
 /**
  * "Is this wiki title an item page?" over the SAME corpus, for the live mob lookup's
  * `parseMobWikitext` (a `[[Item]]` loot link counts only when it is). The scraper builds the
  * identical test from the same file, so a live page and the committed catalog read links alike.
  */
-export const isCorpusItemPage = corpusItemTest(items)
+let itemPageTest: ((title: string) => boolean) | null = null
+export function isCorpusItemPage(title: string): boolean {
+  itemPageTest ??= corpusItemTest(corpusItems())
+  return itemPageTest(title)
+}
 
 /** The scroll half of the same test (`corpusScrollTest`), for the same caller. */
-export const isCorpusScrollPage = corpusScrollTest(items)
+let scrollPageTest: ((title: string) => boolean) | null = null
+export function isCorpusScrollPage(title: string): boolean {
+  scrollPageTest ??= corpusScrollTest(corpusItems())
+  return scrollPageTest(title)
+}
 
 /**
  * ONE drop, annotated with what the ITEM PAGE says about its era. Returns the drop UNCHANGED when
@@ -56,7 +67,7 @@ export const isCorpusScrollPage = corpusScrollTest(items)
  * renderer renders it as `era?` rather than as a verdict (law 1).
  */
 export function annotateDrop(drop: MobDrop): MobDrop {
-  const entry = items[itemKey(drop.item)]
+  const entry = corpusItems()[itemKey(drop.item)]
   if (entry === undefined) return drop
   // `dropsFrom` is the page's `|dropsfrom` list; only the zone half is era evidence, and a zone
   // named by three of its mobs is one zone. Order is the page's, which no fold depends on.

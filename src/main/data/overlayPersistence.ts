@@ -38,8 +38,8 @@ import {
   type OverlayRegister,
   type OverlaySourceCounts
 } from './messageOverlay'
-// Inlined committed baseline (bundled into the main build, like spells.json).
-import baselineJson from './messageOverlay.baseline.json'
+// The committed baseline, read from its file on first use (bundledJson.ts, perf plan M2).
+import { bundledJson } from './bundledJson'
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
 
 /** Register schema version — bump to invalidate a stale on-disk register. */
@@ -52,7 +52,7 @@ interface OverlayRegisterFile extends OverlayRegister {
 
 /** The committed baseline overlay (typed). */
 export function baselineOverlay(): MessageOverlay {
-  return baselineJson as unknown as MessageOverlay
+  return bundledJson('messageOverlayBaseline') as MessageOverlay
 }
 
 /** Path of the user's persisted overlay register in userData. */

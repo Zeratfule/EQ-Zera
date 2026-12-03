@@ -16,7 +16,7 @@
 
 import { loadInventoryDump, outputStatus } from '../outputs'
 import { getActiveCharacter } from '../session'
-import { COMMITTED_ITEMS, committedFocusLines, wornFocusFor } from './wornFocusIndex'
+import { committedFocusLines, committedItems, wornFocusFor } from './wornFocusIndex'
 import type { WornFocus } from '../../shared/wornFocus'
 
 let resolved: { path: string; loadedAt: string; focus: WornFocus[] } | null = null
@@ -39,7 +39,7 @@ export function currentWornFocus(): WornFocus[] {
     resolved = null
     return []
   }
-  const focus = wornFocusFor(loaded.dump, COMMITTED_ITEMS, committedFocusLines())
+  const focus = wornFocusFor(loaded.dump, committedItems(), committedFocusLines())
   resolved = { path: loaded.path, loadedAt: loaded.loadedAt, focus }
   return focus
 }

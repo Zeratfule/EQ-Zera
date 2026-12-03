@@ -49,7 +49,7 @@ export interface ResistLedgerSeam {
 }
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
 // Inlined committed baseline (bundled into the main build, like spells.json).
-import baselineJson from '../data/resistBaseline.json'
+import { bundledJson } from '../data/bundledJson'
 
 /**
  * Bump to invalidate every user ledger in the field. The baseline carries its own schema.
@@ -68,7 +68,7 @@ export const RESIST_LEDGER_VERSION = 3
 
 /** The committed baseline, typed. Read-only, re-seeded from the bundle on every launch. */
 export function baselineLedger(): ResistLedger {
-  return baselineJson as unknown as ResistLedger
+  return bundledJson('resistBaseline') as ResistLedger
 }
 
 function userLedgerPath(): string {

@@ -46,10 +46,9 @@ import { heldClickySpells as clickySpells } from './itemClickies'
 import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } from '../shared/types'
 
 export { normalizeItemName, parseItemWikitext }
-// The COMMITTED wiki item database — the PRIMARY source (see the design note above).
-// Imported directly, like posky/quests/spells, so electron-vite INLINES it into the main
-// bundle; a path-relative read would miss it in out/main/ in production.
-import itemsJson from './data/items.json'
+// The COMMITTED wiki item database — the PRIMARY source (see the design note above). Read from
+// its file on first use (data/bundledJson.ts, perf plan M2), as is the quest catalog below.
+import { bundledJson } from './data/bundledJson'
 // The scraped Plane of Sky dataset is the local-first source. Imported directly so
 // electron-vite INLINES it into the main bundle (same reason spells.json is imported,
 // not readFileSync'd — a path-relative read misses it in out/main/ in production).
@@ -58,7 +57,6 @@ import poskyJson from '../renderer/src/data/eqlegends/posky.json'
 // source. Item pages only name a quest when their |relatedquests field was filled in, so
 // classic turn-in items (Dwarven Ale, Guard Bracelet, …) read as quest-less from the item
 // side; this catalog is built the other way round — from the quest pages themselves.
-import questsJson from '../renderer/src/data/eqlegends/quests.json'
 
 const API = 'https://eqlwiki.com/api.php'
 const UA = 'eq-zera/0.1 (personal quest tracker)'
@@ -135,7 +133,7 @@ let itemDbIndex: Map<string, ItemDbEntry> | null = null
 
 /** The committed corpus keyed for lookup, built on first use. See the section header. */
 function itemDb(): Map<string, ItemDbEntry> {
-  itemDbIndex ??= buildItemDbIndex(itemsJson as unknown as ItemDbFile)
+  itemDbIndex ??= buildItemDbIndex(bundledJson('items') as ItemDbFile)
   return itemDbIndex
 }
 
@@ -148,13 +146,13 @@ function itemDb(): Map<string, ItemDbEntry> {
  * binding and nothing else.
  */
 export function heldClickySpells(counts: HeldCounts): ReadonlySet<string> {
-  return clickySpells((itemsJson as unknown as ItemDbFile).items, counts)
+  return clickySpells((bundledJson('items') as ItemDbFile).items, counts)
 }
 
 /** Every effect name the committed corpus prints on an item, for the client-file fallback. */
 export function itemEffectNames(): string[] {
   const names = new Set<string>()
-  for (const e of Object.values((itemsJson as unknown as ItemDbFile).items)) {
+  for (const e of Object.values((bundledJson('items') as ItemDbFile).items)) {
     for (const fx of e.stats?.effects ?? []) names.add(fx.name)
   }
   return [...names]
@@ -206,8 +204,6 @@ function poskyByItem(): Map<string, ItemQuestUse[]> {
 
 // ---- local (wiki quest catalog) cross-ref --------------------------------------
 
-const questData = questsJson as unknown as QuestData
-
 /**
  * Index the scraped quest catalog by normalized item name → the quests that use it, from
  * BOTH sides of a quest: its turn-in/collectible items (role 'required') and the items it
@@ -220,7 +216,7 @@ const questData = questsJson as unknown as QuestData
  */
 let questsIndex: ReturnType<typeof buildQuestItemIndex> | null = null
 function questsByItem(): ReturnType<typeof buildQuestItemIndex> {
-  questsIndex ??= buildQuestItemIndex(questData)
+  questsIndex ??= buildQuestItemIndex(bundledJson('quests') as QuestData)
   return questsIndex
 }
 

@@ -27,9 +27,8 @@ import { activeCharId, getActiveCharacter } from '../session'
 // was at its 400-code-line ceiling, and this repo splits rather than ratchets.
 import { getExaltPlans, getGearSets, getWishlist, setExaltPlans, setGearSets, setWishlist } from '../storePlans'
 import { itemKey, type ItemDbFile } from '../itemsDb'
-// The COMMITTED wiki item database — the same module itemLookup.ts imports, so the JSON is
-// inlined into the main bundle exactly once.
-import itemsJson from '../data/items.json'
+// The COMMITTED wiki item database, read from its file on first use (data/bundledJson.ts).
+import { bundledJson } from '../data/bundledJson'
 // JOS-452 — the worn-focus resolution, memoized on the dump's identity in its own module because
 // the spell card's handler reads the same answer (src/main/planner/wornFocusCurrent.ts says why).
 import { currentWornFocus } from '../planner/wornFocusCurrent'
@@ -39,7 +38,7 @@ let gear: GearIndexPayload | null = null
 
 /** The donor + item indices, built on first use. */
 function plannerIndex(): PlannerIndex {
-  index ??= buildPlannerIndex(itemsJson as unknown as ItemDbFile)
+  index ??= buildPlannerIndex((bundledJson('items') as ItemDbFile))
   return index
 }
 
@@ -49,7 +48,7 @@ function plannerIndex(): PlannerIndex {
  * committed corpus: two handler modules would each hold their own walk of the same 8.6 MB.
  */
 function gearIndex(): GearIndexPayload {
-  gear ??= buildGearIndex(itemsJson as unknown as ItemDbFile)
+  gear ??= buildGearIndex((bundledJson('items') as ItemDbFile))
   return gear
 }
 

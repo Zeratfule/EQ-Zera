@@ -26,9 +26,8 @@
 import { itemKey, knowledgeFromDb, type ItemDbFile } from './itemsDb'
 import { renamedItems } from '../shared/itemRenames'
 import { craftRecipesOf, type CraftIndex } from '../shared/craft'
-// The COMMITTED wiki item database — the same module `itemLookup.ts` imports, so the JSON is
-// inlined into the main bundle exactly once.
-import itemsJson from './data/items.json'
+// The COMMITTED wiki item database, read from its file on first use (data/bundledJson.ts).
+import { bundledJson } from './data/bundledJson'
 
 /**
  * PURE: the committed file → every recipe it states.
@@ -63,6 +62,6 @@ let cached: CraftIndex | null = null
 
 /** The recipe index, built on first use and kept for the life of the process. */
 export function craftIndex(): CraftIndex {
-  cached ??= buildCraftIndex(itemsJson as unknown as ItemDbFile)
+  cached ??= buildCraftIndex((bundledJson('items') as ItemDbFile))
   return cached
 }

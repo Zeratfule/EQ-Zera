@@ -41,9 +41,9 @@
 import { itemKey } from '../itemsDb'
 import { renameItemName } from '../../shared/itemRenames'
 import type { ItemLook } from '../../shared/eqModel'
-// The committed game item table - the same module ipc/characterSheet.ts imports, so the JSON is
-// inlined into the main bundle exactly once.
-import itemModelsJson from '../data/itemModels.json'
+// The committed game item table - the same corpus ipc/characterSheet.ts reads, from its file on
+// first use (data/bundledJson.ts).
+import { bundledJson } from '../data/bundledJson'
 
 interface ItemModelRecord {
   name: string
@@ -56,7 +56,7 @@ interface ItemModelsFile {
   byId: Record<string, ItemModelRecord>
 }
 function itemModels(): ItemModelsFile {
-  return itemModelsJson
+  return bundledJson('itemModels') as ItemModelsFile
 }
 
 /** One table row with the id it was keyed by, so the lowest-id rule has something to compare. */

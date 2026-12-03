@@ -83,7 +83,7 @@ export const ownLoot = new MobLootIndex()
 // The mob catalog (definitive drop table) and the quest catalog's relatedNpcs cross-ref both
 // live in mobLookupLocal.ts — electron-free, so tests can drive the SHIPPED indexes directly.
 // Re-exported here so this module stays the one door callers knock on.
-export { localMobEntry, localMobQuests, MOB_CATALOG_SIZE } from './mobLookupLocal'
+export { localMobEntry, localMobQuests, mobCatalogSize } from './mobLookupLocal'
 
 // ---- wiki client (search → wikitext) ------------------------------------------
 
