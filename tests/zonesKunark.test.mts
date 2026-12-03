@@ -5,7 +5,9 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ZONES, zoneEntryFor, zoneSameKeys, zoneShortName, zoneShortNameFromCatalog } from '../src/shared/zones'
+import { currentStem, ZONES, zoneEntryFor, zoneSameKeys, zoneShortName, zoneShortNameFromCatalog } from '../src/shared/zones'
+import { e2eNowFromEnv, KUNARK_LAUNCH_AT_MS, kunarkIsOut } from '../src/shared/kunarkLaunch'
+import { zoneLabel, zoneMatches } from '../src/renderer/src/features/maps/zoneOptions'
 import { mobsInZone } from '../src/renderer/src/features/mobs/mobZone'
 import { filterZonePicks, zonePicks } from '../src/shared/travel/zonePicks'
 import { zoneName } from '../src/shared/travel/graph'
@@ -72,4 +74,23 @@ test('the Travel pickers show the new names and still find the old ones', () => 
   assert.ok(names('Cabilis West').includes('Cabilis'))
   assert.ok(names('Veksar').includes('Veksar'))
   assert.ok(names('Halls of Betrayal').includes('Chardok: The Halls of Betrayal'))
+})
+
+test('the Maps tab labels the leftover Cabilis West map instead of showing a raw stem', () => {
+  assert.equal(zoneLabel('cabwest'), 'Cabilis West (old map, part of Cabilis now)')
+  assert.ok(zoneMatches('cabwest', 'Cabilis'))
+  assert.equal(currentStem('cabwest'), 'cabeast')
+  assert.equal(currentStem('cabeast'), 'cabeast')
+  assert.equal(currentStem('constructor'), 'constructor', 'only own keys are merged stems')
+})
+
+test('the launch gate: local day by default, one knob for an announced instant, e2e clock only under EQ_E2E', () => {
+  assert.equal(KUNARK_LAUNCH_AT_MS, null, 'no launch hour announced yet: the gate is the local day')
+  assert.equal(kunarkIsOut(new Date(2026, 11, 7, 23, 59).getTime()), false)
+  assert.equal(kunarkIsOut(new Date(2026, 11, 8, 0, 0).getTime()), true)
+  assert.equal(e2eNowFromEnv({ EQ_E2E_NOW: '2026-12-09T12:00:00Z' }), null, 'ignored outside the harness')
+  assert.equal(e2eNowFromEnv({ EQ_E2E: '1', EQ_E2E_NOW: '2026-12-09T12:00:00Z' }), Date.UTC(2026, 11, 9, 12))
+  assert.equal(e2eNowFromEnv({ EQ_E2E: '1', EQ_E2E_NOW: '1796000000000' }), 1796000000000)
+  assert.equal(e2eNowFromEnv({ EQ_E2E: '1', EQ_E2E_NOW: 'soon' }), null)
+  assert.equal(e2eNowFromEnv({ EQ_E2E: '1' }), null)
 })

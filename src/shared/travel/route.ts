@@ -120,10 +120,22 @@ function allowed(edge: Edge, q: Search): boolean {
   return !q.avoid.has(edge.to) && closedZone(edge.to, q.nowMs) === null
 }
 
+/**
+ * Has the route that reached state `key` already been in `zone`? A route never enters a zone
+ * twice: a loop can only look cheaper through a guessed landing spot (Timorous > Field of Bone >
+ * Timorous, to come back beside a different translocator), never in the real world.
+ */
+function onPath(done: ReadonlyMap<string, State>, key: string, zone: string): boolean {
+  for (let k: string | null = key; k !== null; k = done.get(k)?.prev ?? null) {
+    if (done.get(k)?.zone === zone) return true
+  }
+  return false
+}
+
 /** Offer every allowed edge out of the settled state `key` to the open set. */
 function relax([key, s]: [string, State], out: readonly Edge[], q: Search, sets: { open: Map<string, State>; done: ReadonlyMap<string, State> }): void {
   for (const e of out) {
-    if (sets.done.has(e.id) || !allowed(e, q)) continue
+    if (sets.done.has(e.id) || !allowed(e, q) || onPath(sets.done, key, e.to)) continue
     const cand: State = { cost: s.cost + runCost(e, s.at).sec + hopCost(e), hops: s.hops + 1, zone: e.to, at: e.arrive, edge: e, prev: key }
     const cur = sets.open.get(e.id)
     if (!cur || better(cand, key, cur, cur.prev ?? '')) sets.open.set(e.id, cand)

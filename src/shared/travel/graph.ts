@@ -25,7 +25,7 @@ import {
   type ClosedZone,
   type LineNote
 } from './eqlEdges'
-import { KUNARK_EDGES, KUNARK_SAFE_POINTS, RETIRED_ZONES } from './kunarkEdges'
+import { KUNARK_EDGES, KUNARK_SAFE_POINTS, RETIRED_ZONES, UNKNOWN_SAFE_POINTS } from './kunarkEdges'
 import { kunarkIsOut } from '../kunarkLaunch'
 import type { TravelOptions } from './options'
 import type { Confidence, Pt, SpecialEdge, TravelSource, ZoneLine, ZoneLineData } from './types'
@@ -72,6 +72,8 @@ export interface Edge {
   dungeon?: boolean
   /** Implied by a source but shown by none (types.ts SpecialEdge.unconfirmed); the step says so. */
   unconfirmed?: boolean
+  /** Said when the route goes on from an assumed landing spot (types.ts SpecialEdge.landingNote). */
+  landingNote?: string
 }
 
 const PEQ_SOURCE: TravelSource = { label: 'ProjectEQ database (EQEmu), zone_points and doors' }
@@ -131,6 +133,7 @@ function fromSpecial(s: SpecialEdge): Edge {
     ...(s.note !== undefined ? { note: s.note } : {}),
     ...(s.requires !== undefined ? { requires: s.requires } : {}),
     ...(s.unconfirmed === true ? { unconfirmed: true } : {}),
+    ...(s.landingNote !== undefined ? { landingNote: s.landingNote } : {}),
     sources: s.sources,
     confidence: s.confidence,
     mapConfirmed: false
@@ -216,5 +219,6 @@ export function closedZone(short: string, nowMs: number = Date.now()): ClosedZon
 
 /** Where a route starting in `short` begins: the database's safe point, or EQ Legends' own. */
 export function safePoint(short: string): Pt | null {
+  if (UNKNOWN_SAFE_POINTS.has(short)) return null
   return SAFE_POINTS[short] ?? KUNARK_SAFE_POINTS[short] ?? ZONE_LINES.safe[short] ?? null
 }

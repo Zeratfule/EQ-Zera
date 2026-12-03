@@ -5,7 +5,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { baseEdges, safePoint, type Edge } from '../src/shared/travel/graph'
 import { DUNGEON_CROSSING_SEC } from '../src/shared/travel/eqlEdges'
-import { DEFAULT_TRAVEL_OPTIONS, HERE, resolvePick, swapPicks, type TravelOptions } from '../src/shared/travel/options'
+import { DEFAULT_TRAVEL_OPTIONS, HERE, resolvePick, sanitizeTravelRoute, swapPicks, type TravelOptions } from '../src/shared/travel/options'
+import { TIMOROUS_LANDING_NOTE } from '../src/shared/travel/kunarkEdges'
 import { distance, findRoute, planRoute, runCost, RUN_SPEED_UNITS_PER_SEC, ZONE_LOAD_SEC } from '../src/shared/travel/route'
 import { durationText, locText, routeSteps } from '../src/shared/travel/steps'
 
@@ -172,7 +173,8 @@ test('an unconfirmed step is labelled, and used for a trip into Kunark', () => {
   const r = planRoute('butcher', 'timorous', OPTS, LAUNCH_MORNING)
   assert.ok(r.ok)
   const step = routeSteps(r)[0]
-  assert.match(step?.text ?? '', /^Unconfirmed: Talk to the translocator/)
+  // one label, the confidence chip (TravelSteps: low reads "unconfirmed"); the text itself is plain
+  assert.match(step?.text ?? '', /^Talk to the translocator/)
   assert.ok(step?.notes.some((n) => n.startsWith('No game map shows this translocator yet')))
   assert.equal(step?.confidence, 'low')
 })
@@ -186,6 +188,41 @@ test('a classic trip takes an unconfirmed edge only when nothing else gets there
   const r2 = findRoute([guess, sure, onward], 'za', 'zb', OPTS)
   assert.ok(r2.ok)
   assert.deepEqual(r2.zones, ['za', 'zc', 'zb'], 'a confirmed way wins even when slower')
+})
+
+test('a route never enters a zone twice, even when a loop would look cheaper', () => {
+  // zb lands you far from its exit to zc; a hop out to zd and back lands you right beside it
+  const g = [
+    edge('za>zb', [0, 0], [0, 0]),
+    edge('zb>zc', [10_000, 0], [0, 0]),
+    edge('zb>zd', [0, 0], null),
+    edge('zd>zb', null, [10_000, 0])
+  ]
+  const r = findRoute(g, 'za', 'zc', OPTS)
+  assert.ok(r.ok)
+  assert.deepEqual(r.zones, ['za', 'zb', 'zc'])
+})
+
+test('Cabilis after launch: no stale safe point, exits with no location, and the merged stem reads as Cabilis', () => {
+  assert.equal(safePoint('cabeast'), null, 'the database safe point is a spot in the old East Cabilis')
+  const r = planRoute('cabeast', 'fieldofbone', OPTS, LAUNCH_MORNING)
+  assert.ok(r.ok)
+  const leg = r.legs[0]
+  assert.equal(leg?.edge.origin, 'eql', 'the hand-written exit replaces the database one')
+  assert.equal(leg?.edge.exit, null)
+  assert.equal(leg?.edge.confidence, 'medium')
+  assert.match(leg?.edge.note ?? '', /^Cabilis is one city now/)
+  assert.deepEqual(sanitizeTravelRoute({ from: 'cabwest', to: 'cabwest' }), { from: 'cabeast', to: 'cabeast' })
+})
+
+test('the assumed Timorous landing is called out only when the route goes on from it', () => {
+  const on = planRoute('fieldofbone', 'rivervale', OPTS, LAUNCH_MORNING)
+  assert.ok(on.ok)
+  assert.deepEqual(on.zones, ['fieldofbone', 'timorous', 'rivervale'])
+  assert.ok(routeSteps(on)[0]?.notes.includes(TIMOROUS_LANDING_NOTE))
+  const end = planRoute('fieldofbone', 'timorous', OPTS, LAUNCH_MORNING)
+  assert.ok(end.ok)
+  assert.ok(!(routeSteps(end)[0]?.notes.includes(TIMOROUS_LANDING_NOTE) ?? true))
 })
 
 test('Halls of Betrayal stays closed after launch day', () => {

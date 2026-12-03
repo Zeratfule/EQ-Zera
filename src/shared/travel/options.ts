@@ -7,7 +7,7 @@
 // Self-only travel is OFF by default, every switch of it. The owner's rule: no player ports; a
 // character's own Gate, Origin or self port is allowed only when the user turns it on.
 
-import { ZONES } from '../zones'
+import { currentStem, ZONES } from '../zones'
 
 export interface TravelOptions {
   /** Never take a boat (translocators still allowed). */
@@ -83,7 +83,9 @@ const SHORTS = new Set(ZONES.map((z) => z.short))
 
 /** A stored zone short this build knows, or null. */
 export function knownZone(raw: unknown): string | null {
-  return typeof raw === 'string' && SHORTS.has(raw) ? raw : null
+  // a stem a patch merged away (Cabilis West) reads as the zone it is now, not as nothing
+  const z = typeof raw === 'string' ? currentStem(raw) : null
+  return z !== null && SHORTS.has(z) ? z : null
 }
 
 function asRecord(raw: unknown): Record<string, unknown> | null {

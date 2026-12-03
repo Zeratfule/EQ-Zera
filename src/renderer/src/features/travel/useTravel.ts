@@ -61,8 +61,9 @@ export function useTravel(): TravelState {
   const here = useMemo(() => zoneShortNameFromCatalog(zone), [zone])
   const from = resolvePick(route.from, here, true)
   const to = resolvePick(route.to, here, false)
-  // one clock per mount: a tab switch remounts the view, so launch day is picked up on the next visit
-  const nowMs = useMemo(() => Date.now(), [])
+  // one clock per mount: a tab switch remounts the view, so launch day is picked up on the next
+  // visit. The e2e harness may pin it (EQ_E2E_NOW, read only under EQ_E2E=1).
+  const nowMs = useMemo(() => window.eq.e2eNowMs ?? Date.now(), [])
   const picks = useMemo(() => zonePicks(nowMs), [nowMs])
   const result = useMemo(() => (from !== null && to !== null ? planRoute(from, to, options, nowMs) : null), [from, to, options, nowMs])
   const steps = useMemo(() => (result ? routeSteps(result) : []), [result])

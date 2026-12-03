@@ -96,4 +96,9 @@ export interface SpecialEdge {
    * nothing else gets there, so a guess never reroutes a trip that worked without it.
    */
   unconfirmed?: boolean
+  /**
+   * Said on the step when `arrive` is an ASSUMPTION and the route goes on from it (the next run
+   * is measured from there): e.g. which of two Timorous Deep translocators a port lands you at.
+   */
+  landingNote?: string
 }

@@ -7,7 +7,9 @@
  * a longer trip lists several steps and a total; a closed zone (Kael Drakkel) is refused with its
  * reason; the picks survive leaving the tab; a step's Map button opens the Maps tab on that zone
  * with the exit marked; at a narrow window nothing scrolls sideways. A screenshot lands in the
- * artifacts.
+ * artifacts. All of that runs with the clock pinned BEFORE Kunark's launch (Kunark closed, the toggle
+ * says when it opens); a second launch pinned AFTER it checks Kunark is open and that East Freeport
+ * to Cabilis routes through Timorous Deep.
  *
  * Run: node --import tsx tests/e2e/run-all.mts travel
  */
@@ -17,10 +19,14 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { ARTIFACTS, buildIfStale, check, countOf, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
-import { kunarkIsOut } from '../../src/shared/kunarkLaunch'
 
-/** The app reads the real clock, so the Kunark checks follow it: closed before Dec 8, 2026, open after. */
-const KUNARK_OUT = kunarkIsOut(Date.now())
+/**
+ * THE CLOCK IS PINNED (EQ_E2E_NOW, honoured only under EQ_E2E=1), so both sides of Kunark's launch
+ * day are checked on any day the suite runs: the main walk runs before launch, then a second launch
+ * runs after it. Local noon, so the local-day gate is unambiguous in any time zone.
+ */
+const PRE_LAUNCH = new Date(2026, 11, 3, 12).toISOString()
+const POST_LAUNCH = new Date(2026, 11, 9, 12).toISOString()
 
 const NAV = '[data-testid="nav-travel"]'
 const VIEW = '[data-testid="travel-view"]'
@@ -72,11 +78,10 @@ async function stepOpen(page: Page): Promise<boolean> {
 
 async function stepHereAndKunark(page: Page): Promise<void> {
   const kunark = await textOf(page, '[data-testid="travel-opt-kunark"]')
-  const out = KUNARK_OUT
-  check(out ? 'the Kunark toggle says Kunark is open' : 'the Kunark toggle says when it opens', kunark.includes(out ? 'Kunark is open' : 'Opens on Dec 8, 2026'), kunark)
+  check('before launch the Kunark toggle says when it opens', kunark.includes('Opens on Dec 8, 2026'), kunark)
   check('…that its routes come from the patched game maps', kunark.includes('game maps in the Dec 1 patch'), kunark)
   check('…and follows the date, not a click', (await page.isDisabled('[data-testid="travel-opt-kunark"] input')) === true)
-  check('…checked exactly when Kunark is out', (await page.isChecked('[data-testid="travel-opt-kunark"] input')) === out)
+  check('…and is off', (await page.isChecked('[data-testid="travel-opt-kunark"] input')) === false)
   await pick(page, FROM, 'South Qeynos')
   if (!check('a picked From offers "Use where I am"', await appears(page, '[data-testid="travel-use-here"]', 10_000))) return
   await page.click('[data-testid="travel-use-here"]')
@@ -119,14 +124,30 @@ async function stepClosed(page: Page): Promise<void> {
   const ok = await appears(page, '[data-testid="travel-closed"]', 10_000)
   check('a Velious zone is refused with its reason', ok && (await textOf(page, '[data-testid="travel-closed"]')).includes('not open'))
   await pick(page, TO, 'Cabilis')
-  if (KUNARK_OUT) {
-    const steps = await settle(() => stepTexts(page), (s) => s.length > 0, { timeoutMs: 10_000 })
-    check('after launch a Kunark zone (Cabilis) gets a route', steps.length > 0, String(steps.length))
-  } else {
-    const kunark = await settle(() => textOf(page, '[data-testid="travel-closed"]'), (t) => t.includes('Cabilis'), { timeoutMs: 10_000 })
-    check('before launch a Kunark zone (Cabilis) says when it opens', kunark.includes('Kunark opens on Dec 8, 2026'), kunark)
-  }
+  const kunark = await settle(() => textOf(page, '[data-testid="travel-closed"]'), (t) => t.includes('Cabilis'), { timeoutMs: 10_000 })
+  check('before launch a Kunark zone (Cabilis) says when it opens', kunark.includes('Kunark opens on Dec 8, 2026'), kunark)
   await pick(page, TO, 'Rivervale')
+}
+
+/** The second launch, clock pinned after Dec 8: Kunark is open and routed through Timorous Deep. */
+async function stepAfterLaunch(page: Page): Promise<void> {
+  if (!check('after launch the Travel tab mounts', await appears(page, NAV, 60_000))) return
+  await page.click(NAV)
+  if (!check('…the view is there', await appears(page, VIEW))) return
+  const kunark = await textOf(page, '[data-testid="travel-opt-kunark"]')
+  check('after launch the Kunark toggle says Kunark is open', kunark.includes('Kunark is open'), kunark)
+  check('…and is on', (await page.isChecked('[data-testid="travel-opt-kunark"] input')) === true)
+  await pick(page, FROM, 'East Freeport')
+  await pick(page, TO, 'Cabilis')
+  const steps = await settle(() => stepTexts(page), (s) => s.length > 2, { timeoutMs: 15_000 })
+  check('…Cabilis is no longer refused', (await countOf(page, '[data-testid="travel-closed"]')) === 0)
+  check('…East Freeport to Cabilis is a route of several steps', steps.length > 2, String(steps.length))
+  check('…that goes through Timorous Deep', steps.some((s) => s.includes('Timorous Deep')), steps.join(' | '))
+}
+
+/** Launch on the fixture with the clock pinned to `nowIso`. */
+function launchAt(nowIso: string): ReturnType<typeof launchOnFixture> {
+  return launchOnFixture('e2e-deep-link.log', { maps: true, env: { EQ_E2E_NOW: nowIso } })
 }
 
 async function stepRemembered(page: Page): Promise<void> {
@@ -200,7 +221,28 @@ async function stepNarrow(app: ElectronApplication, page: Page): Promise<void> {
 
 async function main(): Promise<void> {
   buildIfStale()
-  const { app, close } = await launchOnFixture('e2e-deep-link.log', { maps: true })
+  await mainWalk()
+  await afterLaunchWalk()
+  reportRun()
+}
+
+/** A fresh launch with the clock after Kunark's launch day. */
+async function afterLaunchWalk(): Promise<void> {
+  const { app, close } = await launchAt(POST_LAUNCH)
+  try {
+    const page = await mainWindow(app)
+    await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
+    await answerNotice(page)
+    await stepAfterLaunch(page)
+    if (failures.length) await dumpArtifacts(page, 'travel-after-launch-FAIL')
+  } finally {
+    await close()
+  }
+}
+
+/** Everything else, with the clock before Kunark's launch day. */
+async function mainWalk(): Promise<void> {
+  const { app, close } = await launchAt(PRE_LAUNCH)
   let page: Page | null = null
   try {
     page = await mainWindow(app)
@@ -228,7 +270,6 @@ async function main(): Promise<void> {
   } finally {
     await close()
   }
-  reportRun()
 }
 
 main().catch((err: unknown) => {
