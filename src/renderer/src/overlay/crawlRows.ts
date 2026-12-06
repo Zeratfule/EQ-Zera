@@ -17,6 +17,7 @@ import type { RunState } from '@shared/runTracker'
 import {
   type CrawlProgress,
   type CrawlRosterTable,
+  crawlGoal,
   crawlProgress,
   rosterForZone
 } from '@shared/crawlRoster'
@@ -60,7 +61,7 @@ export function crawlRows(state: RunState): CrawlRow[] {
   const progress = crawlProgress(state, roster)
   if (roster === null || progress === null) return []
   const rows: CrawlRow[] = [rareRow(progress)]
-  const goal = roster.killsToComplete
+  const goal = crawlGoal(roster, state.tier).killsToComplete
   if (goal !== null && progress.killsPct !== null) {
     const done = state.kills + state.groupKills
     // `~` is the honest part: the published total is a round number somebody measured once, and the

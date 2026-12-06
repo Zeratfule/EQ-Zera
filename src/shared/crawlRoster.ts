@@ -65,11 +65,24 @@ export interface CrawlRoster {
   rareCount: number | null
   /** Roughly how many kills fill the meter, where a source states it. `null` = unpublished. */
   killsToComplete: number | null
+  /** Per-difficulty overrides, keyed by `instanceTier` (`"4"` = Refined). The meter's kill goal
+   *  GROWS with the tier (the owner's tier-4 Plane of Hate run read 82% at 155 kills, so ~189,
+   *  against the wiki's 137 at D0), so the top-level numbers are D0's and a run at a measured tier
+   *  reads that tier's row. A field the row leaves out falls back to the top-level one. */
+  tiers?: Record<string, CrawlTierGoal>
   confidence: CrawlConfidence
   /** The URLs the row came from, ` ; ` separated - provenance travels with the data. */
   source: string
   /** What the source actually said, including what it did NOT say. */
   notes: string
+}
+
+/** One difficulty's measured goal. Provenance travels with it, as it does on the row. */
+export interface CrawlTierGoal {
+  killsToComplete?: number
+  rareCount?: number
+  source: string
+  notes?: string
 }
 
 /** The committed table: zone name (as the log prints it) -> that zone's roster. */
@@ -168,6 +181,7 @@ export function rosterForZone(zoneName: string | undefined | null, table: CrawlR
  */
 export function crawlProgress(run: RunState, roster: CrawlRoster | null): CrawlProgress | null {
   if (roster === null) return null
+  const goal = crawlGoal(roster, run.tier)
   const byKey = new Map<string, string>()
   for (const rare of roster.rares) byKey.set(mobMatchKey(rare), rare)
   const rareNames: string[] = []
@@ -183,9 +197,9 @@ export function crawlProgress(run: RunState, roster: CrawlRoster | null): CrawlP
     raresKilled: rareNames.length,
     // An `inferred` list is a named-mob list, not the game's rare flag, so its LENGTH is not a
     // denominator. An explicit `rareCount` always is - including `0`, which is Fear's statement.
-    rareTotal: roster.rareCount ?? (roster.confidence === 'inferred' ? null : roster.rares.length),
+    rareTotal: goal.rareCount ?? (roster.confidence === 'inferred' ? null : roster.rares.length),
     rareNames,
-    killsPct: crawlKillsPct(run, roster),
+    killsPct: crawlKillsPct(run, goal.killsToComplete),
     confidence: roster.confidence,
     estimated: true
   }
@@ -193,8 +207,23 @@ export function crawlProgress(run: RunState, roster: CrawlRoster | null): CrawlP
 
 /** The kill percentage, capped at 100 - the published total is a rough one, and a run that passes
  *  it has finished the crawl rather than done 112% of it. */
-function crawlKillsPct(run: RunState, roster: CrawlRoster): number | null {
-  const goal = roster.killsToComplete
+function crawlKillsPct(run: RunState, goal: number | null): number | null {
   if (goal === null || goal <= 0) return null
   return Math.min(100, Math.round(((run.kills + run.groupKills) / goal) * 100))
+}
+
+/**
+ * The goal a run at `tier` is measured against: that tier's row where one was measured, field by
+ * field, else the top-level (D0) numbers. An unmeasured tier keeps the D0 total, an UNDERSTATED
+ * goal that the `~` and the word "estimated" already warn about.
+ */
+export function crawlGoal(
+  roster: CrawlRoster,
+  tier: number | undefined
+): { killsToComplete: number | null; rareCount: number | null } {
+  const row = tier === undefined ? undefined : roster.tiers?.[String(tier)]
+  return {
+    killsToComplete: row?.killsToComplete ?? roster.killsToComplete,
+    rareCount: row?.rareCount ?? roster.rareCount
+  }
 }

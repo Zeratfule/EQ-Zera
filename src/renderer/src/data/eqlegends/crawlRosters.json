@@ -71,7 +71,15 @@
     "killsToComplete": 137,
     "confidence": "inferred",
     "source": "https://eqlwiki.com/Talk:Dungeon_Crawl ; https://eqlwiki.com/Plane_of_Hate",
-    "notes": "Counts stated on the Talk page (D0, L50); the 10 names are the wiki's miniboss table, the 11th is unknown."
+    "notes": "Counts stated on the Talk page (D0, L50); the 10 names are the wiki's miniboss table, the 11th is unknown.",
+    "tiers": {
+      "4": {
+        "killsToComplete": 189,
+        "rareCount": 10,
+        "source": "player report: owner run 2026-12-06, The Plane of Hate 4 (Refined)",
+        "notes": "Task Overlay read 82% at 155 kills (137 own + 18 group), so ~189. The run needed 10 rares."
+      }
+    }
   },
   "Temple of Cazic-Thule": {
     "aliases": [

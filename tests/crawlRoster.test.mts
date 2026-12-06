@@ -141,6 +141,19 @@ test('the kill percentage is capped at 100, because the published total is a rou
   assert.equal(p?.killsPct, 100)
 })
 
+test('a MEASURED tier reads its own goal: the owner’s tier-4 Plane of Hate run (2026-12-06)', () => {
+  // The game's Task Overlay read 82% at 155 kills (137 own + 18 group) with 10 rares needed. The
+  // D0 total of 137 would have printed 100% there.
+  const hate = roster('The Plane of Hate 4 (Refined)')
+  const p = crawlProgress(runWith({ tier: 4, kills: 137, groupKills: 18 }), hate)
+  assert.equal(p?.killsPct, 82)
+  assert.equal(p?.rareTotal, 10)
+  // A tier nobody measured keeps the top-level (D0) numbers.
+  const d0 = crawlProgress(runWith({ tier: 0, kills: 137, groupKills: 0 }), hate)
+  assert.equal(d0?.killsPct, 100)
+  assert.equal(d0?.rareTotal, 11)
+})
+
 test('no published kill total means NO percentage - there is nothing to divide by', () => {
   const p = crawlProgress(runWith({ kills: 80, groupKills: 5 }), roster('Befallen'))
   assert.equal(roster('Befallen').killsToComplete, null)
