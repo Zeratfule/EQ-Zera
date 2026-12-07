@@ -135,6 +135,17 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Dungeon Crawl estimate: per-tier goals.
+  {
+    version: '1.31.11',
+    date: '2026-12-07',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'The Run tracker\'s Dungeon Crawl estimate no longer reads 100% too early at higher tiers. A tier 4 Plane of Hate crawl now counts toward about 189 kills and 10 rares instead of 137 and 11.'
+      }
+    ]
+  },
   // The EQ Zera community Discord.
   {
     version: '1.31.10',
