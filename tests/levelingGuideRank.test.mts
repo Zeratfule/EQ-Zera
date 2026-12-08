@@ -126,9 +126,19 @@ test('Befallen leads 10-25 and the Plane of Hate leads 46-50 for a clean trio', 
   }
 })
 
-test('a level outside 1-50 is clamped before ranking', () => {
-  assert.deepEqual(ids(rankSpots(input(55, ['MAG', 'CLR', 'ENC'])).spots), ids(rankSpots(input(50, ['MAG', 'CLR', 'ENC'])).spots))
+// The cap is 55 since Rulers of Kunark (2026-12-08; it was 50 before).
+test('a level outside 1-55 is clamped before ranking', () => {
+  // The curated spots stop at 50 (no Kunark camps are researched yet), so the clamp at the top is
+  // read through a spot that ends AT the cap: a misread 99 ranks as 55 and finds it, where an
+  // unclamped 99 would be far outside its band and find nothing.
+  const atCap = [{ ...find(rankSpots(input(48, ['MAG', 'CLR', 'ENC'])).spots, 'hate').spot, id: 'atcap', lo: 51, hi: 55 }]
+  assert.deepEqual(ids(rankSpots(input(99, ['MAG', 'CLR', 'ENC']), atCap).spots), ['atcap'])
+  assert.deepEqual(ids(rankSpots(input(99, ['MAG', 'CLR', 'ENC'])).spots), ids(rankSpots(input(55, ['MAG', 'CLR', 'ENC'])).spots))
   assert.deepEqual(ids(rankSpots(input(0, ['MAG', 'CLR', 'ENC'])).spots), ids(rankSpots(input(1, ['MAG', 'CLR', 'ENC'])).spots))
+  // Today's corpus, stated so the gap is visible: 51-53 still see the 46-50 camps as "near" rows,
+  // and 54-55 has no curated spot (the view says "No community spot covers level 55 yet").
+  assert.ok(rankSpots(input(53, ['MAG', 'CLR', 'ENC'])).spots.length > 0)
+  assert.deepEqual(ids(rankSpots(input(55, ['MAG', 'CLR', 'ENC'])).spots), [])
 })
 
 test('grouped, a missing tank or healer is a "bring one" note, not a gap', () => {

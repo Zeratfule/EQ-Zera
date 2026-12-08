@@ -39,7 +39,7 @@ import {
 } from '../src/main/planner/effectIndex'
 import { effectOneLiner } from '../src/shared/planner/effectText'
 import { EQUIP_SLOTS, SOCKET_TYPES } from '../src/shared/planner/types'
-import { eraFromTag, layeredVerdict, zoneEra } from '../src/shared/planner/era'
+import { eraFromTag, layeredVerdict, layeredVerdictAt, zoneEra } from '../src/shared/planner/era'
 import { isClassAbbr } from '../src/shared/classCombo'
 import {
   ITEMS_RESEARCH,
@@ -293,7 +293,7 @@ test('the Coldain anchor, layer 2: no zone anywhere, but the page says Velious',
   assert.equal(layeredVerdict(['Lower Guk'], sword.eraTag), 'out-of-era')
 })
 
-test('THE EPIC PIN: a dropperless epic reward is out-of-era on a classic server (V1)', () => {
+test('THE EPIC PIN: a dropperless epic reward is out-of-era on a classic server, in era on Kunark (V1)', () => {
   // The row the era fix exists for. Ragebringer is a quest turn-in: no `|dropsfrom`, no catalog
   // dropper (pinned in tests/plannerEra.test.mts against the mob catalog), so the page's own
   // `{{Epics Era}}` banner is the ONLY witness the planner has. While `Epics` mapped to classic it
@@ -305,10 +305,13 @@ test('THE EPIC PIN: a dropperless epic reward is out-of-era on a classic server 
     assert.equal(row.quest, true, `${key} must still read as a quest reward`)
     assert.equal(row.eraTag, 'Epics', `${key} must still carry the epic banner`)
     assert.equal(row.wikiSources, undefined, `${key} states no drop source — the pin needs that`)
-    assert.equal(layeredVerdict([], row.eraTag), 'out-of-era', key)
+    // The classic-server ruling, asked at 'classic': the server opened Kunark 2026-12-08, and with
+    // it the epic chains, so today's verdict for the same row is in era.
+    assert.equal(layeredVerdictAt([], row.eraTag, 'classic'), 'out-of-era', key)
+    assert.equal(layeredVerdict([], row.eraTag), 'in-era', `${key} on the Kunark server`)
   }
   // The tag is the whole family's evidence, not two lucky pages: every epic-bannered donor that
-  // names no zone anywhere reads out-of-era today.
+  // names no zone anywhere read out-of-era on the classic server.
   const epics = donors.filter((d) => /^epic/i.test(d.eraTag ?? ''))
   assert.ok(epics.length >= 20, `only ${epics.length} epic-bannered donors`)
   assert.equal(eraFromTag('Epics'), 'kunark')

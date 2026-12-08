@@ -19,7 +19,9 @@ use crate::event::Event;
 use eqlog::jsstr::js_trim;
 use serde::{Deserialize, Serialize};
 
-/// The level cap a loadout must reach before it can reincarnate.
+/// The LOWEST level a reincarnation drop can start from: the classic cap. Rulers of Kunark
+/// (2026-12-08) raised the cap to 55, but lives reincarnated at 50 before that must still be
+/// recognised, and a drop from 55 is >= 50 too.
 pub const LEVEL_CAP: i64 = 50;
 /// Grants this close to the first one of a burst belong to the same reincarnation.
 pub const GROUP_MS: i64 = 30_000;
@@ -68,7 +70,12 @@ pub fn parse_grant(ability: &str, rank: Option<i64>) -> Option<Grant> {
         (Component::Class, rest)
     } else if let Some(rest) = strip(&lower, name, "race reincarnation:") {
         (Component::Race, rest)
-    } else if lower == "reincarnation: completionist" {
+    } else if lower == "reincarnation: class completionist"
+        || lower == "reincarnation: completionist"
+    {
+        // The client renamed it at Rulers of Kunark (2026-12-08): dbstr 26200 is now
+        // `Reincarnation: Class Completionist`; the old spelling is still read. Its sibling
+        // `Reincarnation: Race Completionist` (26203) is not modelled and parses to None.
         (Component::Completionist, "Completionist")
     } else {
         return None;

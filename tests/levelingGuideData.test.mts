@@ -175,6 +175,7 @@ test('the Kunark note depends on the date: coming before December 8, out on and 
   assert.match(kunarkNote(at(2026, 11, 29)), /arrives December 8, 2026/)
   assert.match(kunarkNote(at(2026, 12, 7, 23)), /arrives December 8, 2026/)
   assert.match(kunarkNote(at(2026, 12, 8, 0)), /is out, so the 35-50 picks here may be out of date/)
+  assert.match(kunarkNote(at(2026, 12, 8, 0)), /no picks for levels 51-55/, 'the cap is 55 since Kunark, and the guide says it stops at 50')
   assert.match(kunarkNote(at(2027, 1, 15)), /is out/)
   assert.equal(KUNARK_DATE, '2026-12-08')
 })
@@ -198,9 +199,10 @@ test('stored inputs degrade to the defaults, never throw', () => {
     assert.deepEqual(sanitizeGuideOverride(junk), EMPTY_GUIDE_OVERRIDE)
   }
   const log = 'C:/EQ/Logs/eqlog_Primitive_freeport.txt'
+  // 99 clamps to the cap: 55 since Rulers of Kunark (2026-12-08; it was 50 before).
   assert.deepEqual(sanitizeGuideOverride({ logPath: log, level: 99, trio: ['WAR', 'XYZ', null] }), {
     logPath: log,
-    level: 50,
+    level: 55,
     trio: ['WAR', null, null]
   })
   assert.deepEqual(sanitizeGuideOverride({ logPath: log, level: 0.4, trio: null }), { logPath: log, level: 1, trio: null })

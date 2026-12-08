@@ -14,6 +14,11 @@
 // The Great Oowomp in Timorous Deep (kunark). If a rescrape ever moves those, this test is
 // supposed to notice — that is what makes it an anchor rather than a mock.
 //
+// RULERS OF KUNARK (2026-12-08) OPENED TIMOROUS DEEP. The headband now has TWO reachable zones and
+// one closed one, so the anchor reads one out of era and the trust-bug law is asked as it was
+// written: the heading is a zone you can reach (the alphabetical tiebreak now runs between
+// Timorous Deep and Western Plains of Karana), and the closed one survives in the tail.
+//
 // The rest is the arithmetic the header states, pinned as identities: every need appears exactly
 // once, the weights still choose the zone that feeds the most of the list, and the alphabetical
 // tiebreak survives inside whichever candidate set the era rule leaves standing.
@@ -79,14 +84,14 @@ function needsOf(picks: readonly { effect: string; donorKey: string }[]): FarmNe
   return picks.map((p) => needOf(p.donorKey, p.effect))
 }
 
-test('ANCHOR — the committed catalog puts Batfang Headband in three zones, two of them out of era', () => {
+test('ANCHOR — the committed catalog puts Batfang Headband in three zones, one of them out of era', () => {
   const [need] = needsOf([{ effect: 'Bat Fang', donorKey: HEADBAND }])
   assert.ok(need, 'the plan produced no need')
   assert.deepEqual([...need.zones].sort(), [DN, TD, WPK].sort())
   assert.equal(farmZone(DN).era, 'velious')
   assert.equal(farmZone(DN).outOfEra, true)
   assert.equal(farmZone(TD).era, 'kunark')
-  assert.equal(farmZone(TD).outOfEra, true)
+  assert.equal(farmZone(TD).outOfEra, false, 'Kunark is open since 2026-12-08')
   assert.equal(farmZone(WPK).era, 'classic')
   assert.equal(farmZone(WPK).outOfEra, false)
 })
@@ -96,21 +101,22 @@ test('THE TRUST BUG — with the era filter on, the headband is filed under the 
   const groups = groupNeeds(needs, { eraOnly: true })
 
   assert.equal(groups.length, 1)
-  assert.equal(groups[0].title, WPK, `filed under ${groups[0].title}, which is not in era`)
+  // Two reachable zones tie on weight, so the stated alphabetical tiebreak picks between THEM;
+  // Dragon Necropolis (alphabetically first, and closed) is never a candidate.
+  assert.equal(groups[0].title, TD, `filed under ${groups[0].title}`)
+  assert.equal(farmZone(groups[0].title).outOfEra, false, `filed under ${groups[0].title}, which is not in era`)
   assert.equal(groups[0].kind, 'zone')
 
-  // …and the out-of-era zones survive, in the tail, each naming its own expansion.
+  // …and the other zones survive, in the tail; the out-of-era one names its own expansion.
   const also = groups[0].rows[0].also
   assert.deepEqual(
     also.map((z) => z.name).sort(),
-    [DN, TD].sort()
+    [DN, WPK].sort()
   )
-  assert.ok(
-    also.every((z) => z.outOfEra),
-    'an out-of-era "also" zone must say which expansion it is'
-  )
+  const closed = also.filter((z) => z.outOfEra)
+  assert.deepEqual(closed.map((z) => z.name), [DN], 'only the Velious zone is out of era')
   // The chip's word comes from ERA_LABEL, never spelled here twice.
-  assert.deepEqual(also.map((z) => z.eraLabel).sort(), ['Kunark', 'Velious'])
+  assert.deepEqual(closed.map((z) => z.eraLabel), ['Velious'])
 })
 
 test('with the era filter OFF the rollup keeps its old answer — the filter is what makes the rule apply', () => {

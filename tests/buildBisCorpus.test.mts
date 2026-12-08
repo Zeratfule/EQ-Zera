@@ -23,7 +23,8 @@ import { itemScore, profileWeights, type BuildProfile } from '../src/shared/buil
 import { bestBuild, buildScore, isTwoHander, upgradesFor, type BuildContext } from '../src/shared/build/optimizer'
 import { upgradeVerdict } from '../src/shared/build/upgradeFinder'
 import { BUILD_CELLS } from '../src/shared/build/wornSet'
-import { eraHides } from '../src/renderer/src/features/planner/plannerData'
+import { donorEra, eraHides } from '../src/renderer/src/features/planner/plannerData'
+import { eraFromTag } from '../src/shared/planner/era'
 
 const rows = buildGearIndex(itemsJson as unknown as ItemDbFile).rows
 const byKey = new Map(rows.map((r) => [r.key, r]))
@@ -32,6 +33,11 @@ function real(key: string): GearRow {
   const r = byKey.get(key)
   assert.ok(r, `${key} is expected in the committed corpus`)
   return r
+}
+
+/** Placed by a Kunark zone, or bannered with a token that names Kunark (Kunark, Epics, Chardok…). */
+function kunarkContent(r: GearRow): boolean {
+  return donorEra(r).era === 'kunark' || (r.eraTag !== undefined && eraFromTag(r.eraTag) === 'kunark')
 }
 
 function ctxFor(classes: ClassAbbr[], profile: BuildProfile): BuildContext {
@@ -154,9 +160,17 @@ test('the new items take the slots their numbers earn', () => {
   const war = bestBuild(rows, BUILD_CELLS, ctxFor(['WAR'], 'tank'))
   assert.equal(war.get('HANDS')?.name, 'Bloodsoaked Gauntlets')
   assert.equal(war.get('ARMS')?.name, 'Layered Guards')
+  // RE-MEASURED FOR KUNARK 2026-12-08: the in-era pool now holds Kunark loot, and two Kunark items
+  // out-score the Nektropos pair for a wizard: Staff of the Four (the wizard epic, `{{Epics Era}}`)
+  // and Left Eye of Xygoz. Over the pool the classic server had (every row a Kunark zone places or
+  // a Kunark-era banner claims set aside, e.g. Blue Crystal Staff), the Nektropos pair still wins.
   const wiz = bestBuild(rows, BUILD_CELLS, ctxFor(['WIZ'], 'dps'))
-  assert.equal(wiz.get('PRIMARY')?.name, "Warstaff of Hope's Demise")
-  assert.equal(wiz.get('SECONDARY')?.name, 'Unbroken Golem Core')
+  assert.equal(wiz.get('PRIMARY')?.name, 'Staff of the Four')
+  assert.equal(wiz.get('SECONDARY')?.name, 'Left Eye of Xygoz')
+  const base = ctxFor(['WIZ'], 'dps')
+  const wizNoKunark = bestBuild(rows, BUILD_CELLS, { ...base, excluded: (r) => base.excluded(r) || kunarkContent(r) })
+  assert.equal(wizNoKunark.get('PRIMARY')?.name, "Warstaff of Hope's Demise")
+  assert.equal(wizNoKunark.get('SECONDARY')?.name, 'Unbroken Golem Core')
   const ber = bestBuild(rows, BUILD_CELLS, ctxFor(['BER'], 'dps'))
   assert.equal(ber.get('ARMS')?.name, 'Scars of the Indomitable')
 })

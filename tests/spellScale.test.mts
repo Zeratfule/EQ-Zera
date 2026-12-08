@@ -216,11 +216,13 @@ test('a rank of nothing, one, or nonsense is the base spell', () => {
   assert.equal(scaleSpellDamage(333, 2), 372)
 })
 
-test('the ladder stops at ten, and a fraction of a rank is not a rank', () => {
-  assert.equal(normalizeSpellRank(11), SPELL_MAX_RANK)
+// Eleven since Rulers of Kunark (2026-12-08 added +11); it was ten before.
+test('the ladder stops at eleven, and a fraction of a rank is not a rank', () => {
+  assert.equal(normalizeSpellRank(11), 11, '+11 is a real rank now')
+  assert.equal(normalizeSpellRank(12), SPELL_MAX_RANK)
   assert.equal(normalizeSpellRank(99), SPELL_MAX_RANK)
   assert.equal(normalizeSpellRank(4.9), 4)
-  assert.equal(scaleSpellDamage(100, SPELL_MAX_RANK), 160)
+  assert.equal(scaleSpellDamage(100, SPELL_MAX_RANK), 166)
 })
 
 test('nothing is scaled up out of nothing', () => {
@@ -241,5 +243,5 @@ test('the effective rank is the HIGHER of observed and simulated, never the slid
 
 test('the rate is stated once and the two constants are the ones the header argues for', () => {
   assert.equal(SPELL_DAMAGE_RANK_PERCENT, 6)
-  assert.equal(SPELL_MAX_RANK, 10)
+  assert.equal(SPELL_MAX_RANK, 11, 'Rulers of Kunark (2026-12-08) added +11')
 })

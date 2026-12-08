@@ -33,11 +33,12 @@ import { finishRows, rangeStats, zoneIdKey } from '../progressionStats'
 import { zoneEntryFor } from '../zones'
 import { SPOTS } from './spots'
 
-/** The band the pace list reads: the guide's level, two either side, inside 1-50. */
+/** The band the pace list reads: the guide's level, two either side, inside 1-55. */
 export const PACE_BAND_HALF = 2
-export const MAX_LEVEL = 50
+/** The level cap: 55 since Rulers of Kunark (2026-12-08), 50 before. */
+export const MAX_LEVEL = 55
 
-/** A level 1-50, rounded, or null for anything that is not a finite number. */
+/** A level 1-55, rounded, or null for anything that is not a finite number. */
 export function clampLevel(raw: unknown): number | null {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return null
   return Math.min(MAX_LEVEL, Math.max(1, Math.round(raw)))

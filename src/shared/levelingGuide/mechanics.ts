@@ -24,7 +24,7 @@ const hammack: GuideSource = {
 }
 
 export const MECHANICS: readonly MechanicFact[] = [
-  { id: 'hell', official: true, text: 'No hell levels. The XP curve is smooth all the way to 50.', sources: [faq] },
+  { id: 'hell', official: true, text: 'No hell levels. The XP curve is smooth all the way to 50 (stated before Rulers of Kunark raised the cap to 55).', sources: [faq] },
   { id: 'mods', official: true, text: 'Class and race XP modifiers are gone, so every trio levels at the same base rate.', sources: [faq] },
   { id: 'cap', official: true, text: 'Groups cap at 4 players and raids at 8.', sources: [site] },
   {
@@ -57,7 +57,7 @@ export const MECHANICS: readonly MechanicFact[] = [
   {
     id: 'reincarnation',
     official: true,
-    text: 'Reincarnation resets all three classes to level 1, so the 1-50 climb is a repeat loop.',
+    text: 'Reincarnation resets all three classes to level 1, so the climb to the level cap (55 since Rulers of Kunark) is a repeat loop.',
     sources: [notes('eql-update-notes-11-10-2026', '11/10')]
   },
   {

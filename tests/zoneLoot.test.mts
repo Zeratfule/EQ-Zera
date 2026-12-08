@@ -206,20 +206,35 @@ test('zoneLootRows over the REAL catalog: Cazic Thule is 63 drops across 22 mobs
   assert.equal(new Set(rows.map((r) => r.key)).size, rows.length, 'a row key collided')
 })
 
-test('zoneLootRows over the REAL catalog: Kaesora folds 72 of its 117 drops out of era', () => {
+test('zoneLootRows over the REAL catalog: Kaesora is in era since Kunark, every one of its 117 drops', () => {
   // 111/67/44 -> 117/72/45 when `parseMobLoot` learned to read item-page loot LINKS: the only new
   // mob is `Strathbone spider` (Kaesora/Temple of Droga/Mines of Nurga), whose list is six links,
   // all hand-checked list entries; five fold out of era (the Strathbone/Truesilver set its siblings
   // already fold) and Spider Legs is shown.
+  // RE-MEASURED FOR KUNARK 2026-12-08: 117/0/117. Kaesora is a Kunark zone and the 72 it folded
+  // were Kunark-bannered loot; the server opened Kunark, so nothing folds. The fold law itself is
+  // asked of a Velious zone in the next test.
   const rows = zoneLootRows({ zone: 'Kaesora', catalog: REAL, seenByItem: NO_SEEN })
   const summary = zoneLootSummary(rows)
   assert.equal(summary.drops, 117)
-  assert.equal(summary.outOfEra, 72)
+  assert.equal(summary.outOfEra, 0)
+  const shown = filterRows(rows, '', false)
+  assert.equal(shown.length, 117)
+  for (const r of rows) assert.equal(eraChip(r.era), null, `Kaesora: ${r.item} should read in era`)
+})
+
+test('zoneLootRows over the REAL catalog: Thurgadin folds 32 of its 43 drops out of era', () => {
+  // Measured 2026-12-08 (Rulers of Kunark). A Velious city: its own loot folds, and the 11 shown
+  // are drops the catalog also places in a zone this server runs (any reachable source wins).
+  const rows = zoneLootRows({ zone: 'Thurgadin', catalog: REAL, seenByItem: NO_SEEN })
+  const summary = zoneLootSummary(rows)
+  assert.equal(summary.drops, 43)
+  assert.equal(summary.outOfEra, 32)
   // The DISCLOSURE, not a deletion: hidden + folded = the wiki's whole claim, always.
   const shown = filterRows(rows, '', false)
   const all = filterRows(rows, '', true)
-  assert.equal(shown.length, 45)
-  assert.equal(all.length, 117)
+  assert.equal(shown.length, 11)
+  assert.equal(all.length, 43)
   assert.equal(shown.length + summary.outOfEra, all.length)
   // …and nothing shown is one of the folded ones.
   assert.ok(!shown.some((r) => r.outOfEra))

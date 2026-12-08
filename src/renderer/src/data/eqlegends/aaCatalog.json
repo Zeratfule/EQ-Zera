@@ -3888,7 +3888,7 @@
    "wikiName": "Class Reincarnation: Wood Elf"
   },
   {
-   "name": "Reincarnation: Completionist",
+   "name": "Reincarnation: Class Completionist",
    "section": "special",
    "maxRank": 3,
    "costs": [],
@@ -3905,7 +3905,8 @@
     "1",
     "2",
     "3"
-   ]
+   ],
+   "wikiName": "Reincarnation: Completionist"
   }
  ]
 }

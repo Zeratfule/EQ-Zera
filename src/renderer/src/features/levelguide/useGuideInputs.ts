@@ -97,7 +97,7 @@ export function useGuideInputs(): GuideInputs {
     intervals: combo.intervals,
     stated,
     detectedTrio,
-    // The stated level is clamped too: the ranking and the pace band both assume 1-50.
+    // The stated level is clamped too: the ranking and the pace band both assume 1-55 (the cap).
     level: override.level ?? clampLevel(stated.level) ?? 1,
     trio: override.trio ?? detectedTrio,
     prefs,

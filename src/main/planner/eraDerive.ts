@@ -163,6 +163,12 @@
 //     report is exactly right, and that is the whole argument for `definitive`.
 //
 // ---------------------------------------------------------------------------------------------
+// RULERS OF KUNARK (2026-12-08). With `CURRENT_ERA` at kunark, every edge above that reads a
+// register verdict reads it against today's era (`eraBadgeOverrides` for a stated token,
+// `openedSinceRegister` for the token-less mob booleans), so Kunark, Chardok and Epics content stops
+// marking items out without a re-fetch of `pageEra.json`. The census below is the CLASSIC-server
+// one and is kept as history; today's numbers are pinned in `tests/plannerEraCorpus.test.mts`.
+//
 // THE CENSUS, re-measured 2026-08-13 after JOS-341, over the committed corpus (11,213 pages /
 // 11,375 keys, the JOS-328 rebuild). A COUNT OF WHAT IS THERE, not a threshold — the sweeps assert
 // floors (`tests/plannerEraCorpus.test.mts`, `tests/gearIndexEra.test.mts`).
@@ -208,9 +214,11 @@ import { pageEraKey, type PageEraFile } from '../pageEraDb'
 import { itemBaseName } from '../../shared/itemStats'
 import {
   CURRENT_ERA,
-  eraBadge,
+  eraBadgeOverrides,
+  eraFromTag,
   eraRank,
   layeredVerdict,
+  openedSinceRegister,
   zoneEra,
   type Era,
   type EraDerivation,
@@ -348,9 +356,27 @@ function pageZones(entry: ItemDbEntry): string[] {
   return (entry.dropsFrom ?? []).flatMap((s) => (s.zone === undefined ? [] : [s.zone]))
 }
 
-/** Would the wiki draw the pill on a link to this page? The register, and nothing else. */
+/**
+ * Would the wiki draw the pill on a link to this page, on the server as it is TODAY? The register,
+ * asked through `eraBadgeOverrides` (the same predicate layer 2 uses), so a `{{Kunark Era}}` or
+ * `{{Epics Era}}` page stops counting the day `CURRENT_ERA` opens Kunark. Reading `eraBadge` alone
+ * here froze the register at the classic server: after the Rulers of Kunark flip (2026-12-08) every
+ * Kunark-badged mold and gem still marked its products out.
+ */
 function badgedOut(entry: ItemDbEntry | undefined): entry is ItemDbEntry & { eraTag: string } {
-  return entry?.eraTag !== undefined && entry.eraTag !== '' && eraBadge(entry.eraTag) === 'out'
+  return entry?.eraTag !== undefined && entry.eraTag !== '' && eraBadgeOverrides(entry.eraTag, CURRENT_ERA)
+}
+
+/**
+ * Does a zone in this list belong to an expansion opened since the committed wiki verdicts were
+ * fetched? Then a token-less `outOfEra` verdict about something standing there is explained by that
+ * expansion having been closed at fetch time, not by anything still true (`openedSinceRegister`).
+ */
+function inOpenedExpansion(zones: readonly string[]): boolean {
+  return zones.some((z) => {
+    const era = zoneEra(z)
+    return era !== null && openedSinceRegister(era, CURRENT_ERA)
+  })
 }
 
 /** Is this expansion one the server has not opened? `null` (nothing resolved) is never a yes. */
@@ -450,17 +476,28 @@ function questEdges(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivat
  *   page the wiki files under `Classic Era` and for a page nobody has ever classified. Reading the
  *   second as evidence would let a link to `[[Blacksmithing]]` argue a breastplate into the
  *   current-era view, which is guessing in the direction that shows a player content that is not
- *   there. So an in-era edge requires `eraBadge(token) === 'in'`: a page that made the claim.
+ *   there. So an in-era edge requires a TOKEN: a page that made the claim.
+ *   SINCE RULERS OF KUNARK (2026-12-08) both directions read a stated token against TODAY's era
+ *   rather than the fetched boolean, which was taken on the classic server: the eight `Cultural
+ *   Tradeskills: <Race>` hubs state `Epics` (or `EpicQuests`), the register's Kunark key, so the
+ *   ~600 cultural-armour rows they used to hide are in era now.
  */
 function pageEdges(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivation[] {
   const edges: EraDerivation[] = []
   for (const title of catalogs.pageEra.refs[itemKey(entry.page)] ?? []) {
     const target = catalogs.pageEra.pages[pageEraKey(title)]
     if (target === undefined) continue
-    if (target.outOfEra) {
-      edges.push({ basis: 'page', verdict: 'out-of-era', target: title, detail: target.eraTag ?? 'out of era' })
-    } else if (target.eraTag !== undefined && eraBadge(target.eraTag) === 'in') {
-      edges.push({ basis: 'page', verdict: 'in-era', target: title, detail: target.eraTag })
+    // A page that states its token is judged by it against TODAY's era (the `badgedOut` rule):
+    // `outOfEra` was fetched on the classic server, so a `{{Kunark Era}}` set hub came back true
+    // then and is in era now. A page with no token has only the fetched boolean, and keeps it.
+    const tag = target.eraTag
+    const tagged = tag !== undefined && tag !== ''
+    if (tagged ? eraBadgeOverrides(tag, CURRENT_ERA) : target.outOfEra) {
+      edges.push({ basis: 'page', verdict: 'out-of-era', target: title, detail: tag ?? 'out of era' })
+    } else if (tagged) {
+      // In by the register, or out by it only for an expansion the server has opened since (an
+      // unknown token never lands here: the register's `#default` is out and it names no era).
+      edges.push({ basis: 'page', verdict: 'in-era', target: title, detail: tag })
     }
   }
   return edges
@@ -510,6 +547,16 @@ function dropMobEdge(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDeriva
   // `?? false` and not `=== true`: a mob ABSENT from the table was never asked about, and law 1
   // makes that silence rather than a `false` the edge could read past.
   if (!names.every((n) => catalogs.pageEra.mobs[pageEraKey(n)] ?? false)) return null
+  // THE MOB VERDICTS ARE TOKEN-LESS and were fetched on the classic server, when the wiki called
+  // every Kunark mob out. A dropper standing in a zone of an expansion opened since (Kunark, from
+  // 2026-12-08) is out for THAT reason, and is reachable now, so the every-dropper rule fails. A
+  // revamp mob in a classic zone (Agent of Innoruuk, Plane of Hate) is untouched. The item's OWN
+  // banner is the same explanation one step closer: an epic-chain piece bannered `{{EpicQuests
+  // Era}}` that a classic-zone spawn drops was out for the epics being closed, and they are open.
+  const zones = [...pageZones(entry), ...(catalogs.catalogZones.get(itemKey(entry.page)) ?? [])]
+  if (inOpenedExpansion(zones)) return null
+  const own = entry.eraTag === undefined || entry.eraTag === '' ? null : eraFromTag(entry.eraTag)
+  if (own !== null && openedSinceRegister(own, CURRENT_ERA)) return null
   return { basis: 'drop-mob', verdict: 'out-of-era', definitive: true, target: names[0], detail: nameList(names) }
 }
 

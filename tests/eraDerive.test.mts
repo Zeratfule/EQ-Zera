@@ -20,6 +20,12 @@
 // 11,213 committed pages, including the four rows the owner named. This file is the vocabulary:
 // hand-written records, no committed bytes, so a failure here names a RULE.
 //
+// RULERS OF KUNARK (2026-12-08). The server opened Kunark, so the examples that used Kunark
+// content as "a later expansion" (East Cabilis, Warsliks Woods, an `Epics` mold, an `Epics` set
+// hub) now use VELIOUS content for the same law, and the Kunark records are kept beside them as the
+// laws the flip added: a stale out-of-era verdict for an expansion the server has since opened
+// marks nothing.
+//
 // No Electron, no fixtures, no game directory ⇒ this suite never skips.
 
 import { test } from 'node:test'
@@ -55,6 +61,7 @@ const QUESTS: QuestData = {
   scrapedAt: '2026-01-01T00:00:00.000Z',
   source: 'test',
   quests: [
+    { name: 'Coldain Prayer Shawl', page: 'Coldain Prayer Shawl Quests', startZone: 'Thurgadin' },
     { name: 'Scaled Mystic Breastplate', page: 'Scaled Mystic Armor Quests', startZone: 'East Cabilis' },
     { name: 'A Classic Errand', page: 'A Classic Errand', startZone: 'Plane of Hate' },
     { name: 'A Quest With No Zone', page: 'A Quest With No Zone' }
@@ -63,15 +70,16 @@ const QUESTS: QuestData = {
 
 const NO_MOBS: MobData = { scrapedAt: '2026-01-01T00:00:00.000Z', source: 'test', mobs: [] }
 
-/** Two droppers, so the zone edge has something real to fold: one Kunark-only, one that also drops
- *  in a zone this server ships. */
+/** Two droppers, so the zone edge has something real to fold: one Velious-only, one that also drops
+ *  in a zone this server ships. (Kunark-only until 2026-12-08, when the server opened Kunark.) */
 const MOBS: MobData = {
   scrapedAt: '2026-01-01T00:00:00.000Z',
   source: 'test',
   mobs: [
-    { page: 'a brute', name: 'a brute', zones: ['Warsliks Woods', 'Dreadlands'], drops: ['Brute Hide'] },
+    { page: 'a brute', name: 'a brute', zones: ['Great Divide', 'Eastern Wastes'], drops: ['Brute Hide'] },
+    { page: 'a sarnak', name: 'a sarnak', zones: ['Warsliks Woods', 'Dreadlands'], drops: ['Sarnak Hide'] },
     { page: 'a bat', name: 'a bat', zones: ['Plane of Hate'], drops: ['Common Hide'] },
-    { page: 'a tiger', name: 'a tiger', zones: ['Lake of Ill Omen'], drops: ['Common Hide'] }
+    { page: 'a tiger', name: 'a tiger', zones: ['Cobalt Scar'], drops: ['Common Hide'] }
   ]
 }
 
@@ -98,15 +106,33 @@ test('a recipe component the wiki badges out of era marks the product out, bough
   // is a claim about the content, not about the shopkeeper, and it is what the wiki draws the pill
   // on. So the badge edge takes no notice of `sources` — which is the opposite of edge 4 below, and
   // the asymmetry is the whole design.
-  const mold = item('Small Breastplate Mold', { eraTag: 'Epics' })
-  const product = item('Dwarven Plate Breastplate', { craftedBy: recipe([bought('Small Breastplate Mold')]) })
+  // The owner's mold was `{{Epics Era}}`; Epics opened with Kunark (2026-12-08), so the same law is
+  // exercised with a Velious badge, and the Kunark-server answer for the Epics mold is the next test.
+  const mold = item('Velium Breastplate Mold', { eraTag: 'Velious' })
+  const product = item('Dwarven Plate Breastplate', { craftedBy: recipe([bought('Velium Breastplate Mold')]) })
   const derived = deriveEra(product, corpusOf(mold, product), catalogs())
   assert.deepEqual(derived, {
     basis: 'component',
     verdict: 'out-of-era',
-    target: 'Small Breastplate Mold',
-    detail: 'Epics'
+    target: 'Velium Breastplate Mold',
+    detail: 'Velious'
   })
+})
+
+test('a component badged for an expansion the server has OPENED marks nothing (Kunark, 2026-12-08)', () => {
+  // The register still answers `epics = out` (it is a mirror of the wiki's classic-server switch),
+  // but `Epics` names Kunark and `CURRENT_ERA` has reached it: the same `eraBadgeOverrides` rule
+  // layer 2 uses. Reading the register alone here kept every Kunark mold a wall after the flip.
+  const mold = item('Small Breastplate Mold', { eraTag: 'Epics' })
+  const gem = item('Kunark Gem', { eraTag: 'Kunark' })
+  const product = item('Dwarven Plate Breastplate', {
+    craftedBy: recipe([bought('Small Breastplate Mold'), bought('Kunark Gem')], 'Kunark Gem')
+  })
+  assert.deepEqual(eraEdges(product, corpusOf(mold, gem, product), catalogs()), [])
+  // A token that names NO expansion has only the register to speak for it, and it still does.
+  const revamp = item('Revamp Gem', { eraTag: 'FearHateRevamp' })
+  const other = item('Revamp Plate', { craftedBy: recipe([bought('Revamp Gem')]) })
+  assert.equal(deriveEra(other, corpusOf(revamp, other), catalogs())?.verdict, 'out-of-era')
 })
 
 test('an IN-era component states nothing, and an unknown component states nothing either', () => {
@@ -123,9 +149,9 @@ test('ONE out-of-era component is enough, even beside components that are fine',
   // definitive. The first cut of this ticket asked for every-path-must-be-out; this test is the
   // difference between the two rules.
   const product = item('A Breastplate', {
-    craftedBy: recipe([bought('Ordinary Mold'), bought('Small Breastplate Mold')])
+    craftedBy: recipe([bought('Ordinary Mold'), bought('Velium Breastplate Mold')])
   })
-  const corpus = corpusOf(item('Ordinary Mold', { eraTag: 'Classic' }), item('Small Breastplate Mold', { eraTag: 'Epics' }), product)
+  const corpus = corpusOf(item('Ordinary Mold', { eraTag: 'Classic' }), item('Velium Breastplate Mold', { eraTag: 'Velious' }), product)
   assert.equal(deriveEra(product, corpus, catalogs())?.basis, 'component')
 })
 
@@ -151,15 +177,21 @@ test('a recipe whose YIELD is a different, badged page counts; yielding ITSELF d
 test('a related quest that starts in an unopened expansion marks the item out', () => {
   // Scaled Mystic Breastplate's own shape: the use names the ITEM as the quest and the ARMOUR-SET
   // page as the page, so the quest index has to answer to both spellings or this family is missed.
+  // Its East Cabilis start opened with Kunark (2026-12-08), so the shape is asked of a Velious quest.
+  const shawl = item('Coldain Prayer Shawl', {
+    questUses: [{ quest: 'Coldain Prayer Shawl', page: 'Coldain Prayer Shawl Quests', source: 'wiki' }]
+  })
+  assert.deepEqual(deriveEra(shawl, corpusOf(shawl), catalogs()), {
+    basis: 'quest',
+    verdict: 'out-of-era',
+    target: 'Coldain Prayer Shawl',
+    detail: 'Thurgadin'
+  })
+  // And the Kunark one is in reach now: a start zone the server has opened is no edge.
   const bp = item('Scaled Mystic Breastplate', {
     questUses: [{ quest: 'Scaled Mystic Breastplate', page: 'Scaled Mystic Armor Quests', source: 'wiki' }]
   })
-  assert.deepEqual(deriveEra(bp, corpusOf(bp), catalogs()), {
-    basis: 'quest',
-    verdict: 'out-of-era',
-    target: 'Scaled Mystic Breastplate',
-    detail: 'East Cabilis'
-  })
+  assert.equal(deriveEra(bp, corpusOf(bp), catalogs()), null)
 })
 
 test('a quest we cannot resolve, or that states no start zone, states NOTHING (law 1)', () => {
@@ -177,7 +209,7 @@ test('every related quest counts, not only the ones the catalog calls a reward',
   // `role` is present ONLY on quest-catalog uses, so a rule that read it would silently drop the
   // whole `|relatedquests` family — the exact family the owner's screenshot shows badged.
   const turnIn = item('A Turn-in', {
-    questUses: [{ quest: 'Scaled Mystic Breastplate', page: 'Scaled Mystic Armor Quests', source: 'quests', role: 'required' }]
+    questUses: [{ quest: 'Coldain Prayer Shawl', page: 'Coldain Prayer Shawl Quests', source: 'quests', role: 'required' }]
   })
   assert.equal(deriveEra(turnIn, corpusOf(turnIn), catalogs())?.basis, 'quest')
 })
@@ -191,8 +223,12 @@ test('a DROPPED-only component whose every zone is a later expansion marks the i
     basis: 'component-zone',
     verdict: 'out-of-era',
     target: 'Brute Hide',
-    detail: 'Warsliks Woods, Dreadlands'
+    detail: 'Great Divide, Eastern Wastes'
   })
+  // The Kunark-only hide is reachable since 2026-12-08, so it is no edge.
+  const sarnak = item('Sarnak Hide')
+  const kunark = item('Sarnak Tunic', { craftedBy: recipe([dropped('Sarnak Hide')]) })
+  assert.equal(deriveEra(kunark, corpusOf(sarnak, kunark), catalogs()), null)
 })
 
 test('THE GOLD BAR REFUSAL: a component you can BUY is not judged by where it also drops', () => {
@@ -211,7 +247,7 @@ test('THE GOLD BAR REFUSAL: a component you can BUY is not judged by where it al
 })
 
 test('a dropped component the catalog ALSO places in a reachable zone states nothing', () => {
-  // `Common Hide` drops off a Plane of Hate bat and a Lake of Ill Omen tiger. Any reachable source
+  // `Common Hide` drops off a Plane of Hate bat and a Cobalt Scar tiger. Any reachable source
   // makes it farmable, exactly as layer 1 has always folded a zone list.
   const hide = item('Common Hide')
   const product = item('Common Tunic', { craftedBy: recipe([dropped('Common Hide')]) })
@@ -230,13 +266,18 @@ const SIDECAR: PageEraFile = {
   source: 'test',
   count: 3,
   pages: {
-    // the owner's case: an armour-SET hub the endpoint badges out
+    // the owner's case: an armour-SET hub the endpoint badged out, on the CLASSIC server. Its token
+    // names Kunark (Epics), which the server opened 2026-12-08, so today it is in era.
     'cultural tradeskills: human': {
       title: 'Cultural Tradeskills: Human',
       outOfEra: true,
       eraTag: 'Epics',
       by: 'eqlmetadata'
     },
+    // the same law with a hub whose expansion is still closed
+    'velium smithing': { title: 'Velium Smithing', outOfEra: true, eraTag: 'Velious', by: 'eqlmetadata' },
+    // badged out with NO token: only the fetched boolean speaks, and it keeps speaking
+    'tokenless hub': { title: 'Tokenless Hub', outOfEra: true, by: 'eqlmetadata' },
     // a set page the wiki files as classic content — a CLAIM, and the in-era direction
     'large banded armor set': { title: 'Large Banded Armor Set', outOfEra: false, eraTag: 'Classic', by: 'eqlmetadata' },
     // asked, answered "not out", and states no era at all: SILENCE, not evidence
@@ -244,22 +285,41 @@ const SIDECAR: PageEraFile = {
   },
   refs: {
     'silver full plate': ['Cultural Tradeskills: Human'],
+    'velium plate': ['Velium Smithing'],
+    'tokenless thing': ['Tokenless Hub'],
     'banded belt': ['Large Banded Armor Set'],
     'plain hammer': ['Blacksmithing'],
     'unfetched thing': ['A Page Nobody Asked About'],
-    'both ways': ['Large Banded Armor Set', 'Cultural Tradeskills: Human']
+    'both ways': ['Large Banded Armor Set', 'Velium Smithing']
   },
-  mobs: { 'agent of innoruuk': true, 'a froglok gaz squire': false }
+  // all fetched on the classic server: a sarnak and an epic-chain spawn were out for Kunark then
+  mobs: { 'agent of innoruuk': true, 'a froglok gaz squire': false, 'a sarnak': true, 'an epic spawn': true }
 }
 
 test('a |notes link target the wiki badges out marks the item out, naming the page', () => {
-  // SILVER FULL BREASTPLATE, the row JOS-333 pinned as a named refusal. Its only out-of-era
+  // SILVER FULL BREASTPLATE's shape, the row JOS-333 pinned as a named refusal. Its only out-of-era
   // reference is a link to an armour-SET page, which is not an `{{Itempage}}` and so is not in the
-  // item corpus at all. The fetched sidecar is the reach.
-  const plate = item('Silver Full Plate')
+  // item corpus at all. The fetched sidecar is the reach. (Its own hub states `Epics`, open since
+  // Kunark, so the law is asked of a Velious hub; the Silver plate itself is the next test.)
+  const plate = item('Velium Plate')
   assert.deepEqual(deriveEra(plate, corpusOf(plate), catalogs(MOBS, SIDECAR)), {
     basis: 'page',
     verdict: 'out-of-era',
+    target: 'Velium Smithing',
+    detail: 'Velious'
+  })
+  // A hub with no token of its own keeps the fetched boolean: nothing says why it was out.
+  const tokenless = item('Tokenless Thing')
+  assert.equal(deriveEra(tokenless, corpusOf(tokenless), catalogs(MOBS, SIDECAR))?.verdict, 'out-of-era')
+})
+
+test('a link target fetched OUT for an expansion the server has since opened is IN-era now', () => {
+  // `outOfEra` was fetched on the classic server. The hub's own token names Kunark (Epics), and
+  // `CURRENT_ERA` reached Kunark 2026-12-08, so the token is the claim and it is a positive one.
+  const plate = item('Silver Full Plate')
+  assert.deepEqual(deriveEra(plate, corpusOf(plate), catalogs(MOBS, SIDECAR)), {
+    basis: 'page',
+    verdict: 'in-era',
     target: 'Cultural Tradeskills: Human',
     detail: 'Epics'
   })
@@ -356,14 +416,28 @@ test('the CATALOG counts as a dropper witness beside the page (both, or neither 
   assert.equal(deriveEra(loot, corpusOf(loot), catalogs(catalog, SIDECAR)), null)
 })
 
+test('a dropper fetched OUT for an expansion the server has since opened does not decide (Kunark)', () => {
+  // The mob booleans carry no token and were fetched on the classic server, when every Kunark mob
+  // was out. A dropper standing in a zone the server opened since (Warsliks Woods, 2026-12-08) is
+  // reachable, so the every-dropper rule fails, from the page's zone heading or the catalog's.
+  const byPage = item('Sarnak Fang', { dropsFrom: [{ mob: 'a sarnak', zone: 'Warsliks Woods' }] })
+  assert.equal(deriveEra(byPage, corpusOf(byPage), catalogs(NO_MOBS, SIDECAR)), null)
+  const byCatalog = item('Sarnak Hide', { dropsFrom: [{ mob: 'a sarnak' }] })
+  assert.equal(deriveEra(byCatalog, corpusOf(byCatalog), catalogs(MOBS, SIDECAR)), null)
+  // An epic-chain piece a classic-zone spawn drops: its OWN banner names Kunark, the same reason.
+  const piece = item('Epic Piece', { eraTag: 'EpicQuests', dropsFrom: [{ mob: 'an epic spawn', zone: 'Najena' }] })
+  assert.equal(deriveEra(piece, corpusOf(piece), catalogs(NO_MOBS, SIDECAR)), null)
+  // The revamp mob in a classic zone is untouched: Life's Guard above still reads out.
+})
+
 // ---- which edge gets reported -------------------------------------------------------------------
 
 test('the strongest edge is reported, and it is the wiki badge over our zone reading', () => {
   const product = item('A Mixed Thing', {
-    craftedBy: recipe([dropped('Brute Hide'), bought('Small Breastplate Mold')]),
-    questUses: [{ quest: 'Scaled Mystic Breastplate', page: 'Scaled Mystic Armor Quests', source: 'wiki' }]
+    craftedBy: recipe([dropped('Brute Hide'), bought('Velium Breastplate Mold')]),
+    questUses: [{ quest: 'Coldain Prayer Shawl', page: 'Coldain Prayer Shawl Quests', source: 'wiki' }]
   })
-  const corpus = corpusOf(item('Brute Hide'), item('Small Breastplate Mold', { eraTag: 'Epics' }), product)
+  const corpus = corpusOf(item('Brute Hide'), item('Velium Breastplate Mold', { eraTag: 'Velious' }), product)
   const edges = eraEdges(product, corpus, catalogs()).map((e) => e.basis).sort()
   assert.deepEqual(edges, ['component', 'component-zone', 'quest'])
   assert.equal(deriveEra(product, corpus, catalogs())?.basis, 'component')
@@ -380,8 +454,8 @@ test('`recipes` (what this item is FOR) is never walked, and neither is a second
   // ONE HOP. `Middle` is crafted from a badged mold, so `Middle` itself derives out — but `Outer`,
   // which is crafted from `Middle`, does not inherit that. `Middle` states no era of its OWN, and a
   // rule whose answer depends on how far you chose to walk cannot be checked against a screenshot.
-  const mold = item('Small Breastplate Mold', { eraTag: 'Epics' })
-  const middle = item('Middle', { craftedBy: recipe([bought('Small Breastplate Mold')]) })
+  const mold = item('Velium Breastplate Mold', { eraTag: 'Velious' })
+  const middle = item('Middle', { craftedBy: recipe([bought('Velium Breastplate Mold')]) })
   const outer = item('Outer', { craftedBy: recipe([bought('Middle')]) })
   const corpus = corpusOf(mold, middle, outer)
   assert.equal(deriveEra(middle, corpus, catalogs())?.basis, 'component')
@@ -391,7 +465,7 @@ test('`recipes` (what this item is FOR) is never walked, and neither is a second
 // ---- the file-level build ------------------------------------------------------------------------
 
 test('the build skips any page whose OWN page or drop zones already answered', () => {
-  const mold = item('Small Breastplate Mold', { eraTag: 'Epics' })
+  const mold = item('Velium Breastplate Mold', { eraTag: 'Velious' })
   const file: ItemDbFile = {
     scrapedAt: '2026-01-01T00:00:00.000Z',
     source: 'test',
@@ -399,24 +473,24 @@ test('the build skips any page whose OWN page or drop zones already answered', (
     items: {
       [itemKey(mold.page)]: mold,
       // states no era, nothing places it: layer 3's business
-      silent: item('Silent Plate', { craftedBy: recipe([bought('Small Breastplate Mold')]) }),
+      silent: item('Silent Plate', { craftedBy: recipe([bought('Velium Breastplate Mold')]) }),
       // its own page states an era: layers 1-2 already spoke, layer 3 stays out of it
-      tagged: item('Tagged Plate', { eraTag: 'Classic', craftedBy: recipe([bought('Small Breastplate Mold')]) }),
+      tagged: item('Tagged Plate', { eraTag: 'Classic', craftedBy: recipe([bought('Velium Breastplate Mold')]) }),
       // a drop zone places it: same
       placed: item('Placed Plate', {
         dropsFrom: [{ mob: 'a bat', zone: 'Plane of Hate' }],
-        craftedBy: recipe([bought('Small Breastplate Mold')])
+        craftedBy: recipe([bought('Velium Breastplate Mold')])
       })
     }
   }
   const built = buildEraDerivations(file, catalogs())
   assert.deepEqual([...built.keys()], ['silent plate'])
-  assert.equal(built.get('silent plate')?.target, 'Small Breastplate Mold')
+  assert.equal(built.get('silent plate')?.target, 'Velium Breastplate Mold')
 })
 
 test('the build walks PAGES, so an |itemname alias key cannot produce a second answer', () => {
-  const mold = item('Small Breastplate Mold', { eraTag: 'Epics' })
-  const plate = item('Silent Plate', { name: 'Silent Plate (in game)', craftedBy: recipe([bought('Small Breastplate Mold')]) })
+  const mold = item('Velium Breastplate Mold', { eraTag: 'Velious' })
+  const plate = item('Silent Plate', { name: 'Silent Plate (in game)', craftedBy: recipe([bought('Velium Breastplate Mold')]) })
   const file: ItemDbFile = {
     scrapedAt: '2026-01-01T00:00:00.000Z',
     source: 'test',

@@ -54,6 +54,15 @@ fn grant_names_parse_in_both_shapes() {
     );
     let c = parse_grant("Reincarnation: Completionist 3", None).expect("completionist");
     assert_eq!((c.component, c.rank), (Component::Completionist, 3));
+    // The client's spelling since Rulers of Kunark (dbstr 26200, 2026-12-08).
+    let cc =
+        parse_grant("Reincarnation: Class Completionist 2", None).expect("class completionist");
+    assert_eq!(
+        (cc.component, cc.name.as_str(), cc.rank),
+        (Component::Completionist, "Completionist", 2)
+    );
+    // The race one (dbstr 26203) is not modelled: never read as a class or race grant.
+    assert!(parse_grant("Reincarnation: Race Completionist", None).is_none());
     assert!(parse_grant("Full Potential", None).is_none());
     assert!(parse_grant("Unbound Cascade 3", Some(3)).is_none());
 }

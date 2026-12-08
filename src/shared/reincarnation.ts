@@ -4,9 +4,10 @@
 // three-class loadout holding a Token of Reincarnation can reincarnate. Its three classes AND its
 // race go back to level 1, and each immediately gains one rank of its reincarnation AA —
 // `Class Reincarnation: <Class>` (16) and `Race Reincarnation: <Race>` (17), three ranks each, the
-// client's own dbstr names. `Reincarnation: Completionist` ranks up as EVERY class AA reaches rank
-// 1, 2 and 3. Other loadouts sharing the race or a class are set to the lowest level of the four
-// (eqstr 16113/16114) — nothing here models that.
+// client's own dbstr names. `Reincarnation: Class Completionist` (plain `Completionist` before
+// Rulers of Kunark, 2026-12-08, which also added a `Race Completionist` this file does not model)
+// ranks up as EVERY class AA reaches rank 1, 2 and 3. Other loadouts sharing the race or a class
+// are set to the lowest level of the four (eqstr 16113/16114) — nothing here models that.
 //
 // WHERE THE EVENTS COME FROM: the engine (engine/crates/fold/src/modules/reincarnation.rs) reads
 // the grant lines and publishes `LevelingSnap.reincarnations`. The line shape is ASSUMED — no real
@@ -92,8 +93,9 @@ export const REINCARNATION_RACES: readonly string[] = [
   'Ogre', 'Halfling', 'Gnome', 'Iksar', 'Kerran', 'Froglok', 'Drakkin', 'Half Dark Elf'
 ]
 
-/** The level a loadout must reach before it can reincarnate. */
-export const LEVEL_CAP = 50
+/** The level a loadout must reach before it can reincarnate: the cap, 55 since Rulers of Kunark
+ *  (2026-12-08; the client says "You must be at max level to Reincarnate"). 50 before. */
+export const LEVEL_CAP = 55
 
 /** Every reincarnation AA has three ranks. */
 export const MAX_AA_RANK = 3

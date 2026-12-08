@@ -380,12 +380,14 @@ async function stepSimulate(page: Page): Promise<void> {
   const before = (await columnValues(page, 'damage')).join(',')
 
   await driveRank(page, ['Home', 'End'])
-  const lifted = await settle(() => simulationOf(page).then((s) => s.rank), (r) => r === '10', { timeoutMs: 8_000 })
-  check('driving it to the top of the ladder takes', lifted === '10', lifted)
+  // The top is +11 since Rulers of Kunark (2026-12-08). No log has shown how the game spells an
+  // eleventh rank, so `romanRank` states it in digits rather than inventing `XI`.
+  const lifted = await settle(() => simulationOf(page).then((s) => s.rank), (r) => r === '11', { timeoutMs: 8_000 })
+  check('driving it to the top of the ladder takes', lifted === '11', lifted)
   const announced = await simulationOf(page)
   check(
     '…and the label ANNOUNCES the simulation: the rank every row is lifted to',
-    announced.label === 'all at X+',
+    announced.label === 'all at 11+',
     announced.label
   )
 

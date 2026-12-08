@@ -110,7 +110,7 @@ const KUNARK_BEFORE =
   'Reincarnation Token crawls move to Kunark dungeons. This guide has no Kunark data yet.'
 const KUNARK_AFTER =
   'Rulers of Kunark is out, so the 35-50 picks here may be out of date: they were checked before ' +
-  'the Kunark zones opened, and this guide has no Kunark data yet.'
+  'the Kunark zones opened. This guide has no Kunark data yet, so it has no picks for levels 51-55.'
 
 /** The Kunark note for the day `nowMs` falls on. The clock is passed in so the switch is testable. */
 export function kunarkNote(nowMs: number): string {

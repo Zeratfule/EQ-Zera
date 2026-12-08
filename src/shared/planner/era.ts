@@ -108,16 +108,16 @@ export type Era = ZoneEra | 'luclin'
 export const ERA_ORDER: readonly Era[] = ['classic', 'kunark', 'velious', 'luclin']
 
 /**
- * What EQ Legends currently ships. TODAY IT IS CLASSIC — level 50, Fear/Hate/Sky, no Kunark
- * landmass (docs/plans/exaltation-planner.md R6).
+ * What EQ Legends currently ships. KUNARK since 2026-12-08 (Rulers of Kunark, level 55); it was
+ * classic before (docs/plans/exaltation-planner.md R6).
  *
- * WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE. Everything downstream — the out-of-era chips, the
+ * WHEN THE NEXT EXPANSION LAUNCHES, FLIP THIS ONE LINE. Everything downstream — the out-of-era chips, the
  * farm rollup's filtering, the browser's default hide — is derived from the comparison against
  * this constant, so there is exactly one edit and no second opinion to forget. The tests pin the
  * ordering semantics against `eraVerdictAt` rather than against today's value, so flipping it
  * does not require rewriting them.
  */
-export const CURRENT_ERA: Era = 'classic'
+export const CURRENT_ERA: Era = 'kunark'
 
 /**
  * The ONE display spelling of each era. Lives beside the ordering rather than in whichever UI file
@@ -438,6 +438,20 @@ export function eraBadgeOverrides(tag: string | undefined, era: Era): boolean {
   if (tag === undefined || tag === '' || eraBadge(tag) !== 'out') return false
   const named = eraFromTag(tag)
   return named === null || eraRank(named) > eraRank(era)
+}
+
+/**
+ * HAS THE SERVER OPENED THIS EXPANSION SINCE THE REGISTER WAS READ? (Rulers of Kunark, 2026-12-08.)
+ *
+ * The committed wiki verdicts that carry NO era token (`pageEra.json`'s per-mob booleans, and a
+ * page's `outOfEra` when it states no token) were all fetched while the register above answered
+ * `kunark = out`, so on their own they cannot say whether a page was out for being Kunark content
+ * (open now) or for being a revamp (still out). An expansion this answers `true` for is exactly
+ * the first case: the register called it out, and `era` has reached it since. Layer 3 asks this so
+ * that flipping `CURRENT_ERA` stays the one edit, rather than waiting on a re-fetch of the sidecar.
+ */
+export function openedSinceRegister(expansion: Era, era: Era): boolean {
+  return eraBadge(expansion) === 'out' && eraRank(expansion) <= eraRank(era)
 }
 
 /**

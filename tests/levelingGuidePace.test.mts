@@ -86,12 +86,14 @@ test('level spans run ding to ding, and the stretch before the first ding is lef
   )
 })
 
-test('the pace band is the level, two either side, inside 1-50', () => {
+// The cap is 55 since Rulers of Kunark (2026-12-08; it was 50 before).
+test('the pace band is the level, two either side, inside 1-55', () => {
   assert.deepEqual(paceBand(21), { lo: 19, hi: 23 })
   assert.deepEqual(paceBand(1), { lo: 1, hi: 3 })
-  assert.deepEqual(paceBand(50), { lo: 48, hi: 50 })
-  // A misread level outside 1-50 is clamped first, so the band never inverts.
-  assert.deepEqual(paceBand(55), { lo: 48, hi: 50 })
+  assert.deepEqual(paceBand(50), { lo: 48, hi: 52 }, 'the old cap is an ordinary level now')
+  assert.deepEqual(paceBand(55), { lo: 53, hi: 55 })
+  // A misread level outside 1-55 is clamped first, so the band never inverts.
+  assert.deepEqual(paceBand(60), { lo: 53, hi: 55 })
   assert.deepEqual(paceBand(-3), { lo: 1, hi: 3 })
   assert.deepEqual(paceBand(Number.NaN), { lo: 1, hi: 3 })
 })

@@ -217,15 +217,17 @@ test('the per-level history never mixes lives', () => {
 
 test('the re-level forecast scales the last life by the multiplier ratio, and hides when thin', () => {
   const s = emptySnap()
-  for (let level = 1; level <= 50; level++) {
+  // A full life to the cap, 55 since Rulers of Kunark (2026-12-08; it was 50 before).
+  for (let level = 1; level <= 55; level++) {
     s.levelTs.push(level * HOUR)
     s.levelValue.push(level)
   }
   s.rebirthTs = [60 * HOUR]
   const f = reLevelForecast(s, 1, 1.1)
   assert.ok(f)
-  assert.equal(f.levels, 49)
-  assert.ok(Math.abs(f.ms - 49 * HOUR * 1.1) < 1)
+  assert.equal(f.toLevel, 55)
+  assert.equal(f.levels, 54)
+  assert.ok(Math.abs(f.ms - 54 * HOUR * 1.1) < 1)
   const thin = emptySnap()
   thin.levelTs.push(HOUR, 2 * HOUR)
   thin.levelValue.push(49, 50)

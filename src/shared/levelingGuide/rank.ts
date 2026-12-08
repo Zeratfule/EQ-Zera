@@ -238,7 +238,8 @@ function compare(a: Scored, b: Scored): number {
 
 /** The whole ranking for one set of inputs. */
 export function rankSpots(raw: GuideInput, spots: readonly LevelingSpot[] = SPOTS): GuideRanking {
-  // The level is clamped to 1-50 here too, so a misread 55 ranks as 50 rather than as nothing.
+  // The level is clamped to 1-55 (the cap since Rulers of Kunark) here too, so a misread 99 ranks
+  // as 55 rather than as nothing.
   const input = { ...raw, level: clampLevel(raw.level) ?? 1 }
   const coverage = roleCoverage(input.trio)
   const archetype = trioArchetype(coverage, input.mode)

@@ -41,6 +41,7 @@ import {
   eraVerdictAt,
   layeredVerdict,
   layeredVerdictAt,
+  openedSinceRegister,
   zoneEra,
   type Era
 } from '../src/shared/planner/era'
@@ -179,9 +180,10 @@ test('the verdict is a comparison against CURRENT_ERA, not a hardcoded era list'
   const guk = ['Lower Guk'] // classic
   const sleeper = ["Sleeper's Tomb"] // Velious
 
-  // TODAY the server is classic, so Kunark loot is out of reach...
-  assert.equal(CURRENT_ERA, 'classic', 'EQL ships classic today (R6); flip this line WITH era.ts')
-  assert.equal(eraVerdict(chardok), 'out-of-era')
+  // Since 2026-12-08 the server is Kunark, so Kunark loot is in reach and Velious is not...
+  assert.equal(CURRENT_ERA, 'kunark', 'EQL ships Rulers of Kunark (2026-12-08); flip this line WITH era.ts')
+  assert.equal(eraVerdict(chardok), 'in-era')
+  assert.equal(eraVerdict(sleeper), 'out-of-era')
 
   // ...and the day Kunark launches, flipping CURRENT_ERA is the whole change: classic AND kunark
   // become in-era together, Velious stays out. Asserted through eraVerdictAt so this test does
@@ -358,7 +360,18 @@ test('the OUT badge overrules zones; the IN badge never does; and the flip still
   }
 })
 
-test('THE RAGEBRINGER PIN: an epic weapon nobody drops must read out-of-era on a classic server', () => {
+test('openedSinceRegister: an expansion the register calls out that the server has reached since', () => {
+  // The token-less wiki verdicts (mob booleans, an untagged page's outOfEra) were fetched on the
+  // classic server; this is how layer 3 tells "out for Kunark" (open since 2026-12-08) apart.
+  assert.equal(openedSinceRegister('classic', 'kunark'), false, 'the register already called classic in')
+  assert.equal(openedSinceRegister('kunark', 'classic'), false)
+  assert.equal(openedSinceRegister('kunark', 'kunark'), true)
+  assert.equal(openedSinceRegister('velious', 'kunark'), false)
+  assert.equal(openedSinceRegister('velious', 'velious'), true)
+  assert.equal(openedSinceRegister('luclin', 'velious'), false)
+})
+
+test('THE RAGEBRINGER PIN: an epic weapon nobody drops reads out-of-era on a classic server, in era since Kunark', () => {
   // THE BUG (owner, 2026-08-05): Ragebringer and Spear of Fate rendered CLEAN — no era chip —
   // with the era filter ON, on a server whose epic chains do not exist yet. The tag row said
   // `Epics → classic`, and its stated defence was that layer 1 catches any piece a Kunark zone
@@ -380,8 +393,9 @@ test('THE RAGEBRINGER PIN: an epic weapon nobody drops must read out-of-era on a
   // tests/plannerEffectIndex.test.mts) is therefore the entire evidence, and it says Kunark.
   assert.equal(eraFromTag('Epics'), 'kunark')
   assert.equal(eraFromTag('EpicQuests'), 'kunark')
-  assert.equal(layeredVerdict([], 'Epics'), 'out-of-era')
-  assert.equal(layeredVerdict([], 'EpicQuests'), 'out-of-era')
+  // The classic-server ruling, asked at 'classic' since the server opened Kunark (2026-12-08).
+  assert.equal(layeredVerdictAt([], 'Epics', 'classic'), 'out-of-era')
+  assert.equal(layeredVerdictAt([], 'EpicQuests', 'classic'), 'out-of-era')
 
   // AND THE RULING NOW REACHES THE WHOLE CHAIN, not only its dropperless end (JOS-298). Layer 1
   // silently re-broke this the same week it was made: a chain piece a CLASSIC zone drops answered
@@ -389,9 +403,9 @@ test('THE RAGEBRINGER PIN: an epic weapon nobody drops must read out-of-era on a
   // Torn Pages of Mastery (Najena, Cazic Thule) read as farmable again. They are not: what makes
   // an epic 1.0 piece worth carrying is a KUNARK turn-in, and the wiki badges every one of them
   // Out of Era. The zone-wins doctrine inverts here, which is exactly rule 0 in `layeredVerdictAt`.
-  assert.equal(layeredVerdict(['Najena'], 'Epics'), 'out-of-era')
-  assert.equal(layeredVerdict(['Kithicor Forest'], 'EpicQuests'), 'out-of-era')
-  assert.equal(layeredVerdict(["Sleeper's Tomb"], 'Epics'), 'out-of-era')
+  assert.equal(layeredVerdictAt(['Najena'], 'Epics', 'classic'), 'out-of-era')
+  assert.equal(layeredVerdictAt(['Kithicor Forest'], 'EpicQuests', 'classic'), 'out-of-era')
+  assert.equal(layeredVerdictAt(["Sleeper's Tomb"], 'Epics', 'classic'), 'out-of-era')
 
   // …and it is still the ordinary rank comparison, not a special case: the day Kunark ships, the
   // whole chain becomes farmable by flipping CURRENT_ERA — the badge stops overruling the zone
@@ -399,6 +413,10 @@ test('THE RAGEBRINGER PIN: an epic weapon nobody drops must read out-of-era on a
   assert.equal(layeredVerdictAt([], 'Epics', 'kunark'), 'in-era')
   assert.equal(layeredVerdictAt(['Najena'], 'Epics', 'kunark'), 'in-era')
   assert.equal(layeredVerdictAt(["Sleeper's Tomb"], 'Epics', 'kunark'), 'out-of-era')
+  // That day came (Rulers of Kunark, 2026-12-08): the shipped verdict is the Kunark row above.
+  assert.equal(layeredVerdict([], 'Epics'), 'in-era')
+  assert.equal(layeredVerdict(['Kithicor Forest'], 'EpicQuests'), 'in-era')
+  assert.equal(layeredVerdict(["Sleeper's Tomb"], 'Epics'), 'out-of-era')
 })
 
 test('layeredVerdict: an OUT badge beats the zone, an IN badge never does, silence takes either', () => {
@@ -413,7 +431,11 @@ test('layeredVerdict: an OUT badge beats the zone, an IN badge never does, silen
   //    zone's CONTENTS without adding a zone. Blazing Gauntlets of Fennin Ro (tagged Kunark,
   //    dropping in Nagafen's Lair) is the shape this line used to defend; it is out of era.
   assert.equal(layeredVerdict(guk, 'Velious'), 'out-of-era')
-  assert.equal(layeredVerdict(guk, 'Kunark'), 'out-of-era')
+  assert.equal(layeredVerdict(guk, 'Luclin'), 'out-of-era')
+  //    The Kunark-bannered shape read out on the classic server; since Rulers of Kunark
+  //    (2026-12-08) the expansion it names is open, so the badge no longer overrules the zone.
+  assert.equal(layeredVerdictAt(guk, 'Kunark', 'classic'), 'out-of-era')
+  assert.equal(layeredVerdict(guk, 'Kunark'), 'in-era')
   //    An IN badge over an in-era zone is of course still in-era — the two witnesses agree.
   assert.equal(layeredVerdict(guk, 'Classic'), 'in-era')
   assert.equal(layeredVerdict(['Plane of Hate'], 'Hate'), 'in-era')

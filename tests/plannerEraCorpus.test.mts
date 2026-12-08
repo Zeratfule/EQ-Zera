@@ -37,9 +37,13 @@ import assert from 'node:assert/strict'
 import {
   CURRENT_ERA,
   eraBadge,
+  eraBadgeOverrides,
+  eraFromTag,
   eraRank,
   eraVerdict,
   layeredVerdict,
+  layeredVerdictAt,
+  openedSinceRegister,
   type Era,
   type EraDerivation,
   type EraVerdict
@@ -163,12 +167,19 @@ test('THE BREASTPLATE: the row the owner reported, decided from its own committe
   assert.equal(verdictBeforeJos298(bp.zones, bp.tag), 'in-era')
   assert.equal(layeredVerdict(bp.zones, bp.tag), 'out-of-era')
 
-  // And it is a SET, not one page: the four armour families the sweep named all read out-of-era.
+  // And it is a SET, not one page: the four armour families the sweep named all read out-of-era on
+  // the classic server the report was made on. Since Rulers of Kunark (2026-12-08) the Greenmist
+  // rows bannered `Kunark` or `Chardok Revamp` name an expansion the server has opened, so today
+  // they are in era; every revamp and Velious row the family carries is still out.
   for (const family of ['of the righteous', 'of the untamed', 'legionnaire scale', 'greenmist']) {
     const rows = CORPUS.filter((r) => r.key.includes(family) && r.tag !== undefined)
     assert.ok(rows.length >= 4, `only ${String(rows.length)} rows match "${family}"`)
     for (const row of rows) {
-      assert.equal(layeredVerdict(row.zones, row.tag), 'out-of-era', `${row.page} [${String(row.tag)}]`)
+      const at = `${row.page} [${String(row.tag)}]`
+      assert.equal(layeredVerdictAt(row.zones, row.tag, 'classic'), 'out-of-era', `${at} on the classic server`)
+      const open = !eraBadgeOverrides(row.tag, CURRENT_ERA)
+      assert.equal(layeredVerdict(row.zones, row.tag), open ? 'in-era' : 'out-of-era', at)
+      if (family !== 'greenmist') assert.equal(open, false, `${at}: a revamp family stopped being out`)
     }
   }
 })
@@ -206,7 +217,12 @@ test('the override is ONE-DIRECTIONAL over the whole corpus: it hides, it never 
   // (Blue Crystal Staff, newly Kunark). Every exit is upstream correcting a banner, which is the
   // case this floor was written to absorb - so the floor drops under the new measurement rather
   // than the property moving.
-  assert.ok(FLIPPED.length >= 125, `only ${String(FLIPPED.length)} verdicts changed`)
+  //
+  // AND RULERS OF KUNARK (re-measured for Kunark 2026-12-08): with `CURRENT_ERA` at kunark both
+  // sides of the comparison read Kunark, Chardok and Epics banners as open, so those rows no longer
+  // differ. 97 remain, every one still a hide: FearHateRevamp 53 · Velious 38 · Luclin 4 ·
+  // Unknown 2, 72 of them AC-bearing.
+  assert.ok(FLIPPED.length >= 90, `only ${String(FLIPPED.length)} verdicts changed`)
   assert.ok(FLIPPED.filter((r) => r.ac > 0).length >= 70, 'the AC-bearing damage stopped reproducing')
 })
 
@@ -270,7 +286,11 @@ test('the two out-of-head era claims are read, by name, off the committed corpus
     const row = CORPUS.find((r) => r.key === key)
     assert.ok(row, `${key} left the corpus`)
     assert.equal(row.tag, tag, `${row.page} lost its category claim`)
-    assert.equal(layeredVerdict(row.zones, row.tag), 'out-of-era', `${row.page} is not hidden`)
+    // The claim DECIDES the row both ways: hidden on the classic server, and since Rulers of Kunark
+    // (2026-12-08) the seven Kunark claims are in era while the Velious one is still hidden.
+    assert.equal(layeredVerdictAt(row.zones, row.tag, 'classic'), 'out-of-era', `${row.page} was not hidden`)
+    const today = tag === 'Velious' ? 'out-of-era' : 'in-era'
+    assert.equal(layeredVerdict(row.zones, row.tag), today, `${row.page} on the Kunark server`)
   }
   for (const row of CORPUS) {
     if (!row.page.startsWith('Illegible Note:')) continue
@@ -299,24 +319,35 @@ test('THE FOUR OWNER EXAMPLES, by name, off the committed corpus', () => {
   const derivations = buildEraDerivations(corpus)
   const of = (key: string): EraDerivation | undefined => derivations.get(key)
 
-  // 1. The mold. The recipe needs a Small Breastplate Mold; that page carries `{{Epics Era}}`, the
-  //    register calls it out, and the wiki's own `eqlmetadata` endpoint agrees (`outOfEra: true`).
-  assert.deepEqual(of('dwarven breastplate (enchanted imbued)'), {
+  // RULERS OF KUNARK (2026-12-08). Three of the four examples were Kunark content, which the server
+  // has opened, so each is asserted twice: what the owner's row reads TODAY, and the same edge on a
+  // real Velious row of the committed corpus, which is the law still being exercised.
+
+  // 1. The mold. The recipe needs a Small Breastplate Mold; that page carries `{{Epics Era}}`, and
+  //    Epics opened with Kunark, so the mold is no wall today and the row has no edge left (its own
+  //    page states no era, so it reads era?, silence rather than a guess). The law, on Velious: the
+  //    Imbued Topaz jewellery's recipe needs Imbued Topaz, which is `{{Velious Era}}`.
+  assert.equal(of('dwarven breastplate (enchanted imbued)'), undefined)
+  assert.equal(eraFromTag('Epics'), 'kunark')
+  assert.deepEqual(of('imbued topaz silver necklace'), {
     basis: 'component',
     verdict: 'out-of-era',
-    target: 'Small Breastplate Mold',
-    detail: 'Epics'
+    target: 'Imbued Topaz',
+    detail: 'Velious'
   })
 
   // 2. The quests. `|relatedquests` names Scaled Mystic Armor Quests, which the committed quest
   //    catalog starts in East Cabilis — a Kunark city. `eqlmetadata` calls that page out of era too.
   //    The target is the QUEST's own name, not the item's: the item's `|relatedquests` use spells
   //    the quest as the item, and the catalog is the thing that knows what the quest is called.
-  assert.deepEqual(of('scaled mystic breastplate'), {
+  //    East Cabilis opened with Kunark, so the edge is gone today; the law, on a Velious quest: the
+  //    Coldain Prayer Shawl Quests start in Thurgadin.
+  assert.equal(of('scaled mystic breastplate'), undefined)
+  assert.deepEqual(of('mortar and pestle'), {
     basis: 'quest',
     verdict: 'out-of-era',
-    target: 'Scaled Mystic Armor Quests',
-    detail: 'East Cabilis'
+    target: 'Coldain Prayer Shawl Quests',
+    detail: 'Thurgadin'
   })
 
   // 3. THE ONE JOS-333 COULD NOT ANSWER, and the reason this ticket exists. Silver Full Breastplate's
@@ -326,11 +357,20 @@ test('THE FOUR OWNER EXAMPLES, by name, off the committed corpus', () => {
   //    The fetched sidecar reaches it: `eqlmetadata` says that set page is out of era, and the row
   //    finally has a verdict instead of a shrug. Its own page still states no era — that is what
   //    keeps this a LAYER 3 answer.
+  //    That hub states `Epics`, which opened with Kunark: the fetched `outOfEra: true` is a
+  //    classic-server answer, and the same edge now points IN. The OUT law, on the one hub whose
+  //    token is still closed: Cultural Tradeskills: Gnome states `Velious`.
   assert.deepEqual(of('silver full breastplate'), {
     basis: 'page',
-    verdict: 'out-of-era',
+    verdict: 'in-era',
     target: 'Cultural Tradeskills: Human',
     detail: 'Epics'
+  })
+  assert.deepEqual(of('mana battery - class five'), {
+    basis: 'page',
+    verdict: 'out-of-era',
+    target: 'Cultural Tradeskills: Gnome',
+    detail: 'Velious'
   })
   const sfb = CORPUS.find((r) => r.key === 'silver full breastplate')
   assert.ok(sfb, 'Silver Full Breastplate left the corpus')
@@ -366,7 +406,9 @@ test('layer 3 speaks into silence — and over it for exactly one edge', () => {
   //     badge on EVERY dropper the corpus and the catalog know of — asserted here against the
   //     committed sidecar, mob by mob, because that is the claim doing the overruling.
   const derivations = buildEraDerivations(corpus)
-  assert.ok(derivations.size >= 2500, `only ${String(derivations.size)} pages carry a derivation`)
+  // Re-measured for Kunark 2026-12-08: 2,158 (it was 3,221 on the classic server; the Kunark,
+  // Chardok and Epics edges stopped firing).
+  assert.ok(derivations.size >= 2000, `only ${String(derivations.size)} pages carry a derivation`)
   let definitive = 0
   for (const [key, derived] of derivations) {
     const row = CORPUS.find((r) => r.key === key)
@@ -391,7 +433,9 @@ test('layer 3 speaks into silence — and over it for exactly one edge', () => {
       assert.equal(SIDECAR.mobs[pageEraKey(mob)], true, `${row.page}: ${mob} is not badged out`)
     }
   }
-  assert.ok(definitive >= 2000, `only ${String(definitive)} definitive edges`)
+  // Re-measured for Kunark 2026-12-08: 1,455 (2,395 on the classic server). The 900-odd that left
+  // drop in a Kunark zone, or carry a Kunark/Epics banner of their own: `openedSinceRegister`.
+  assert.ok(definitive >= 1300, `only ${String(definitive)} definitive edges`)
 })
 
 test('THE IN-ERA DIRECTION refuses a page that merely failed to be out', () => {
@@ -411,12 +455,23 @@ test('THE IN-ERA DIRECTION refuses a page that merely failed to be out', () => {
   // quest giver Jahsohn Aksot was re-bannered Kunark, so it flipped OUT, correctly) and Dusty Old
   // Finger Bones (its page no longer links Kedge Keep).
   assert.ok(inEra.length >= 40, `only ${String(inEra.length)} in-era derivations`)
+  // SINCE RULERS OF KUNARK (2026-12-08) the claim is the page's TOKEN read against today's era: a
+  // page the fetch (on the classic server) badged out is argued IN only when its token names an
+  // expansion opened since. Re-measured for Kunark: 660 in-era derivations, 608 of them the eight
+  // Cultural Tradeskills hubs that state `Epics` / `EpicQuests`.
   for (const d of inEra) {
     assert.equal(d.basis, 'page', `an in-era verdict came from a ${d.basis} edge, which cannot mean in-era`)
     const target = SIDECAR.pages[pageEraKey(d.target)]
     assert.ok(target, `${d.target} is not in the committed sidecar`)
-    assert.equal(target.outOfEra, false, `${d.target} is badged out and still argued IN`)
-    assert.ok(target.eraTag !== undefined && eraBadge(target.eraTag) === 'in', `${d.target} states no in-era claim`)
+    const tag = target.eraTag
+    assert.ok(tag !== undefined && tag !== '', `${d.target} states no era claim`)
+    assert.equal(eraBadgeOverrides(tag, CURRENT_ERA), false, `${d.target} [${tag}] is out today and still argued IN`)
+    if (target.outOfEra) {
+      const named = eraFromTag(tag)
+      assert.ok(named !== null && openedSinceRegister(named, CURRENT_ERA), `${d.target} [${tag}] was out for a reason still true`)
+    } else {
+      assert.equal(eraBadge(tag), 'in', `${d.target} states no in-era claim`)
+    }
   }
 
   // THE NAMED REFUSAL, kept from the fetch: eight of the nine Cultural Tradeskills set hubs come
@@ -452,7 +507,11 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   const derivations = buildEraDerivations(corpus)
   const byBasis = new Map<string, number>()
   for (const d of derivations.values()) byBasis.set(d.basis, (byBasis.get(d.basis) ?? 0) + 1)
-  assert.ok((byBasis.get('drop-mob') ?? 0) >= 2000, `only ${String(byBasis.get('drop-mob'))} dropper edges`)
+  // RE-MEASURED FOR KUNARK 2026-12-08: drop-mob 1,455 · page 663 (660 of them in-era) · quest 26 ·
+  // component 13 · component-zone 1 · yield 0, of 2,158. Every Kunark, Chardok and Epics edge
+  // stopped firing when `CURRENT_ERA` reached Kunark; what is left is Velious, Luclin and revamp
+  // content. The floors below are under the Kunark numbers.
+  assert.ok((byBasis.get('drop-mob') ?? 0) >= 1300, `only ${String(byBasis.get('drop-mob'))} dropper edges`)
   assert.ok((byBasis.get('page') ?? 0) >= 380, `only ${String(byBasis.get('page'))} page edges`)
   // 2026-10-07 rescrape: component 308 -> 279 (drop-mob 2,364 -> 2,395 · page 442 -> 437 · quest
   // 102 -> 98). Of the 33 component rows that left (4 joined), 27 now report a `page` edge instead
@@ -460,8 +519,8 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   // Velious banner, and five lost the edge because an out-of-era COMPONENT was re-bannered upstream
   // (Imbued Emerald Velious -> Classic for four of them, Small Plate Boot Mold Epics -> Classic for
   // the fifth) - the wiki's correction, not a parse loss.
-  assert.ok((byBasis.get('component') ?? 0) >= 250, `only ${String(byBasis.get('component'))} component edges`)
-  assert.ok((byBasis.get('quest') ?? 0) >= 90, `only ${String(byBasis.get('quest'))} quest edges`)
+  assert.ok((byBasis.get('component') ?? 0) >= 10, `only ${String(byBasis.get('component'))} component edges`)
+  assert.ok((byBasis.get('quest') ?? 0) >= 20, `only ${String(byBasis.get('quest'))} quest edges`)
 
   // EVERY BASIS THE TYPE NAMES IS ACCOUNTED FOR. `yield` legitimately fires for nothing today; the
   // assertion is that no basis appears here that this file has never heard of, which is what would
@@ -488,13 +547,21 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   // one's page really does open with an out-of-era banner.
   // Compared by KEY, not by spelling (law 2): the recipes write `Teir\`Dal Smithy Hammer` while the
   // page is titled `Teir\`dal Smithy Hammer`, and the edge carries the recipe's spelling verbatim.
+  // RULERS OF KUNARK (2026-12-08) EMPTIED THAT SHELF: the hammers are `{{Epics Era}}` and the hide
+  // `{{Kunark Era}}`, still badged out by the register (a classic-server mirror) but naming an
+  // expansion the server has opened, so no page rides on them today. The shelf that is left is
+  // Velious, and Imbued Topaz carries the most of it.
   for (const target of ['Elven Smithy Hammer', 'Teir`dal Smithy Hammer', 'Brute Hide']) {
     const riders = [...derivations.values()].filter((d) => itemKey(d.target) === itemKey(target))
-    assert.ok(riders.length >= 10, `only ${String(riders.length)} pages ride on ${target}`)
+    assert.equal(riders.length, 0, `${String(riders.length)} pages still ride on ${target}`)
     const page = CORPUS.find((r) => r.key === itemKey(target))
     assert.ok(page, `${target} is not in the corpus`)
     assert.equal(eraBadge(page.tag ?? ''), 'out', `${target} [${String(page.tag)}] is not badged out`)
+    assert.equal(eraBadgeOverrides(page.tag, CURRENT_ERA), false, `${target} [${String(page.tag)}] is still closed`)
   }
+  const topaz = [...derivations.values()].filter((d) => itemKey(d.target) === itemKey('Imbued Topaz'))
+  assert.ok(topaz.length >= 4, `only ${String(topaz.length)} pages ride on Imbued Topaz`)
+  assert.equal(CORPUS.find((r) => r.key === itemKey('Imbued Topaz'))?.tag, 'Velious')
   // IMBUED EMERALD LEFT THE LIST ON THE 2026-10-07 RESCRAPE, and the direction is the point: the
   // wiki re-bannered its page `{{Velious Era}}` -> `{{Classic Era}}`, so the jewellery that rode on
   // it stopped being hidden by it (the census above counts the exits). Pinned the other way round

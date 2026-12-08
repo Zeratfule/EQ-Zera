@@ -28,7 +28,7 @@ import { romanRank } from '@shared/spellLines'
 import { SPELL_MAX_RANK } from '@shared/spellScale'
 import { Tooltip } from '../../lib/Tooltip'
 
-/** One stop per rank, base included. Ten ranks is the ladder `spellScale` states. */
+/** One stop per rank, base included. Eleven ranks (since Rulers of Kunark) is the ladder `spellScale` states. */
 const RANK_MARKS = Array.from({ length: SPELL_MAX_RANK + 1 }, (_, i) => ({ value: i }))
 
 /** What the label says at a position. Base is a real answer and gets words of its own. */
@@ -37,7 +37,7 @@ export function rankSimulationLabel(rank: number): string {
 }
 
 export interface SpellRankSliderProps {
-  /** 0 is base; 1..10 are the mote ranks the game prints as I..X. */
+  /** 0 is base; 1..10 are the mote ranks the game prints as I..X; 11 (Rulers of Kunark) reads as digits until a log shows its spelling. */
   rank: number
   onChange: (next: number) => void
 }

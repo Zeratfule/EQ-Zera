@@ -86,7 +86,10 @@ test('Special AAs are granted, carry their rank values, and a garbled row says s
   assert.deepEqual(bard.rankValues, ['3', '6', '9'])
   assert.match(bard.activated ?? '', /^Fading Memories/)
   assert.deepEqual(byName('Race Reincarnation: Halfling').rankValues, ['15%', '30', '45'], 'the `|||` row still reads')
-  assert.equal(byName('Reincarnation: Completionist').granted, 'reincarnation')
+  // The client calls it Class Completionist since Rulers of Kunark (2026-12-08); the wiki spelling is kept.
+  const completionist = byName('Reincarnation: Class Completionist')
+  assert.equal(completionist.granted, 'reincarnation')
+  assert.equal(completionist.wikiName, 'Reincarnation: Completionist')
   const bane = byName('Banestrike')
   assert.equal(bane.granted, 'achievement')
   assert.ok(bane.issues?.some((i) => i.includes('rankIV')), 'the garbled rank column is flagged, not dropped')

@@ -53,7 +53,12 @@ const WIKI_RENAMES: Record<string, string> = {
   // dbstr 54^1^Unbound Strikethrough (beside the rest of the Unbound line, 50-60).
   'Unbounded Strikethrough': 'Unbound Strikethrough',
   // dbstr 13^1^Warriors Endurance (no apostrophe).
-  "Warrior's Endurance": 'Warriors Endurance'
+  "Warrior's Endurance": 'Warriors Endurance',
+  // dbstr 26200^1^Reincarnation: Class Completionist (re-measured 2026-12-08, Rulers of Kunark: the
+  // client split the one Completionist into Class (26200, melee damage) and Race (26203, max hit
+  // points) Completionist; the wiki row still reads `Reincarnation: Completionist` and describes
+  // the class one, so that is the name it maps to).
+  'Reincarnation: Completionist': 'Reincarnation: Class Completionist'
 }
 
 export interface AaSectionBlock {
@@ -240,7 +245,7 @@ function grantOf(name: string): AaGrant {
 /** The client's name for a Special row: race reincarnations are `Race Reincarnation:` in game. */
 function clientName(wikiName: string): string {
   const m = /^Class Reincarnation: (.+)$/.exec(wikiName)
-  if (!m || CLASS_ABBR[m[1].toLowerCase()] !== undefined) return wikiName
+  if (!m || CLASS_ABBR[m[1].toLowerCase()] !== undefined) return renamed(wikiName)
   return `Race Reincarnation: ${m[1]}`
 }
 

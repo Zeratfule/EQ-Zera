@@ -41,7 +41,7 @@ function ClassSlot(p: { index: number; value: TrioSlot; onPick: (index: number, 
 
 /**
  * The level box keeps its OWN text, so it can be emptied while typing. A text that parses to a level
- * commits at once (clamped to 1-50); leaving the box with anything else puts the last good level
+ * commits at once (clamped to 1-55); leaving the box with anything else puts the last good level
  * back. A level changed from outside (Reset, the log) replaces the text.
  */
 function LevelField({ level, onCommit }: { level: number; onCommit: (n: number) => void }): JSX.Element {
