@@ -138,8 +138,12 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   // Dungeon Crawl estimate: per-tier goals.
   {
     version: '1.31.11',
-    date: '2026-12-07',
+    date: '2026-12-08',
     entries: [
+      {
+        kind: 'new',
+        text: 'Getting to Kunark: the Travel tab now routes you through the translocators on the Butcherblock dock (/loc 852, 3179) and the Oasis of Marr dock (/loc 883, -833). Both take you to Timorous Deep.'
+      },
       {
         kind: 'fixed',
         text: 'The Run tracker\'s Dungeon Crawl estimate no longer reads 100% too early at higher tiers. A tier 4 Plane of Hate crawl now counts toward about 189 kills and 10 rares instead of 137 and 11.'

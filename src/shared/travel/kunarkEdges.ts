@@ -24,11 +24,15 @@
 
 import { MERGED_STEMS } from '../zones'
 import { kunarkIsOut } from '../kunarkLaunch'
-import { FITHOP, TRANSLOCATOR_SEC } from './eqlEdges'
+import { TRANSLOCATOR_SEC } from './eqlEdges'
 import type { Pt, SpecialEdge, TravelSource } from './types'
 
 /** The patched client's own map labels: the source of every located edge here. */
 export const CLIENT_MAP_1201: TravelSource = { label: 'EQL client map, 2026-12-01 patch' }
+/** The launch-eve client maps (dated 2026-12-07): the first to draw the ways IN to Kunark. */
+export const CLIENT_MAP_1207: TravelSource = { label: 'EQL client map, 2026-12-07 patch' }
+/** A player in the live game on launch day, Dec 8 2026: Oasis and Butcherblock docks have translocators to Kunark. */
+const LAUNCH_REPORT: TravelSource = { label: 'Player report, Kunark launch day (2026-12-08)' }
 /** A label from the older Brewall map pack the game also ships (not updated by the patch). */
 const BREWALL_LABEL: TravelSource = { label: 'Zone-line label in the Brewall map pack (older than the 2026-12-01 patch)' }
 /**
@@ -64,6 +68,11 @@ export const RETIRED_ZONES: ReadonlySet<string> = new Set(Object.keys(MERGED_STE
 const TIMOROUS_BB_PORT: Pt = [-4543, -3257, 16]
 /** Timorous Deep's translocator for the Oasis of Marr or Field of Bone. */
 const TIMOROUS_OASIS_PORT: Pt = [5853, 3631, -1]
+/** Butcherblock's Kunark translocator, `to_Timorous_Deep_(translocator)` on the 12-07 map: its own
+ *  NPC on the dock, south of the Ocean of Tears one (FITHOP). */
+const BUTCHER_KUNARK_PORT: Pt = [852, 3179, 8]
+/** The Oasis of Marr's Kunark translocator, `to_Timorous_Deep_(translocator)` on the 12-07 map. */
+const OASIS_KUNARK_PORT: Pt = [883, -833, -4]
 /** Field of Bone's translocator to Timorous Deep. */
 const FOB_PORT: Pt = [2271, 1746, -153]
 const VEKSAR_LINE: Pt = [-640, -1, -31]
@@ -92,7 +101,8 @@ export const UNKNOWN_SAFE_POINTS: ReadonlySet<string> = new Set(['cabeast'])
 
 // ---- the Timorous Deep hub ------------------------------------------------------------------
 
-const HUB_NOTE = 'One of the twelve city zone lines at the Timorous Deep hub. One way: the city maps show no line back.'
+const HUB_NOTE =
+  'One of the twelve city zone lines at the Timorous Deep hub. One way: the city maps show no line back. Not yet confirmed in the live game.'
 
 /** [city, /loc of its line in Timorous Deep] from `timorous_1.txt`. */
 const HUB_LINES: readonly (readonly [string, Pt])[] = [
@@ -118,7 +128,11 @@ const HUB_EDGES: SpecialEdge[] = HUB_LINES.map(([to, at]) => ({
   sec: 0,
   note: HUB_NOTE,
   sources: [CLIENT_MAP_1201],
-  confidence: 'high'
+  // Drawn on the map but not yet walked in the live game. Unconfirmed keeps a classic trip (e.g.
+  // Butcherblock to Halas) from detouring through Kunark on a line nobody has used (route.ts);
+  // a trip into or out of Kunark may still take one, labelled "likely".
+  confidence: 'medium',
+  unconfirmed: true
 }))
 
 // ---- translocators --------------------------------------------------------------------------
@@ -127,6 +141,9 @@ const PORT_NOTE = 'From the patched game map. The translocator has no name or pr
 /** The note on an unconfirmed step; its confidence chip (low) already reads "unconfirmed". */
 export const UNCONFIRMED_NOTE =
   'No game map shows this translocator yet. The Timorous Deep translocator offers the trip the other way, so one is expected here.'
+
+/** The step note on the two ways in. */
+export const KUNARK_DOCK_NOTE = 'The translocator to Kunark on the dock. It sets you down in Timorous Deep.'
 
 /** Said when a route goes on from the assumed Timorous Deep landing. */
 export const TIMOROUS_LANDING_NOTE =
@@ -149,6 +166,21 @@ function port(from: string, to: string, ends: readonly [Pt | undefined, Pt | und
   }
 }
 
+/** The way in to Kunark from a dock: hail the translocator, land beside its Timorous Deep twin. */
+function dockPort(from: string, at: Pt, arrive: Pt): SpecialEdge {
+  return {
+    from,
+    to: 'timorous',
+    kind: 'npcport',
+    at,
+    arrive,
+    sec: TRANSLOCATOR_SEC,
+    note: KUNARK_DOCK_NOTE,
+    sources: [CLIENT_MAP_1207, LAUNCH_REPORT],
+    confidence: 'high'
+  }
+}
+
 const PORT_EDGES: SpecialEdge[] = [
   // Which Timorous translocator you land beside is not on file; the Butcherblock one is assumed,
   // and a route that goes on from there says so (landingNote). Pinning a spot also keeps the next
@@ -157,11 +189,11 @@ const PORT_EDGES: SpecialEdge[] = [
   { ...port('fieldofbone', 'timorous', [FOB_PORT, TIMOROUS_BB_PORT]), landingNote: TIMOROUS_LANDING_NOTE },
   port('timorous', 'fieldofbone', [TIMOROUS_BB_PORT, FOB_PORT]),
   port('timorous', 'fieldofbone', [TIMOROUS_OASIS_PORT, FOB_PORT]),
-  port('timorous', 'butcher', [TIMOROUS_BB_PORT, FITHOP]),
-  port('timorous', 'oasis', [TIMOROUS_OASIS_PORT, undefined]),
-  // the way IN from Antonica and Faydwer: implied by the two above, drawn on no map yet
-  port('butcher', 'timorous', [FITHOP, TIMOROUS_BB_PORT], true),
-  port('oasis', 'timorous', [undefined, TIMOROUS_OASIS_PORT], true)
+  port('timorous', 'butcher', [TIMOROUS_BB_PORT, BUTCHER_KUNARK_PORT]),
+  port('timorous', 'oasis', [TIMOROUS_OASIS_PORT, OASIS_KUNARK_PORT]),
+  // the ways IN from Faydwer and Antonica: drawn on the 12-07 maps and used in the live game
+  dockPort('butcher', BUTCHER_KUNARK_PORT, TIMOROUS_BB_PORT),
+  dockPort('oasis', OASIS_KUNARK_PORT, TIMOROUS_OASIS_PORT)
 ]
 
 // ---- zone lines -----------------------------------------------------------------------------

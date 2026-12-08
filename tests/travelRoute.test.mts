@@ -157,7 +157,7 @@ test('after launch: Cabilis is one city, Veksar is off the Lake of Ill Omen, Vee
   assert.ok(back.legs.every((l) => l.edge.from !== 'rivervale' || l.edge.to !== 'timorous'))
 })
 
-test('unconfirmed translocators never reroute a classic trip: the same route before and after launch', () => {
+test('Kunark never reroutes a classic trip: the unconfirmed Timorous Deep hub lines are for Kunark trips only', () => {
   const cities = ['butcher', 'gfaydark', 'akanon', 'kaladima', 'freporte', 'qeynos', 'halas', 'rivervale', 'neriakb', 'oasis', 'erudnext', 'oggok', 'grobb']
   for (const a of cities) {
     for (const b of cities) {
@@ -169,14 +169,17 @@ test('unconfirmed translocators never reroute a classic trip: the same route bef
   }
 })
 
-test('an unconfirmed step is labelled, and used for a trip into Kunark', () => {
+test('the way into Kunark from Butcherblock is the dock translocator, located and confirmed', () => {
   const r = planRoute('butcher', 'timorous', OPTS, LAUNCH_MORNING)
   assert.ok(r.ok)
   const step = routeSteps(r)[0]
-  // one label, the confidence chip (TravelSteps: low reads "unconfirmed"); the text itself is plain
   assert.match(step?.text ?? '', /^Talk to the translocator/)
-  assert.ok(step?.notes.some((n) => n.startsWith('No game map shows this translocator yet')))
-  assert.equal(step?.confidence, 'low')
+  assert.match(step?.text ?? '', /loc \(852, 3179\)/)
+  assert.ok(step?.notes.some((n) => n.startsWith('The translocator to Kunark on the dock')))
+  assert.equal(step?.confidence, 'high')
+  const oasis = planRoute('oasis', 'timorous', OPTS, LAUNCH_MORNING)
+  assert.ok(oasis.ok)
+  assert.match(routeSteps(oasis)[0]?.text ?? '', /loc \(883, -833\)/)
 })
 
 test('a classic trip takes an unconfirmed edge only when nothing else gets there', () => {

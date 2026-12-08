@@ -143,13 +143,18 @@ test('the Timorous Deep hub: twelve one-way city lines, located, from the patche
   }
 })
 
-test('the Kunark translocators run both ways where both maps show them, and the inferred ways in say so', () => {
+test('the Kunark translocators run both ways, and the two ways in are confirmed on the dock maps', () => {
   const ports = KUNARK_EDGES.filter((e) => e.kind === 'npcport')
   const pairs = new Set(ports.map((e) => `${e.from}>${e.to}`))
   for (const p of ['fieldofbone>timorous', 'timorous>fieldofbone', 'timorous>butcher', 'timorous>oasis', 'butcher>timorous', 'oasis>timorous']) {
     assert.ok(pairs.has(p), p)
   }
-  for (const e of ports.filter((p) => p.to === 'timorous' && p.from !== 'fieldofbone')) assert.equal(e.confidence, 'low', `${e.from}>timorous`)
+  // Butcherblock and the Oasis of Marr: drawn on the 2026-12-07 maps and used on launch day
+  for (const e of ports.filter((p) => p.to === 'timorous' && p.from !== 'fieldofbone')) {
+    assert.equal(e.confidence, 'high', `${e.from}>timorous`)
+    assert.equal(e.unconfirmed, undefined, `${e.from}>timorous`)
+    assert.ok(e.at !== undefined && e.arrive !== undefined, `${e.from}>timorous is located at both ends`)
+  }
   const lines = new Set(KUNARK_EDGES.filter((e) => e.kind === 'zoneline').map((e) => `${e.from}>${e.to}`))
   for (const p of ['veeshan>freporte', 'lakeofillomen>veksar', 'veksar>lakeofillomen', 'warslikswood>cabeast', 'lakeofillomen>cabeast']) assert.ok(lines.has(p), p)
 })
