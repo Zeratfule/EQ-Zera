@@ -54,7 +54,13 @@ test('questOpenTo: no loadout sees everything; a loadout sees any of its classes
   assert.equal(questOpenTo(cleric, ['CLR', 'WAR', 'SHD']), true, 'the log spells the loadout in abbreviations')
   assert.equal(questOpenTo(cleric, ['WAR', 'SHD']), false)
   assert.equal(questOpenTo({ classes: ['All'] }, ['WAR']), true)
-  assert.equal(questOpenTo(cleric, ['BST']), true, 'a class this catalog never names is not filtered against')
+  assert.equal(questOpenTo(cleric, ['XYZ']), true, 'a class this table never names is not filtered against')
+  // Rulers of Kunark (2026-12-08): the Berserker and Beastlord epics are THEIR class's quests, not every class's.
+  assert.deepEqual(questClasses({ classes: ['Berserker'] }), ['Berserker'])
+  assert.equal(questOpenTo({ classes: ['Berserker'] }, ['BER']), true)
+  assert.equal(questOpenTo({ classes: ['Berserker'] }, ['CLR']), false)
+  assert.equal(questOpenTo(cleric, ['BST']), false)
+  assert.equal(questOpenTo({ classes: ['Beastlord'] }, ['BST']), true)
 })
 
 test('joinLootToQuests: counts stack, newest first, and the quest view sees the same rows', () => {

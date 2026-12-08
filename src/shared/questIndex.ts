@@ -54,6 +54,10 @@ export function buildQuestsByItem(data: Pick<QuestData, 'quests'>): Map<string, 
 
 export const CLASS_NAMES = [
   'Bard',
+  // The two Luclin-era classes: their epics arrived with Rulers of Kunark (2026-12-08). Before they were
+  // named here a 'Berserker' quest read as open to every class.
+  'Beastlord',
+  'Berserker',
   'Cleric',
   'Druid',
   'Enchanter',
@@ -74,6 +78,10 @@ export type ClassName = (typeof CLASS_NAMES)[number]
 const CLASS_ALIASES: Record<string, ClassName> = {
   bard: 'Bard',
   brd: 'Bard',
+  beastlord: 'Beastlord',
+  bst: 'Beastlord',
+  berserker: 'Berserker',
+  ber: 'Berserker',
   cleric: 'Cleric',
   clr: 'Cleric',
   cle: 'Cleric',
@@ -107,7 +115,7 @@ const CLASS_ALIASES: Record<string, ClassName> = {
 
 /** The wiki's group words, → the classes they mean here. */
 const CLASS_GROUPS: Record<string, readonly ClassName[]> = {
-  melee: ['Warrior', 'Rogue', 'Monk', 'Paladin', 'Shadow Knight', 'Ranger', 'Bard'],
+  melee: ['Warrior', 'Rogue', 'Monk', 'Paladin', 'Shadow Knight', 'Ranger', 'Bard', 'Berserker', 'Beastlord'],
   casters: ['Wizard', 'Magician', 'Necromancer', 'Enchanter'],
   'int casters': ['Wizard', 'Magician', 'Necromancer', 'Enchanter'],
   priests: ['Cleric', 'Druid', 'Shaman']
@@ -161,11 +169,16 @@ export function questClasses(q: Pick<QuestEntry, 'classes'>): 'all' | ClassName[
   return CLASS_NAMES.filter((c) => out.has(c))
 }
 
+/** One spelling of a class (`Shadowknight`, `SHD`, `beastlord`) → its canonical name, or null. */
+export function canonicalClass(text: string): ClassName | null {
+  return CLASS_ALIASES[text.trim().toLowerCase()] ?? null
+}
+
 /**
  * Whether a character can take the quest. EQ Legends gives a character a LOADOUT of classes, so
  * `mine` is the list the log resolved (`CLR`, `WAR`, … — the abbreviations are aliases here) and
  * the quest is open when ANY of them can take it. No classes known, or none this catalog names
- * (a Beastlord, say) — every quest is open: the filter narrows, it never hides.
+ * (an abbreviation this table lacks, say) — every quest is open: the filter narrows, it never hides.
  */
 export function questOpenTo(q: Pick<QuestEntry, 'classes'>, mine: string | readonly string[] | null | undefined): boolean {
   const list = mine === null || mine === undefined ? [] : typeof mine === 'string' ? [mine] : mine

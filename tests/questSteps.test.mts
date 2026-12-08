@@ -156,3 +156,37 @@ test('a level-1 Walkthrough still counts when there is no Summary', () => {
   const steps = extractSteps('= Walkthrough =\nYou say, "Hail, Retainer Ozval"\n: Retainer Ozval says, \'Welcome.\'\n= Notes =\n* no\n')
   assert.deepEqual(steps, ['You say, "Hail, Retainer Ozval"'])
 })
+
+test('NESTED BULLETS (`:*` / `::*`) are sub-steps, not NPC dialogue; an indented reply still is', () => {
+  // The Druid epic's checklist (page-15164) nests every turn-in one level down. Read as dialogue, the
+  // page kept only its six bold headline lines.
+  const druid = extractSteps(page(15164))
+  assert.ok(druid.length > 50, `druid epic steps: ${String(druid.length)}`)
+  assert.ok(druid.includes('Speak with Telin Darkforest in Burning Wood and say "I will take action" to receive a Worn note.'))
+  assert.ok(druid.includes('Chilled Tundra Root from Everfrost.'), 'a `::*` line two levels down')
+  assert.equal(
+    druid[druid.length - 1],
+    'Give Xanuusus in North Karana the Elaborate Scimitar and three cleansed spirits to receive the Nature Walkers Scimitar.'
+  )
+  assert.deepEqual(extractSteps("== Walkthrough ==\nHail [[Vurgo]].\n:Vurgo says, 'Go away.'\n:* Then hand him the [[Thing]].\n"), [
+    'Hail Vurgo.',
+    'Then hand him the Thing.'
+  ])
+})
+
+test('A STAGED PAGE (one quest per top-level section, each with its own Checklist) reads every stage', () => {
+  // Monk Shackle Quests (page-15184): seven shackles, one `== Shackle Quest No. N ==` each, the
+  // Checklists nested under them. Only the first nested Checklist was read: 3 steps.
+  const steps = extractSteps(page(15184))
+  const stages = steps.filter((s) => /^Shackle Quest No\. \d/.test(s))
+  assert.equal(stages.length, 7, stages.join(' | '))
+  assert.ok(steps.length > 40, `steps: ${String(steps.length)}`)
+  assert.ok(steps.includes('Obtain two Iksar Bandit Masks'), 'the Stone stage reads its "Checkbox" heading')
+  assert.ok(steps.includes('Give all three hands to Master Niska to receive Shackle of Rock'))
+  assert.ok(steps.includes('Left Hand with (Left Hand of Talon Southpaw)'), '{{Item Lore|...}} names which item')
+  assert.ok(!steps.some((s) => s.startsWith('Reference Links')))
+  // A page with a top-level step heading is NOT staged, even when a later section nests another one.
+  assert.deepEqual(extractSteps('== Checklist ==\n* Step one\n== Part 2 ==\n=== Checklist ===\n* Step two\n'), ['Step one'])
+  // ...and a staged page with no checklist anywhere keeps the old reading (every non-reward section).
+  assert.deepEqual(extractSteps('== Part 1 ==\n* Step one\n== Part 2 ==\n* Step two\n'), ['Part 1:', 'Step one', 'Part 2:', 'Step two'])
+})

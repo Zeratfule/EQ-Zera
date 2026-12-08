@@ -21,6 +21,7 @@ import { QuestSteps, type QuestStepsProps } from './QuestSteps'
 import { GroundSpawnList, ItemSourcesList, NpcList } from './QuestWhere'
 import { groundSpawnsTitle, splitGroundSpawns } from '../../../../shared/questGroundSpawns'
 import { questLocationsFor } from './questLocIndex'
+import { questPagePlaces, questStaleLocNote } from '../../../../shared/questStaleLocs'
 import { rememberQuestPage } from './questResume'
 import type { MapAnchor } from '../maps/mapTarget'
 import { isPinned, ticksFor, useQuestPins } from './useQuestPins'
@@ -175,6 +176,8 @@ export function QuestPage({
   const locs = useMemo(() => questLocationsFor(quest), [quest])
   // A ground spawn of a NEEDED item reads under "Where to get it"; the rest get their own block.
   const ground = useMemo(() => splitGroundSpawns(locs.groundSpawns, quest.requiredItems ?? []), [locs, quest.requiredItems])
+  // Rulers of Kunark rebuilt Cabilis and Firiona Vie: a page whose /locs predate that says so once.
+  const staleNote = useMemo(() => questStaleLocNote(quest, questPagePlaces(locs)), [quest, locs])
   // Leaving for the map remembers this page, so coming back lands here (questResume.ts).
   const openMap = useMemo(
     () =>
@@ -213,6 +216,11 @@ export function QuestPage({
       <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', pr: 0.5 }}>
         <Stack spacing={1.5}>
           <QuestHeader quest={quest} />
+          {staleNote !== null && (
+            <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="quest-stale-locs">
+              {staleNote}
+            </Typography>
+          )}
           <ItemsSection title="Items needed" names={quest.requiredItems ?? []} held={heldByKey} onOpenLoot={onOpenLoot}>
             <ItemSourcesList items={locs.items} ground={ground.needed} quest={quest.page} onOpenMap={openMap} />
           </ItemsSection>

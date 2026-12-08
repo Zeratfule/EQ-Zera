@@ -3,6 +3,8 @@
  *
  *   npm run scrape:quests            # incremental: reuses the on-disk wikitext cache
  *   npm run scrape:quests -- --refresh   # ignore the cached index/pages, re-fetch all
+ *   npm run scrape:quests -- --pages "Bard Epic Quest|Monk Epic Quest"   # re-fetch ONLY these pages
+ *   npm run scrape:quests -- --epics     # re-resolve the class epics (below) and re-fetch only them
  *
  * WHY: item pages only name a quest when someone filled in their `|relatedquests` field,
  * so classic turn-in items look quest-less from the item side (in the user's live cache:
@@ -15,6 +17,9 @@
  *     Quests, Ak'Anon Quests, Faydwer Quests — none of which are subcategories of
  *     Category:Quests). Categories that merely CONTAIN "Quest" are deliberately excluded:
  *     "Epic Quests Era" is an era tag holding 340 mob pages, not quests.
+ *     PLUS an explicit include: every "... Epic Quest" page "Class Epic Quest List" links, and any
+ *     "<Class> Epic Quest" page that exists, for all 16 classes. "Berserker Epic Quest" sits only
+ *     in that era category, so the category walk alone never saw it (Rulers of Kunark, 2026-12-08).
  *  2. Enumerates the wiki's ITEM-TITLE set: every page embedding Template:Itempage
  *     (~18.4k) plus Category:Quest Items (~4k). Category:Quest Items alone is NOT enough —
  *     Gnome Meat / Troll Parts / Spider Legs are QUEST ITEM-flagged pages that sit in
@@ -48,7 +53,17 @@ const MAX_RETRIES = 5
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
-const refresh = process.argv.slice(2).includes('--refresh')
+const ARGS = process.argv.slice(2)
+const refresh = ARGS.includes('--refresh')
+/** `--epics`: re-resolve the included epic pages and re-fetch their wikitext, nothing else. */
+const refreshEpics = ARGS.includes('--epics')
+/** `--pages "A|B"`: titles whose wikitext is re-fetched even when cached (every other page stays cached). */
+const forcedTitles = new Set(
+  (ARGS.includes('--pages') ? (ARGS[ARGS.indexOf('--pages') + 1] ?? '') : '')
+    .split('|')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean)
+)
 
 // ---- polite API client ---------------------------------------------------------
 
@@ -60,7 +75,7 @@ function retryDelayMs(res: Response, backoff: number): number {
 
 /** Which request failed, for the thrown message — whichever identifying param it carried. */
 function describeRequest(params: Record<string, string>): string {
-  return `${params.action} ${params.cmtitle ?? params.eititle ?? params.pageid ?? ''}`
+  return `${params.action} ${params.cmtitle ?? params.eititle ?? params.pageid ?? params.titles ?? ''}`
 }
 
 /** One serialized GET with exponential backoff on 429/5xx (honours Retry-After). */
@@ -157,10 +172,10 @@ function writeCache(name: string, data: unknown): void {
   writeFileSync(cachePath(name), JSON.stringify(data), 'utf8')
 }
 
-/** Page wikitext, cached per pageid so a re-run costs no requests. */
-async function fetchWikitext(pageid: number): Promise<string | null> {
+/** Page wikitext, cached per pageid so a re-run costs no requests (`force` re-fetches this one page). */
+async function fetchWikitext(pageid: number, force = false): Promise<string | null> {
   const file = cachePath(`page-${pageid}.wikitext`)
-  if (!refresh && existsSync(file)) return readFileSync(file, 'utf8')
+  if (!refresh && !force && existsSync(file)) return readFileSync(file, 'utf8')
   const j = await api<{ parse?: { wikitext?: string }; error?: { code?: string } }>({
     action: 'parse',
     pageid: String(pageid),
@@ -220,6 +235,74 @@ async function collectQuestPages(): Promise<Member[]> {
   writeCache('quest-pages.json', pages)
   console.log(`Quest pages: ${pages.length}`)
   return pages
+}
+
+// ---- explicit includes: the class epics ------------------------------------------------
+
+/** The wiki's index of class epics; its "... Epic Quest" links are the epic pages. */
+const EPIC_LIST_PAGE = 'Class Epic Quest List'
+/** All 16 playable classes: a "<Class> Epic Quest" page is included whenever the wiki has one. */
+const EPIC_CLASSES = [
+  'Bard', 'Beastlord', 'Berserker', 'Cleric', 'Druid', 'Enchanter', 'Magician', 'Monk',
+  'Necromancer', 'Paladin', 'Ranger', 'Rogue', 'Shadow Knight', 'Shaman', 'Warrior', 'Wizard'
+]
+
+/** The main-namespace links on one page (prop=links). */
+async function pageLinks(title: string): Promise<string[]> {
+  const j = await api<{ query?: { pages?: { links?: { ns: number; title: string }[] }[] } }>({
+    action: 'query',
+    prop: 'links',
+    titles: title,
+    plnamespace: '0',
+    pllimit: '500'
+  })
+  return (j.query?.pages ?? []).flatMap((p) => (p.links ?? []).map((l) => l.title))
+}
+
+/** Titles -> the pages that EXIST (redirects followed), 50 titles per request. */
+async function resolveTitles(titles: string[]): Promise<Member[]> {
+  const out: Member[] = []
+  for (let i = 0; i < titles.length; i += 50) {
+    const j = await api<{ query?: { pages?: { pageid?: number; ns: number; title: string; missing?: boolean }[] } }>({
+      action: 'query',
+      titles: titles.slice(i, i + 50).join('|'),
+      redirects: '1'
+    })
+    for (const p of j.query?.pages ?? []) {
+      if (!p.missing && p.pageid != null && p.ns === 0) out.push({ pageid: p.pageid, ns: 0, title: p.title })
+    }
+  }
+  return out
+}
+
+/** The included epic pages (cached in included-pages.json; `--refresh` / `--epics` re-resolve). */
+let includedPages: Promise<Member[]> | null = null
+function collectIncludedPages(): Promise<Member[]> {
+  includedPages ??= (async (): Promise<Member[]> => {
+    const cached = refreshEpics ? null : (readCache('included-pages.json') as Member[] | null)
+    if (cached) return cached
+    const linked = (await pageLinks(EPIC_LIST_PAGE)).filter((t) => /\bepic quest$/i.test(t))
+    const byClass = EPIC_CLASSES.map((c) => `${c} Epic Quest`)
+    const titles = [...new Set([...linked, ...byClass])]
+    const found = (await resolveTitles(titles)).sort((a, b) => a.title.localeCompare(b.title, 'en'))
+    writeCache('included-pages.json', found)
+    console.log(`Included epic pages: ${found.length} (${titles.length - found.length} titles have no page)`)
+    return found
+  })()
+  return includedPages
+}
+
+/** The category universe plus the included pages; the merged list is written back as the index. */
+async function questUniverse(): Promise<Member[]> {
+  const pages = await collectQuestPages()
+  const known = new Set(pages.map((p) => p.pageid))
+  const extra = (await collectIncludedPages()).filter((p) => !known.has(p.pageid))
+  if (extra.length === 0) return pages
+  console.log(`  + ${extra.length} included page(s): ${extra.map((p) => p.title).join(', ')}`)
+  const merged = [...pages, ...extra].sort((a, b) => a.title.localeCompare(b.title, 'en'))
+  // quest-pages.json IS the universe the health gate rebuilds from (check-quest-health.mts).
+  writeCache('quest-pages.json', merged)
+  return merged
 }
 
 /**
@@ -295,8 +378,13 @@ async function main(): Promise<void> {
   const itemTitles = await collectItemTitles()
   const isItem = (title: string): boolean => itemTitles.has(title.toLowerCase().replace(/\s+/g, ' ').trim())
 
-  const pages = await collectQuestPages()
-  console.log(`\nFetching + parsing ${pages.length} quest pages…`)
+  const pages = await questUniverse()
+  // Pages re-fetched even though cached: the --pages titles, and with --epics every included epic.
+  const epicIds = refreshEpics ? new Set((await collectIncludedPages()).map((p) => p.pageid)) : new Set<number>()
+  const forced = (p: Member): boolean => forcedTitles.has(p.title.toLowerCase()) || epicIds.has(p.pageid)
+  const unknown = [...forcedTitles].filter((t) => !pages.some((p) => p.title.toLowerCase() === t))
+  if (unknown.length) console.log(`--pages: not in the quest universe, skipped: ${unknown.join(', ')}`)
+  console.log(`\nFetching + parsing ${pages.length} quest pages (${pages.filter(forced).length} re-fetched)…`)
 
   // Fetch every page first (cache hits cost nothing), then parse the lot through the SAME pure
   // projection the health gate rebuilds the catalog with (./sources/questEntry.ts).
@@ -306,7 +394,7 @@ async function main(): Promise<void> {
   for (const p of pages) {
     let wt: string | null = null
     try {
-      wt = await fetchWikitext(p.pageid)
+      wt = await fetchWikitext(p.pageid, forced(p))
     } catch (err) {
       fetchFailed.push({ page: p.title, reason: `fetch failed: ${(err as Error).message}` })
     }

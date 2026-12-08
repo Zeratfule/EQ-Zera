@@ -26,6 +26,7 @@ import { QuestPage } from './QuestPage'
 import { QUEST_BY_PAGE, QUEST_CATALOG, QUEST_SCRAPED_AT, QUEST_ZONES, browseQuests, searchQuests } from './questSearch'
 import { TrackedQuests } from './TrackedQuests'
 import { useQuestItems } from './useQuestItems'
+import { epicGuides, type EpicGuideRow } from './epicGuides'
 import { useQuestPins } from './useQuestPins'
 import { useQuestProgress } from './useQuestProgress'
 import { forgetQuestPage, peekQuestPage } from './questResume'
@@ -122,13 +123,101 @@ function HeldItems({ items, onOpen }: { items: LootedQuestItem[]; onOpen: (q: Qu
   )
 }
 
-/** The search box, the class-loadout toggle and the zone menu. */
+/**
+ * The epic guides: one row per class, the character's own first. A class whose epic has no wiki
+ * page yet says so in place, rather than vanishing from the list.
+ */
+function EpicGuides({ rows, onOpen }: { rows: readonly EpicGuideRow[]; onOpen: (q: QuestEntry) => void }): JSX.Element {
+  return (
+    <Stack spacing={0.25} data-testid="quest-epics">
+      {rows.map((r) => (
+        <EpicRow key={r.cls} row={r} onOpen={onOpen} />
+      ))}
+    </Stack>
+  )
+}
+
+/** "Bard · Your class · Bard Epic Quest · Dreadlands · 39 steps", or the class and "No guide on the wiki yet". */
+function EpicRow({ row, onOpen }: { row: EpicGuideRow; onOpen: (q: QuestEntry) => void }): JSX.Element {
+  const quest = row.quest
+  const facts = quest ? [quest.name, quest.startZone, quest.steps?.length ? `${String(quest.steps.length)} steps` : ''].filter(Boolean).join(' · ') : ''
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      alignItems="baseline"
+      data-testid="quest-epic-row"
+      data-class={row.cls}
+      data-has-guide={quest ? 'true' : 'false'}
+      role={quest ? 'button' : undefined}
+      tabIndex={quest ? 0 : undefined}
+      onClick={quest ? () => onOpen(quest) : undefined}
+      onKeyDown={(e) => {
+        if (quest && (e.key === 'Enter' || e.key === ' ')) onOpen(quest)
+      }}
+      sx={quest ? EPIC_ROW_SX : { ...EPIC_ROW_SX, cursor: 'default', '&:hover': undefined }}
+    >
+      <Typography variant="body2" sx={{ fontWeight: 600, flexShrink: 0, minWidth: 110, color: quest ? 'text.primary' : 'text.disabled' }}>
+        {row.cls}
+      </Typography>
+      {row.mine && <Chip size="small" color="primary" label="Your class" sx={{ height: 18, '& .MuiChip-label': { px: 0.75, fontSize: 11 } }} />}
+      {quest ? (
+        <Typography variant="caption" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
+          {facts}
+        </Typography>
+      ) : (
+        <Typography variant="caption" color="text.disabled" data-testid="quest-epic-missing">
+          No guide on the wiki yet
+        </Typography>
+      )}
+    </Stack>
+  )
+}
+
+const EPIC_ROW_SX = { py: 0.4, px: 0.75, borderRadius: 1, minWidth: 0, cursor: 'pointer', '&:hover': { bgcolor: 'action.hover' } }
+
+/** The list pane's body: the epic guides, or the browse/search list, or the line saying it is empty. */
+function ListBody({
+  showEpics,
+  epicRows,
+  list,
+  searching,
+  byQuest,
+  onOpen
+}: {
+  showEpics: boolean
+  epicRows: readonly EpicGuideRow[]
+  list: readonly QuestEntry[]
+  searching: boolean
+  byQuest: ReadonlyMap<string, readonly unknown[]>
+  onOpen: (q: QuestEntry) => void
+}): JSX.Element {
+  if (showEpics) return <EpicGuides rows={epicRows} onOpen={onOpen} />
+  if (list.length === 0) {
+    return (
+      <Typography variant="caption" color="text.disabled" sx={{ p: 1, display: 'block' }}>
+        {searching ? 'No quest matches that.' : 'No quests match these filters.'}
+      </Typography>
+    )
+  }
+  return (
+    <>
+      {list.map((q) => (
+        <QuestRow key={q.page} quest={q} held={byQuest.get(q.page)?.length ?? 0} onOpen={onOpen} />
+      ))}
+    </>
+  )
+}
+
+/** The search box, the class-loadout toggle, the epic guides toggle and the zone menu. */
 function FilterRow({
   query,
   setQuery,
   classes,
   myClasses,
   toggleMyClasses,
+  epics,
+  toggleEpics,
   zone,
   setZone
 }: {
@@ -137,6 +226,8 @@ function FilterRow({
   classes: readonly string[]
   myClasses: boolean
   toggleMyClasses: () => void
+  epics: boolean
+  toggleEpics: () => void
   zone: string
   setZone: (z: string) => void
 }): JSX.Element {
@@ -160,7 +251,15 @@ function FilterRow({
           data-testid="quests-filter-class"
         />
       )}
-      <Select size="small" displayEmpty value={zone} onChange={(e) => setZone(e.target.value)} sx={{ minWidth: 200 }} data-testid="quests-filter-zone">
+      <Chip
+        size="small"
+        label="Epic guides"
+        color={epics ? 'primary' : 'default'}
+        variant={epics ? 'filled' : 'outlined'}
+        onClick={toggleEpics}
+        data-testid="quests-filter-epics"
+      />
+      <Select size="small" displayEmpty disabled={epics} value={zone} onChange={(e) => setZone(e.target.value)} sx={{ minWidth: 200 }} data-testid="quests-filter-zone">
         <MenuItem value="">Any start zone</MenuItem>
         {QUEST_ZONES.map((z) => (
           <MenuItem key={z.zone} value={z.zone}>
@@ -180,6 +279,13 @@ function footerText(searching: boolean, shown: number, matched: number): string 
     : matched > BROWSE_CAP
       ? `Showing ${String(BROWSE_CAP)} of ${String(matched)} - search or pick a zone to narrow it`
       : `${String(shown)} of ${total} quests`
+  return QUEST_SCRAPED_AT === '' ? line : `${line} · wiki data as of ${QUEST_SCRAPED_AT.slice(0, 10)}`
+}
+
+/** The count line under the epic guides. */
+function epicFooterText(rows: readonly EpicGuideRow[]): string {
+  const withGuide = rows.filter((r) => r.quest !== null).length
+  const line = `${String(withGuide)} of ${String(rows.length)} classes have an epic guide`
   return QUEST_SCRAPED_AT === '' ? line : `${line} · wiki data as of ${QUEST_SCRAPED_AT.slice(0, 10)}`
 }
 
@@ -206,6 +312,8 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
   const deferred = useDeferredValue(query)
   const [myClasses, setMyClasses] = useState(true)
   const [zone, setZone] = useState('')
+  const [epics, setEpics] = useState(false)
+  const epicRows = useMemo(() => epicGuides(QUEST_CATALOG, classes), [classes])
   // A location chip left for the map from a page: coming back reopens it (questResume.ts).
   // Read in the initializer (pure: StrictMode may run it twice), retired after the mount.
   const [open, setOpen] = useState<QuestEntry | null>(() => QUEST_BY_PAGE.get(peekQuestPage() ?? '') ?? null)
@@ -247,7 +355,10 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
   }
 
   const searching = deferred.trim() !== ''
+  // Typing a search shows its hits even with the epic guides on: the box is the stronger ask.
+  const showEpics = epics && !searching
   const list = searching ? hits.map((h) => h.entry) : browse.slice(0, BROWSE_CAP)
+  const footer = showEpics ? epicFooterText(epicRows) : footerText(searching, list.length, searching ? hits.length : browse.length)
 
   return (
     <Stack spacing={1.5} sx={{ height: '100%', minHeight: 0 }} data-testid="quests-view">
@@ -259,20 +370,16 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
         classes={classes}
         myClasses={myClasses}
         toggleMyClasses={() => setMyClasses((v) => !v)}
+        epics={epics}
+        toggleEpics={() => setEpics((v) => !v)}
         zone={zone}
         setZone={setZone}
       />
       <Paper variant="outlined" sx={{ p: 1, flexGrow: 1, minHeight: 0, overflow: 'auto' }} data-testid="quests-list">
-        {list.length === 0 ? (
-          <Typography variant="caption" color="text.disabled" sx={{ p: 1, display: 'block' }}>
-            {searching ? 'No quest matches that.' : 'No quests match these filters.'}
-          </Typography>
-        ) : (
-          list.map((q) => <QuestRow key={q.page} quest={q} held={byQuest.get(q.page)?.length ?? 0} onOpen={setOpen} />)
-        )}
+        <ListBody showEpics={showEpics} epicRows={epicRows} list={list} searching={searching} byQuest={byQuest} onOpen={setOpen} />
       </Paper>
       <Typography variant="caption" color="text.disabled" sx={{ flexShrink: 0 }}>
-        {footerText(searching, list.length, searching ? hits.length : browse.length)}
+        {footer}
       </Typography>
     </Stack>
   )
