@@ -135,6 +135,29 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Rulers of Kunark: level cap 55, spell ranks to +11, Kunark is the current era.
+  {
+    version: '1.31.12',
+    date: '2026-12-08',
+    entries: [
+      {
+        kind: 'changed',
+        text: 'Rulers of Kunark is live, and EQ Zera now treats Kunark as the current era. Kunark drops, epics and armor sets count as available in the Gear tab, and only Velious and later are marked as not yet released.'
+      },
+      {
+        kind: 'changed',
+        text: 'The level cap is now 55. The Level Guide, the leveling pace and the reincarnation forecast all go to 55, and reincarnations you made at 50 still count.'
+      },
+      {
+        kind: 'changed',
+        text: 'The spell rank slider now goes to +11. The +11 numbers follow the same per-rank rule as +1 to +10 until a real +11 cast shows up in a log.'
+      },
+      {
+        kind: 'fixed',
+        text: 'The Reincarnation: Class Completionist AA is read under its new name, so the AA planner keeps counting it.'
+      }
+    ]
+  },
   // Dungeon Crawl estimate: per-tier goals.
   {
     version: '1.31.11',
