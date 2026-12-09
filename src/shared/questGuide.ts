@@ -26,6 +26,7 @@ import type { GroundSpawnLoc } from './questGroundSpawns'
 import { npcZone, type NpcLookup } from './questLocZones'
 import { isStaleLoc } from './questStaleLocs'
 import { zoneShortNameFromCatalog } from './zones'
+import { stepSource, type StepSource } from './questStepSources'
 
 /** One item a step (or the quest) needs, with where it comes from. */
 export interface ItemNeed {
@@ -38,7 +39,9 @@ export interface ItemNeed {
   more: number
   /** ground spawns (or objects) a walkthrough table locates for it */
   ground: GroundSpawnLoc[]
-  /** every place to get it, as the page draws them: the ground spawns, then each dropper's chips */
+  /** when no mob drops it and no table grounds it: the step that hands it over (./questStepSources.ts) */
+  from?: StepSource
+  /** every place to get it, as the page draws them: the ground spawns, then each dropper's chips, else the giving step's */
   places: QuestLocChip[]
 }
 
@@ -80,12 +83,25 @@ export function stepItemNames(quest: QuestEntry, i: number): string[] {
   return hits.sort((a, b) => text.toLowerCase().indexOf(fold(a)) - text.toLowerCase().indexOf(fold(b)))
 }
 
-/** Everything known about where `item` comes from, `held` as the caller says. */
-export function itemNeed(item: string, locs: QuestLocations, held: boolean): ItemNeed {
-  const src = locs.items.find((s) => fold(s.item) === fold(item))
-  const ground = locs.groundSpawns.filter((g) => fold(g.spawn.item) === fold(item))
+/** What an item's sources are read against. */
+export type SourceCtx = Pick<GuideCtx, 'quest' | 'locs' | 'lookup'>
+
+/**
+ * Everything known about where `item` comes from, `held` as the caller says: its droppers and ground
+ * spawns, and only when there are neither, the step that hands it over.
+ */
+export function itemNeed(item: string, ctx: SourceCtx, held: boolean): ItemNeed {
+  const src = ctx.locs.items.find((s) => fold(s.item) === fold(item))
+  const ground = ctx.locs.groundSpawns.filter((g) => fold(g.spawn.item) === fold(item))
   const rows = src?.rows ?? []
-  return { item, held, rows, more: src?.more ?? 0, ground, places: [...ground.map((g) => g.chip), ...rows.flatMap((r) => r.chips)] }
+  const need: ItemNeed = { item, held, rows, more: src?.more ?? 0, ground, places: [...ground.map((g) => g.chip), ...rows.flatMap((r) => r.chips)] }
+  if (rows.length > 0 || ground.length > 0) return need
+  const from = stepSource(ctx.quest, item, ctx)
+  if (from) {
+    need.from = from
+    need.places = from.chips
+  }
+  return need
 }
 
 /** One linked NPC: its zone (a map stem only when its page names ONE zone) and its chips on this step. */
@@ -134,7 +150,7 @@ export interface GuideCtx {
 /** What step `i` needs: the items it names and the NPCs it links. */
 export function stepNeeds(ctx: GuideCtx, i: number): StepNeeds {
   return {
-    items: stepItemNames(ctx.quest, i).map((it) => itemNeed(it, ctx.locs, ctx.held(it))),
+    items: stepItemNames(ctx.quest, i).map((it) => itemNeed(it, ctx, ctx.held(it))),
     npcs: stepNpcs(ctx.quest, i, ctx.locs, ctx.lookup)
   }
 }
@@ -196,6 +212,8 @@ export interface NeededGroup {
 }
 
 export const UNKNOWN_SOURCE = 'Source not known'
+/** The group for items a step hands over in a zone nothing places. */
+export const UNPLACED_STEP = 'Zone not stated'
 
 /** Where an item is best fetched: its ground spawn, else its first located dropper, else any named zone. */
 function itemHome(n: ItemNeed): { zone?: ZoneShort; name?: string } {
@@ -203,6 +221,8 @@ function itemHome(n: ItemNeed): { zone?: ZoneShort; name?: string } {
   if (g) return { zone: g.chip.zone, name: g.chip.zoneName ?? g.chip.zone }
   const row = n.rows.find((r) => r.zone !== undefined) ?? n.rows.find((r) => r.zoneName !== undefined)
   if (row) return { zone: row.zone, name: row.zoneName ?? row.zone }
+  if (n.from?.zone) return n.from.zone
+  if (n.from) return { name: UNPLACED_STEP }
   return {}
 }
 
@@ -217,7 +237,8 @@ export interface StillNeeded {
  * The quest's required items, split: what is still needed (grouped by the zone it is best fetched
  * in, the most crowded zone first, the unplaced last) and what this character already holds.
  */
-export function stillNeeded(quest: QuestEntry, locs: QuestLocations, held: (item: string) => boolean): StillNeeded {
+export function stillNeeded(ctx: GuideCtx): StillNeeded {
+  const { quest, held } = ctx
   const have: string[] = []
   const groups = new Map<string, NeededGroup>()
   for (const item of quest.requiredItems ?? []) {
@@ -225,7 +246,7 @@ export function stillNeeded(quest: QuestEntry, locs: QuestLocations, held: (item
       have.push(item)
       continue
     }
-    const need = itemNeed(item, locs, false)
+    const need = itemNeed(item, ctx, false)
     const home = itemHome(need)
     const k = home.zone ?? (home.name === undefined ? '' : `?${fold(home.name)}`)
     const g = groups.get(k) ?? { ...(home.zone === undefined ? {} : { zone: home.zone }), name: home.name ?? UNKNOWN_SOURCE, items: [] }

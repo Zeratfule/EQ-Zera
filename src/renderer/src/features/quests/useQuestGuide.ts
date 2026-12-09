@@ -59,7 +59,7 @@ export function useQuestGuide(quest: QuestEntry, progress: QuestProgress | undef
     const ctx = { quest, locs, lookup: questMobIndex(), held }
     // An NPC the step's own chips already show is not repeated under it.
     const needs = (quest.steps ?? []).map((_, i) => beyondChips(stepNeeds(ctx, i), locs.steps[i] ?? []))
-    return { needs, still: stillNeeded(quest, locs, held), mapZones: questMapZones(quest, locs) }
+    return { needs, still: stillNeeded(ctx), mapZones: questMapZones(quest, locs) }
   }, [quest, locs, heldKeys])
   const next = useMemo(() => {
     const hand = new Set(ticks)

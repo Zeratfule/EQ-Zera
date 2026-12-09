@@ -1,5 +1,5 @@
 // QuestGuide.tsx — the quest page's "what next, and where" blocks (quest guide wave, 2026-12-09):
-// the NEXT STEP card, each step's collapsible "Where" row, the STILL NEEDED list and the
+// the NEXT STEP card, each step's collapsible "Where" row and the
 // "Show on map" zone buttons. The Quests tab's page and the Epics tab both draw them.
 //
 // They draw what shared/questGuide.ts gathered (through ./useQuestGuide.ts) and decide nothing:
@@ -11,22 +11,20 @@
 
 import { type JSX, useState } from 'react'
 import { Box, Button, Paper, Stack, Typography } from '@mui/material'
-import CheckIcon from '@mui/icons-material/Check'
 import MapIcon from '@mui/icons-material/Map'
 import RouteIcon from '@mui/icons-material/Route'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import type { ItemNeed, NamedZone, NeededGroup, NpcNeed, QuestMapZone, StepNeeds } from '../../../../shared/questGuide'
+import type { NamedZone, NpcNeed, QuestMapZone, StepNeeds } from '../../../../shared/questGuide'
 import type { QuestLocChip as Loc } from '../../../../shared/questLocations'
 import type { MapAnchor } from '../maps/mapTarget'
 import { travelZone } from '../travel/openTravel'
 import { QuestLocChip } from './QuestLocChip'
+import { NeedItem } from './QuestGuideItems'
 import type { QuestGuide } from './useQuestGuide'
 
 type OpenMap = ((a: MapAnchor) => void) | undefined
 
-/** Places one item line shows; the rest are a count. */
-const MAX_NEED_CHIPS = 3
 /** Zone buttons the map row shows. */
 const MAX_MAP_ZONES = 5
 
@@ -37,42 +35,6 @@ function Chips({ chips, quest, onOpenMap }: { chips: readonly Loc[]; quest: stri
         <QuestLocChip key={c.key} chip={c} quest={quest} onOpenMap={onOpenMap} />
       ))}
     </>
-  )
-}
-
-/** One needed item: held (a tick), or where it comes from — ground spawns first, then droppers. */
-export function NeedItem({ need, quest, onOpenMap }: { need: ItemNeed; quest: string; onOpenMap: OpenMap }): JSX.Element {
-  const places = need.places
-  const hidden = Math.max(0, places.length - MAX_NEED_CHIPS) + need.more
-  const verb = need.ground.length > 0 && need.rows.length === 0 ? 'on the ground at' : 'drops from'
-  return (
-    <Stack direction="row" spacing={0.5} alignItems="center" useFlexGap flexWrap="wrap" data-testid="quest-need-item" data-item={need.item} data-held={need.held ? 'true' : 'false'}>
-      {need.held && <CheckIcon sx={{ fontSize: 14, color: 'success.main' }} />}
-      <Typography variant="caption" sx={{ fontWeight: 600, color: need.held ? 'success.main' : 'text.primary' }}>
-        {need.item}
-      </Typography>
-      {need.held ? (
-        <Typography variant="caption" color="text.secondary">
-          you have it
-        </Typography>
-      ) : places.length === 0 ? (
-        <Typography variant="caption" color="text.disabled">
-          no known drop
-        </Typography>
-      ) : (
-        <>
-          <Typography variant="caption" color="text.secondary">
-            {verb}
-          </Typography>
-          <Chips chips={places.slice(0, MAX_NEED_CHIPS)} quest={quest} onOpenMap={onOpenMap} />
-          {hidden > 0 && (
-            <Typography variant="caption" color="text.disabled">
-              +{hidden} more
-            </Typography>
-          )}
-        </>
-      )}
-    </Stack>
   )
 }
 
@@ -199,48 +161,6 @@ export function NextStepCard({ guide, steps, quest, name, onOpenMap, onRoute }: 
           )}
         </Stack>
       )}
-    </Paper>
-  )
-}
-
-function NeededGroupBlock({ group, quest, onOpenMap }: { group: NeededGroup; quest: string; onOpenMap: OpenMap }): JSX.Element {
-  return (
-    <Box data-testid="quest-still-group" data-zone={group.zone ?? ''}>
-      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-        {`${group.name} · ${String(group.items.length)}`}
-      </Typography>
-      <Stack spacing={0.4} sx={{ pl: 1 }}>
-        {group.items.map((n) => (
-          <NeedItem key={n.item} need={n} quest={quest} onOpenMap={onOpenMap} />
-        ))}
-      </Stack>
-    </Box>
-  )
-}
-
-/** The required items not looted yet, by zone, and the ones already held. Nothing when the quest needs none. */
-export function StillNeeded({ still, quest, onOpenMap }: { still: QuestGuide['still']; quest: string; onOpenMap: OpenMap }): JSX.Element | null {
-  const missing = still.missing
-  const total = missing + still.held.length
-  if (total === 0) return null
-  return (
-    <Paper variant="outlined" sx={{ p: 1.25 }} data-testid="quest-still-needed">
-      <Typography variant="caption" className="eq-display-label" sx={{ display: 'block', color: 'text.secondary', mb: 0.75 }}>
-        {missing === 0 ? `Still needed · none, you have all ${String(total)}` : `Still needed · ${String(missing)} of ${String(total)}`}
-      </Typography>
-      <Stack spacing={0.75}>
-        {still.groups.map((g) => (
-          <NeededGroupBlock key={g.zone ?? g.name} group={g} quest={quest} onOpenMap={onOpenMap} />
-        ))}
-        {still.held.length > 0 && (
-          <Stack direction="row" spacing={0.5} alignItems="center" useFlexGap flexWrap="wrap" data-testid="quest-still-held">
-            <CheckIcon sx={{ fontSize: 14, color: 'success.main' }} />
-            <Typography variant="caption" sx={{ color: 'success.main' }}>
-              {`You have: ${still.held.join(', ')}`}
-            </Typography>
-          </Stack>
-        )}
-      </Stack>
     </Paper>
   )
 }

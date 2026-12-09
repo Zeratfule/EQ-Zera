@@ -18,9 +18,10 @@ import { questClasses, questItemKey, type LootedQuestItem } from '../../../../sh
 import type { QuestProgress } from '../../../../shared/questProgress'
 import { formatDate } from '../../lib/formatDate'
 import { QuestSteps, type QuestStepsProps } from './QuestSteps'
-import { GroundSpawnList, ItemSourcesList, NpcList } from './QuestWhere'
+import { GroundSpawnList, NpcList } from './QuestWhere'
 import { groundSpawnsTitle, splitGroundSpawns } from '../../../../shared/questGroundSpawns'
-import { MapZones, NextStepCard, StillNeeded } from './QuestGuide'
+import { MapZones, NextStepCard } from './QuestGuide'
+import { ItemsGuide } from './QuestGuideItems'
 import { useQuestGuide } from './useQuestGuide'
 import { questPagePlaces, questStaleLocNote } from '../../../../shared/questStaleLocs'
 import { rememberQuestPage } from './questResume'
@@ -186,7 +187,7 @@ export function QuestPage({
   // step, each step's needs, what is still needed and the zones the map can open (quest guide wave).
   const guide = useQuestGuide(quest, progress, ticks)
   const locs = guide.locs
-  // A ground spawn of a NEEDED item reads under "Where to get it"; the rest get their own block.
+  // A ground spawn of a NEEDED item reads in the Items section (./QuestGuideItems.tsx); the rest get their own block.
   const ground = useMemo(() => splitGroundSpawns(locs.groundSpawns, quest.requiredItems ?? []), [locs, quest.requiredItems])
   // Rulers of Kunark rebuilt Cabilis and Firiona Vie: a page whose /locs predate that says so once.
   const staleNote = useMemo(() => questStaleLocNote(quest, questPagePlaces(locs)), [quest, locs])
@@ -240,10 +241,8 @@ export function QuestPage({
           )}
           <MapZones zones={guide.mapZones} quest={quest.page} name={quest.name} onOpenMap={openMap} />
           <NextStepCard guide={guide} steps={steps} quest={quest.page} name={quest.name} onOpenMap={openMap} onRoute={route} />
-          <StillNeeded still={guide.still} quest={quest.page} onOpenMap={openMap} />
-          <ItemsSection title="Items needed" names={quest.requiredItems ?? []} held={heldByKey} onOpenLoot={onOpenLoot}>
-            <ItemSourcesList items={locs.items} ground={ground.needed} quest={quest.page} onOpenMap={openMap} />
-          </ItemsSection>
+          {/* The required items, ONE section: still needed by zone with sources, then looted. */}
+          <ItemsGuide still={guide.still} quest={quest.page} onOpenMap={openMap} onOpenLoot={onOpenLoot} held={heldByKey} />
           {ground.rest.length > 0 && (
             <Section title={groundSpawnsTitle(ground.rest)}>
               <GroundSpawnList ground={ground.rest} quest={quest.page} onOpenMap={openMap} />

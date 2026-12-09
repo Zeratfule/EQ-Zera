@@ -48,7 +48,7 @@ const TITLE = '[data-testid="quest-page-title"]'
 const PIN = '[data-testid="quest-pin"]'
 const CHIP = '[data-testid="quest-loc-chip"]'
 const step = (i: number): string => `[data-testid="quest-step"][data-step="${String(i)}"] ${CHIP}`
-const ITEM_SOURCE = '[data-testid="quest-item-source"]'
+const ITEM_SOURCE = '[data-testid="quest-still-needed"] [data-testid="quest-need-item"]'
 const TOOLBAR = '[data-testid="maps-toolbar"]'
 const SURFACE = '[data-testid="maps-surface"]'
 const ZONE_CHIP = '[data-testid="maps-zone-chip"]'
@@ -142,7 +142,14 @@ async function openQuestPage(page: Page, name: string = QUEST): Promise<boolean>
   return check(`…and opens ${name}`, title === name, title)
 }
 
-/** What the quest page says about where — the agreeing chip, the disagreeing pair, an item's dropper. */
+/** The Items section: the ring's dropper, and the steps that hand over the items nobody drops. */
+async function checkItemSources(page: Page): Promise<void> {
+  const items = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((el) => `${el.getAttribute('data-item') ?? ''}=${el.getAttribute('data-source') ?? ''}`), ITEM_SOURCE)
+  const want = ['Ancient Signet Ring of House Everling=drop', 'Peerless Sapphire=step', 'Exquisite Gem Setter=step']
+  check('the Items section names the ring’s dropper, and the steps that hand over the items nobody drops', want.every((w) => items.includes(w)), JSON.stringify(items))
+}
+
+/** What the quest page says about where —the agreeing chip, the disagreeing pair, an item's dropper. */
 async function stepQuestPage(page: Page): Promise<void> {
   const rylin = await chips(page, step(3))
   check(
@@ -160,8 +167,7 @@ async function stepQuestPage(page: Page): Promise<void> {
     JSON.stringify(kedge)
   )
   check('the steps that state no place carry no chips', (await countOf(page, step(4))) === 0 && (await countOf(page, step(6))) === 0)
-  const items = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((el) => el.getAttribute('data-item')), ITEM_SOURCE)
-  check('"Where to get it" names the ring’s dropper and nothing for the items nobody drops', JSON.stringify(items) === '["Ancient Signet Ring of House Everling"]', JSON.stringify(items))
+  await checkItemSources(page)
   await dumpArtifacts(page, 'quest-page')
   if (APP) await capture(APP, page, 'quest-page-shot')
 }
@@ -307,8 +313,8 @@ async function stepGroundSpawns(page: Page, maps: boolean): Promise<void> {
     'ruined harpsichord|nektropos|(368, 65)|object · Nektropos Castle (368, 65)'
   ]
   check('THE FOUR HARPSICHORD PIECES are ground spawns at their table points, and the harpsichord an object', JSON.stringify(lines) === JSON.stringify(want), JSON.stringify(lines))
-  const under = await countOf(page, `[data-testid="quest-item-sources"] ${SPAWN}`)
-  check('…the four pieces under "Where to get it", the harpsichord in its own block', under === 4 && (await countOf(page, `[data-testid="quest-ground-spawns"] ${SPAWN}`)) === 1)
+  const under = await countOf(page, `[data-testid="quest-still-needed"] ${SPAWN}`)
+  check('…the four pieces in the Items section, the harpsichord in its own block', under === 4 && (await countOf(page, `[data-testid="quest-ground-spawns"] ${SPAWN}`)) === 1)
   const hover = await page.evaluate((sel) => document.querySelector(`${sel} [data-testid="quest-loc-chip"]`)?.getAttribute('data-sources') ?? '', SPAWN)
   check('…each from the quest page', hover === 'quest', hover)
   await dumpArtifacts(page, 'quest-ground-spawns')

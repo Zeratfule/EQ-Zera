@@ -14,6 +14,7 @@ import { buildMobIndex, questLocations, type QuestLocations } from '../src/share
 import { questPinsInZone } from '../src/shared/questMapPins'
 import {
   beyondChips,
+  itemNeed,
   namesItem,
   nextStepIndex,
   questMapZones,
@@ -26,6 +27,7 @@ import {
   type GuideCtx
 } from '../src/shared/questGuide'
 import { isStaleLoc } from '../src/shared/questStaleLocs'
+import { receivesItem } from '../src/shared/questStepSources'
 import { questItemKey } from '../src/shared/questIndex'
 
 const quests = (questsJson as unknown as QuestData).quests
@@ -116,7 +118,7 @@ test('stepZoneOrTrail: a step that names no place inherits the last one an earli
 })
 
 test('stillNeeded: held items split out, the rest grouped by where they are best fetched', () => {
-  const none = stillNeeded(HBT, hbtLocs, () => false)
+  const none = stillNeeded(ctx(HBT, hbtLocs))
   const all = none.groups.flatMap((g) => g.items.map((i) => i.item))
   assert.deepEqual([...all].sort(), [...(HBT.requiredItems ?? [])].sort())
   assert.deepEqual(none.held, [])
@@ -126,9 +128,58 @@ test('stillNeeded: held items split out, the rest grouped by where they are best
   const unknownAt = none.groups.findIndex((g) => g.name === UNKNOWN_SOURCE)
   assert.ok(unknownAt === -1 || unknownAt === none.groups.length - 1)
 
-  const some = stillNeeded(HBT, hbtLocs, (i) => i === 'Peerless Sapphire')
+  const some = stillNeeded(ctx(HBT, hbtLocs, (i) => i === "Peerless Sapphire"))
   assert.deepEqual(some.held, ['Peerless Sapphire'])
   assert.ok(!some.groups.some((g) => g.items.some((i) => i.item === 'Peerless Sapphire')))
+})
+
+test('receivesItem: received after a cue is a source; handed over is not', () => {
+  assert.ok(receivesItem('Tell Merchant Tyslin "Ozval sent me" to receive the Peerless Sapphire.', 'Peerless Sapphire'))
+  assert.ok(!receivesItem('Give the Peerless Sapphire to Retainer Ozval.', 'Peerless Sapphire'))
+  const swap = 'Give Telin Darkforest in Burning Wood the Dark Metal Coin to receive Worn Dark Metal Coin.'
+  assert.ok(receivesItem(swap, 'Worn Dark Metal Coin'))
+  assert.ok(!receivesItem(swap, 'Dark Metal Coin'), 'the coin handed in is not received')
+  assert.ok(!receivesItem('Obtain the pouch, then hand the Scribbled Parchment to Anson.', 'Scribbled Parchment'))
+  assert.ok(!receivesItem('He gives a sword in exchange for the Rusty Dagger.', 'Rusty Dagger'))
+  assert.ok(receivesItem('He hands over the Rusty Dagger in exchange.', 'Rusty Dagger'))
+  assert.ok(receivesItem('Do not hide; put the Blessing of the Betrayer in your bags.', 'Blessing of the Betrayer'))
+  assert.ok(receivesItem('Loot the Very Large Pelt and take it back to Tynkale.', 'Very Large Pelt'))
+})
+
+test('step sources: "Hate, Betrayal, and Trust" gets the items no mob drops from the steps that hand them over', () => {
+  const from = (item: string): ReturnType<typeof itemNeed>['from'] => itemNeed(item, ctx(HBT, hbtLocs), false).from
+  assert.equal(itemNeed('Ancient Signet Ring of House Everling', ctx(HBT, hbtLocs), false).from, undefined, 'a dropped item keeps its dropper')
+  const sapphire = from('Peerless Sapphire')
+  assert.equal(sapphire?.step, 2)
+  assert.equal(sapphire?.npc, 'Merchant Tyslin')
+  assert.ok(sapphire?.chips.some((c) => c.loc?.ns === 107 && c.loc.ew === -438))
+  const setter = from('Exquisite Gem Setter')
+  assert.equal(setter?.step, 3)
+  assert.equal(setter?.npc, 'Rylin Coil')
+  assert.equal(setter?.zone?.zone, 'akanon')
+  assert.equal(from('Blessing of the Betrayer')?.step, 5)
+  // Grouped by those zones; nothing left as "Source not known".
+  const still = stillNeeded(ctx(HBT, hbtLocs))
+  assert.ok(!still.groups.some((g) => g.name === UNKNOWN_SOURCE), JSON.stringify(still.groups.map((g) => g.name)))
+  assert.ok(still.groups.some((g) => g.zone === 'akanon' && g.items.some((i) => i.item === 'Exquisite Gem Setter')))
+})
+
+test('step sources: a heading step gives way to the step that says who; a hand-in never sources', () => {
+  const rogue = byName('Rogue Epic Quest')
+  const locs = questLocations(rogue, index)
+  const pouch = itemNeed("Stanos' Pouch", ctx(rogue, locs), false).from
+  assert.equal(pouch?.step, 2, 'step 1 is the bare heading "Obtain Stanos\' Pouch"')
+  assert.equal(pouch?.npc, 'Malka Rale')
+  const parchment = itemNeed('Combined Parchment', ctx(rogue, locs), false).from
+  assert.equal(parchment?.npc, 'Stanos Herkanor')
+  // Across the catalog: a source step never has the item only after a hand-over verb.
+  for (const q of quests.slice(0, 300)) {
+    const l = questLocations(q, index)
+    for (const it of q.requiredItems ?? []) {
+      const f = itemNeed(it, ctx(q, l), false).from
+      if (f) assert.ok((q.steps ?? [])[f.step].toLowerCase().includes(it.toLowerCase()), `${q.name}: ${it}`)
+    }
+  }
 })
 
 test('questMapZones: every zone with a reliable point, most points first', () => {
@@ -166,7 +217,7 @@ test('every quest: the guide never throws and every step has a needs entry', () 
       const n = stepNeeds(c, i)
       stepZone(q, i, locs, n)
     }
-    stillNeeded(q, locs, () => false)
+    stillNeeded(c)
     questMapZones(q, locs)
   }
 })

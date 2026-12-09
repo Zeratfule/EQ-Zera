@@ -93,7 +93,11 @@ async function stepNextCard(page: Page): Promise<void> {
 
 async function stepStillAndMap(page: Page): Promise<void> {
   const head = await text(page, STILL)
-  check('STILL NEEDED lists the four required items, none looted', /still needed · 4 of 4/i.test(head), head.slice(0, 80))
+  check('the Items section lists the four required items, none looted', /items · 0 of 4 looted/i.test(head), head.slice(0, 80))
+  const src = await page.evaluate((s) => document.querySelector(`${s} [data-testid="quest-need-item"][data-item="Peerless Sapphire"]`)?.textContent ?? '', STILL)
+  check('…the sapphire from the step that hands it over', src.includes('from Merchant Tyslin') && src.includes('step 3'), src)
+  check('…the old "Where to get it" list is gone', (await countOf(page, '[data-testid="quest-item-sources"]')) === 0)
+  check('…item names still open the Loot tab', (await countOf(page, `${STILL} [data-testid="quest-item-chip"]`)) === 4)
   check('…grouped by zone', (await countOf(page, `${STILL} [data-testid="quest-still-group"]`)) >= 1)
   check('…the ring under its dropper', (await countOf(page, `${STILL} [data-testid="quest-need-item"][data-item="Ancient Signet Ring of House Everling"] [data-testid="quest-loc-chip"]`)) >= 1)
   const zones = await page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => el.getAttribute('data-zone')), MAP_ZONE)
