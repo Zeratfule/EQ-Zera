@@ -33,14 +33,18 @@ test('only a POINT is stale; a zone-only place is still right; an unstated zone 
 
 test('the page note: a quest starting in a rebuilt zone, or any stale point on the page', () => {
   assert.equal(
-    questStaleLocNote({ startZone: 'West Cabilis' }),
+    questStaleLocNote({ startZone: 'West Cabilis' }, [{ loc: AT }]),
     'Cabilis was rebuilt in Rulers of Kunark; the /locs on this page are from before the rebuild.'
   )
   assert.equal(questStaleLocNote({ startZone: 'Field of Bone' }), null)
+  // Written after the rebuild with no /locs at all: no note (Patriarch Armor Quest, 2026-12-09).
+  assert.equal(questStaleLocNote({ startZone: 'Cabilis' }), null)
+  assert.equal(questStaleLocNote({ startZone: 'East Cabilis' }, [{ zone: 'Field of Bone', loc: AT }]), null)
   assert.match(questStaleLocNote({ startZone: 'Field of Bone' }, [{ zone: 'firiona', loc: AT }]) ?? '', /^Some \/locs on this page/)
   assert.equal(questStaleLocNote({ startZone: 'Field of Bone' }, [{ zone: 'firiona' }]), null)
-  // Off the committed catalog: every quest starting in the three old zone names carries the note.
+  // Off the committed catalog: every quest starting in the three old zone names carries the note
+  // once it has an unzoned /loc (which reads as being in its start zone).
   const old = QUEST_CATALOG.filter((q) => /^(East Cabilis|West Cabilis|Firiona Vie)$/.test(q.startZone ?? ''))
   assert.ok(old.length >= 50, `quests starting there: ${String(old.length)}`)
-  for (const q of old) assert.notEqual(questStaleLocNote(q), null, q.page)
+  for (const q of old) assert.notEqual(questStaleLocNote(q, [{ loc: AT }]), null, q.page)
 })

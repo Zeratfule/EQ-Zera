@@ -66,8 +66,12 @@ export function questPagePlaces(locs: QuestLocations): PlacedLoc[] {
  * and so does any page that draws a point in one. Null when nothing on the page is stale.
  */
 export function questStaleLocNote(quest: Pick<QuestEntry, 'startZone'>, places: Iterable<PlacedLoc> = []): string | null {
+  // No /loc on the page sits in a rebuilt zone: nothing to warn about, even when the quest starts
+  // in one (a page written after the rebuild, with no /locs at all, must not carry the note).
+  let anyStale = false
+  for (const p of places) if (isStaleLoc(p, quest.startZone)) { anyStale = true; break }
+  if (!anyStale) return null
   const start = staleLocNote(quest.startZone)
   if (start !== null) return start.replace('this /loc is', 'the /locs on this page are')
-  for (const p of places) if (isStaleLoc(p, quest.startZone)) return 'Some /locs on this page are in a zone Rulers of Kunark rebuilt; those are from before the rebuild.'
-  return null
+  return 'Some /locs on this page are in a zone Rulers of Kunark rebuilt; those are from before the rebuild.'
 }
