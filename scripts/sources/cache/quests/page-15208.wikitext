@@ -31,7 +31,7 @@ __NOTOC__
 
 == Checklist ==
 {{CheckboxList}}
-* Begin quest by talking to [[a lesser spirit]] after killing one of the mobs in RM, OoT, BBM, or FoB, receive [[Tiny Gem]] from a Lesser Spirit (do not kill him).
+* Begin quest by talking to [[a lesser spirit]] after killing one of the mobs in RM, OoT, BBM, or FoB, receive [[Tiny Gem]] from a Lesser Spirit (do not kill him). Say, in order: ''Hail, a lesser spirit'', ''Yes'', ''He threatened my life'', ''Who are you?'', ''I wish to know more''. On EverQuest Legends a wrong answer (for example ''dislike'') ends the talk with "I see. Farewell to you, wasichu." and you need a new spirit.
 * Take gem to North Freeport and give the gem to [[Bondl Felligan]] who will lead you to the Jade Tiger and spawn Greater Spirits.
 * Talk to the proper Greater Spirit for your god until you get an [[Opaque Gem]].
 * Test of Patience in [[Erud's_Crossing|Erud’s Crossing]], receive a small gem from a Greater Spirit.

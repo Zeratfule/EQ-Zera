@@ -1,7 +1,6 @@
 {{Kunark Era}}
 
-[[File:epic.gif|frame|picture]]
-[[File:Epic.png|200px|thumb|epic]]
+[[File:Mage_Epic.png|200px|thumb|epic]]
 
 __NOTOC__
 {| class="questTopTable"
@@ -44,7 +43,7 @@ __NOTOC__
 ==== Power of the Elements ====
 * Kill [[a gypsy dancer]] in [[Mistmoore]]. Loot the [[Power of Wind]].
 * Kill [[Lava elemental]] or [[Blazing Elemental]] in [[Solusek's Eye]]. Loot the [[Power of Fire]].
-* Kill [[famished ravener]]/[[Hungered Ravener]]/[[Gorged Ravener]] in [[Kaesora]]. Loot the [[Power of Water]].
+* Kill [[famished ravener]]/[[Hungered Ravener]]/[[Gorged Ravener]] or an [[enraged ravener]] in [[Kaesora]]. Loot the [[Power of Water]]. (Dropped by an enraged ravener on 2026-12-08, after the Rulers of Kunark launch.)
 * Kill [[A Fairy Guard]]/[[a faerie guard]] in [[Lesser Faydark]]. Loot [[Power of Earth]].
 * Give these to [[Walnan]] in the [[Butcherblock Mountains]]. (You can MQ this step). Receive the [[Power of the Elements]].
 
@@ -70,7 +69,7 @@ __NOTOC__
 * Kill [[Slixin Klex]] in the [[Burning Wood]]. Loot [[Dirt of Underfoot]].
 * Quest for [[Shovel of Ponz]].
 * Quest for [[Broom of Trilon]].
-* Bring these all to [[Tiblner Milnik]] in [[Firiona Vie]]. Receive [[Element of Earth]].
+* Bring these all to [[Tiblner Milnik]] in [[The Overthere]]. Receive [[Element of Earth]].
 
 ==== Element of Water ====
 * Kill [[Phinigel Autropos]] in [[Kedge Keep]]. Loot [[Staff of Elemental Mastery: Water]].
@@ -108,29 +107,35 @@ The quest starts out in [[Lake Rathetear]]. Go to [[Rykas]] {{Loc|Lake Rathe|(+9
 You will then receive a [[Token of Mastery]] from Rykas. Take the Token to [[Jahsohn Aksot]] in West Commonlands. His location is (+62.78, +3639.68) He will wander a little so just get close to this and then use the sense summoned spell to be directed to his pet. When you cast it make sure you don't have a pet though or else you will be directed at your own pet.
 
 ==== The Words of Magi`Kot ====
-<Not Possible in EQ Legends, yet>
+Say, 'Hail, Jahsohn Ak`sot'
 
-Give the Token of Mastery to Jahsohn.
+: Jahsohn Ak`sot says, 'Greetings, Sarion.'
 
-Say, 'I have come for the words of Magi'kot.'
+Give the [[Token of Mastery]] to Jahsohn.
+
+: Jahsohn Ak`sot says, 'What is this?  I cannot believe you found it!  Where did you get this?'
+
+Say, 'I have come to learn of Magi`Kot'
 
 : Jahsohn Aksot says 'The Words of Magi'kot can only be shared with those elementalists whose minds are of balance. The Words were separated into three pieces by a high council of Magi who feared that the story would bring an end to elementalists throughout Norrath. If you feel you wish to read from the sacred Power of the Orb then an elementalist of such power should easily accomplish this task.
 
-Ask, 'What task.'
+Ask, 'How do I complete the task?'
 
 : Jahsohn Aksot says 'Bring me the torn pages of Magi'kot. The first section can be found in the depths of a tainted forest, warded by an angry lupine. It is also rumored that one section is found in the haunted estate of a murderer, on a many armed creature. The last may be found in the belly of an amphibian who thirsts for blood.
 
 * The first page is dropped off of an enraged dread wolf within Kithicor Woods. He is a common spawn (look near Rivervale) and only appears during night.
 * The second page is dropped off of Tentacle Terrors in The Estate of Unrest (Level 17-33). They only drop from the ones in Unrest, not off of the ones in Najena.
-* The third page is dropped off of a Bloodthirsty Ghoul within Lower Guk. They are level 38-42 and spawn in the same room as the frenzies do. Once you have the three items, go back to Jahsohn Aksot and give them to him.
+* The third page is dropped off of a Bloodthirsty Ghoul within Lower Guk. They are level 38-42 and spawn in the same room as the frenzies do. 
 
-He will say: 'Rykas may have been right about you. Now, go find Walnan. Walnan was apprenticed to a very powerful Mage. After her apprenticeship was complete, she wished to begin teaching other beings of Norrath. Even those who knew nothing of the art! I do not believe she was successful, though. Seek her out to further your tale. Good luck in your journeys!'
+Once you have the  [[Torn Page of Magi`kot pg. 1]], [[Torn Page of Magi`kot pg. 2]], and [[Torn Page of Magi`kot pg. 3]] go back to Jahsohn Aksot and give them to him.
 
-He will then give you the [[Words of Magi'Kot]].
+: Jahsohn Aksot says 'Rykas may have been right about you. Now, go find [[Walnan]]. Walnan was apprenticed to a very powerful Mage. After her apprenticeship was complete, she wished to begin teaching other beings of Norrath. Even those who knew nothing of the art! I do not believe she was successful, though. Seek her out to further your tale. Good luck in your journeys!'
+
+He will then give you the [[Words of Magi`kot]].
 
 ==== Power of the Elements ====
 
-After killing the gnome mage at the docks in Butcherblock (+1848, +624), you can use the spell Sense Summoned to lead you to Walnan's pet. Walnan is a rare spawn so be patient if she isn't around at the time. The gnome mage does not have to be killed to get Walnan to spawn. Walnan also doesn't always have a pet, so the most reliable way is to get a tracker. She typically roams just outside of Kaladim.
+Walnan is a high elf magician that roams between the docks and Kaladim. She despawns when someone hands in the quest items, so you may want to check multiple instances if you can't find her.
 
 Hail Walnan. 
 
@@ -143,7 +148,7 @@ Say, 'I have come to learn of Magi'Kot
 
 : Walnan says 'Magi'kot was the most powerful elementalist of his age. He may have been the most powerful mortal mage of all time, such was his mastery. He wished to obtain infinite knowledge and wisdom in order to further expand the arcane art of Summoning. Do you know what became of Magi'kot?
 
-You say, 'No'
+Say, 'No'
 
 : Walnan says 'Only a few elementalists and followers outside our circle know what truly happened to Magi'kot. Even now, many are fearful to speak of his name. If you truly wish to continue, here is what you must do. Gather the Power of the Earth, warded by a fae creature. Then seek the Power of Fire, held by an elemental. Next you will need the Power of Wind, held by a twirling and prancing wanderer who has been corrupted. Finally, the Power of Water, held by a ravenous beast who is the minion of a fallen Sarnak. Bring them all to me, and I shall give you the Power of the Elements.
 
@@ -151,7 +156,7 @@ You say, 'No'
 ** Dropped by [[Gypsy Dancer]]s in Mistmoore. They are level 25 and spawn inside the castle close to the piano.
 
 * [[Power of Fire]]
-** Dropped by [[Lava Elemental]] inside [[Solusek's Eye]] (Sol A).
+** Dropped by [[Lava elemental]] inside [[Solusek's Eye]] (Sol A).
 
 * [[Power of Water]]
 ** Dropped by the [[Famished Ravener]] or [[Hungered Ravener]] or [[Gorged Ravener]] within [[Kaesora]]. Often found in the hut near the library.
@@ -205,7 +210,7 @@ Rykas gives you the tome - [[Power of the Orb]].
 
 ===Mastering the Elements===
 ====Element of Fire====
-<Not Possible in EQ Legends, yet>
+<Not Updated for EQ Legends>
 
 Now, go to Skyfire Mountains and find [[Jennus Lyklobar]]. This can be done by using the Sense Summoned spell. (No, no it can't. He's standing at 958, -652 with no pet)
 
@@ -224,9 +229,9 @@ You say, 'I wish to obtain the element of fire'
 Take these three items and the Power of the Orb from Rykas, and give them to Jennus Lyklobar. He will give you the Element of Fire.
 
 ====Element of Earth====
-<Not Possible in EQ Legends, yet>
+<Not Updated for EQ Legends>
 
-Use the spell Sense Summoned to lead you to Tiblner Milnik's pet within Firiona Vie. He has been seen wandering the cliff. Look for a High Elf Male wearing a brown robe. (Tiblner has no pet. Just walking alone near cliffs)
+[[Tiblner Milnik]] has moved to [[The Overthere]]. Search the big chasm, may want levitation. Look for a High Elf Male wearing a brown robe.
 
 : Tiblner Milnik says 'Huh? What? Oh, you speak so fast, it took me a moment. I have become used to the slow and stately conversation the Earth holds, where a thought can span aeons. I am the Master of Earth, you know. Though I'm usually too humble to say this, that makes me the most powerful mortal in Norrath, as everyone knows that Earth is the only REAL Element, all else must give way before its power. Water is absorbed by it, Air is ignored by it, and Fire is contained in it. But you know all these things, I am sure. Are you interested in obtaining the Element of Earth? I know Magi'kot was, but we know what happened to him, don't we?
 
@@ -242,7 +247,7 @@ You say, 'I am interested in obtaining the Element of earth'
 Hand the four items in to Tiblner Milnik and you will be rewarded with the Element of Earth.
 
 ====Element of Water====
-<Not Possible in EQ Legends, yet>
+<Not Updated for EQ Legends>
 
 Go to [[Jinalis Andir]] in Dagnor's Cauldron ({{Loc|Dagnor's Cauldron|-447.00, -2044.00}}).
 

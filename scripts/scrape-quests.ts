@@ -5,6 +5,7 @@
  *   npm run scrape:quests -- --refresh   # ignore the cached index/pages, re-fetch all
  *   npm run scrape:quests -- --pages "Bard Epic Quest|Monk Epic Quest"   # re-fetch ONLY these pages
  *   npm run scrape:quests -- --epics     # re-resolve the class epics (below) and re-fetch only them
+ *   npm run scrape:quests -- --since 2026-11-24   # re-enumerate, re-fetch only pages the wiki changed since
  *
  * WHY: item pages only name a quest when someone filled in their `|relatedquests` field,
  * so classic turn-in items look quest-less from the item side (in the user's live cache:
@@ -20,6 +21,8 @@
  *     PLUS an explicit include: every "... Epic Quest" page "Class Epic Quest List" links, and any
  *     "<Class> Epic Quest" page that exists, for all 16 classes. "Berserker Epic Quest" sits only
  *     in that era category, so the category walk alone never saw it (Rulers of Kunark, 2026-12-08).
+ *     PLUS every non-redirect page in Category:Kunark Era whose title ends in "Quest"/"Quests": the
+ *     launch-week Kunark quest pages carry only the era tag (see TITLE_SCAN_CATEGORIES).
  *  2. Enumerates the wiki's ITEM-TITLE set: every page embedding Template:Itempage
  *     (~18.4k) plus Category:Quest Items (~4k). Category:Quest Items alone is NOT enough —
  *     Gnome Meat / Troll Parts / Spider Legs are QUEST ITEM-flagged pages that sit in
@@ -55,6 +58,17 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 
 const ARGS = process.argv.slice(2)
 const refresh = ARGS.includes('--refresh')
+/**
+ * `--since <date>`: re-enumerate every index (categories, included pages, item titles) and re-fetch
+ * ONLY the pages the wiki's recentchanges shows edited or created at or after <date>. Every other
+ * page stays cached. The wiki keeps recentchanges for a limited window (MediaWiki default 90 days),
+ * so for an older date use `--refresh`.
+ */
+const sinceArg = ARGS.includes('--since') ? (ARGS[ARGS.indexOf('--since') + 1] ?? '') : null
+const since = sinceArg === null ? null : new Date(sinceArg)
+if (since !== null && Number.isNaN(since.getTime())) throw new Error(`--since: not a date: "${sinceArg ?? ''}"`)
+/** Index caches (page lists, item titles) are rebuilt on `--refresh` and on `--since`. */
+const reindex = refresh || since !== null
 /** `--epics`: re-resolve the included epic pages and re-fetch their wikitext, nothing else. */
 const refreshEpics = ARGS.includes('--epics')
 /** `--pages "A|B"`: titles whose wikitext is re-fetched even when cached (every other page stays cached). */
@@ -155,9 +169,9 @@ function cachePath(name: string): string {
   return resolve(CACHE_DIR, name)
 }
 
-/** Cached JSON, or null when absent/unreadable/`--refresh`. The CALLER names the shape. */
+/** Cached index JSON, or null when absent/unreadable/`--refresh`/`--since`. The CALLER names the shape. */
 function readCache(name: string): unknown {
-  if (refresh) return null
+  if (reindex) return null
   const p = cachePath(name)
   if (!existsSync(p)) return null
   try {
@@ -292,11 +306,81 @@ function collectIncludedPages(): Promise<Member[]> {
   return includedPages
 }
 
+// ---- explicit includes: quest-TITLED pages of the newest era -----------------------------------
+
+/**
+ * Era categories whose quest-TITLED pages are included even with no quest category. The quest pages
+ * written for Rulers of Kunark in launch week ("Patriarch Armor Quest", "Claw of the Spiritual Elder
+ * Quest", 2026-12-08/09) carry only {{Kunark Era}}: no Quests category, no class category. Narrow on
+ * purpose: one era, and only titles ENDING in "Quest"/"Quests" (the same test the category walk uses
+ * on category names); redirects are skipped, their targets are the pages.
+ */
+const TITLE_SCAN_CATEGORIES = ['Category:Kunark Era']
+const QUEST_TITLE = /\bquests?$/i
+
+/** The non-redirect main-namespace members of a category (generator=categorymembers + prop=info). */
+async function categoryArticles(title: string): Promise<Member[]> {
+  const out: Member[] = []
+  let cont: Record<string, string> = {}
+  for (let page = 0; page < 100; page++) {
+    const j = await api<{
+      query?: { pages?: { pageid: number; ns: number; title: string; redirect?: boolean }[] }
+      continue?: Record<string, string>
+    }>({ action: 'query', generator: 'categorymembers', gcmtitle: title, gcmnamespace: '0', gcmlimit: '500', prop: 'info', ...cont })
+    for (const p of j.query?.pages ?? []) if (!p.redirect) out.push({ pageid: p.pageid, ns: p.ns, title: p.title })
+    if (!j.continue) break
+    cont = j.continue
+  }
+  return out
+}
+
+/** The quest-titled pages of `TITLE_SCAN_CATEGORIES` (cached in titled-pages.json). */
+async function collectTitledPages(): Promise<Member[]> {
+  const cached = readCache('titled-pages.json') as Member[] | null
+  if (cached) return cached
+  const byId = new Map<number, Member>()
+  for (const cat of TITLE_SCAN_CATEGORIES) {
+    for (const m of await categoryArticles(cat)) if (QUEST_TITLE.test(m.title)) byId.set(m.pageid, m)
+  }
+  const found = [...byId.values()].sort((a, b) => a.title.localeCompare(b.title, 'en'))
+  writeCache('titled-pages.json', found)
+  console.log(`Quest-titled pages in ${TITLE_SCAN_CATEGORIES.join(', ')}: ${found.length}`)
+  return found
+}
+
+// ---- --since: what the wiki changed -------------------------------------------------------------
+
+/** Page ids created or edited at or after `from` (recentchanges, main namespace). */
+async function changedSince(from: Date): Promise<Set<number>> {
+  const ids = new Set<number>()
+  let cont: Record<string, string> = {}
+  for (let page = 0; page < 100; page++) {
+    const j = await api<{
+      query?: { recentchanges?: { pageid: number }[] }
+      continue?: Record<string, string>
+    }>({
+      action: 'query',
+      list: 'recentchanges',
+      rcend: from.toISOString(),
+      rcnamespace: '0',
+      rctype: 'new|edit',
+      rcprop: 'ids',
+      rclimit: '500',
+      ...cont
+    })
+    for (const c of j.query?.recentchanges ?? []) ids.add(c.pageid)
+    if (!j.continue) break
+    cont = j.continue
+  }
+  return ids
+}
+
 /** The category universe plus the included pages; the merged list is written back as the index. */
 async function questUniverse(): Promise<Member[]> {
   const pages = await collectQuestPages()
   const known = new Set(pages.map((p) => p.pageid))
-  const extra = (await collectIncludedPages()).filter((p) => !known.has(p.pageid))
+  const included = [...(await collectIncludedPages()), ...(await collectTitledPages())]
+  const extra = [...new Map(included.filter((p) => !known.has(p.pageid)).map((p) => [p.pageid, p])).values()]
   if (extra.length === 0) return pages
   console.log(`  + ${extra.length} included page(s): ${extra.map((p) => p.title).join(', ')}`)
   const merged = [...pages, ...extra].sort((a, b) => a.title.localeCompare(b.title, 'en'))
@@ -381,7 +465,10 @@ async function main(): Promise<void> {
   const pages = await questUniverse()
   // Pages re-fetched even though cached: the --pages titles, and with --epics every included epic.
   const epicIds = refreshEpics ? new Set((await collectIncludedPages()).map((p) => p.pageid)) : new Set<number>()
-  const forced = (p: Member): boolean => forcedTitles.has(p.title.toLowerCase()) || epicIds.has(p.pageid)
+  // With --since, every page the wiki changed in the window (a page new to the universe is uncached anyway).
+  const changedIds = since !== null ? await changedSince(since) : new Set<number>()
+  if (since !== null) console.log(`--since ${since.toISOString()}: ${String(changedIds.size)} main-namespace pages changed on the wiki`)
+  const forced = (p: Member): boolean => forcedTitles.has(p.title.toLowerCase()) || epicIds.has(p.pageid) || changedIds.has(p.pageid)
   const unknown = [...forcedTitles].filter((t) => !pages.some((p) => p.title.toLowerCase() === t))
   if (unknown.length) console.log(`--pages: not in the quest universe, skipped: ${unknown.join(', ')}`)
   console.log(`\nFetching + parsing ${pages.length} quest pages (${pages.filter(forced).length} re-fetched)…`)

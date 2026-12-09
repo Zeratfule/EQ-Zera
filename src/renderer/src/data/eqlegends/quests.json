@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-08T21:41:12.905Z",
+  "scrapedAt": "2026-12-09T08:42:55.157Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories",
   "quests": [
     {
@@ -7465,7 +7465,7 @@
       ],
       "expReward": true,
       "steps": [
-        "Trooper Mozo can be found at -2555, +3565, guarding the zone-in to East Cabilis.",
+        "Trooper Mozo can be found at -2555, +3565, guarding the zone-in to Cabilis.",
         "You say, 'Hail, Trooper Mozo'",
         "You say, 'I can kill the decaying skeletons.'",
         "Hand in four Bone Chips, unstacked.",
@@ -10822,6 +10822,59 @@
         ],
         [],
         []
+      ]
+    },
+    {
+      "name": "Claw of the Spiritual Elder Quest",
+      "page": "Claw of the Spiritual Elder Quest",
+      "startZone": "Cabilis",
+      "giver": "Prime Patriarch Vuzx",
+      "minLevel": 1,
+      "classes": [
+        "Beastlord"
+      ],
+      "relatedZones": [
+        "Various Kunark Zones"
+      ],
+      "relatedNpcs": [
+        "Various"
+      ],
+      "requiredItems": [
+        "Sarnak Raider Brain",
+        "Froglok Bounder Javelin",
+        "Iksar Bandit Mask"
+      ],
+      "steps": [
+        "Pre-Quest Faction:",
+        "If you need to get faction with the Beastlord Guild, first do Trooper Mozo's bone chips quest.",
+        "Step 1?:",
+        "You say, 'Hail, Prime Patriarch Vuzx'",
+        "You say, 'I will help aid in our cause'",
+        "Collect:",
+        "Sarnak Raider Brain from ???",
+        "Froglok Bounder Javelin from ???",
+        "Iksar Bandit Mask from ???",
+        "Mandible? from ???"
+      ],
+      "stepLinks": [
+        [],
+        [
+          {
+            "page": "Trooper Mozo"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "Mandible"
+          }
+        ]
       ]
     },
     {
@@ -31053,11 +31106,11 @@
         "You say, 'Who is Nerbilik?'",
         "You say, 'I will deliver grub locker.'",
         "You receive \"Grub Locker\".",
-        "Find Nerbilik in the Ocean of Tears at location +125, +9300.",
+        "Find Nerbilik in the Ocean of Tears in the far northwest islands at location +125, +9300.",
         "You say, 'Hail, Nerbilik'",
         "You say, 'What grub locker?'",
         "Upon turning in the Grub Locker:",
-        "You receive 2 platinum from Nerbilik.",
+        "You receive 2-3 platinum from Nerbilik.",
         "You say, 'Give me the wrapper.'",
         "Attack and slay Nerbilik.",
         "Nerbilik drops a Tattered Recipe. The text is as follows:",
@@ -31065,7 +31118,7 @@
         "HIGH ELF FLESH BOILS WIT WUNFLAMING PUNGLA IN DA OVEN. EATS!!",
         "Impoortent!! Must get flesh froms Innathoole",
         "HEHE Meat can be purchased from Chef Dooga in Oggok. Give Carver Cagrek three of these, and the recipe from Nerbilik.",
-        "You receive 3 platinum from Carver Cagrek."
+        "You receive 3 platinum and the Grobb Cleaver from Carver Cagrek."
       ],
       "stepLinks": [
         [
@@ -31178,7 +31231,7 @@
           {
             "ns": 125,
             "ew": 9300,
-            "at": 48
+            "at": 77
           }
         ],
         [],
@@ -36382,8 +36435,7 @@
       "giver": "Tiam Khonsir",
       "minLevel": 6,
       "classes": [
-        "Paladin",
-        "others?"
+        "All"
       ],
       "relatedZones": [
         "The Warrens"
@@ -39185,7 +39237,7 @@
         "Power of the Elements:",
         "Kill a gypsy dancer in Mistmoore. Loot the Power of Wind.",
         "Kill Lava elemental or Blazing Elemental in Solusek's Eye. Loot the Power of Fire.",
-        "Kill famished ravener/Hungered Ravener/Gorged Ravener in Kaesora. Loot the Power of Water.",
+        "Kill famished ravener/Hungered Ravener/Gorged Ravener or an enraged ravener in Kaesora. Loot the Power of Water. (Dropped by an enraged ravener on 2026-12-08, after the Rulers of Kunark launch.)",
         "Kill A Fairy Guard/a faerie guard in Lesser Faydark. Loot Power of Earth.",
         "Give these to Walnan in the Butcherblock Mountains. (You can MQ this step). Receive the Power of the Elements.",
         "Words of Mastery:",
@@ -39207,7 +39259,7 @@
         "Kill Slixin Klex in the Burning Wood. Loot Dirt of Underfoot.",
         "Quest for Shovel of Ponz.",
         "Quest for Broom of Trilon.",
-        "Bring these all to Tiblner Milnik in Firiona Vie. Receive Element of Earth.",
+        "Bring these all to Tiblner Milnik in The Overthere. Receive Element of Earth.",
         "Element of Water:",
         "Kill Phinigel Autropos in Kedge Keep. Loot Staff of Elemental Mastery: Water.",
         "Kill Captain Rottgrime in The Overthere. Loot Tears of Erollisi.",
@@ -39299,6 +39351,9 @@
           },
           {
             "page": "Gorged Ravener"
+          },
+          {
+            "page": "enraged ravener"
           },
           {
             "page": "Kaesora"
@@ -39410,7 +39465,7 @@
             "page": "Tiblner Milnik"
           },
           {
-            "page": "Firiona Vie"
+            "page": "The Overthere"
           }
         ],
         [],
@@ -44070,8 +44125,7 @@
         "At the end of the previous quest, Bregna asked you whether you wanted to \"more help Innoruuk.\". Apprehensive or better is required for this quest. This means Ogres normally cannot complete it. Agnostic and Innoruuk Dark Elves can.",
         "You say, 'Meez more help Innoruuk.'",
         "Give Bregna Deathfist Slashed Belt.",
-        "This quest can be used to farm Dark Ones faction, but like other orc belt quests the hits are very small.",
-        "Experimentation shows Frogloks of Guk faction is lowered by -10."
+        "You also receive a scroll of Spirit Pouch."
       ],
       "stepLinks": [
         [
@@ -44083,10 +44137,9 @@
         [],
         [
           {
-            "page": "Dark Ones"
+            "page": "Spirit Pouch"
           }
-        ],
-        []
+        ]
       ]
     },
     {
@@ -48531,7 +48584,7 @@
         "Give the Bucket of Water to Joshua in West Freeport at -245, -710 in the back of the bakery. Receive: Bucket of Pure Water",
         "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen in Quellious Temple in Erudin Recieve: Gleaming Crested Sword.",
         "Gleaming Crested Shield",
-        "Tainted Darksteel Shield - Kirak Vil (56th level), Nektulous Forest.",
+        "Tainted Darksteel Shield - Kirak Vil (56th level), Nektulous Forest. Say \"I am a Paladin\" to get him to agro",
         "Give to Elia the Pure, in Felwithe, for Gleaming Crested Shield.",
         "Mark of Atonement",
         "Turn in the three purified items (Gleaming Crested Shield, Gleaming Crested Breastplate, and Gleaming Crested Sword) to Reklon Gnallen for the Mark of Atonement.",
@@ -49539,6 +49592,108 @@
         [],
         [],
         [],
+        [],
+        []
+      ]
+    },
+    {
+      "name": "Patriarch Armor Quest",
+      "page": "Patriarch Armor Quest",
+      "startZone": "Cabilis",
+      "giver": "Prime Patriarch Vuzx",
+      "minLevel": 1,
+      "classes": [
+        "Beastlord"
+      ],
+      "relatedZones": [
+        "Various Kunark Zones"
+      ],
+      "relatedNpcs": [
+        "Various"
+      ],
+      "rewards": [
+        {
+          "name": "Patriarch's Bracer"
+        },
+        {
+          "name": "Patriarch's Cap"
+        }
+      ],
+      "requiredItems": [
+        "Leech Husk",
+        "Spiderling Silk",
+        "Scarab Carapace",
+        "Watcher Signal Torch"
+      ],
+      "steps": [
+        "Pre-Quest Faction:",
+        "If you need to get faction with the Beastlord Guild, first do Trooper Mozo's bone chips quest.",
+        "Part 1 - Patriarch Bracer:",
+        "You say, 'Hail, Prime Patriarch Vuzx'",
+        "You say, 'I want to develop my powers'",
+        "Collect",
+        "4x Leech Husks from swamp leeches in Cabilis Sewers or Swamp of No Hope.",
+        "Reward",
+        "Patriarch's Bracer",
+        "Part 2 - Patriarch's Cap:",
+        "Collect",
+        "3x Spiderling Silks from a spiderling.",
+        "Scarab Carapace from beetles, such as the ones in the Field of Bone.",
+        "Reward",
+        "Patriarch's Cap",
+        "Part 3 - ???:",
+        "Collect",
+        "4x Watcher Signal Torches from a goblin watcher.",
+        "Reward",
+        "???"
+      ],
+      "stepLinks": [
+        [],
+        [
+          {
+            "page": "Trooper Mozo"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "a swamp leech",
+            "label": "swamp leeches"
+          },
+          {
+            "page": "Cabilis",
+            "label": "Cabilis Sewers"
+          },
+          {
+            "page": "Swamp of No Hope"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "a spiderling"
+          }
+        ],
+        [
+          {
+            "page": "Field of Bone"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "a goblin watcher"
+          }
+        ],
         [],
         []
       ]
@@ -50786,11 +50941,7 @@
         "# 2 Hidden Cave (/loc 144,-415): behind the hidden wall cave entrance, and the shared spawn point for Gnoll Poacher, a poacher, and a bear cub. The Gnoll Poacher drops the Gnoll Head used for the Rough Elm Recurve Bow quest reward. A poacher drops a regular Poacher's Head that just nets you coin and faction rewards.",
         "The spawn timer for either spot is approximately 2.5 minutes, but the mobs in both locations will start to wander around the tunnels shortly after spawning. The will path back to their spawn points if you don't want to go looking for them though. If you blindly sit on either spawn point, you could be waiting anywhere from 7.5 - 30 minutes for the spawns to cycle through.",
         "Turn Ins:",
-        "Hand Gillarian Naelev a Gnoll Head (identifies as \"Gnoll Poacher Head\").",
-        "Your faction standing with Protectors of Pine got better.",
-        "Your faction standing with Jaggedpine Treefolk got better.",
-        "Your faction standing with Sabertooths of Blackburrow got worse.",
-        "Your faction standing with Guards of Qeynos got better.",
+        "Hand Gillarian Naelev a Gnoll Head (identifies as \"Gnoll Poacher Head\"). -- Can be completed while KoS",
         "Rewards include 7 gold, a Rough Elm Recurve Bow.",
         "Hand Gillarian Naelev a Poacher's Head.",
         "The Poacher's Head does not have to be from one of the poachers in Surefall Glade. The poacher's heads from the poachers in the Toxxulia Forest will also work.",
@@ -50845,26 +50996,6 @@
         [],
         [],
         [],
-        [
-          {
-            "page": "Protectors of Pine"
-          }
-        ],
-        [
-          {
-            "page": "Jaggedpine Treefolk"
-          }
-        ],
-        [
-          {
-            "page": "Sabertooths of Blackburrow"
-          }
-        ],
-        [
-          {
-            "page": "Guards of Qeynos"
-          }
-        ],
         [],
         [],
         [
@@ -50916,10 +51047,6 @@
             "at": 22
           }
         ],
-        [],
-        [],
-        [],
-        [],
         [],
         [],
         [],
@@ -55440,7 +55567,7 @@
       "steps": [
         "Joyce will make a Robe of the Elements if you bring her the following:",
         "Fire Goblin Skin (fire goblin (others?) in Solusek's Eye)",
-        "Frost Goblin Skin (An Elite Goblin Guard in Permafrost)",
+        "Frost Goblin Skin (An Elite Goblin Guard or an ice goblin veteran in Permafrost)",
         "a \"Twice-Woven Cloak\" (A Faerie Guard in Lesser Faydark)",
         "a scroll of Elemental Armor.",
         "----",
@@ -55462,6 +55589,9 @@
         [
           {
             "page": "An Elite Goblin Guard"
+          },
+          {
+            "page": "an ice goblin veteran"
           },
           {
             "page": "Permafrost"
@@ -59329,8 +59459,8 @@
         "Give the Head of Glohnor to Gerot Kastane and receive the Head of the Valiant (Make sure to con indifferent w/ hide!)",
         "Give the Glohnor wrappings to Marl Kastane and receive the Will of Innoruuk (Make sure to con indifferent w/ hide!)",
         "Combine the Heart of Kyrenna with the Soulcase to produce the Heart of the Innocent",
-        "Give the Corrupted Ghoulbane, the Heart of the Innocent, the Head of the Valiant and the Will of Innoruuk to Lhranc - Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade. He will respawn with the sword... prepare for a fight. If you wipe in fight, Lhranc won't despawn. Bring at least 2 groups.",
-        "Kill Lhranc and LOOT Innoruuk's Curse! Gratz!"
+        "Give the Corrupted Ghoulbane, the Heart of the Innocent, the Head of the Valiant and the Will of Innoruuk to Lhranc - Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade. He will respawn with the sword... prepare for a fight. You will receive Lhranc's Token. If you wipe in fight, Lhranc won't despawn.",
+        "Give Lhranc's Token to Marl Kastane to receive Innoruuk's Curse! Gratz!"
       ],
       "stepLinks": [
         [],
@@ -59546,11 +59676,17 @@
         [
           {
             "page": "Lhranc"
+          },
+          {
+            "page": "Lhranc's Token"
           }
         ],
         [
           {
-            "page": "Lhranc"
+            "page": "Lhranc's Token"
+          },
+          {
+            "page": "Marl Kastane"
           }
         ]
       ]
@@ -60189,7 +60325,7 @@
       ],
       "expReward": true,
       "steps": [
-        "Begin quest by talking to a lesser spirit after killing one of the mobs in RM, OoT, BBM, or FoB, receive Tiny Gem from a Lesser Spirit (do not kill him).",
+        "Begin quest by talking to a lesser spirit after killing one of the mobs in RM, OoT, BBM, or FoB, receive Tiny Gem from a Lesser Spirit (do not kill him). Say, in order: Hail, a lesser spirit, Yes, He threatened my life, Who are you?, I wish to know more. On EverQuest Legends a wrong answer (for example dislike) ends the talk with \"I see. Farewell to you, wasichu.\" and you need a new spirit.",
         "Take gem to North Freeport and give the gem to Bondl Felligan who will lead you to the Jade Tiger and spawn Greater Spirits.",
         "Talk to the proper Greater Spirit for your god until you get an Opaque Gem.",
         "Test of Patience in Erud’s Crossing, receive a small gem from a Greater Spirit.",

@@ -1,0 +1,41 @@
+{{Kunark Era}}
+
+[[File:npc_prime_patriarch_vuzx.png|thumb|Quest Giver]]
+[[File:Claw_of_the_Spiritual_Elder.png|200px|thumb|Reward]]
+
+__NOTOC__
+{| class="questTopTable"
+! ''' Start Zone: '''
+| [[Cabilis]]
+|-
+! ''' Quest Giver: '''
+| [[Prime Patriarch Vuzx]]
+|-
+! ''' Recommended Level: '''
+| 1+
+|-
+! ''' Classes: '''
+| [[Beastlord]]
+|-
+! ''' Related Zones: '''
+| Various Kunark Zones
+|-
+! ''' Related NPCs: '''
+| Various
+|}
+
+== Pre-Quest Faction ==
+
+If you need to get faction with the Beastlord Guild, first do [[Trooper Mozo]]'s bone chips quest.
+
+== Step 1? ==
+You say, 'Hail, Prime Patriarch Vuzx'
+: Prime Patriarch Vuzx says, 'Greetings. I only train those who follow the path of the Patriarchs of Cabilis and have yet to develop their [powers] over the beasts of the wild, or maybe you are trained and are here to [help aid in our cause]?'
+You say, 'I will help aid in our cause'
+: Prime Patriarch Vuzx says, 'Good. Well we shall see how well you match up with our needs with this first mission. Go out beyond the safety of our city walls and bring back proof of your inner strength and training. This proof will be in the form of a sarnak raider brain, a froglok bounder javelin, an iksar bandit mask, and a mandible from a rogue shaman.'
+
+Collect:
+* [[Sarnak Raider Brain]] from ???
+* [[Froglok Bounder Javelin]] from ???
+* [[Iksar Bandit Mask]] from ???
+* [[Mandible]]? from ???

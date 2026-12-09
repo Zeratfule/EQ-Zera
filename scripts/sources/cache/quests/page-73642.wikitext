@@ -1,0 +1,74 @@
+{{Kunark Era}}
+
+[[File:npc_prime_patriarch_vuzx.png|thumb|Quest Giver]]
+[[File:Patriarch_Armor.png|200px|thumb|Reward]]
+
+__NOTOC__
+{| class="questTopTable"
+! ''' Start Zone: '''
+| [[Cabilis]]
+|-
+! ''' Quest Giver: '''
+| [[Prime Patriarch Vuzx]]
+|-
+! ''' Recommended Level: '''
+| 1+
+|-
+! ''' Classes: '''
+| [[Beastlord]]
+|-
+! ''' Related Zones: '''
+| Various Kunark Zones
+|-
+! ''' Related NPCs: '''
+| Various
+|}
+
+This quest line awards the newbie [[Beastlord]] armor from [[Cabilis]].
+
+== Pre-Quest Faction ==
+
+If you need to get faction with the Beastlord Guild, first do [[Trooper Mozo]]'s bone chips quest.
+
+== Part 1 - Patriarch Bracer ==
+You say, 'Hail, Prime Patriarch Vuzx'
+: Prime Patriarch Vuzx says, 'Greetings. I only train those who follow the path of the Patriarchs of Cabilis and have yet to develop their [powers] over the beasts of the wild, or maybe you are trained and are here to [help aid in our cause]?'
+You say, 'I want to develop my powers'
+: Prime Patriarch Vuzx says, 'A Patriarch of Cabilis must learn to survive the hard way, by heading into the wild lands and mastering the creatures that reside in them. First you must learn to defeat even the most insignificant of nuisances. Go from this temple and return to me with four Leech Husks that have been skinned from the creatures by your own claws.'
+
+'''Collect'''
+* 4x [[Leech Husk]]s from [[a swamp leech|swamp leeches]] in [[Cabilis|Cabilis Sewers]] or [[Swamp of No Hope]].
+
+'''Reward'''
+* [[Patriarch's Bracer]]
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 5.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
+
+== Part 2 - Patriarch's Cap ==
+: Prime Patriarch Vuzx says, 'Well done young patriarch! I believe you are ready to face larger nuisances that prowl outside our city walls. Head out to the Field of Bone and return to me bearing three Spiderling Silks and a Scarab Carapace.'
+
+'''Collect'''
+* 3x [[Spiderling Silk]]s from [[a spiderling]].
+* [[Scarab Carapace]] from beetles, such as the ones in the [[Field of Bone]].
+
+'''Reward'''
+* [[Patriarch's Cap]]
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 5.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
+
+== Part 3 - ??? ==
+: Prime Patriarch Vuzx says, 'You have overcome sturdy yet unintelligent creatures that plague our kind. You are now ready to face our foes that are more intelligent than the insects you have defeated. We have many foes possessing a degree of intelligence, the least of these foes being the tribes of goblins that inhabit our Empires lands. Even now there are goblin watchers prowling just outside our gates. Locate four of these watchers, slay them and return to me with their Goblin Watcher Signal Torches.'
+
+'''Collect'''
+* 4x [[Watcher Signal Torch]]es from [[a goblin watcher]].
+
+'''Reward'''
+* ???
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 5.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.

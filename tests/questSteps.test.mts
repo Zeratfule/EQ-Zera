@@ -190,3 +190,21 @@ test('A STAGED PAGE (one quest per top-level section, each with its own Checklis
   // ...and a staged page with no checklist anywhere keeps the old reading (every non-reward section).
   assert.deepEqual(extractSteps('== Part 1 ==\n* Step one\n== Part 2 ==\n* Step two\n'), ['Part 1:', 'Step one', 'Part 2:', 'Step two'])
 })
+
+test("BOLD LABEL BLOCKS: a '''Reward''' label holds rewards, not turn-ins; a '''Faction''' label is not a step", () => {
+  // Patriarch Armor Quest (page-73642, Rulers of Kunark launch week): no Reward heading, each Part has
+  // '''Collect''' / '''Reward''' / '''Faction''' blocks. The rewards read as turn-ins before.
+  const items = new Set(['leech husk', "patriarch's bracer", 'spiderling silk', 'scarab carapace', "patriarch's cap", 'watcher signal torch'])
+  const q = parseQuestPage('Patriarch Armor Quest', page(73642), (t) => items.has(t.toLowerCase()))
+  assert.deepEqual(q.rewards, ["Patriarch's Bracer", "Patriarch's Cap"])
+  assert.deepEqual(q.requiredItems, ['Leech Husk', 'Spiderling Silk', 'Scarab Carapace', 'Watcher Signal Torch'])
+  assert.deepEqual(q.classes, ['Beastlord'])
+  assert.equal(q.giver, 'Prime Patriarch Vuzx')
+  assert.ok(!q.steps.includes('Faction'), q.steps.join(' | '))
+  assert.ok(q.steps.includes('4x Leech Husks from swamp leeches in Cabilis Sewers or Swamp of No Hope.'))
+  // A block ends at the next bold label or heading: the item after it is a turn-in again.
+  const isItem = (t: string): boolean => t === 'A' || t === 'B' || t === 'C'
+  const synthetic = parseQuestPage('X', "== Part 1 ==\n'''Reward:'''\n* [[A]]\n'''Collect'''\n* [[B]]\n== Part 2 ==\n* [[C]]\n", isItem)
+  assert.deepEqual(synthetic.rewards, ['A'])
+  assert.deepEqual(synthetic.requiredItems, ['B', 'C'])
+})
