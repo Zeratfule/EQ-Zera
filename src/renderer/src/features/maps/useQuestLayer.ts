@@ -56,7 +56,7 @@ export function useQuestLayer(zone: ZoneShort | undefined, fromQuest: string | u
     const out: QuestForPins[] = []
     for (const page of pages) {
       const q = QUEST_BY_PAGE.get(page)
-      if (q) out.push({ page: q.page, name: q.name, locs: questLocationsFor(q) })
+      if (q) out.push({ page: q.page, name: q.name, locs: questLocationsFor(q), startZone: q.startZone })
     }
     return out
   }, [tracked, fromQuest])

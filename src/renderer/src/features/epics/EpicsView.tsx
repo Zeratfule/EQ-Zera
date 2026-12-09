@@ -26,7 +26,9 @@ import type { AppRouting } from '../../appRouting'
 import { useResolvedClasses } from '../alerts/lineIntel'
 import { useRemembered } from '../gear/useAreaMemory'
 import { QuestSteps } from '../quests/QuestSteps'
-import { questLocationsFor } from '../quests/questLocIndex'
+import { MapZones, NextStepCard } from '../quests/QuestGuide'
+import { useQuestGuide } from '../quests/useQuestGuide'
+import { openTravelTo } from '../travel/openTravel'
 import { QUEST_CATALOG } from '../quests/questSearch'
 import { isPinned, ticksFor, useQuestPins } from '../quests/useQuestPins'
 import { useQuestProgress } from '../quests/useQuestProgress'
@@ -34,7 +36,7 @@ import { useQuestItems } from '../quests/useQuestItems'
 import { ClassPicker, EpicHeader, EpicProgress, GuideLinks, KeyPieces, Panel } from './EpicPanels'
 import type { QuestEntry } from '@shared/types'
 
-type Routing = Pick<AppRouting, 'openLoot' | 'openMap' | 'openQuestPage'>
+type Routing = Pick<AppRouting, 'openLoot' | 'openMap' | 'openQuestPage' | 'selectView'>
 
 /** Built once: the catalog is committed data. */
 let BY_CLASS: Map<ClassName, QuestEntry> | null = null
@@ -64,9 +66,14 @@ function EpicBody({ cls, quest, routing }: { cls: ClassName; quest: QuestEntry; 
   const { items } = useQuestItems()
   const heldKeys = useMemo(() => new Set(items.map((it) => it.key)), [items])
   const pieces = useMemo(() => epicKeyPieces(quest, heldKeys), [quest, heldKeys])
-  const locs = useMemo(() => questLocationsFor(quest), [quest])
   const pinned = isPinned(pins, quest.page)
   const steps = quest.steps ?? []
+  const ticks = ticksFor(pins, quest.page)
+  // The quest page's guide (quest guide wave): the next step and where, each step's needs, the map.
+  const guide = useQuestGuide(quest, progress, ticks)
+  const onRoute = (zone: string): void => {
+    openTravelTo(zone, () => routing.selectView('travel'))
+  }
   return (
     <Box
       sx={{
@@ -90,19 +97,22 @@ function EpicBody({ cls, quest, routing }: { cls: ClassName; quest: QuestEntry; 
         <KeyPieces pieces={pieces} onOpenLoot={routing.openLoot} />
         <GuideLinks cls={cls} quest={quest} />
       </Stack>
-      <Box sx={{ minHeight: 0, overflow: 'auto', pr: 0.5 }}>
+      <Stack spacing={1.5} sx={{ minHeight: 0, overflow: 'auto', pr: 0.5 }}>
+        <MapZones zones={guide.mapZones} quest={quest.page} name={quest.name} onOpenMap={routing.openMap} />
+        <NextStepCard guide={guide} steps={steps} quest={quest.page} name={quest.name} onOpenMap={routing.openMap} onRoute={onRoute} />
         <Panel title={`Steps · ${String(progress?.done ?? 0)}/${String(steps.length)}`} testid="epics-steps">
           <QuestSteps
             steps={steps}
             progress={progress}
-            ticks={ticksFor(pins, quest.page)}
+            ticks={ticks}
             onTick={pinned && api.ready ? (step, on) => api.tick(quest.page, step, on) : null}
-            chips={locs.steps}
+            chips={guide.locs.steps}
+            needs={guide.needs}
             quest={quest.page}
             onOpenMap={routing.openMap}
           />
         </Panel>
-      </Box>
+      </Stack>
     </Box>
   )
 }

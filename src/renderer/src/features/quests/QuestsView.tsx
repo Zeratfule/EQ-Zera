@@ -21,6 +21,7 @@ import type { QuestEntry } from '@shared/types'
 import { questClasses, type ClassName, type LootedQuestItem } from '../../../../shared/questIndex'
 import type { AppRouting } from '../../appRouting'
 import { writeRemembered } from '../gear/useAreaMemory'
+import { openTravelTo } from '../travel/openTravel'
 // The character's resolved class LOADOUT (EQ Legends gives one character several classes) — the
 // same reading the Alerts tab and the level-unlock list use.
 import { useResolvedClasses } from '../alerts/lineIntel'
@@ -341,9 +342,11 @@ interface QuestsViewProps {
   onOpenMap?: (anchor: MapAnchor) => void
   /** an epic row's jump to the Epics tab, on that class */
   onOpenEpics?: OpenEpics
+  /** a quest page's "Route from here" link: the Travel tab on that zone */
+  onRoute?: (zone: string) => void
 }
 
-export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0, onAnchorApplied, onOpenMap, onOpenEpics }: QuestsViewProps): JSX.Element {
+export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0, onAnchorApplied, onOpenMap, onOpenEpics, onRoute }: QuestsViewProps): JSX.Element {
   const classes = useResolvedClasses()
   const { items, byQuest } = useQuestItems()
   const [query, setQuery] = useState('')
@@ -388,7 +391,7 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
   if (open) {
     const quest = QUEST_BY_PAGE.get(open.page) ?? open
     return (
-      <QuestPage quest={quest} held={byQuest.get(quest.page) ?? []} onBack={() => setOpen(null)} onOpenLoot={onOpenLoot} onOpenMap={onOpenMap} />
+      <QuestPage quest={quest} held={byQuest.get(quest.page) ?? []} onBack={() => setOpen(null)} onOpenLoot={onOpenLoot} onOpenMap={onOpenMap} onRoute={onRoute} />
     )
   }
 
@@ -452,6 +455,7 @@ export function QuestsBranch({
       onAnchorApplied={routing.clearQuestPageFocus}
       onOpenMap={routing.openMap}
       onOpenEpics={openEpics}
+      onRoute={(zone) => openTravelTo(zone, () => routing.selectView('travel'))}
     />
   ) : null
 }

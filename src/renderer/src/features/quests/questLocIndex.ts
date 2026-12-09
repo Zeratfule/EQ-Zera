@@ -15,12 +15,17 @@ import { QUEST_CATALOG } from './questSearch'
 let INDEX: MobIndex | null = null
 const CACHE = new Map<string, QuestLocations>()
 
+/** The bestiary index, built on first use (the quest guide reads step NPCs' zones through it too). */
+export function questMobIndex(): MobIndex {
+  INDEX ??= buildMobIndex(MOB_CATALOG, QUEST_CATALOG.map((q) => q.page))
+  return INDEX
+}
+
 /** Everything the catalog says about where `quest` happens. Cached per page. */
 export function questLocationsFor(quest: QuestEntry): QuestLocations {
   const hit = CACHE.get(quest.page)
   if (hit) return hit
-  INDEX ??= buildMobIndex(MOB_CATALOG, QUEST_CATALOG.map((q) => q.page))
-  const locs = questLocations(quest, INDEX)
+  const locs = questLocations(quest, questMobIndex())
   CACHE.set(quest.page, locs)
   return locs
 }

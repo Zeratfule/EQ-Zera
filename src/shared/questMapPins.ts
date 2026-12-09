@@ -12,6 +12,7 @@
 
 import type { ZoneShort } from './maps'
 import type { LocPoint, QuestLocations } from './questLocations'
+import { isStaleLoc } from './questStaleLocs'
 
 /** One mark on the quest layer, still in /loc axes — the surface converts through `mapFromLoc`. */
 export interface QuestMapPin {
@@ -27,6 +28,8 @@ export interface QuestForPins {
   page: string
   name: string
   locs: QuestLocations
+  /** the quest's start zone: a bare /loc in a rebuilt one is stale too (shared/questStaleLocs.ts) */
+  startZone?: string
 }
 
 /** Most pins the layer draws at once. Far above any real quest; a guard, not a policy. */
@@ -67,6 +70,8 @@ export function questPinsInZone(
   for (const q of quests) {
     for (const p of placed(q)) {
       if (p.zone !== zone || p.loc === undefined || !keep(p.loc)) continue
+      // A point in a zone Rulers of Kunark rebuilt predates the rebuild: no pin, the chip says why.
+      if (isStaleLoc(p, q.startZone)) continue
       add(byKey, q.page, p.loc, p.label)
     }
   }

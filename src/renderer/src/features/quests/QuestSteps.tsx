@@ -17,6 +17,8 @@
 // WHERE, UNDER THE STEP THAT SAYS IT (quest locations wave). A step that states a coordinate, or
 // links an NPC whose wiki page states one, carries one small chip per place under its text
 // (./QuestLocChip.tsx). A step that says nothing about where carries nothing — no empty row.
+// Under the chips, a closed "Where" row (./QuestGuide.tsx) lists the items the step names with
+// where they drop and the NPCs it links with their zone, when it names any.
 
 import { type JSX } from 'react'
 import { Box, Checkbox, Stack, Typography } from '@mui/material'
@@ -25,6 +27,8 @@ import type { QuestLocChip as Loc } from '../../../../shared/questLocations'
 import { FONTS, PALETTE, withAlpha } from '../../../../shared/palette'
 import type { MapAnchor } from '../maps/mapTarget'
 import { QuestLocChip } from './QuestLocChip'
+import type { StepNeeds } from '../../../../shared/questGuide'
+import { StepWhere } from './QuestGuide'
 
 export interface QuestStepsProps {
   steps: readonly string[]
@@ -38,6 +42,8 @@ export interface QuestStepsProps {
   /** the quest's page, carried on a jump so the map can draw its pins */
   quest?: string
   onOpenMap?: (a: MapAnchor) => void
+  /** per step, the items it names and the NPCs it links (shared/questGuide.ts); absent ⇒ no Where row */
+  needs?: readonly StepNeeds[]
 }
 
 /** The chips under one step, or nothing at all when it names no place. */
@@ -115,7 +121,7 @@ function StepRow({
 }
 
 /** The checklist. Nothing at all when the wiki page carried no walkthrough. */
-export function QuestSteps({ steps, progress, ticks, onTick, chips, quest = '', onOpenMap }: QuestStepsProps): JSX.Element {
+export function QuestSteps({ steps, progress, ticks, onTick, chips, quest = '', onOpenMap, needs }: QuestStepsProps): JSX.Element {
   if (steps.length === 0) {
     return (
       <Typography variant="caption" color="text.disabled">
@@ -138,7 +144,12 @@ export function QuestSteps({ steps, progress, ticks, onTick, chips, quest = '', 
             lit={progress?.lit.has(i) ?? false}
             checked={auto || hand.has(i)}
             onTick={onTick}
-            where={<StepChips chips={here} quest={quest} onOpenMap={onOpenMap} />}
+            where={
+              <>
+                <StepChips chips={here} quest={quest} onOpenMap={onOpenMap} />
+                <StepWhere needs={needs?.[i]} quest={quest} onOpenMap={onOpenMap} />
+              </>
+            }
           />
         )
       })}

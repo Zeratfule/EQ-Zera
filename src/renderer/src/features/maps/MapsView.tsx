@@ -479,9 +479,10 @@ export default function MapsView(props: MapAnchorProps): JSX.Element {
  */
 export function MapsBranch({ view, viewKey, routing }: { view: string; viewKey: string; routing: AppRouting }): JSX.Element | null {
   // The round trip a location chip started (quest page -> map -> back) ends the moment the player
-  // goes ANYWHERE ELSE: a later visit to Quests must not reopen a page out of nowhere.
+  // goes ANYWHERE ELSE: a later visit to Quests must not reopen a page out of nowhere. Travel is
+  // part of the trip: a quest page's "Route from here" link leaves for it (quest guide wave).
   useEffect(() => {
-    if (view !== 'maps' && view !== 'quests') forgetQuestPage()
+    if (view !== 'maps' && view !== 'quests' && view !== 'travel') forgetQuestPage()
   }, [view])
   return view === 'maps' ? (
     <MapsView
