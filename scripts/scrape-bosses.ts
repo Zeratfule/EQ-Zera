@@ -129,8 +129,8 @@ const TARGETS: Curated[] = [
   { name: 'Venril Sathir', category: "Karnor's Castle", match: ['Venril Sathir'], zone: "Karnor's Castle" },
 
   // Chardok. The wiki's pages describe live EQ's post-revamp Chardok, not EQ Legends' rebuild.
-  { name: 'Queen Velazul Di`zok', category: 'Chardok', match: ['Queen Velazul Di`zok'], zone: 'Chardok' },
-  { name: 'Prince Selrach Di`zok', category: 'Chardok', page: "Prince Selrach Di'zok", match: ['Prince Selrach Di`zok'], zone: 'Chardok' },
+  { name: 'Queen Velazul Di`Zok', category: 'Chardok', match: ['Queen Velazul Di`Zok'], zone: 'Chardok' },
+  { name: 'Prince Selrach Di`Zok', category: 'Chardok', page: "Prince Selrach Di'zok", match: ['Prince Selrach Di`Zok'], zone: 'Chardok' },
   { name: 'Overking Bathezid', category: 'Chardok', match: ['Overking Bathezid'], zone: 'Chardok' },
 
   // Sebilis (keyed through Emperor Ganak in Trakanon's Teeth)
