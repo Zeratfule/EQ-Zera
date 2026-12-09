@@ -3,7 +3,8 @@
 // without the file growing past the factoring ceiling.
 //
 // TWO GROUPINGS, ONE GRID. `CategorySection` is EQ raid progression order (Open World → Fear →
-// Hate → Sky) and stays the default: it is what the roster is FOR. `LoadoutSections` answers the
+// Hate → Sky, then Kunark's raids, each era under BossView's `EraHeader` — rosterSections.ts)
+// and stays the default: it is what the roster is FOR. `LoadoutSections` answers the
 // other question this app can now ask — "which classes was I running when I killed these?" — by
 // TIME-JOINING each kill run against the class-combo intervals (loadoutGroups.ts, which owns
 // the pure half of that join, over shared/comboIndex).
@@ -417,7 +418,7 @@ function Section({ header, rows, compact, minCol, flashing, onOpenMob, lockOf }:
   )
 }
 
-/** One progression category (Open World, Fear, Hate, Sky) and its grid of target cards. */
+/** One progression category (Open World, Fear, Hate, Sky, Chardok, ...) and its grid of target cards. */
 export function CategorySection({ category, list, ...grid }: SectionProps & { category: string }): JSX.Element {
   return (
     <Section

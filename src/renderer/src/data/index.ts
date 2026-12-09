@@ -8,6 +8,8 @@ import { isRenamedItem, renameItemName } from '@shared/itemRenames'
 // different table: this one is a quest page linking the wrong item, not an item the wiki retitled.
 // Read shared/skyQuestRewards.ts before adding a row.
 import { correctSkyQuestReward, needsRewardCorrection } from '@shared/skyQuestRewards'
+// The raid roster, held to the eras EQ Legends has released (shared/raidRoster.ts).
+import { releasedRoster } from '@shared/raidRoster'
 import eqlegends from './eqlegends/posky.json'
 import eqlegendsBosses from './eqlegends/bosses.json'
 
@@ -18,7 +20,7 @@ const DATASETS: Record<string, PoskyData> = {
 }
 
 const BOSSES: Record<string, BossData> = {
-  eqlegends: eqlegendsBosses
+  eqlegends: releasedRoster(eqlegendsBosses)
 }
 
 const PROFILE_KEY = 'eq.profile'

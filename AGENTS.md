@@ -1302,7 +1302,11 @@ the full per-lane evidence lives in docs/agents-archive.md.
 - eqlwiki.com MediaWiki API (helper: `scripts/sources/eqlegends.ts`).
   Scrapers (output committed): `scrape:posky` (quest-item cells: iterate
   `<li>` items — `<br>`-splitting once dropped trailing unhinted items),
-  `scrape:bosses` (curated list incl. efreeti spawn-chain "Other:" bosses),
+  `scrape:bosses` (curated list incl. efreeti spawn-chain "Other:" bosses;
+  since Kunark each row's `era` is read off its page banner and a
+  later-than-`CURRENT_ERA` row fails the run; committed portraits are
+  reused, and wiki.project1999.com sits behind a Cloudflare challenge
+  since 2026-12-09, so Kunark targets ship portrait-less),
   `scrape:spells`, `gen:message-overlay`, `gen:icon`.
 - Item knowledge: `itemLookup.ts` — local-first (posky) → wiki
   `{{Itempage}}` (`statsblock` flags / `relatedquests` / `notes`), userData

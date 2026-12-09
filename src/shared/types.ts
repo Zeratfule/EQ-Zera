@@ -23,6 +23,7 @@ import type { TimerGrouping } from './buffTimers'
 // code that gives it meaning rather than in this file, which is at its factoring ceiling.
 import type { XpRowId } from './xpOverlay'
 import type { SliceId } from './timeslice'
+import type { Era } from './planner/era'
 
 export type { LootDisposition, LootSourceKind, ItemStatBlock }
 
@@ -698,6 +699,13 @@ export interface RaidTarget {
   image?: string
   /** home zone / instance */
   zone?: string
+  /**
+   * The expansion this target belongs to, read off its eqlwiki page's `{{X Era}}` banner by
+   * scripts/scrape-bosses.ts (curated only where the page carries none). The roster sections by
+   * it, and a target from an era later than `CURRENT_ERA` never reaches the tab. Absent on rows
+   * written before 2026-12-09, which were all classic.
+   */
+  era?: Era
 }
 
 export interface BossData {

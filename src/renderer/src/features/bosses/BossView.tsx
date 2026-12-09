@@ -22,14 +22,12 @@ import { getBossData } from '../../data'
 import { useBossKills } from './useBossKills'
 import type { BossKill, TargetStatus } from './bossStatus'
 import { CategorySection, LoadoutSections } from './BossSections'
+import { sectionByEra } from './rosterSections'
 import { untilReset } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
 import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import type { MobTarget } from '../mobs/mobTarget'
 import Confetti from '../../lib/Confetti'
-
-// EQL raid progression order.
-const CATEGORY_ORDER = ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky']
 
 const DENSITY_KEY = 'eq.bossDensity'
 type Density = 'compact' | 'comfortable'
@@ -64,6 +62,26 @@ function loadMode(): Mode {
 }
 
 const bosses = getBossData()
+
+/**
+ * The era heading over its progression categories (rosterSections.ts): "Classic", "Kunark". One
+ * step louder than a category header, with the same defeated/total count over the whole era.
+ */
+function EraHeader({ label, list }: { label: string; list: TargetStatus[] }): JSX.Element {
+  return (
+    <Typography
+      variant="overline"
+      component="h3"
+      data-testid="boss-era-header"
+      sx={{ display: 'block', mb: 0.5, pb: 0.25, borderBottom: 1, borderColor: 'divider', fontWeight: 700 }}
+    >
+      {label}{' '}
+      <Typography component="span" variant="caption" color="text.secondary">
+        ({list.filter((s) => s.killed).length}/{list.length})
+      </Typography>
+    </Typography>
+  )
+}
 
 // Mode / search / defeated-only / grouping / density, plus the running tally on the right.
 function BossToolbar({
@@ -223,17 +241,8 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
     [statuses, query, defeatedOnly, defeated]
   )
 
-  const byCategory = useMemo(() => {
-    const map = new Map<string, TargetStatus[]>()
-    for (const s of filtered) {
-      const arr = map.get(s.target.category) ?? []
-      arr.push(s)
-      map.set(s.target.category, arr)
-    }
-    return [...map.entries()].sort(
-      (a, b) => (CATEGORY_ORDER.indexOf(a[0]) + 1 || 99) - (CATEGORY_ORDER.indexOf(b[0]) + 1 || 99)
-    )
-  }, [filtered])
+  // Era, then progression category (rosterSections.ts): Classic's planes, then Kunark's raids.
+  const byEra = useMemo(() => sectionByEra(filtered), [filtered])
 
   // The tally counts the WHOLE roster, never `filtered` — it is the denominator the filter is
   // measured against, so it must not move when a switch is flipped.
@@ -289,8 +298,13 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
             keep={defeatedOnly ? defeated : undefined}
           />
         ) : (
-          byCategory.map(([category, list]) => (
-            <CategorySection key={category} {...section} category={category} list={list} />
+          byEra.map((group) => (
+            <Box key={group.era} data-testid="boss-era" data-era={group.era}>
+              <EraHeader label={group.label} list={group.categories.flatMap((c) => c.list)} />
+              {group.categories.map(({ category, list }) => (
+                <CategorySection key={category} {...section} category={category} list={list} />
+              ))}
+            </Box>
           ))
         )}
       </Box>
