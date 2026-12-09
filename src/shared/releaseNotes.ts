@@ -135,6 +135,29 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Quest guides you can follow in game: next step, item sources, map buttons.
+  {
+    version: '1.31.14',
+    date: '2026-12-09',
+    entries: [
+      {
+        kind: 'new',
+        text: 'Quest guides now open on a Next step card: the first step you have not done, where it happens, a map of that zone, and a Travel route from the zone you are in. It is on the Epics tab too.'
+      },
+      {
+        kind: 'new',
+        text: 'The Items section shows where to get each item you still need, grouped by zone: which mob drops it, or which NPC hands it to you and at what step, with map chips. Items you have looted are ticked.'
+      },
+      {
+        kind: 'new',
+        text: 'Show on map buttons under each quest title pin all of that quest\'s known spots for a zone at once, and steps get a Where row listing the items and NPCs they mention.'
+      },
+      {
+        kind: 'fixed',
+        text: 'The map no longer pins quest spots in Cabilis or Tomar\'s Terrorfields that are from before the Kunark rebuild.'
+      }
+    ]
+  },
   // Epics tab, Kunark raid targets, new and fuller quest guides.
   {
     version: '1.31.13',
