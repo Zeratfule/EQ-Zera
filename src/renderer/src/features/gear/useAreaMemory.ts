@@ -77,6 +77,15 @@ function writeJson(key: AreaFormKey, value: unknown): void {
 }
 
 /**
+ * Write a remembered field from OUTSIDE the tab that owns it, before switching to that tab: the
+ * Quests tab's epic rows open the Epics tab on a class this way. The next mount reads it through its
+ * own sanitizer like any stored value.
+ */
+export function writeRemembered(key: AreaFormKey, value: unknown): void {
+  writeJson(key, value)
+}
+
+/**
  * A piece of form state that survives leaving the tab — read through `sanitize` on mount, written
  * through on every change.
  *

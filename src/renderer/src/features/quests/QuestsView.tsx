@@ -16,9 +16,11 @@
 // loot join is not, and the remount is how this app says whose loot.
 
 import { type JSX, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Chip, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, Chip, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
-import { questClasses, type LootedQuestItem } from '../../../../shared/questIndex'
+import { questClasses, type ClassName, type LootedQuestItem } from '../../../../shared/questIndex'
+import type { AppRouting } from '../../appRouting'
+import { writeRemembered } from '../gear/useAreaMemory'
 // The character's resolved class LOADOUT (EQ Legends gives one character several classes) — the
 // same reading the Alerts tab and the level-unlock list use.
 import { useResolvedClasses } from '../alerts/lineIntel'
@@ -127,20 +129,41 @@ function HeldItems({ items, onOpen }: { items: LootedQuestItem[]; onOpen: (q: Qu
  * The epic guides: one row per class, the character's own first. A class whose epic has no wiki
  * page yet says so in place, rather than vanishing from the list.
  */
-function EpicGuides({ rows, onOpen }: { rows: readonly EpicGuideRow[]; onOpen: (q: QuestEntry) => void }): JSX.Element {
+function EpicGuides({ rows, onOpen, onOpenEpics }: { rows: readonly EpicGuideRow[]; onOpen: (q: QuestEntry) => void; onOpenEpics?: OpenEpics }): JSX.Element {
   return (
     <Stack spacing={0.25} data-testid="quest-epics">
       {rows.map((r) => (
-        <EpicRow key={r.cls} row={r} onOpen={onOpen} />
+        <EpicRow key={r.cls} row={r} onOpen={onOpen} onOpenEpics={onOpenEpics} />
       ))}
     </Stack>
   )
 }
 
+/** The Epics tab, opened on one class (features/epics). */
+type OpenEpics = (cls: ClassName) => void
+
+/** The row's way into the Epics tab: progress, key pieces and guide links for that class. */
+function EpicTabLink({ cls, onOpenEpics }: { cls: ClassName; onOpenEpics: OpenEpics }): JSX.Element {
+  return (
+    <Button
+      size="small"
+      data-testid="quest-epic-open-tab"
+      data-class={cls}
+      onClick={(e) => {
+        e.stopPropagation()
+        onOpenEpics(cls)
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+      sx={{ flexShrink: 0, py: 0, minWidth: 0, fontSize: 12 }}
+    >
+      Epics tab
+    </Button>
+  )
+}
+
 /** "Bard · Your class · Bard Epic Quest · Dreadlands · 39 steps", or the class and "No guide on the wiki yet". */
-function EpicRow({ row, onOpen }: { row: EpicGuideRow; onOpen: (q: QuestEntry) => void }): JSX.Element {
+function EpicRow({ row, onOpen, onOpenEpics }: { row: EpicGuideRow; onOpen: (q: QuestEntry) => void; onOpenEpics?: OpenEpics }): JSX.Element {
   const quest = row.quest
-  const facts = quest ? [quest.name, quest.startZone, quest.steps?.length ? `${String(quest.steps.length)} steps` : ''].filter(Boolean).join(' · ') : ''
   return (
     <Stack
       direction="row"
@@ -161,16 +184,27 @@ function EpicRow({ row, onOpen }: { row: EpicGuideRow; onOpen: (q: QuestEntry) =
         {row.cls}
       </Typography>
       {row.mine && <Chip size="small" color="primary" label="Your class" sx={{ height: 18, '& .MuiChip-label': { px: 0.75, fontSize: 11 } }} />}
-      {quest ? (
-        <Typography variant="caption" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
-          {facts}
-        </Typography>
-      ) : (
-        <Typography variant="caption" color="text.disabled" data-testid="quest-epic-missing">
-          No guide on the wiki yet
-        </Typography>
-      )}
+      <EpicRowFacts quest={quest} />
+      <Box sx={{ flexGrow: 1 }} />
+      {onOpenEpics && <EpicTabLink cls={row.cls} onOpenEpics={onOpenEpics} />}
     </Stack>
+  )
+}
+
+/** "Bard Epic Quest · Dreadlands · 39 steps", or "No guide on the wiki yet". */
+function EpicRowFacts({ quest }: { quest: QuestEntry | null }): JSX.Element {
+  if (!quest) {
+    return (
+      <Typography variant="caption" color="text.disabled" data-testid="quest-epic-missing">
+        No guide on the wiki yet
+      </Typography>
+    )
+  }
+  const facts = [quest.name, quest.startZone, quest.steps?.length ? `${String(quest.steps.length)} steps` : ''].filter(Boolean).join(' · ')
+  return (
+    <Typography variant="caption" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
+      {facts}
+    </Typography>
   )
 }
 
@@ -183,7 +217,8 @@ function ListBody({
   list,
   searching,
   byQuest,
-  onOpen
+  onOpen,
+  onOpenEpics
 }: {
   showEpics: boolean
   epicRows: readonly EpicGuideRow[]
@@ -191,8 +226,9 @@ function ListBody({
   searching: boolean
   byQuest: ReadonlyMap<string, readonly unknown[]>
   onOpen: (q: QuestEntry) => void
+  onOpenEpics?: OpenEpics
 }): JSX.Element {
-  if (showEpics) return <EpicGuides rows={epicRows} onOpen={onOpen} />
+  if (showEpics) return <EpicGuides rows={epicRows} onOpen={onOpen} onOpenEpics={onOpenEpics} />
   if (list.length === 0) {
     return (
       <Typography variant="caption" color="text.disabled" sx={{ p: 1, display: 'block' }}>
@@ -303,9 +339,11 @@ interface QuestsViewProps {
   onAnchorApplied?: () => void
   /** a location chip's jump to the Maps tab */
   onOpenMap?: (anchor: MapAnchor) => void
+  /** an epic row's jump to the Epics tab, on that class */
+  onOpenEpics?: OpenEpics
 }
 
-export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0, onAnchorApplied, onOpenMap }: QuestsViewProps): JSX.Element {
+export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0, onAnchorApplied, onOpenMap, onOpenEpics }: QuestsViewProps): JSX.Element {
   const classes = useResolvedClasses()
   const { items, byQuest } = useQuestItems()
   const [query, setQuery] = useState('')
@@ -376,7 +414,7 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
         setZone={setZone}
       />
       <Paper variant="outlined" sx={{ p: 1, flexGrow: 1, minHeight: 0, overflow: 'auto' }} data-testid="quests-list">
-        <ListBody showEpics={showEpics} epicRows={epicRows} list={list} searching={searching} byQuest={byQuest} onOpen={setOpen} />
+        <ListBody showEpics={showEpics} epicRows={epicRows} list={list} searching={searching} byQuest={byQuest} onOpen={setOpen} onOpenEpics={onOpenEpics} />
       </Paper>
       <Typography variant="caption" color="text.disabled" sx={{ flexShrink: 0 }}>
         {footer}
@@ -392,30 +430,28 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
 export function QuestsBranch({
   view,
   viewKey,
-  onOpenLoot,
-  anchor,
-  anchorNonce,
-  onAnchorApplied,
-  onOpenMap
+  routing
 }: {
   view: string
   viewKey: string
-  onOpenLoot: (item?: string) => void
-  /** `AppRouting.questPage` — the quest page a deep link asked for, or null. */
-  anchor: string | null
-  anchorNonce: number
-  onAnchorApplied: () => void
-  /** `AppRouting.openMap` — a location chip's jump */
-  onOpenMap: (anchor: MapAnchor) => void
+  /** `questPage` is the quest page a deep link asked for, or null; `openMap` a location chip's jump. */
+  routing: Pick<AppRouting, 'openLoot' | 'questPage' | 'questPageNonce' | 'clearQuestPageFocus' | 'openMap' | 'selectView'>
 }): JSX.Element | null {
+  // The Epics tab reads its class from its own remembered field, so opening it on a class is that
+  // write and a tab switch.
+  const openEpics = (cls: ClassName): void => {
+    writeRemembered('eq.epics.class', cls)
+    routing.selectView('epics')
+  }
   return view === 'quests' ? (
     <QuestsView
       key={viewKey}
-      onOpenLoot={onOpenLoot}
-      anchor={anchor}
-      anchorNonce={anchorNonce}
-      onAnchorApplied={onAnchorApplied}
-      onOpenMap={onOpenMap}
+      onOpenLoot={routing.openLoot}
+      anchor={routing.questPage}
+      anchorNonce={routing.questPageNonce}
+      onAnchorApplied={routing.clearQuestPageFocus}
+      onOpenMap={routing.openMap}
+      onOpenEpics={openEpics}
     />
   ) : null
 }

@@ -90,6 +90,18 @@ export function QuestsMark(p: SvgIconProps): JSX.Element {
   )
 }
 
+/** Epics - one upright blade with a glint beside its tip: the weapon the quest ends in. */
+export function EpicsMark(p: SvgIconProps): JSX.Element {
+  return (
+    <Mark {...p}>
+      <path d="M11 3h2l.5 12h-3z" />
+      <path d="M7.5 15h9M12 15v4.5" />
+      <circle cx="12" cy="20.5" r="1" />
+      <path d="M18.5 3.5v4M16.5 5.5h4" />
+    </Mark>
+  )
+}
+
 /** Zone Loot — a map pin standing over a small chest: what drops WHERE. Two of the rail's own
  *  vocabularies (the compass rose's place, the loot chest's haul) reduced to one silhouette, so
  *  it reads next to both of them without being mistaken for either. */

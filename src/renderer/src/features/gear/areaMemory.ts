@@ -129,7 +129,10 @@ export const AREA_FORM_TIER = {
   /** avoid boats/zones and the self-travel switches, `shared/travel/options.ts sanitizeTravelOptions` - chosen, so restart */
   'eq.travel.options': 'restart',
   /** the From and To picks - a question asked now, so session only */
-  'eq.travel.route': 'session'
+  'eq.travel.route': 'session',
+  // ---- the Epics tab (EQ Zera) ----
+  /** the class whose epic is on screen, `shared/epics.ts sanitizeEpicClass` - a look, not a setting, so session only */
+  'eq.epics.class': 'session'
 } as const satisfies Record<string, MemoryTier>
 
 /** A key this area knows how to remember. Anything else is a typo, caught at compile time. */

@@ -32,6 +32,10 @@ export type View =
   // comparison; this covers everything (bags, food, quest and tradeskill items too).
   | 'items'
   | 'quests'
+  // THE EPICS TAB (EQ Zera, Rulers of Kunark): one class's epic 1.0 at a time - the weapon, where it
+  // starts, the walkthrough as a checklist sharing the Quests tab's tracker, and links to the guides.
+  // Beside Quests because it is a focused face of the same catalog and the same progress store.
+  | 'epics'
   // ZONE LOOT (EQ Zera, ROADMAP §2): pick a zone, see every mob in it and what each drops, with
   // your own observed counts and per-hour beside the wiki's list. It sits next to Quests because
   // both are reads of the same committed corpus, and it links into Loot and Mobs.
@@ -117,6 +121,7 @@ export const VIEW_LABELS: Record<View, string> = {
   loot: 'Loot',
   items: 'Items',
   quests: 'Quests',
+  epics: 'Epics',
   // Two words, as a player says it. The nav rail sets it uppercase itself.
   zoneloot: 'Zone Loot',
   // THE BUILD TAB (EQ Zera, 2026-09-06): the character builder in the gear area — what you wear,
@@ -167,6 +172,7 @@ const KNOWN_VIEWS: View[] = [
   'loot',
   'items',
   'quests',
+  'epics',
   'zoneloot',
   'build',
   'planner',

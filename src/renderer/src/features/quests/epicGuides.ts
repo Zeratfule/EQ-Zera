@@ -8,6 +8,7 @@
 
 import type { QuestEntry } from '@shared/types'
 import { CLASS_NAMES, canonicalClass, type ClassName } from '../../../../shared/questIndex'
+import { epicClassOf, epicQuestsByClass } from '../../../../shared/epics'
 
 export interface EpicGuideRow {
   cls: ClassName
@@ -17,19 +18,13 @@ export interface EpicGuideRow {
   mine: boolean
 }
 
-/** "Shadow Knight Epic Quest" -> Shadow Knight; anything else -> null. */
-export function epicClassOf(page: string): ClassName | null {
-  const m = /^(.+?)\s+epic quest$/i.exec(page.trim())
-  return m ? canonicalClass(m[1]) : null
-}
+// The page-title reader moved to shared/epics.ts with the Epics tab (2026-12-09); re-exported here
+// for this list's existing callers.
+export { epicClassOf }
 
 /** Every class's epic guide, the character's classes first. */
 export function epicGuides(catalog: readonly QuestEntry[], myClasses: readonly string[]): EpicGuideRow[] {
-  const byClass = new Map<ClassName, QuestEntry>()
-  for (const q of catalog) {
-    const cls = epicClassOf(q.page)
-    if (cls !== null && !byClass.has(cls)) byClass.set(cls, q)
-  }
+  const byClass = epicQuestsByClass(catalog)
   const mine = new Set<ClassName>()
   for (const c of myClasses) {
     const cls = canonicalClass(c)

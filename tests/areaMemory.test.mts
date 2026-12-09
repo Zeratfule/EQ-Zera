@@ -50,6 +50,7 @@ import {
   sanitizeTravelOptions,
   sanitizeTravelRoute
 } from '../src/shared/travel/options'
+import { sanitizeEpicClass } from '../src/shared/epics'
 import { DEFAULT_GEAR_FILTERS, DEFAULT_GEAR_SORT } from '../src/renderer/src/features/gear/gearFilter'
 import { PICKABLE_COLUMNS } from '../src/renderer/src/features/gear/gearColumns'
 import {
@@ -113,8 +114,8 @@ test('the restart split is a table, and every key in it is on one of exactly two
   const keys = Object.keys(AREA_FORM_TIER) as AreaFormKey[]
   assert.equal(
     keys.length,
-    18,
-    'eleven fields were added by JOS-329, the Build profile made twelve, the Items tab fourteen, the Level Guide sixteen and the Travel tab eighteen — update this test when a nineteenth is'
+    19,
+    'eleven fields were added by JOS-329, the Build profile made twelve, the Items tab fourteen, the Level Guide sixteen, the Travel tab eighteen and the Epics tab nineteen — update this test when a twentieth is'
   )
   for (const key of keys) {
     const tier = tierOf(key)
@@ -141,6 +142,8 @@ test('WHAT YOU TYPED IS SESSION-SCOPED — every search box, on all four tabs', 
   assert.equal(tierOf('eq.levelguide.override'), 'session')
   // The Travel tab's From and To are the trip being planned right now.
   assert.equal(tierOf('eq.travel.route'), 'session')
+  // The Epics tab's class pick is which epic you are reading right now; a restart opens on your own.
+  assert.equal(tierOf('eq.epics.class'), 'session')
 })
 
 test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law said otherwise', () => {
@@ -207,7 +210,8 @@ const READERS: Reader[] = [
   { key: 'eq.levelguide.prefs', read: sanitizeGuidePrefs, fallback: DEFAULT_GUIDE_PREFS },
   { key: 'eq.levelguide.override', read: sanitizeGuideOverride, fallback: EMPTY_GUIDE_OVERRIDE },
   { key: 'eq.travel.options', read: sanitizeTravelOptions, fallback: DEFAULT_TRAVEL_OPTIONS },
-  { key: 'eq.travel.route', read: sanitizeTravelRoute, fallback: EMPTY_TRAVEL_ROUTE }
+  { key: 'eq.travel.route', read: sanitizeTravelRoute, fallback: EMPTY_TRAVEL_ROUTE },
+  { key: 'eq.epics.class', read: sanitizeEpicClass, fallback: null }
 ]
 
 test('every stored key has a reader in this file — a new key cannot be covered by being forgotten', () => {

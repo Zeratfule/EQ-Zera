@@ -149,6 +149,8 @@ export const TELEMETRY_VIEWS = [
   'items',
   // The Level Guide and Travel tabs (EQ Zera) - same note as `crafting` above.
   'levelguide', 'travel',
+  // The Epics tab (EQ Zera) - same note as `crafting` above.
+  'epics',
   'preferences',
   'triage'
 ] as const

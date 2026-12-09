@@ -22,6 +22,7 @@ import {
   PoskyMark,
   PreferencesMark,
   QuestsMark,
+  EpicsMark,
   RacesMark,
   TimersMark,
   TravelMark,
@@ -154,6 +155,9 @@ const ROWS: NavRow[] = [
   // history. It follows Loot because that is the join a player comes here to make — "I looted
   // this; what is it for?" — and it is one file plus this row (features/quests/QuestsView.tsx).
   { view: 'quests', icon: <QuestsMark /> },
+  // EPICS (EQ Zera, Rulers of Kunark): one class's epic 1.0 - progress, key pieces, guides. Under
+  // Quests because its checklist IS the Quests tab's tracker for that one quest.
+  { view: 'epics', icon: <EpicsMark /> },
   // ZONE LOOT (EQ Zera, ROADMAP §2): pick a zone, see every mob in it and what each drops, with
   // your own counts and per-hour beside the wiki's list. It follows Quests for the reason Loot
   // follows Mobs — it is another face of "what drops it, and did I get one" over the same

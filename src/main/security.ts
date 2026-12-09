@@ -115,7 +115,27 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   // admit every video on the site, because the id rides in the query string.
   { host: 'youtu.be', pathPrefix: '/0jByV2L0SMc' },
   { host: 'youtu.be', pathPrefix: '/NPXjQQitVQo' },
-  { host: 'youtu.be', pathPrefix: '/Up9yqGVei-4' }
+  { host: 'youtu.be', pathPrefix: '/Up9yqGVei-4' },
+  // THE EPICS TAB'S GUIDE LINKS (shared/epics.ts EPIC_FACTS, verified 2026-12-09): each class's
+  // epic 1.0 page on eqprogression.com and the site's epic index, one page each, never the site.
+  // tests/epics.test.mts proves every link in that table opens.
+  { host: 'www.eqprogression.com', pathPrefix: '/epic-1-0-usefulness-duration' },
+  { host: 'www.eqprogression.com', pathPrefix: '/bard-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/beastlord-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/berserker-1-0-epic-guide' },
+  { host: 'www.eqprogression.com', pathPrefix: '/cleric-epic-1-0' },
+  { host: 'www.eqprogression.com', pathPrefix: '/druid-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/enchanter-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/magician-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/monk-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/necromancer-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/paladin-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/ranger-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/rogue-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/shadow-knight-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/shaman-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/warrior-1-0-epic-quest' },
+  { host: 'www.eqprogression.com', pathPrefix: '/wizard-1-0-epic-quest' }
 ]
 
 /**
