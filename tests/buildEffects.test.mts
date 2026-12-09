@@ -28,8 +28,11 @@ import {
   effectPartText,
   effectReading,
   focusCover,
+  effectScore,
   procDps,
   rowScore,
+  rowWeights,
+  setEffectScore,
   setScore
 } from '../src/shared/build/effectScore'
 import { bestBuild, buildScore } from '../src/shared/build/optimizer'
@@ -81,10 +84,10 @@ test('the proc rate is the classic per-minute model: 2 a minute, scaled by the i
 test('a proc is scored as the weapon ratio that would deal its DPS with white swings', () => {
   const bo = real('Adamantite Bo Stick')
   const expected = ((warDps.RATIO ?? 0) * ((2 * 115) / 60)) / WHITE_DPS_PER_RATIO
-  near(rowScore(bo, warDps) - itemScore(bo.stats, warDps), expected)
+  near(effectScore(bo, warDps), expected)
   // No RATIO weight, no proc score: the tank and healer price no weapon damage, and nor do they this.
   for (const w of [profileWeights('tank', ['WAR']), profileWeights('heal', ['CLR']), wizDps]) {
-    assert.equal(rowScore(bo, w), itemScore(bo.stats, w))
+    assert.equal(effectScore(bo, w), 0)
   }
 })
 
@@ -124,10 +127,10 @@ test('a spell damage focus is its band midpoint, decayed by its level cap at spe
 test('a focus percent is priced as that percent of the reference mana pool, at the profile MP weight', () => {
   assert.equal(REFERENCE_MANA_POOL, 9.375 * 220)
   const mask = real('Polished Mithril Mask')
-  assert.equal(rowScore(mask, wizDps) - itemScore(mask.stats, wizDps), 7.35 * (REFERENCE_MANA_POOL / 100) * 1.2)
+  assert.equal(effectScore(mask, wizDps), 7.35 * (REFERENCE_MANA_POOL / 100) * 1.2)
   // Checkmate is a WAR MNK ROG BER ear: a warrior has no spell side, so its focus is worth nothing there.
   const checkmate = real('Checkmate')
-  assert.equal(rowScore(checkmate, warDps), itemScore(checkmate.stats, warDps))
+  assert.equal(effectScore(checkmate, warDps), 0)
 })
 
 test('a pet-summon mana focus is not scored, and a detrimental-only one is nothing to a healer', () => {
@@ -136,8 +139,8 @@ test('a pet-summon mana focus is not scored, and a detrimental-only one is nothi
   assert.deepEqual(effectReading(robe, wizDps).unscored, ['Focus: Reanimation Efficiency III'])
   const bauble = real("Summoned: Jolum's Brilliant Bauble")
   const heal = profileWeights('heal', ['CLR'])
-  assert.equal(rowScore(bauble, heal), itemScore(bauble.stats, heal))
-  assert.ok(rowScore(bauble, wizDps) > itemScore(bauble.stats, wizDps), 'and real mana to a nuker')
+  assert.equal(effectScore(bauble, heal), 0)
+  assert.ok(effectScore(bauble, wizDps) > 0, 'and real mana to a nuker')
 })
 
 test('focus does not stack: two ranks of Improved Damage in one set count the better once', () => {
@@ -145,8 +148,10 @@ test('focus does not stack: two ranks of Improved Damage in one set count the be
   const mask = real('Polished Mithril Mask')
   const w = profileWeights('dps', ['WIZ', 'ROG'])
   const statsOnly = itemScore(checkmate.stats, w) + itemScore(mask.stats, w)
-  assert.equal(setScore([checkmate, mask], w), statsOnly + 10.5 * (w.FOCUS_DAMAGE ?? 0))
+  assert.equal(setScore([checkmate, mask], w), statsOnly)
+  assert.equal(setEffectScore([checkmate, mask], w), 10.5 * (w.FOCUS_DAMAGE ?? 0))
   // The mask against a set already holding Checkmate adds its stats and nothing for its focus.
+  assert.equal(effectScore(mask, w, focusCover([checkmate])), 0)
   assert.equal(rowScore(mask, w, focusCover([checkmate])), itemScore(mask.stats, w))
   const worn = new Map<PlanSlotId, GearRow | null>([
     ['EAR', checkmate],
@@ -181,19 +186,12 @@ test('mana focuses whose spells overlap do not stack: a DoT takes only the bette
   // so the pair is worth the better of the two, not their sum (the overcount the first cut shipped).
   const medallion = real('Black Alloy Medallion')
   const bracelet = real('Chipped Bone Bracelet')
-  const alone = (r: GearRow): number => buildScore(new Map([['NECK' as PlanSlotId, r]]), wizDps) - itemScore(r.stats, wizDps)
-  const pair = buildScore(
-    new Map<PlanSlotId, GearRow>([
-      ['NECK', medallion],
-      ['WRIST', bracelet]
-    ]),
-    wizDps
-  )
-  const stats = itemScore(medallion.stats, wizDps) + itemScore(bracelet.stats, wizDps)
+  const alone = (r: GearRow): number => setEffectScore([r], wizDps)
+  const pair = setEffectScore([medallion, bracelet], wizDps)
   assert.ok(alone(medallion) > 0 && alone(bracelet) > alone(medallion))
-  assert.ok(Math.abs(pair - stats - alone(bracelet)) < 1e-6, 'the pair is worth the better focus once')
+  assert.ok(Math.abs(pair - alone(bracelet)) < 1e-6, 'the pair is worth the better focus once')
   // And the bracelet scored against the medallion's cover adds only what it moves above it.
-  const gain = rowScore(bracelet, wizDps, focusCover([medallion])) - itemScore(bracelet.stats, wizDps)
+  const gain = effectScore(bracelet, wizDps, focusCover([medallion]))
   assert.ok(Math.abs(gain - (alone(bracelet) - alone(medallion))) < 1e-6)
 })
 
@@ -211,10 +209,47 @@ test('a worn haste line counts only what it adds above the row own Haste stat', 
   const rage = real('Ragebringer') // `Haste: 40%` and a worn Seething Fury of 40%, AC 9, ATK 40
   assert.deepEqual(effect(rage, 'Seething Fury').value?.stats, { HASTE: 40, AC: 9, ATTACK: 40 })
   const rogue = profileWeights('dps', ['ROG'])
-  assert.equal(rowScore(rage, rogue) - itemScore(rage.stats, rogue), 9 * (rogue.AC ?? 0) + 40 * (rogue.ATTACK ?? 0))
+  assert.equal(effectScore(rage, rogue), 9 * (rogue.AC ?? 0) + 40 * (rogue.ATTACK ?? 0))
   const swiftwind = real('Swiftwind') // no Haste line of its own
   const ranger = profileWeights('dps', ['RNG'])
-  assert.equal(rowScore(swiftwind, ranger) - itemScore(swiftwind.stats, ranger), 40 * (ranger.HASTE ?? 0) + 30 * (ranger.ATTACK ?? 0))
+  assert.equal(effectScore(swiftwind, ranger), 40 * (ranger.HASTE ?? 0) + 30 * (ranger.ATTACK ?? 0))
+})
+
+test('haste counts once: a Haste stat or worn haste adds nothing beside a set that already holds as much', () => {
+  const rage = real('Ragebringer') // Haste: 40%
+  const swiftwind = real('Swiftwind') // worn Swift Spirit, 40% haste and 30 ATK
+  const ranger = profileWeights('dps', ['RNG'])
+  const h = ranger.HASTE ?? 0
+  // Swift Spirit beside Ragebringer's 40% stat haste adds its attack only.
+  assert.equal(effectScore(swiftwind, ranger, focusCover([rage])), 30 * (ranger.ATTACK ?? 0))
+  // Two Haste stats in one set are one haste: the set's item weight counts the best once.
+  const other: GearRow = { ...swiftwind, key: 'test haste 21', effects: [], stats: { HASTE: 21 } }
+  assert.equal(setScore([rage, other], ranger), setScore([rage], ranger))
+  assert.equal(rowScore(other, ranger, focusCover([rage])), 0)
+  assert.equal(rowScore(other, ranger), 21 * h)
+  // And the set's effect weight holds the worn haste only above the stat haste.
+  assert.equal(setEffectScore([rage, swiftwind], ranger), effectScore(rage, ranger) + 30 * (ranger.ATTACK ?? 0))
+})
+
+// ---- item weight ranks, effect weight is shown beside it ----------------------------------------
+
+test('a row ranks by its item weight; its effects are a separate figure', () => {
+  const flint = real('Steel Hilted Flint Dagger') // a 900-damage Conflagration proc on a plain dagger
+  const rogue = profileWeights('dps', ['ROG'])
+  const split = rowWeights(flint, rogue)
+  assert.equal(split.item, itemScore(flint.stats, rogue))
+  assert.ok(split.effect > split.item * 5, 'the proc is most of what the dagger is worth')
+  const best = bestBuild(rows, BUILD_CELLS, { classes: ['ROG'], weights: rogue })
+  for (const cell of ['PRIMARY', 'SECONDARY'] as PlanSlotId[]) assert.notEqual(best.get(cell)?.key, flint.key)
+})
+
+test('a bane proc (undead only, summoned only) is listed and not scored as DPS', () => {
+  const dawnfire = real('DawnFire, Morning Star of Light')
+  const banish = effect(dawnfire, 'Banish Undead')
+  assert.equal(banish.value?.procOnly, 'Undead')
+  const rogue = profileWeights('dps', ['ROG'])
+  assert.equal(effectScore(dawnfire, rogue), 0)
+  assert.deepEqual(effectReading(dawnfire, rogue).unscored, ['Proc: Banish Undead (undead only)'])
 })
 
 // ---- endurance ---------------------------------------------------------------------------------

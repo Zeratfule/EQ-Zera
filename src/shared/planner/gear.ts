@@ -157,6 +157,12 @@ export interface GearEffectValue {
   /** the item's own `Rate +N%` proc modifier, as a signed percent */
   procRate?: number
   /**
+   * A BANE proc: the spell page's target type when it lands on one kind of mob only (`Undead`,
+   * `Animal`, `Construct/Elemental` …). Banish Undead does nothing to a giant, so its damage is not
+   * a general DPS figure and the score lists it apart instead of pricing it.
+   */
+  procOnly?: string
+  /**
    * A focus: which figure it moves and by how much (band midpoint, level decay applied), and the two
    * limits that say which spells it touches: `Limit Type` (detrimental = damage spells, beneficial =
    * heals) and the duration limit (instant-only nukes, or over-time only). Absent limit = any.

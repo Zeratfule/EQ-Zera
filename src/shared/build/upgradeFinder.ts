@@ -27,7 +27,7 @@ import type { ClassAbbr } from '../classCombo'
 import type { GearRow } from '../planner/gear'
 import { cellsForSlot, isAnyCell, type PlanSlotId } from '../planner/types'
 import type { BuildWeights } from './profiles'
-import { rowScore, type FocusCover } from './effectScore'
+import { effectScore, rowScore, type FocusCover } from './effectScore'
 import { coverExcept, handsCost, isTwoHander, wearable, type BuildSet, type CellUpgrade } from './optimizer'
 
 /** What one row is worth in the best cell it could take, against what is already there. */
@@ -38,6 +38,11 @@ export interface UpgradeVerdict {
   currentScore: number
   /** the cell is empty or its worn item is unknown to the index - the gain is the whole score */
   againstNothing: boolean
+  /**
+   * What this row's effects add, apart from the item gain that decides the verdict (effectScore.ts:
+   * effects can usually be moved to other gear, so they never make an item an upgrade on their own).
+   */
+  effect: number
 }
 
 export interface UpgradeContext {
@@ -85,7 +90,7 @@ function cellVerdict(row: GearRow, cell: PlanSlotId, ctx: UpgradeContext): Upgra
   const currentScore = current === null ? 0 : rowScore(current, ctx.weights, cover)
   const delta = score - currentScore - cost
   if (delta <= 0) return null
-  return { cell, delta, score, currentScore, againstNothing: current === null }
+  return { cell, delta, score, currentScore, againstNothing: current === null, effect: effectScore(row, ctx.weights, cover) }
 }
 
 /**

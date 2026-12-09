@@ -46,9 +46,10 @@ export function UpgradeLine({ item }: { item: string }): JSX.Element | null {
   const verdict = verdictFor(item)
   if (verdict === null) return null
   const nothing = verdict.againstNothing ? ' (nothing worn there)' : ''
+  const effect = Math.round(verdict.effect) > 0 ? `, effects +~${Math.round(verdict.effect).toLocaleString()}` : ''
   return (
     <Typography variant="caption" data-testid="loot-upgrade" sx={{ color: 'success.main', flexShrink: 0 }}>
-      {`Upgrade for ${planSlotLabel(verdict.cell)} under ${PROFILE_LABEL[profile]}: ${gain(verdict.delta)}${nothing}`}
+      {`Upgrade for ${planSlotLabel(verdict.cell)} under ${PROFILE_LABEL[profile]}: ${gain(verdict.delta)}${nothing}${effect}`}
     </Typography>
   )
 }

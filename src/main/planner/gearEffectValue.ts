@@ -71,12 +71,35 @@ function procDot(spell: SpellEntry): GearEffectValue['procDot'] {
   return perTick > 0 && ticks > 0 ? { perTick, ticks } : undefined
 }
 
+/**
+ * The target types that land on ONE kind of mob only (the committed catalog's `targetType` values,
+ * 2026-12-09 sweep): Banish Undead and Dawncall are `Undead`, Banish Summoned is
+ * `Construct/Elemental`. A proc with one of these is a bane proc (see GearEffectValue.procOnly).
+ */
+const BANE_TARGETS: ReadonlySet<string> = new Set([
+  'undead',
+  'animal',
+  'construct/elemental',
+  'summoned',
+  'summoned pet',
+  'plant',
+  'uber giants',
+  'uber dragons'
+])
+
 function procValue(effect: ItemEffect, spell: SpellEntry): GearEffectValue | undefined {
   const damage = spellMetricsAt(spell, REFERENCE_LEVEL)?.damage
   if (damage === undefined || damage <= 0) return undefined
   const rate = RATE.exec(effect.detail ?? '')
   const dot = procDot(spell)
-  return { procDamage: damage, ...(dot ? { procDot: dot } : {}), ...(rate ? { procRate: Number(rate[1]) } : {}) }
+  const target = spell.targetType?.trim()
+  const only = target !== undefined && BANE_TARGETS.has(target.toLowerCase()) ? target : undefined
+  return {
+    procDamage: damage,
+    ...(dot ? { procDot: dot } : {}),
+    ...(rate ? { procRate: Number(rate[1]) } : {}),
+    ...(only ? { procOnly: only } : {})
+  }
 }
 
 const MANA_HEAD = /^decrease\s+spell\s+mana\s+cost\s+by\s+(\d+)%(?:\s+to\s+(\d+)%)?/i

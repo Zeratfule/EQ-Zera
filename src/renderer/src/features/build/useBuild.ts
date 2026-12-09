@@ -30,6 +30,7 @@ import {
   type SoloReading
 } from '../../../../shared/build/profiles'
 import { bestBuild, buildScore, upgradesFor, type BuildSet, type CellUpgrade } from '../../../../shared/build/optimizer'
+import { setEffectScore } from '../../../../shared/build/effectScore'
 // THE WORN READ IS SHARED NOW (shared/build/wornSet.ts). `useUpgradeFinder` asks the same question
 // from the Zone Loot rows and the item page, and two spellings of "what am I wearing" would be two
 // answers to it. `BUILD_CELLS` and `WornUnknown` are re-exported below for this tab's importers.
@@ -71,8 +72,11 @@ export interface BuildState {
   reset: () => void
   weights: BuildWeights
   meters: Meters
-  /** the selected profile's score, and the best it could reach */
-  score: { current: number; best: number }
+  /**
+   * The selected profile's ITEM weight and the best it could reach (what ranks), and what the set's
+   * effects add on top (effectScore.ts: effects can usually be moved to other gear, so they are apart).
+   */
+  score: { current: number; best: number; effects: number }
   kit: SoloKit
   solo: SoloReading
   upgrades: CellUpgrade[]
@@ -163,7 +167,7 @@ export function useBuild(): BuildState {
     reset,
     weights,
     meters,
-    score: { current: readings[profile].current, best: readings[profile].best },
+    score: { current: readings[profile].current, best: readings[profile].best, effects: setEffectScore(set.values(), weights) },
     kit,
     solo,
     upgrades

@@ -13,7 +13,7 @@ import { FONTS } from '../../../../shared/palette'
 import { itemIconUrl } from '../../lib/ItemWindow'
 // The item hover card, in this tab's one safe mode - see BuildItemName.tsx's header.
 import { BuildItemName } from './BuildItemName'
-import { BuildEffectNote, BuildRowScore } from './BuildEffects'
+import { BuildEffectGain, BuildEffectNote, BuildRowScore } from './BuildEffects'
 import { BUILD_CELLS, type BuildState, type WornUnknown } from './useBuild'
 
 const SCORE_SX = { fontFamily: FONTS.mono, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const
@@ -100,6 +100,11 @@ export function BuildSetPanel({ build, onOpenLoot }: { build: BuildState; onOpen
         <Typography variant="caption" sx={{ ...SCORE_SX, color: 'primary.main' }} data-testid="build-score">
           {fmt(build.score.current)} / {fmt(build.score.best)} best
         </Typography>
+        {Math.round(build.score.effects) > 0 && (
+          <Typography variant="caption" sx={{ ...SCORE_SX, color: 'secondary.main' }} title="What the set's procs, focus and worn effects add on top of its items" data-testid="build-score-effects">
+            +~{fmt(build.score.effects)} effects
+          </Typography>
+        )}
         {build.swaps.size > 0 && (
           <Button size="small" onClick={build.reset} data-testid="build-reset">
             Reset swaps
@@ -112,7 +117,7 @@ export function BuildSetPanel({ build, onOpenLoot }: { build: BuildState; onOpen
         ))}
       </Box>
       <Typography variant="caption" color="text.disabled" sx={{ mt: 0.75 }}>
-        Worn items are scored at the tier your dump states; candidates at their base tier. A two-hander in PRIMARY still shows a SECONDARY cell.
+        Scores rank by item weight. Effects (procs, focus, worn) show apart as +~N, since they can usually be moved to other gear. Worn items are scored at the tier your dump states; candidates at their base tier.
       </Typography>
     </Paper>
   )
@@ -145,9 +150,10 @@ function UpgradeCell({ up, build, onOpenLoot }: { up: CellUpgrade; build: BuildS
             </Typography>
             <BuildEffectNote row={o.row} weights={build.weights} cover={coverExcept(build.set, [up.cell])} />
           </Box>
-          <Typography variant="caption" sx={{ ...SCORE_SX, color: 'success.main' }}>
+          <Typography variant="caption" sx={{ ...SCORE_SX, color: 'success.main' }} data-testid="build-upgrade-gain">
             +{fmt(o.delta)}
           </Typography>
+          <BuildEffectGain row={o.row} weights={build.weights} cover={coverExcept(build.set, [up.cell])} />
           <Button size="small" variant="outlined" onClick={() => build.swap(up.cell, o.row)} sx={{ flexShrink: 0 }}>
             Swap in
           </Button>

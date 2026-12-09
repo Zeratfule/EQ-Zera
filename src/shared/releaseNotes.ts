@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Item weight ranks; effects shown apart. Bane procs and haste fixed.
+  {
+    version: '1.31.15',
+    date: '2026-12-09',
+    entries: [
+      {
+        kind: 'changed',
+        text: 'Build scores now rank gear by its stats alone. Procs, focus and worn effects show beside each score as +~N fx, since an effect can usually be moved to other gear, so a weak item with a good proc no longer outranks much better gear.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Procs that only hit undead or summoned mobs, like Banish Undead on DawnFire, are no longer counted as DPS. They are listed as undead only.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Haste now counts once in Build scores, as it does in game. A worn haste effect or Haste stat adds nothing beside gear that already gives as much.'
+      }
+    ]
+  },
   // Quest guides you can follow in game: next step, item sources, map buttons.
   {
     version: '1.31.14',

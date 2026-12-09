@@ -1,8 +1,25 @@
-// THE EFFECT HALF OF A SCORE (EQ Zera, 2026-11-23; owner: "we should account for endurance and procs
+// THE TWO HALVES OF A SCORE (EQ Zera, 2026-11-23; owner: "we should account for endurance and procs
 // both"). `itemScore` weighs a row's STATS; this file weighs what its EFFECTS do, in the same
 // HP-equivalent units, from the magnitudes main read off the spell pages at index build
-// (src/main/planner/gearEffectValue.ts). `rowScore` is the sum, and it is what the optimizer, the
-// upgrade finder and the Build tab's numbers all use, so an effect counts the same everywhere.
+// (src/main/planner/gearEffectValue.ts).
+//
+// ITEM WEIGHT RANKS, EFFECT WEIGHT IS SHOWN BESIDE IT (2026-12-09, owner: "garbage gear with decent
+// effects showing as being much better for DPS than gear thats way better than it but missing an
+// effect. Since those effects can usually be applied to other gear lets show that by splitting the
+// two weights"). A 50-point dagger with a 900-damage proc used to outrank a far better weapon, because
+// the proc alone was worth more than most weapons. So `rowScore` and `setScore` are the ITEM weight
+// only (stats, haste counted once), and that is what the optimizer, the upgrade finder and the meters
+// rank by. `effectScore` and `setEffectScore` are the EFFECT weight, printed beside it as `+~N`.
+//
+// HASTE DOES NOT STACK, ON EITHER SIDE. Only the best haste a character wears applies. A row's
+// `Haste:` stat counts only above the best `Haste:` stat in the rest of the set, and a worn haste
+// effect only above the best haste anywhere (Swiftwind's Swift Spirit is 40% haste and was scored as
+// a full 40% on top of whatever haste the set already held). The cover carries both (`HASTE_STAT`,
+// `HASTE_WORN`).
+//
+// BANE PROCS ARE NOT DPS. Banish Undead (585 damage) on DawnFire, Dawncall on the Dawn weapons and
+// Banish Summoned land on undead or summoned mobs only (the spell page's target type). Priced as a
+// general proc they topped the rogue list; they are now listed as "undead only" and not scored.
 //
 // ── PROCS: estimated DPS, on the basis the profile already prices weapon damage ──────────────────
 //
@@ -30,8 +47,9 @@
 // ── FOCUS: a percent of a reference mana pool (profiles.ts REFERENCE_MANA_POOL) ──────────────────
 // ── WORN: the effect's lines, weighed as the stats they state ───────────────────────────────────
 //
-// A worn haste line counts only what it adds ABOVE the row's own `Haste:` stat: haste does not
-// stack, and Ragebringer states `Haste: 40%` AND a worn `Seething Fury` of 40% that are one haste.
+// A worn haste line counts only what it adds ABOVE the best haste already applying: the row's own
+// `Haste:` stat (Ragebringer states `Haste: 40%` AND a worn `Seething Fury` of 40% that are one
+// haste) and the rest of the set's (see the header).
 //
 // ── FOCUS DOES NOT STACK, AND THE SET SCORE SAYS SO ─────────────────────────────────────────────
 //
@@ -50,8 +68,7 @@
 // exactly what swapping it in would change.
 //
 // WHAT THIS DOES NOT MODEL, said once here: worn effects of the same name do not stack in game
-// either (two Aura of Battle are one buff), and a worn haste line beside another item's `Haste:` is
-// one haste. Those are summed, as two `Haste:` stats always have been.
+// either (two Aura of Battle are one buff). Those are summed. Haste is the exception (header).
 
 import type { GearEffect, GearRow, GearStats } from '../planner/gear'
 import { itemScore, type BuildWeights, type FocusWeightKey } from './profiles'
@@ -126,12 +143,21 @@ function swings(row: GearRow): boolean {
 
 function procScore(row: GearRow, e: GearEffect, w: BuildWeights): number {
   const ratio = w.RATIO ?? 0
-  if (e.value?.procDamage === undefined || ratio <= 0 || !swings(row)) return 0
+  if (e.value?.procDamage === undefined || e.value.procOnly !== undefined || ratio <= 0 || !swings(row)) return 0
   return (ratio * procDps(e.value)) / WHITE_DPS_PER_RATIO
 }
 
-/** What the rest of a set already holds, per focus group: the best percent in each. */
+/**
+ * What the rest of a set already holds: the best percent per focus group, and the best haste, as a
+ * `Haste:` stat (`HASTE_STAT`) and as a worn effect (`HASTE_WORN`). Focus keys hold a `|`; the
+ * two haste keys do not, which is how `focusValue` tells them apart.
+ */
 export type FocusCover = ReadonlyMap<string, number>
+
+/** The cover's best `Haste:` stat. */
+export const HASTE_STAT = 'haste:stat'
+/** The cover's best worn-effect haste. */
+export const HASTE_WORN = 'haste:worn'
 
 const NO_COVER: FocusCover = new Map()
 
@@ -198,6 +224,7 @@ function bestDisjoint(list: readonly PricedEntry[]): number {
 export function focusValue(cover: FocusCover, w: BuildWeights): number {
   const byFigure = new Map<string, PricedEntry[]>()
   for (const [key, pct] of cover) {
+    if (!key.includes('|')) continue
     const parts = key.split('|')
     const list = byFigure.get(parts[0]) ?? []
     list.push({ parts, value: entryValue(parts, pct, w) })
@@ -216,17 +243,23 @@ function withFocus(cover: FocusCover, e: GearEffect): FocusCover {
   return new Map(cover).set(g, pct)
 }
 
-/** The cover these rows give: the best percent per focus group. */
+function raise(out: Map<string, number>, key: string, v: number): void {
+  if (v > (out.get(key) ?? 0)) out.set(key, v)
+}
+
+/** The cover these rows give: the best percent per focus group, and the best haste of each kind. */
+function raiseRow(out: Map<string, number>, row: GearRow): void {
+  raise(out, HASTE_STAT, row.stats.HASTE ?? 0)
+  for (const e of row.effects) {
+    const g = focusEntry(e)
+    if (g !== null) raise(out, g, e.value?.focus?.pct ?? 0)
+    if (e.kind === 'worn') raise(out, HASTE_WORN, e.value?.stats?.HASTE ?? 0)
+  }
+}
+
 export function focusCover(rows: Iterable<GearRow | null>): Map<string, number> {
   const out = new Map<string, number>()
-  for (const row of rows) {
-    if (row === null) continue
-    for (const e of row.effects) {
-      const g = focusEntry(e)
-      const pct = e.value?.focus?.pct ?? 0
-      if (g !== null && pct > (out.get(g) ?? 0)) out.set(g, pct)
-    }
-  }
+  for (const row of rows) if (row !== null) raiseRow(out, row)
   return out
 }
 
@@ -236,55 +269,129 @@ function focusScore(e: GearEffect, w: BuildWeights, cover: FocusCover): number {
   return next === cover ? 0 : Math.max(0, focusValue(next, w) - focusValue(cover, w))
 }
 
-function wornScore(row: GearRow, e: GearEffect, w: BuildWeights): number {
+/**
+ * A worn effect's lines as the stats they state, its haste counted only above `hasteFloor`: the
+ * best haste already applying (haste does not stack, see the header).
+ */
+function wornScore(e: GearEffect, w: BuildWeights, hasteFloor: number): number {
   const stats = e.value?.stats
   if (stats === undefined) return 0
-  const own = row.stats.HASTE ?? 0
   const adjusted: GearStats = { ...stats }
-  if (adjusted.HASTE !== undefined) adjusted.HASTE = Math.max(0, adjusted.HASTE - own)
+  if (adjusted.HASTE !== undefined) adjusted.HASTE = Math.max(0, adjusted.HASTE - hasteFloor)
   // The vector never carries a weapon block, so RATIO reads nothing here.
   return itemScore(adjusted, w)
+}
+
+/** The best haste already applying for a worn effect on `row`: its own stat, and the rest of the set. */
+function wornHasteFloor(row: GearRow, cover: FocusCover): number {
+  return Math.max(row.stats.HASTE ?? 0, cover.get(HASTE_STAT) ?? 0, cover.get(HASTE_WORN) ?? 0)
 }
 
 /** One effect's score under these weights; 0 where it states nothing this profile weighs. */
 function partScore(row: GearRow, e: GearEffect, w: BuildWeights, cover: FocusCover): number {
   if (e.kind === 'combat' || e.kind === 'proc') return procScore(row, e, w)
-  if (e.kind === 'worn') return wornScore(row, e, w)
+  if (e.kind === 'worn') return wornScore(e, w, wornHasteFloor(row, cover))
   return focusScore(e, w, cover)
 }
 
-/** The effect half of a row's score against a cover (see the header), no labels — the hot path. */
+/** A worn effect's haste, or 0. */
+function wornHaste(e: GearEffect): number {
+  return e.kind === 'worn' ? (e.value?.stats?.HASTE ?? 0) : 0
+}
+
+/** The cover plus one effect: its focus percent, and its worn haste. */
+function withEffect(cover: FocusCover, e: GearEffect): FocusCover {
+  const next = withFocus(cover, e)
+  const haste = wornHaste(e)
+  if (haste <= (next.get(HASTE_WORN) ?? 0)) return next
+  return new Map(next).set(HASTE_WORN, haste)
+}
+
+/** The EFFECT weight of a row against a cover (see the header), no labels — the hot path. */
 export function effectScore(row: GearRow, weights: BuildWeights, cover: FocusCover = NO_COVER): number {
-  // A row's own focuses join the cover as they are counted, so two on one row never double up.
+  // A row's own focuses and worn haste join the cover as they are counted, so two never double up.
   let total = 0
   let held = cover
   for (const e of row.effects) {
     total += partScore(row, e, weights, held)
-    held = withFocus(held, e)
+    held = withEffect(held, e)
   }
   return total
 }
 
-/** A row's whole worth: its stats (`itemScore`) plus its effects, focus above `cover` only. */
-export function rowScore(row: GearRow, weights: BuildWeights, cover: FocusCover = NO_COVER): number {
-  return itemScore(row.stats, weights) + effectScore(row, weights, cover)
+/** Stats with haste taken out, for the item weight's haste-once rule. */
+function withoutHaste(stats: GearStats): GearStats {
+  if (stats.HASTE === undefined) return stats
+  const out: GearStats = { ...stats }
+  delete out.HASTE
+  return out
 }
 
-/** A whole set's worth: every row's stats and procs and worn lines, and each focus group's best once. */
-export function setScore(rows: Iterable<GearRow | null>, weights: BuildWeights): number {
-  let total = 0
+/**
+ * A row's ITEM weight: its stats (`itemScore`), with its `Haste:` stat counted only above the best
+ * `Haste:` stat in `cover`. This is what every ranking uses (see the header); effects are apart.
+ */
+export function rowScore(row: GearRow, weights: BuildWeights, cover: FocusCover = NO_COVER): number {
+  const own = row.stats.HASTE ?? 0
+  const base = itemScore(withoutHaste(row.stats), weights)
+  return base + (weights.HASTE ?? 0) * Math.max(0, own - (cover.get(HASTE_STAT) ?? 0))
+}
+
+/** A row's two weights side by side: what ranks it, and what its effects add on top. */
+export interface RowWeights {
+  item: number
+  effect: number
+}
+
+export function rowWeights(row: GearRow, weights: BuildWeights, cover: FocusCover = NO_COVER): RowWeights {
+  return { item: rowScore(row, weights, cover), effect: effectScore(row, weights, cover) }
+}
+
+function presentRows(rows: Iterable<GearRow | null>): GearRow[] {
   const list: GearRow[] = []
   for (const row of rows) if (row !== null) list.push(row)
-  for (const row of list) {
-    total += itemScore(row.stats, weights)
-    for (const e of row.effects) if (focusEntry(e) === null) total += partScore(row, e, weights, NO_COVER)
+  return list
+}
+
+/** A whole set's ITEM weight: every row's stats, and the best `Haste:` stat once. */
+export function setScore(rows: Iterable<GearRow | null>, weights: BuildWeights): number {
+  let total = 0
+  let haste = 0
+  for (const row of presentRows(rows)) {
+    total += itemScore(withoutHaste(row.stats), weights)
+    haste = Math.max(haste, row.stats.HASTE ?? 0)
   }
-  return total + focusValue(focusCover(list), weights)
+  return total + (weights.HASTE ?? 0) * haste
+}
+
+/**
+ * A whole set's EFFECT weight: every proc and worn line, the best worn haste once and only above the
+ * best `Haste:` stat, and each focus group's best once.
+ */
+export function setEffectScore(rows: Iterable<GearRow | null>, weights: BuildWeights): number {
+  const list = presentRows(rows)
+  const cover = focusCover(list)
+  let total = 0
+  for (const row of list) {
+    for (const e of row.effects) {
+      if (focusEntry(e) !== null) continue
+      // Every worn line's haste is set aside here and added once below.
+      total += e.kind === 'worn' ? wornScore(e, weights, Number.POSITIVE_INFINITY) : partScore(row, e, weights, NO_COVER)
+    }
+  }
+  const hasteGap = Math.max(0, (cover.get(HASTE_WORN) ?? 0) - (cover.get(HASTE_STAT) ?? 0))
+  return total + (weights.HASTE ?? 0) * hasteGap + focusValue(cover, weights)
 }
 
 /** Is this a proc this file could have scored, were the row a held weapon? */
 function rangedProc(row: GearRow, e: GearEffect): boolean {
   return (e.kind === 'combat' || e.kind === 'proc') && e.value?.procDamage !== undefined && !swings(row)
+}
+
+/** `Undead` -> `undead only`; `Construct/Elemental` -> `construct/elemental only`. */
+function baneNote(e: GearEffect): string | null {
+  const only = e.kind === 'combat' || e.kind === 'proc' ? e.value?.procOnly : undefined
+  return only === undefined ? null : `${only.toLowerCase()} only`
 }
 
 /**
@@ -301,10 +408,15 @@ export function effectReading(row: GearRow, weights: BuildWeights, cover: FocusC
   let held = cover
   for (const e of row.effects) {
     const here = held
-    held = withFocus(held, e)
+    held = withEffect(held, e)
     const kind = KIND_LABEL[e.kind]
     if (kind === undefined) continue
     const label = `${kind}: ${e.name}`
+    const bane = baneNote(e)
+    if (bane !== null) {
+      unscored.push(`${label} (${bane})`)
+      continue
+    }
     if (e.value === undefined || rangedProc(row, e)) {
       unscored.push(label)
       continue
