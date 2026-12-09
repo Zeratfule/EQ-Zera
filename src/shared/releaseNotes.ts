@@ -135,6 +135,37 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Epics tab, Kunark raid targets, new and fuller quest guides.
+  {
+    version: '1.31.13',
+    date: '2026-12-09',
+    entries: [
+      {
+        kind: 'new',
+        text: 'A new Epics tab, right under Quests. Pick a class (it opens on yours) to see the epic weapon, who starts it and where, the key pieces you have already looted, and the steps as a checklist with a progress bar.'
+      },
+      {
+        kind: 'new',
+        text: 'Epic progress is shared with the Quests tab, so a step ticked in one is ticked in the other. Each class also links to its eqlwiki page and its 1.0 epic guide on eqprogression.com.'
+      },
+      {
+        kind: 'new',
+        text: 'Raid Targets now has a Kunark section: the four Kunark dragons, Venril Sathir, the Chardok royals, Trakanon and the Veeshan\'s Peak dragons. Kills count from your log like the classic targets.'
+      },
+      {
+        kind: 'new',
+        text: 'The Berserker epic is now in the Quests tab, along with the first Kunark Beastlord quests. The Quests tab also has an Epic guides filter that lists one epic per class.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Many quest guides were missing their indented steps. They now show in full, so Monk Shackles lists all seven shackles and the epics keep their endings. If you tracked one of these quests, its hand ticks reset.'
+      },
+      {
+        kind: 'changed',
+        text: 'Cabilis was rebuilt and Firiona Vie is now Tomar\'s Terrorfields, so quest /locs in those zones are marked as from before the rebuild instead of being shown as reliable.'
+      }
+    ]
+  },
   // Rulers of Kunark: level cap 55, spell ranks to +11, Kunark is the current era.
   {
     version: '1.31.12',
