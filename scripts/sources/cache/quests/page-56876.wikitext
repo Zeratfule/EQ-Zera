@@ -40,66 +40,71 @@ Treanik Ireblade
 a frantic goblin
 a scareling
 |}
-[[Kerasian Axe of Ire]] - Berserker Epic 1.0 Checklist
 
-Pre-lootable:
-[ ] Decaying Liver
-[ ] Gnashing Kobold Paw
-[ ] Scent Gland
-[ ] Philter of Major Translocation
-[ ] Burning Essence of Rage
+== Rewards ==
+{{:Kerasian Axe of Ire}} 
 
-[ ] A Great Stride:
-   [ ] Lake of Ill Omen (LoIO): Hail Keras McArik follow dialog receive Throwing Axe of the Spirit and Medal of Blood
+=== Berserker Epic 1.0 Checklist ===
 
-[ ] Trial of Blood:
-   [ ] LoIO: Give Lingering Axefall Throwing Axe of the Spirit receive Bore Axes of the Spirit x3, Impervious Bloodbeast will spawn a bit North
-   [ ] Kill Impervious Bloodbeast loot Bloodbeast Tooth
-   [ ] Give Keras McArik Bloodbeast Tooth and Medal of Blood receive McArik-Crafted Bandage x3 and Medal of Mirages
+Pre-lootable: (Likely not required any more due to Kunark release on Dec 08, 2026
+*[[Decaying Liver]]
+*[[Gnashing Kobold Paw]]
+*[[Scent Gland]]
+*[[Gate Potion]]
+*[[Burning Essence of Rage]]
 
-[ ] Trial of the Mirages:
-    [ ] LoIO: Follow dialog with Keras McArik receive Sealed Note for Mardic
-    [ ] Field of Bone: Hail Mardic Crimsonsteel
-    [ ] Give Mardic Crimsonsteel Sealed Note for Mardic and be ported to room with Berserkers Image
-    [ ] Kill Berserkers Image loot Axe of Lost Souls. Say "Return" to return to Mardic Crimsonsteel
-    [ ] Hail Mardic Crimsonsteel receive Image Essence
-    [ ] LoIO: Give Keras McArik Medal of Mirages and Image Essence receive Medal of Strategy
+{{CheckboxList}}
+*A Great Stride:
+:*Lake of Ill Omen (LoIO): Hail Keras McArik follow dialog receive Throwing Axe of the Spirit and Medal of Blood
 
-[ ] Trial of Strategy:
-    [ ] LoIO: Follow dialog with Keras McArik receive Note for Treanik
-    [ ] Dagnors Cauldron: Give Treanik Ireblade Note for Treanik follow dialog
-    [ ] Kill Praklion of the Cauldron loot Treaniks Tarnished Axe
-    [ ] Give Treanik Ireblade Treaniks Tarnished Axe receive Bone Trinket
-    [ ] LoIO: Give Keras McArik Bone Trinket and Medal of Strategy receive Medal of Fervid Rage
+*Trial of Blood:
+:*LoIO: Give Lingering Axefall Throwing Axe of the Spirit receive Bore Axes of the Spirit x3, Impervious Bloodbeast will spawn a bit North
+:*Kill Impervious Bloodbeast loot Bloodbeast Tooth
+:*Give Keras McArik Bloodbeast Tooth and Medal of Blood receive McArik-Crafted Bandage x3 and Medal of Mirages
 
-[ ] Trial of Fervid Rage:
-    [ ] LoIO: Follow dialog with Keras McArik
-    [ ] Plane of Fear: Kill Ireblind Imp loot Burning Essence of Rage (a scareling > Enraged Imp (indifferent until attacked) > Ireblind Imp)
-    [ ] LoIO: Give Keras McArik Burning Essence of Rage and Medal of Fervid Rage receive Medal of Hunting
+*Trial of the Mirages:
+:*LoIO: Follow dialog with Keras McArik receive Sealed Note for Mardic
+:*Field of Bone: Hail Mardic Crimsonsteel
+:*Give Mardic Crimsonsteel Sealed Note for Mardic and be ported to room with Berserkers Image
+:*Kill Berserkers Image loot Axe of Lost Souls. Say "Return" to return to Mardic Crimsonsteel
+:*Hail Mardic Crimsonsteel receive Image Essence
+:*LoIO: Give Keras McArik Medal of Mirages and Image Essence receive Medal of Strategy
 
-[ ] Trial of Hunting:
-    [ ] LoIO: Follow dialog with Keras McArik receive McArik Reagent Bag
-    [ ] Emerald Jungle: Kill Disease-Ridden Gorilla loot Decaying Liver
-    [ ] Stonebrunt Mountains: Kill Gnashing Kobold loot Gnashing Kobold Paw
-    [ ] Toxxulia Forest: Kill Reeking Skunk loot Scent Gland
-    [ ] Procure Philter of Major Translocation (Alchemy)
-    [ ] Combine Decaying Liver, Gnashing Kobold Paw, Scent Gland, and Philter in McArik Reagent Bag receive Bag of Image Essence Dust
-    [ ] LoIO: Give Keras McArik Bag of Image Essence Dust and Medal of Hunting receive Medal of Mastery
+*Trial of Strategy:
+:*LoIO: Follow dialog with Keras McArik receive Note for Treanik
+:*Dagnors Cauldron: Give Treanik Ireblade Note for Treanik follow dialog
+:*Kill Praklion of the Cauldron loot Treaniks Tarnished Axe
+:*Give Treanik Ireblade Treaniks Tarnished Axe receive Bone Trinket
+:*LoIO: Give Keras McArik Bone Trinket and Medal of Strategy receive Medal of Fervid Rage
 
-[ ] Trial of Mastery:
-    [ ] LoIO: Follow dialog with Keras McArik
-    [ ] Warsliks Woods: Hail Lurking Hopeful
-    [ ] Give Lurking Hopeful 1000 platinum to spawn Raving Goblinmaster to the North
-    [ ] Target Raving Goblinmaster and say "I am a berserker and I am ready" to start timed event. 60 seconds per wave
-    [ ] Move North defeat wave 1
-    [ ] Move North defeat wave 2
-    [ ] Move North defeat wave 3
-    [ ] Move North defeat wave 4
-    [ ] Move North hail Raving Goblinmaster to start final fight
-    [ ] Kill Raving Goblinmaster loot Maniac's Garbled Tome
+*Trial of Fervid Rage:
+:*LoIO: Follow dialog with Keras McArik
+:*Plane of Fear: Kill Ireblind Imp loot Burning Essence of Rage (a scareling > Enraged Imp (indifferent until attacked) > Ireblind Imp)
+:*LoIO: Give Keras McArik Burning Essence of Rage and Medal of Fervid Rage receive Medal of Hunting
 
-[ ] Kerasian Axe of Ire:
-    [ ] LoIO: Give Keras McArik Maniac's Garbled Tome and Medal of Mastery receive Kerasian Axe of Ire
+*Trial of Hunting:
+:*LoIO: Follow dialog with Keras McArik receive McArik Reagent Bag
+:*Emerald Jungle: Kill Disease-Ridden Gorilla loot Decaying Liver
+:*Stonebrunt Mountains: Kill Gnashing Kobold loot Gnashing Kobold Paw
+:*Toxxulia Forest: Kill Reeking Skunk loot Scent Gland
+:*Procure [[Gate Potion]] (Alchemy)
+:*Combine Decaying Liver, Gnashing Kobold Paw, Scent Gland, and Potion in McArik Reagent Bag receive Bag of Image Essence Dust
+:*LoIO: Give Keras McArik Bag of Image Essence Dust and Medal of Hunting receive Medal of Mastery
+
+*Trial of Mastery:
+:*LoIO: Follow dialog with Keras McArik
+:*Warsliks Woods: Hail Lurking Hopeful
+:*Give Lurking Hopeful 1000 platinum to spawn Raving Goblinmaster to the North
+:*Target Raving Goblinmaster and say "I am a berserker and I am ready" to start timed event. 60 seconds per wave
+::*Move North defeat wave 1
+::*Move North defeat wave 2
+::*Move North defeat wave 3
+::*Move North defeat wave 4
+::*Move North hail Raving Goblinmaster to start final fight
+::*Kill Raving Goblinmaster loot Maniac's Garbled Tome
+
+*Kerasian Axe of Ire:
+:*LoIO: Give Keras McArik Maniac's Garbled Tome and Medal of Mastery receive Kerasian Axe of Ire
 
 ==Quest Details==
 
@@ -265,7 +270,7 @@ The second item is Gnashing Kobold Paw from Gnashing Kobold in Stonebrunt Mounta
 
 The third item is Scent Gland from Reeking Skunk in Toxxulia Forest (not a spider as indicated).
 
-Combine the three items and a Philter of Major Translocation (shaman made) in the bag to craft Bag of Image Essence Dust. Hand this to Keras McArik along with your medal.
+Combine the three items and a [[Gate Potion]] (Alchemy) in the bag to craft Bag of Image Essence Dust. Hand this to Keras McArik along with your medal.
 
 Keras McArik says, 'Wonderful. Ye have earned yer Medal of Mastery, but ye are not done yet. There is one final test ye must complete before I can recognize ye as a true berserker. Ye must prove that in the face of great adversity, ye can keep yer wits about ye. This final test, naturally, is the most difficult, but I would not present this [next challenge] to ye if I thought ye could not finish yer journey.'
 You gain experience!!

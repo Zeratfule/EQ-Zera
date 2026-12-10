@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-09T08:42:55.157Z",
+  "scrapedAt": "2026-12-10T00:25:43.617Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories",
   "quests": [
     {
@@ -5942,163 +5942,88 @@
       "relatedNpcs": [
         "Berserker's Image"
       ],
+      "rewards": [
+        {
+          "name": "Kerasian Axe of Ire"
+        }
+      ],
       "requiredItems": [
-        "Kerasian Axe of Ire"
+        "Gate Potion"
       ],
       "expReward": true,
       "steps": [
-        "Quest Details:",
-        "Axe Me No Questions",
-        "Keras McArik is located at -110, -3400, +235 in the Lake of Ill Omen.",
-        "You say, 'Hail, Keras McArik'",
-        "You say, 'I wish to master the fires.'",
-        "You say, 'I wish to take this great stride.'",
-        "You receive Throwing Axe of the Spirit and Medal of Blood.",
-        "Trial of Blood",
-        "Lingering Axefall may be found at +65, +2490, +210. He does not respond to hails. Give him the Throwing Axe of the Spirit.",
-        "You receive 3 TEMPORARY Bore Axes of the Spirit.",
-        "You say, 'What were you sent to defeat?'",
-        "Lingering Axefall turns and begins to shiver. 'Argh, it has sensed my presence. It is near! You must protect me and save me from this beast. If you do, you will pass this test. You must yourself take a tooth from its mouth as evidence to show to McArik that you've passed this trial.'",
-        "He begins to follow you around as though he were a pet. An Impervious Bloodbeast, a large chokidai-looking mob, spawns near +635, +2455, +260. Your best bet is to stay out of melee range and throw Bore Axes of the Spirit at it. When you've depleted your three axes, hail Lingering Axefall for three more. The Bloodbeast does not aggro or summon. Upon killing the beast:",
-        "Impervious Bloodbeast's corpse roars in pain as its fixed gaze on the spirit begins to dim.",
-        "Lingering Axefall says, 'You have indeed proven your worth, my friend. McArik will be very pleased. Now I can rest and set my spirit free. I am all too pleased to have played a part on your glorious path of becoming a true berserker.'",
-        "Loot a Bloodbeast Tooth from the corpse and head back to Keras McArik. Give him the tooth and the Medal of Blood.",
-        "You receive McArik-Crafted Bandage (3 charges of Greater Healing) and a new Medal of Mirages.",
-        "Trial of Mirages",
-        "You say, 'I am ready for this challenge.'",
-        "You receive A Sealed Note for Mardic. You can find Mardic in the Field of Bone at +2115, +3625, -145.",
-        "You say, 'Hail, Mardic Crimsonsteel'",
-        "Give him the note. You get teleported to a sealed room by yourself. You will have a vah shir female called \"Berserker's Image\" spawn. The image cons dark blue at 46. You have to fight it one-on-one. At certain health percentage intervals, the Image stops fighting to let you heal, bandage, etc.",
-        "You have slain Berserker's Image!",
-        "Berserker's Image's corpse nods and grins at you as you release its essence and falls. As its hands rest on the ground, one unfurls, revealing an essence vial. A notion enters your mind. It says, 'Speak return and you shall be back.'",
-        "Loot Axe of Lost Souls from Berserker Image's corpse.",
-        "You say, 'Return.'",
-        "You are teleported back to Mardic Crimsonsteel.",
-        "You say, 'Hail, Mardic Crimsonsteel'",
-        "You receive Image Essence. Head back to Keras.",
-        "You say, 'Hail, Keras McArik'",
-        "Give him the Image Essence and Medal of Mirages.",
-        "You receive the Medal of Strategy.",
-        "Trial of Strategy",
-        "You say, 'I will strategize in battle.'",
-        "You receive Note for Treanik. Treanik Ireblade is located in Dagnor's Cauldron at -1585, +210, +180. Hailing her doesn't do much, so give her the note.",
-        "You say, 'How what beast fights?'",
-        "You say, 'What sense of strategy?'",
-        "You must find and kill Praklion of the Cauldron (location -525, -1400). Loot Treanik's Tarnished Axe and give it to Treanik Ireblade.",
-        "You receive A Bone Trinket. Go back to Keras.",
-        "You say, 'Hail, Keras McArik'",
-        "Give him the items.",
-        "You receive the Medal of Fervid Rage.",
-        "Trial of Fervid Rage",
-        "You say, 'I am ready.'",
-        "You say, 'Never control the rage?'",
-        "You say, 'Face one?'",
-        "You say, 'Enraged essence?'",
-        "The creature he is referring to is Ireblind Imp, found in the Plane of Fear. Kill A Scareling (/cons scowling) until Enraged Imp (/cons indifferent) spawns. Kill Enraged Imp to spawn Ireblind Imp (/cons scowling, has near-zonewide aggro and nasty AE mez). Kill Ireblind Imp and loot Burning Essence of Rage. Head back to Keras and give him the Medal of Fervid Rage and Burning Essence of Rage.",
-        "Keras McArik says, 'I am indeed impressed by yer control and ability to best such a horrific beast, my friend. Ye are certainly well on yer way to mastering yer rage and taking advantage of the abilities ye were born with. Here is your Medal of Hunting. Ye are nearly there -- nearly complete with yer trials, but there are a few more things ye [must do] for me.'",
-        "Trial of Hunting",
-        "You say, 'What must I do?'",
-        "Keras McArik says, 'For my mirage to remain part of my trials, I need some very specific reagents. There is a sickly gorilla that carries a rotting organ which I am in need of. Also, I need a paw of a very special and dangerous kobold. Lastly, bring me the poison sac of a dangerous spider. A potion that allows us to create a gate from one place to another is also required. If ye believe ye can do this for me, tell me so, and I will give ye a bag to hold them in. When ye have all of the ingredients, combine them in the bag I've given ye, and bring it back to me. Good luck in your hunt!'",
-        "You receive McArik Reagent Satchel.",
-        "You say, 'Hail, Keras McArik'",
-        "The first item is Decaying Liver from Disease-Ridden Gorilla in Emerald Jungle. The placeholder is \"a tottering ape\" that spawns at or near -1525, -90 and wanders from there (note there are several tottering ape spawns in the zone, but only one of them is the PH). It is immune to snare/root/slow and is pure melee.",
-        "The second item is Gnashing Kobold Paw from Gnashing Kobold in Stonebrunt Mountains. The placeholder is A Kobold. It appears to be a static spawn at location +1885, +2340. It is immune to snare/root/slow and is pure melee.",
-        "The third item is Scent Gland from Reeking Skunk in Toxxulia Forest (not a spider as indicated).",
-        "Combine the three items and a Philter of Major Translocation (shaman made) in the bag to craft Bag of Image Essence Dust. Hand this to Keras McArik along with your medal.",
-        "Keras McArik says, 'Wonderful. Ye have earned yer Medal of Mastery, but ye are not done yet. There is one final test ye must complete before I can recognize ye as a true berserker. Ye must prove that in the face of great adversity, ye can keep yer wits about ye. This final test, naturally, is the most difficult, but I would not present this [next challenge] to ye if I thought ye could not finish yer journey.'",
-        "Trial of Mastery",
-        "You say, 'What next challenge?'",
-        "You say, 'What next test?'",
-        "Keras McArik says, 'Make your way to the woods in Kunark. Use the hunting skills ye have gained to find a most unusual and war-hungry creature. It has a very unique magic in its battle repertoire that will definitely test yer mettle. Off with ye, then. I do hope I see ye again...I've become quite fond of ye. I recently sent another like ye to do this trial and I haven't heard from him...'",
-        "The woods he speaks of are the Warsliks Woods. The berserker recently sent is the Lurking Hopeful, who is a female troll found at +175, +630 just north of where the river splits. She spawns at approximately 11 PM game time and despawns at 7 AM.",
-        "You say, 'Hail, Lurking Hopeful'",
-        "Give her 1000 platinum pieces.",
-        "She despawns. Go north along the river to where it widens into a gorge, and you will see a large goblin standing on the shore. He /cons blue and scowling to level 65, but will not attack.",
-        "Raving Goblinmaster shouts, 'Yes, I see you, you wander in the trees. If you cross me, I will bring you to your knees.'",
-        "You can hail him but he will not respond other than to turn toward you. This is the time when you should buff your groups and make sure you have some form of levitation on.",
-        "You say, 'I am a berserker and I am ready.'",
-        "He begins running down the shore. Once he gets to approximately +1500, 0, he will stop and five of \"a frantic goblin\" will spawn. There are three waves of these goblins, and you have one minute per wave to kill them all. They are highly magic resistant, so bring melee help. Once the first wave is down, move further north along the shore until the next wave spawns: dispatch it. Once you have killed the first three waves, a wave of three larger goblins called \"Ferocious Goblin\" will spawn. You have one minute to kill all three. All of the goblins up until this point are green and can be assassi…",
-        "Once he's dead, loot A Maniac's Garbled Tome and return to Keras. Give him the Medal of Mastery and the tome.",
-        "Keras McArik bows and holds your hand in his own. 'I am so impressed and proud of ye, ______. This had been a long journey, hasn't it? That said, this will be the most important adventure of yer life, for now you are a true berserker and a master of all of yer skills. As I promised, the completion of these trials would not only bring ye the honor of being recognized as a true berserker, but also a weapon only a true berserker can wield -- one that I fashioned myself. Use this weapon in yer travels and may it serve ye well in battle. Be well, ______ -- ______ the Berserker.'"
+        "Pre-lootable: (Likely not required any more due to Kunark release on Dec 08, 2026",
+        "Decaying Liver",
+        "Gnashing Kobold Paw",
+        "Scent Gland",
+        "Gate Potion",
+        "Burning Essence of Rage",
+        "A Great Stride:",
+        "Lake of Ill Omen (LoIO): Hail Keras McArik follow dialog receive Throwing Axe of the Spirit and Medal of Blood",
+        "Trial of Blood:",
+        "LoIO: Give Lingering Axefall Throwing Axe of the Spirit receive Bore Axes of the Spirit x3, Impervious Bloodbeast will spawn a bit North",
+        "Kill Impervious Bloodbeast loot Bloodbeast Tooth",
+        "Give Keras McArik Bloodbeast Tooth and Medal of Blood receive McArik-Crafted Bandage x3 and Medal of Mirages",
+        "Trial of the Mirages:",
+        "LoIO: Follow dialog with Keras McArik receive Sealed Note for Mardic",
+        "Field of Bone: Hail Mardic Crimsonsteel",
+        "Give Mardic Crimsonsteel Sealed Note for Mardic and be ported to room with Berserkers Image",
+        "Kill Berserkers Image loot Axe of Lost Souls. Say \"Return\" to return to Mardic Crimsonsteel",
+        "Hail Mardic Crimsonsteel receive Image Essence",
+        "LoIO: Give Keras McArik Medal of Mirages and Image Essence receive Medal of Strategy",
+        "Trial of Strategy:",
+        "LoIO: Follow dialog with Keras McArik receive Note for Treanik",
+        "Dagnors Cauldron: Give Treanik Ireblade Note for Treanik follow dialog",
+        "Kill Praklion of the Cauldron loot Treaniks Tarnished Axe",
+        "Give Treanik Ireblade Treaniks Tarnished Axe receive Bone Trinket",
+        "LoIO: Give Keras McArik Bone Trinket and Medal of Strategy receive Medal of Fervid Rage",
+        "Trial of Fervid Rage:",
+        "LoIO: Follow dialog with Keras McArik",
+        "Plane of Fear: Kill Ireblind Imp loot Burning Essence of Rage (a scareling > Enraged Imp (indifferent until attacked) > Ireblind Imp)",
+        "LoIO: Give Keras McArik Burning Essence of Rage and Medal of Fervid Rage receive Medal of Hunting",
+        "Trial of Hunting:",
+        "LoIO: Follow dialog with Keras McArik receive McArik Reagent Bag",
+        "Emerald Jungle: Kill Disease-Ridden Gorilla loot Decaying Liver",
+        "Stonebrunt Mountains: Kill Gnashing Kobold loot Gnashing Kobold Paw",
+        "Toxxulia Forest: Kill Reeking Skunk loot Scent Gland",
+        "Procure Gate Potion (Alchemy)",
+        "Combine Decaying Liver, Gnashing Kobold Paw, Scent Gland, and Potion in McArik Reagent Bag receive Bag of Image Essence Dust",
+        "LoIO: Give Keras McArik Bag of Image Essence Dust and Medal of Hunting receive Medal of Mastery",
+        "Trial of Mastery:",
+        "LoIO: Follow dialog with Keras McArik",
+        "Warsliks Woods: Hail Lurking Hopeful",
+        "Give Lurking Hopeful 1000 platinum to spawn Raving Goblinmaster to the North",
+        "Target Raving Goblinmaster and say \"I am a berserker and I am ready\" to start timed event. 60 seconds per wave",
+        "Move North defeat wave 1",
+        "Move North defeat wave 2",
+        "Move North defeat wave 3",
+        "Move North defeat wave 4",
+        "Move North hail Raving Goblinmaster to start final fight",
+        "Kill Raving Goblinmaster loot Maniac's Garbled Tome",
+        "Kerasian Axe of Ire:",
+        "LoIO: Give Keras McArik Maniac's Garbled Tome and Medal of Mastery receive Kerasian Axe of Ire"
       ],
-      "stepLocs": [
-        [],
+      "stepLinks": [
         [],
         [
           {
-            "ns": -110,
-            "ew": -3400,
-            "z": 235,
-            "at": 27
+            "page": "Decaying Liver"
+          }
+        ],
+        [
+          {
+            "page": "Gnashing Kobold Paw"
+          }
+        ],
+        [
+          {
+            "page": "Scent Gland"
           }
         ],
         [],
-        [],
-        [],
-        [],
-        [],
         [
           {
-            "ns": 65,
-            "ew": 2490,
-            "z": 210,
-            "at": 34
-          }
-        ],
-        [],
-        [],
-        [],
-        [
-          {
-            "ns": 635,
-            "ew": 2455,
-            "z": 260,
-            "at": 124
-          }
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [
-          {
-            "ns": 2115,
-            "ew": 3625,
-            "z": -145,
-            "at": 82
-          }
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [
-          {
-            "ns": -1585,
-            "ew": 210,
-            "z": 180,
-            "at": 82
-          }
-        ],
-        [],
-        [],
-        [
-          {
-            "ns": -525,
-            "ew": -1400,
-            "at": 58
+            "page": "Burning Essence of Rage"
           }
         ],
         [],
@@ -6117,20 +6042,6 @@
         [],
         [],
         [],
-        [
-          {
-            "ns": -1525,
-            "ew": -90,
-            "at": 140
-          }
-        ],
-        [
-          {
-            "ns": 1885,
-            "ew": 2340,
-            "at": 158
-          }
-        ],
         [],
         [],
         [],
@@ -6138,13 +6049,18 @@
         [],
         [],
         [],
-        [
-          {
-            "ns": 175,
-            "ew": 630,
-            "at": 130
-          }
-        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
         [],
         [],
         [],
@@ -10842,7 +10758,8 @@
       "requiredItems": [
         "Sarnak Raider Brain",
         "Froglok Bounder Javelin",
-        "Iksar Bandit Mask"
+        "Iksar Bandit Mask",
+        "Mandible"
       ],
       "steps": [
         "Pre-Quest Faction:",
@@ -10853,8 +10770,8 @@
         "Collect:",
         "Sarnak Raider Brain from ???",
         "Froglok Bounder Javelin from ???",
-        "Iksar Bandit Mask from ???",
-        "Mandible? from ???"
+        "Iksar Bandit Mask from an iksar bandit found in and around the Pit in Field of Bone",
+        "Mandible from a rogue shaman near Kurn's Tower in Field of Bone"
       ],
       "stepLinks": [
         [],
@@ -10869,10 +10786,23 @@
         [],
         [],
         [],
-        [],
         [
           {
-            "page": "Mandible"
+            "page": "an iksar bandit"
+          },
+          {
+            "page": "Field of Bone"
+          }
+        ],
+        [
+          {
+            "page": "a rogue shaman"
+          },
+          {
+            "page": "Kurn's Tower"
+          },
+          {
+            "page": "Field of Bone"
           }
         ]
       ]
@@ -11234,14 +11164,14 @@
         "Give Ornate Sea Shell to Omat Vastsea in Timorous Deep -- receive Coral Statue of Tarew",
         "Give the Coral Statue of Tarew to a Seeker in The Temple of Solusek Ro causing them to become A Plasmatic Priest",
         "Kill A Plasmatic Priest in The Temple of Solusek Ro and loot Blood Soaked Plasmatic Priest Robe",
-        "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water (This spawns Natasha inside the hut, It is suggested you wait to turn in until you have Lord Gimblox's Signet Ring)",
+        "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water",
         "Orb of Clear Water",
         "Loot Lord Gimblox's Signet Ring from Lord Gimblox in Solusek's Eye",
-        "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep –- receive Ornate Sea Shell(v2) (This despawns Natasha)",
+        "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep –- receive Ornate Sea Shell(v2)",
         "Give Ornate Sea Shell(v2) to Naxot Deepwater in Burning Woods - receive Message to Natasha (This spawns Ixiblat Fer)",
         "Loot Sceptre of Ixiblat Fer from Ixiblat Fer in Burning Woods",
         "Loot Singed Scroll from Overking Bathezid in Chardok",
-        "Give Sceptre of Ixiblat Fer and Singed Scroll to Omat Vastsea -– receive Orb of Clear Water (This spawns Natasha inside the hut)",
+        "Give Sceptre of Ixiblat Fer and Singed Scroll to Omat Vastsea -– receive Orb of Clear Water",
         "Orb of Vapor (Classic)",
         "Give Message to Natasha (Received when spawning Ixiblat Fer) to Natasha Whitewater in Timorous Deep –- receive Shimmering Pearl* (This does not despawn Natasha)",
         "Give Shimmering Pearl to Zordak Ragefire in Nagafen's Lair -- causes him to repop as Zordakalicus Ragefire and attack you - kill and loot Heart of Zordak Ragefire",
@@ -39262,7 +39192,7 @@
         "Bring these all to Tiblner Milnik in The Overthere. Receive Element of Earth.",
         "Element of Water:",
         "Kill Phinigel Autropos in Kedge Keep. Loot Staff of Elemental Mastery: Water.",
-        "Kill Captain Rottgrime in The Overthere. Loot Tears of Erollisi.",
+        "Kill Captain Rottgrime in Karnor's Castle. Loot Tears of Erollisi.",
         "Kill Tarbul Earthstrider in East Karana. Loot Rain of Karana.",
         "Takes the three items to Jinalis Andir in Dagnor's Cauldron and receive the Element of Water.",
         "Element of Wind:",
@@ -39482,7 +39412,7 @@
             "page": "Captain Rottgrime"
           },
           {
-            "page": "The Overthere"
+            "page": "Karnor's Castle"
           }
         ],
         [
@@ -48607,6 +48537,12 @@
         [
           {
             "page": "Pure Crystal Quest"
+          },
+          {
+            "page": "Jark"
+          },
+          {
+            "page": "Nella Stonebraids"
           }
         ],
         [],
@@ -49617,13 +49553,18 @@
         },
         {
           "name": "Patriarch's Cap"
+        },
+        {
+          "name": "Patriarch's Leggings"
         }
       ],
       "requiredItems": [
         "Leech Husk",
         "Spiderling Silk",
         "Scarab Carapace",
-        "Watcher Signal Torch"
+        "Watcher Signal Torch",
+        "Goblin Hunter Javelin",
+        "Sarnak Broodling Fang"
       ],
       "steps": [
         "Pre-Quest Faction:",
@@ -49641,9 +49582,15 @@
         "Scarab Carapace from beetles, such as the ones in the Field of Bone.",
         "Reward",
         "Patriarch's Cap",
-        "Part 3 - ???:",
+        "Part 3 - Patriarch's Leggings:",
         "Collect",
         "4x Watcher Signal Torches from a goblin watcher.",
+        "Reward",
+        "Patriarch's Leggings",
+        "Part 4 - ???:",
+        "Collect",
+        "2x Goblin Hunter Javelins from a goblin hunter in Lake of Ill Omen?.",
+        "2x Sarnak Broodling Fangs from a Sarnak broodling in Lake of Ill Omen?.",
         "Reward",
         "???"
       ],
@@ -49692,6 +49639,26 @@
         [
           {
             "page": "a goblin watcher"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "a goblin hunter"
+          },
+          {
+            "page": "Lake of Ill Omen"
+          }
+        ],
+        [
+          {
+            "page": "a Sarnak broodling"
+          },
+          {
+            "page": "Lake of Ill Omen"
           }
         ],
         [],
@@ -58574,37 +58541,19 @@
       "page": "Sebilis and Veeshan's Peak Key Quest",
       "startZone": "Trakanon's Teeth",
       "giver": "Emperor Ganak",
-      "minLevel": 1,
+      "minLevel": 25,
       "classes": [
         "All"
       ],
       "relatedZones": [
-        "Burning Woods",
-        "Chardok",
-        "Dreadlands",
-        "Firiona Vie",
-        "Kaesora",
         "Karnor's Castle",
-        "Lake of Ill Omen",
+        "Tomar's Terrorfields",
         "Old Sebilis",
-        "Swamp of No Hope",
-        "Timorous Deep",
-        "Warsliks Woods"
+        "Trakanon's Teeth"
       ],
       "relatedNpcs": [
-        "A Bloodgill Marauder",
-        "An Ancient Jarsath",
-        "Niblek",
-        "Pained Soul",
-        "Professor Akabao",
-        "Rotting skeleton",
-        "Slixin Klex",
-        "Ssolet Dnaas",
         "Trakanon",
-        "Verix Kyloxs Remains",
-        "Xiblin Fizzlebik",
-        "froglok forager",
-        "froglok hunter"
+        "Drusilla Sathir"
       ],
       "rewards": [
         {
@@ -58617,15 +58566,11 @@
       "requiredItems": [
         "Trakanon's Tooth",
         "Medallion of the Kunzar",
-        "Medallion of the Nathsar",
-        "Medallion of the Jarsath",
-        "Medallion of the Obulus",
-        "Medallion of the Kylong",
-        "Piece of a medallion"
+        "Medallion of the Nathsar"
       ],
       "steps": [
         "Description:",
-        "This is the quest to get the keys to enter Old Sebilis and Veeshan's Peak. Not far south (just keep the wall on your right) from the Swamp of No Hope zone, there's a passage going into the wall. At the end of the passage, there's a huge room with a red throne, and the ghost-looking Iksar floating on top of it is Emperor Ganak. He is indifferent.",
+        "These are the quests to get the keys to enter Old Sebilis and Veeshan's Peak. Not far south (just keep the wall on your right) from the Swamp of No Hope zone, there's a passage going into the wall. At the end of the passage, there's a huge room with a red throne, and the ghost-looking Iksar floating on top of it is Emperor Ganak. He is indifferent.",
         "Key to Old Sebilis:",
         "For the Trakanon Idol (key to Old Sebilis):",
         "The Medallion of the Kunzar drops from the froglok forager in Trakanon's Teeth.",
@@ -58633,30 +58578,12 @@
         "These Mobs spawn one after another, so they are fairly easy to get.",
         "Turn in these two medallions to Emperor Ganak and you should get the Trakanon Idol, which will get you into Old Sebilis, where you can find Trakanon.",
         "Key to Veeshan's Peak:",
-        "You need to obtain three medallions (Jarsath, Obulus and Kylong) and Trakanon's Tooth, turn them in to Emperor Ganak in Trakanon's Teeth and you will get you the Key to Veeshan's Peak.",
-        "Medallion of the Jarsath - Quest",
-        "Medallion of the Obulus - Quest",
-        "Medallion of the Kylong - Quest",
         "Trakanon's Tooth - Drop",
-        "Medallion Quests:",
-        "To obtain the medallions you need the 3 broken Piece of a medallion for each. Do not get these pieces mixed up! If you have or want to make sure you are turning in the right pieces you can use identify on them. Ground spawns are FFA and NOT A CAMP according to Stigion.",
-        "Medallion of the Jarsath Quest - Xiblin Fizzlebik (Timorous Deep)",
-        "Turn in to Xiblin Fizzlebik Timorous Deep (-5778, 2943)",
-        "Upper Portion[19961]: Ground spawn in the Swamp of No Hope at (52, 2935, -6). 8 hour respawn, tiny bag appearance near waterline and a tree.",
-        "Middle Portion[19960]: Drops off an ancient Jarsath at (116, -1365), (-322, 1854) in Firiona Vie, wanders after spawn, sense the dead to locate easier.",
-        "Bottom Portion[19959]: Drops off a bloodgill marauder at (-378, -57) in Lake of Ill Omen, 8 hour respawn, located under the water in front of temple.",
-        "Medallion of the Obulus Quest - Slixin Klex (Burning Woods)",
-        "Turn in to Slixin Klex Burning Woods (-678, -1129)",
-        "Upper Portion[19958]: Quest: Burnished Wooden Staff Quest given by Ssolet Dnaas at (4014, 402) in Warsliks Woods. You will need to have someone charm the turn-in NPC if you are not an Iksar, have not factioned, or cannot sneak behind before turn-in.",
-        "Middle Portion[19957]: Drops off the rotting skeleton at (2252, -5144) in Dreadlands, near #4 on map.",
-        "Bottom Portion[19956]: Drops off the Pained Soul at (-1834, -4368) in Trakanon's Teeth, near the ramp down to Old Sebilis orb.",
-        "Medallion of the Kylong Quest - Professor Akabao (Lake of Ill Omen)",
-        "Turn in to Professor Akabao Lake of Ill Omen (-2540, -2996)",
-        "Upper Portion[19964]: Quest: Niblek's Gems given by Niblek at (506, -107) in Chardok.",
-        "Middle Portion[19963]: Drops off Verix Kyloxs Remains at (114, -631) in Karnor's Castle, in the basement.",
-        "Bottom Portion[19962]: Ground spawn in Kaesora on the 2nd floor of the library at (55, -439). 8 hour respawn.",
-        "MQ Info:",
-        "This quest is MQable. Emperor Ganak will not say anything upon turning items in, don't panic. I turned in two medallions & Trakanon's Tooth on one character, camped and logged into another character to turn in the final medallion and successfully received the key. (2/14/2026)"
+        "Head of Troveg - Drop",
+        "Runic Golem Core - Drop",
+        "Blackened Crystal Heart - Drop",
+        "You need to obtain Trakanon's Tooth and turn it in to Emperor Ganak in Trakanon's Teeth and you will get you the Uncorrupted Key to Veeshan's Peak.",
+        "Once you've done this step, you need to go to Karnor's Keep and do the full raid. The first, fourth, and last bosses all drop components you need to finish the key. Take the Head of Troveg and Runic Golem Core to Packleader Tomar in Tomar's Terrorfields; he'll give you a disguise for them. Put the disguise and Blackened Crystal Heart into the Uncorrupted Key and hit combine. You will then be able to enter Veeshan's Peak."
       ],
       "stepLinks": [
         [],
@@ -58700,6 +58627,22 @@
           }
         ],
         [],
+        [],
+        [
+          {
+            "page": "Head of Troveg"
+          }
+        ],
+        [
+          {
+            "page": "Runic Golem Core"
+          }
+        ],
+        [
+          {
+            "page": "Blackened Crystal Heart"
+          }
+        ],
         [
           {
             "page": "Emperor Ganak"
@@ -58711,264 +58654,26 @@
             "page": "Veeshan's Peak"
           }
         ],
-        [],
-        [],
-        [],
-        [],
-        [],
         [
           {
-            "page": "identify"
-          }
-        ],
-        [
-          {
-            "page": "Medallion of the Jarsath Quest"
+            "page": "Head of Troveg"
           },
           {
-            "page": "Xiblin Fizzlebik"
+            "page": "Runic Golem Core"
           },
           {
-            "page": "Timorous Deep"
-          }
-        ],
-        [
-          {
-            "page": "Xiblin Fizzlebik"
-          }
-        ],
-        [
-          {
-            "page": "Swamp of No Hope"
-          }
-        ],
-        [
-          {
-            "page": "an ancient Jarsath"
+            "page": "Packleader Tomar"
           },
           {
-            "page": "Firiona Vie"
-          }
-        ],
-        [
-          {
-            "page": "a bloodgill marauder"
+            "page": "Tomar's Terrorfields"
           },
           {
-            "page": "Lake of Ill Omen"
-          }
-        ],
-        [
-          {
-            "page": "Medallion of the Obulus Quest"
+            "page": "Blackened Crystal Heart"
           },
           {
-            "page": "Slixin Klex"
-          },
-          {
-            "page": "Burning Woods"
+            "page": "Veeshan's Peak"
           }
-        ],
-        [
-          {
-            "page": "Slixin Klex"
-          }
-        ],
-        [
-          {
-            "page": "Burnished Wooden Staff Quest"
-          },
-          {
-            "page": "Ssolet Dnaas"
-          },
-          {
-            "page": "Warsliks Woods"
-          }
-        ],
-        [
-          {
-            "page": "rotting skeleton"
-          },
-          {
-            "page": "Dreadlands"
-          }
-        ],
-        [
-          {
-            "page": "Pained Soul"
-          },
-          {
-            "page": "Trakanon's Teeth"
-          }
-        ],
-        [
-          {
-            "page": "Medallion of the Kylong Quest"
-          },
-          {
-            "page": "Professor Akabao"
-          },
-          {
-            "page": "Lake of Ill Omen"
-          }
-        ],
-        [
-          {
-            "page": "Professor Akabao"
-          }
-        ],
-        [
-          {
-            "page": "Niblek's Gems"
-          },
-          {
-            "page": "Niblek"
-          },
-          {
-            "page": "Chardok"
-          }
-        ],
-        [
-          {
-            "page": "Verix Kyloxs Remains"
-          },
-          {
-            "page": "Karnor's Castle"
-          }
-        ],
-        [
-          {
-            "page": "Kaesora"
-          }
-        ],
-        [],
-        []
-      ],
-      "stepLocs": [
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [
-          {
-            "ns": -5778,
-            "ew": 2943,
-            "zone": "Timorous Deep",
-            "at": 43
-          }
-        ],
-        [
-          {
-            "ns": 52,
-            "ew": 2935,
-            "z": -6,
-            "zone": "Swamp of No Hope",
-            "at": 63
-          }
-        ],
-        [
-          {
-            "ns": 116,
-            "ew": -1365,
-            "zone": "Firiona Vie",
-            "at": 56
-          },
-          {
-            "ns": -322,
-            "ew": 1854,
-            "zone": "Firiona Vie",
-            "at": 70
-          }
-        ],
-        [
-          {
-            "ns": -378,
-            "ew": -57,
-            "zone": "Lake of Ill Omen",
-            "at": 58
-          }
-        ],
-        [],
-        [
-          {
-            "ns": -678,
-            "ew": -1129,
-            "zone": "Burning Woods",
-            "at": 38
-          }
-        ],
-        [
-          {
-            "ns": 4014,
-            "ew": 402,
-            "zone": "Warsliks Woods",
-            "at": 84
-          }
-        ],
-        [
-          {
-            "ns": 2252,
-            "ew": -5144,
-            "zone": "Dreadlands",
-            "at": 58
-          }
-        ],
-        [
-          {
-            "ns": -1834,
-            "ew": -4368,
-            "zone": "Trakanon's Teeth",
-            "at": 53
-          }
-        ],
-        [],
-        [
-          {
-            "ns": -2540,
-            "ew": -2996,
-            "zone": "Lake of Ill Omen",
-            "at": 46
-          }
-        ],
-        [
-          {
-            "ns": 506,
-            "ew": -107,
-            "zone": "Chardok",
-            "at": 63
-          }
-        ],
-        [
-          {
-            "ns": 114,
-            "ew": -631,
-            "zone": "Karnor's Castle",
-            "at": 58
-          }
-        ],
-        [
-          {
-            "ns": 55,
-            "ew": -439,
-            "zone": "Kaesora",
-            "at": 83
-          }
-        ],
-        [],
-        []
+        ]
       ]
     },
     {
@@ -59460,7 +59165,7 @@
         "Give the Glohnor wrappings to Marl Kastane and receive the Will of Innoruuk (Make sure to con indifferent w/ hide!)",
         "Combine the Heart of Kyrenna with the Soulcase to produce the Heart of the Innocent",
         "Give the Corrupted Ghoulbane, the Heart of the Innocent, the Head of the Valiant and the Will of Innoruuk to Lhranc - Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade. He will respawn with the sword... prepare for a fight. You will receive Lhranc's Token. If you wipe in fight, Lhranc won't despawn.",
-        "Give Lhranc's Token to Marl Kastane to receive Innoruuk's Curse! Gratz!"
+        "Give Lhranc's Token to Marl Kastane (City of Mist) to receive Innoruuk's Curse! Gratz! A special version of Marl Kastane will spawn in City of Mist just outside of Lhranc's building when Lhranc dies. Don't miss him!"
       ],
       "stepLinks": [
         [],
@@ -60602,7 +60307,6 @@
         "Waz Skull",
         "Jawless Skull",
         "A Tattered Note (Shaman Skull Quest 2)",
-        "A Mandible",
         "Mendglow Clay",
         "Skull with II",
         "Skull with I",
@@ -60742,6 +60446,9 @@
           },
           {
             "page": "A scaled wolf tracker"
+          },
+          {
+            "page": "A Mandible"
           }
         ],
         [
@@ -60749,7 +60456,12 @@
             "page": "Burning Wood"
           }
         ],
-        [],
+        [
+          {
+            "page": "A Mandible",
+            "label": "Mandible"
+          }
+        ],
         [
           {
             "page": "a stuffed barracuda"

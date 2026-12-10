@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Quest data refresh from the wiki edits made since the Kunark launch.
+  {
+    version: '1.31.16',
+    date: '2026-12-09',
+    entries: [
+      {
+        kind: 'changed',
+        text: 'Quest data is refreshed from the wiki edits made since Kunark launched. The Sebilis and Veeshan\'s Peak key now follows the Kunark route: Trakanon\'s Tooth, then a Karnor\'s Keep raid for the VP key.'
+      },
+      {
+        kind: 'changed',
+        text: 'The Berserker Epic guide drops its duplicate steps, and the Patriarch Armor quest grows from 20 to 26 steps. Claw of the Spiritual Elder, Shaman Skull Quests and four class epics pick up smaller wiki fixes.'
+      },
+      {
+        kind: 'changed',
+        text: 'Ticked steps reset on the quests whose step lists changed, so your checklist lines up with the new guide.'
+      }
+    ]
+  },
   // Item weight ranks; effects shown apart. Bane procs and haste fixed.
   {
     version: '1.31.15',

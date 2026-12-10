@@ -142,6 +142,7 @@ test('CATALOG LAW: the per-step facts exist where the wiki states them (floors, 
   const points = catalog.flatMap((q) => q.stepLocs ?? []).flat().length
   assert.ok(withLocs >= 400, `quests with a stated coordinate: ${String(withLocs)}`)
   assert.ok(points >= 700, `stated coordinates: ${String(points)}`)
-  // Every {{Loc}} on the cached pages survives as a coordinate with its zone.
-  assert.ok(catalog.flatMap((q) => q.stepLocs ?? []).flat().filter((l) => l.zone !== undefined).length >= 50)
+  // Every {{Loc}} on the cached pages survives as a coordinate with its zone. The floor was 50 until
+  // 2026-12-09, when the Sebilis/VP key page dropped its medallion quests and their 13 {{Loc}}s (38 left).
+  assert.ok(catalog.flatMap((q) => q.stepLocs ?? []).flat().filter((l) => l.zone !== undefined).length >= 35)
 })

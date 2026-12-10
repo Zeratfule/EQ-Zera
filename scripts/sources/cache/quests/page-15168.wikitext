@@ -1,4 +1,5 @@
 {{Epics Era}}
+{{Kunark Era}}
 
 __NOTOC__
 {| class="questTopTable"

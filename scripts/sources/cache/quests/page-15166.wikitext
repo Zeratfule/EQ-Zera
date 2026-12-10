@@ -51,16 +51,16 @@ Additional Notes:
 :* Give [[Ornate Sea Shell]] to [[Omat Vastsea]] in [[Timorous Deep]] -- receive [[Coral Statue of Tarew]]
 :* Give the [[Coral Statue of Tarew]] to a [[A Seeker|Seeker]] in [[The Temple of Solusek Ro]] causing them to become [[A Plasmatic Priest]]
 :* Kill [[A Plasmatic Priest]] in [[The Temple of Solusek Ro]] and loot [[Blood Soaked Plasmatic Priest Robe]]
-:* Give the [[Blood Soaked Plasmatic Priest Robe]] to [[Omat Vastsea]] –- receive [[Orb of Frozen Water]] (This spawns Natasha inside the hut, It is suggested you wait to turn in until you have [[Lord Gimblox's Signet Ring]])
+:* Give the [[Blood Soaked Plasmatic Priest Robe]] to [[Omat Vastsea]] –- receive [[Orb of Frozen Water]] 
 
 '''Orb of Clear Water'''
 
 * Loot [[Lord Gimblox's Signet Ring]] from [[Lord Gimblox]] in [[Solusek's Eye]]
-:* Give [[Lord Gimblox's Signet Ring]] to [[Natasha Whitewater]] in [[Timorous Deep]] –- receive [[Ornate Sea Shell]](v2) (This despawns Natasha)
+:* Give [[Lord Gimblox's Signet Ring]] to [[Natasha Whitewater]] in [[Timorous Deep]] –- receive [[Ornate Sea Shell]](v2) 
 :* Give [[Ornate Sea Shell]](v2) to [[Naxot Deepwater]] in [[Burning Woods]] - receive [[Message to Natasha]] (This spawns Ixiblat Fer)
 ::* Loot [[Sceptre of Ixiblat Fer]] from [[Ixiblat Fer]] in [[Burning Woods]]
 * Loot [[Singed Scroll]] from [[Overking Bathezid]] in [[Chardok]]
-:* Give [[Sceptre of Ixiblat Fer]] and [[Singed Scroll]] to [[Omat Vastsea]] -– receive [[Orb of Clear Water]] (This spawns Natasha inside the hut)
+:* Give [[Sceptre of Ixiblat Fer]] and [[Singed Scroll]] to [[Omat Vastsea]] -– receive [[Orb of Clear Water]] 
 
 '''Orb of Vapor (Classic)'''
 
@@ -94,8 +94,7 @@ Now head to [[Solusek's Eye]] (Solusek A) and kill [[Lord Gimblox]]. He is a rar
 
 '''Orb of Clear Water'''
 
-Immediately after giving Omat Vastsea the Blood Soaked Plasmatic Priest Robe, run to Natasha Whitewater in a house close to Omat. Give her Lord Gimblox's Signet Ring and she will give you a second Ornate Sea Shell. (She despawns after being handed Lord Gimblox's Signet Ring per the December 1st 2014 patch notes.
-
+Immediately after giving Omat Vastsea the Blood Soaked Plasmatic Priest Robe, run to Natasha Whitewater in a house close to Omat. Give her Lord Gimblox's Signet Ring and she will give you a second Ornate Sea Shell. (Natasha is permanently spawned in EQL)
 Take this Sea Shell to [[Naxot Deepwater]] in [[Burning Woods]]. Her location is (3400, -2150). He spawns there at 6 P.M. game time and despawns at 6 A.M. He will give you a [[Message to Natasha]]. Upon handing Naxot Deepwater the Ornate Sea Shell, [[Ixiblat Fer]] will spawn.
 
 Now you must kill Ixiblat Fer. He is an immense level 62 Fire Elemental. Hit hits for up to 575 damage and has over 32000 hit points. He spawns in the Burning Woods at (-2000, 1500). He casts a 300 damage Area Effect fire based spell. His magic resistance is average to below average for his level. He is not completely immune to fire-based spells but it is recommended that you use cold-based and magic. (Ixiblat <em>is</em> considered Summoned which means that the Ward Summoned line of spells will hit for full damage.) Once he's at low health he will try to run. Try and keep him still because he has a fast regeneration rate. Loot off of him the [[Sceptre of Ixiblat Fer]]. This drops every time.

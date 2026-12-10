@@ -1,4 +1,5 @@
 {{Epics Era}}
+{{Kunark Era}}
 
 [[File:druid.jpg|thumb|200px|{{:Nature Walkers Scimitar}} - Druid]]
 [[File:druid.png|thumb|200px|epic {{:Nature Walkers Scimitar}}]]

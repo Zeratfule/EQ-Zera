@@ -60,15 +60,30 @@ You say, 'I want to develop my powers'
 * Your faction standing with [[Scaled Mystics]] has been adjusted by 5.
 * Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
 
-== Part 3 - ??? ==
+== Part 3 - Patriarch's Leggings ==
 : Prime Patriarch Vuzx says, 'You have overcome sturdy yet unintelligent creatures that plague our kind. You are now ready to face our foes that are more intelligent than the insects you have defeated. We have many foes possessing a degree of intelligence, the least of these foes being the tribes of goblins that inhabit our Empires lands. Even now there are goblin watchers prowling just outside our gates. Locate four of these watchers, slay them and return to me with their Goblin Watcher Signal Torches.'
 
 '''Collect'''
 * 4x [[Watcher Signal Torch]]es from [[a goblin watcher]].
 
 '''Reward'''
+* [[Patriarch's Leggings]]
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 8.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
+
+== Part 4 - ??? ==
+
+: Prime Patriarch Vuzx says, 'You have triumphed over the watchers, young patriarch, but they are among the weakest of our sentient foes. Mere fodder sent to warn to the more powerful goblins of an opportunity to strike.  It is time for you to face the Goblin Hunters, and learn of our enemies the sarnak, a species of dragonmen that once served the Iksar Empires of old. Journey to the wilderness and return with two Goblin Hunter Javelins and two Sarnak Broodling Fangs.'
+
+'''Collect'''
+* 2x [[Goblin Hunter Javelin]]s from [[a goblin hunter]] in [[Lake of Ill Omen]]?.
+* 2x [[Sarnak Broodling Fang]]s from [[a Sarnak broodling]] in [[Lake of Ill Omen]]?.
+
+'''Reward'''
 * ???
 
 '''Faction'''
-* Your faction standing with [[Scaled Mystics]] has been adjusted by 5.
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 8.
 * Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.

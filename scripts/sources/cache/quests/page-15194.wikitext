@@ -26,6 +26,7 @@ __NOTOC__
 == Reward ==
 
 <ul><li> {{:Orb of Mastery}}
+</li><li> [[Manifest Elements]] (Auto-scribed)
 </li></ul>
 
 == Checklist ==
@@ -73,7 +74,7 @@ __NOTOC__
 
 ==== Element of Water ====
 * Kill [[Phinigel Autropos]] in [[Kedge Keep]]. Loot [[Staff of Elemental Mastery: Water]].
-* Kill [[Captain Rottgrime]] in [[The Overthere]]. Loot [[Tears of Erollisi]].
+* Kill [[Captain Rottgrime]] in [[Karnor's Castle]]. Loot [[Tears of Erollisi]].
 * Kill [[Tarbul Earthstrider]] in [[East Karana]]. Loot [[Rain of Karana]].
 * Takes the three items to [[Jinalis Andir]] in [[Dagnor's Cauldron]] and receive the [[Element of Water]].
 
