@@ -18,11 +18,11 @@ import type { GameFileHealthView } from '@shared/gameFileHealth'
 import { DRAWER_WIDTH } from '../../components/NavDrawer'
 
 /** The content column's left edge plus the app's usual 16px gutter. */
-const GUTTER_LEFT = DRAWER_WIDTH + 16
+export const GUTTER_LEFT = DRAWER_WIDTH + 16
 /** Above the bottom band: a two-line toast at bottom 24 tops out near 94px. */
-const BAND_CLEARANCE = 104
+export const BAND_CLEARANCE = 104
 
-function useGameFileHealth(): GameFileHealthView | null {
+export function useGameFileHealth(): GameFileHealthView | null {
   const [view, setView] = useState<GameFileHealthView | null>(null)
   useEffect(() => {
     let alive = true

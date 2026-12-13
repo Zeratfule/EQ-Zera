@@ -9,11 +9,13 @@
  *   2. the FIRST Build asks first, in page, with the same notice; accepting builds the skin into
  *      <install>/uifiles/EQZera, the card says Installed, and the acceptance is remembered;
  *   3. the /loadskin command is shown;
- *   4. Remove asks first, then deletes uifiles/EQZera and only that.
+ *   4. a simulated game patch makes the skin stale: the next launch toasts it, and the toast's
+ *      Update skin rebuilds it;
+ *   5. Remove asks first, then deletes uifiles/EQZera and only that.
  *
  * Run: `node --import tsx tests/e2e/run-all.mts ui-skin`
  */
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, settleGone } from './appHarness.mjs'
@@ -74,6 +76,29 @@ async function stepBuild(page: Page, skinDir: string): Promise<void> {
   check('the card names the /loadskin command', cmd === UI_SKIN_COMMAND, cmd)
 }
 
+/** A game patch touches the base skin; the next launch toasts it, and Update skin rebuilds from there. */
+async function stepStaleToast(page: Page, uifiles: string): Promise<void> {
+  const base = join(uifiles, 'default_modern')
+  const first = readdirSync(base).sort()[0]
+  const later = new Date(Date.now() + 60_000)
+  utimesSync(join(base, first), later, later)
+  await page.reload()
+  const toast = '[data-testid="ui-skin-stale-notice"]'
+  const shown = await page.waitForSelector(toast, { timeout: 30_000 }).then(() => true).catch(() => false)
+  check('a stale skin toasts at launch', shown)
+  const said = await text(page, '[data-testid="ui-skin-stale-text"]')
+  check('the toast says the skin is out of date', said.includes('out of date'), said.slice(0, 80))
+  await page.click('[data-testid="ui-skin-stale-update"]')
+  const done = await settle(() => text(page, '[data-testid="ui-skin-stale-text"]'), (t) => t.startsWith('Skin updated.'), { timeoutMs: 30_000 })
+  check('Update skin rebuilds and names the /loadskin command', done.startsWith('Skin updated.') && done.includes(UI_SKIN_COMMAND), done)
+  await page.click(`${toast} .MuiAlert-action button`)
+  await settleGone(page, toast, { timeoutMs: 8_000 })
+  await page.click('[data-testid="nav-preferences"]', { timeout: 60_000 })
+  await page.click('[data-testid="prefs-rail-ingame-ui"]', { timeout: 30_000 })
+  const state = await stateIs(page, 'Installed and up to date.')
+  check('the card agrees the skin is current again', state.startsWith('Installed and up to date.'), state)
+}
+
 async function stepRemove(page: Page, skinDir: string, uifiles: string): Promise<void> {
   await page.click('[data-testid="ui-skin-remove"]')
   await page.waitForSelector('[data-testid="ui-skin-remove-confirm"]', { timeout: 10_000 })
@@ -98,6 +123,7 @@ async function main(): Promise<void> {
     await dismissFirstRunNotice(page)
     await stepOpen(page)
     await stepBuild(page, skinDir)
+    await stepStaleToast(page, uifiles)
     await stepRemove(page, skinDir, uifiles)
     if (failures.length) await dumpArtifacts(page, 'ui-skin-FAIL')
   } finally {
