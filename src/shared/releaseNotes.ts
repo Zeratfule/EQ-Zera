@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Out-of-date skin toast; second post-Kunark quest refresh.
+  {
+    version: '1.31.17',
+    date: '2026-12-12',
+    entries: [
+      {
+        kind: 'new',
+        text: 'If your EQZera in-game skin is out of date after a game patch, EQ Zera now tells you at launch and can update it in one click. An old skin hides windows the patch added, like Collections.'
+      },
+      {
+        kind: 'changed',
+        text: 'Quest data is refreshed again from the latest wiki edits. Claw of the Spiritual Elder grows from 10 to 30 steps, Patriarch Armor from 26 to 32, and the Sebilis and Veeshan\'s Peak key picks up three more.'
+      },
+      {
+        kind: 'changed',
+        text: 'The Cleric, Druid and Ranger epics, Necromancer Skullcap Quests and Crusader\'s Tests are updated, with smaller wording fixes to five more quests. Ticked steps reset on quests whose steps changed.'
+      }
+    ]
+  },
   // Quest data refresh from the wiki edits made since the Kunark launch.
   {
     version: '1.31.16',
