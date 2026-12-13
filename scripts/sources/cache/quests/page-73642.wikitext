@@ -1,3 +1,7 @@
+{{Delete}}
+
+This is being replaced by the more accurately titled [[Beastlord Patriarch Tests]].
+
 {{Kunark Era}}
 
 [[File:npc_prime_patriarch_vuzx.png|thumb|Quest Giver]]
@@ -73,17 +77,32 @@ You say, 'I want to develop my powers'
 * Your faction standing with [[Scaled Mystics]] has been adjusted by 8.
 * Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
 
-== Part 4 - ??? ==
+== Part 4 - Patriarch's Claw ==
 
 : Prime Patriarch Vuzx says, 'You have triumphed over the watchers, young patriarch, but they are among the weakest of our sentient foes. Mere fodder sent to warn to the more powerful goblins of an opportunity to strike.  It is time for you to face the Goblin Hunters, and learn of our enemies the sarnak, a species of dragonmen that once served the Iksar Empires of old. Journey to the wilderness and return with two Goblin Hunter Javelins and two Sarnak Broodling Fangs.'
 
 '''Collect'''
-* 2x [[Goblin Hunter Javelin]]s from [[a goblin hunter]] in [[Lake of Ill Omen]]?.
-* 2x [[Sarnak Broodling Fang]]s from [[a Sarnak broodling]] in [[Lake of Ill Omen]]?.
+* 2x [[Goblin Hunter Javelin]]s from [[a goblin hunter]] in [[Lake of Ill Omen]].
+* 2x [[Sarnak Broodling Fang]]s from [[a Sarnak broodling]] in [[Lake of Ill Omen]].
+** Both of these spawn near Cabilis - there's a single ruined building in the middle of the area filled with undead. Further out from Cabilis is a line of ruins where a Trooper stands guard. The hunters and broodlings spawn in the area around and between those. The broodlings are pretty rare and only about 1 out of 6 or so drops a fang. It's a pain.
+
+'''Reward'''
+* [[Patriarch's Claw]]
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 10.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
+
+== Part 5 - ??? ==
+
+: Prime Patriarch Vuzx says, 'Now you will learn of another enemy of the Legion of Cabilis, the frogloks. The frogloks from the froglok settlement of Krup often sent their tuk warriors to prey on unsuspecting Iksar citizens that venture outside the gates of Cabilis. Find these Froglok Tuk Warriors and return with four of their buckler shields.'
+
+'''Collect'''
+* 4x [[Froglok Tuk Buckler]]s from [[a froglok tuk warrior]] in [[Swamp of No Hope]]??.
 
 '''Reward'''
 * ???
 
 '''Faction'''
-* Your faction standing with [[Scaled Mystics]] has been adjusted by 8.
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 10.
 * Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.

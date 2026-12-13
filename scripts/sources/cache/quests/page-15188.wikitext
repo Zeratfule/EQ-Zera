@@ -1,5 +1,5 @@
-__NOTOC__
-[[File:npc_master_xydoz.png|frame|Master Xydoz]]
+{{Kunark Era}}
+[[File:npc_master_xydoz.png|thumb|Master Xydoz]]
 {| class="questTopTable"
 ! ''' Start Zone: '''
 | [[Cabilis|West Cabilis]]
@@ -37,11 +37,13 @@ Ask [[Master Xydoz]] in the Tower of Death about the Apprentice Skullcap. He wan
 
 == Necromancer 2nd Rank ==
 
-Talk to [[Master Xydoz]] again and ask him about the Second Rank Skullcap.  He tells you he wants a [[Mended Tapestry]].  You need to acquire two pieces of the now-destroyed tapestry and repair them. The pieces are [[Torn Tapestry]] and [[Ripped Tapestry]], which you find off of [[A Sarnak Hatchling]] in the [[Lake of Ill Omen]]. [[Skill_Tailoring|Tailor]] the two pieces together (the result is a [[Mended Tapestry]], not a faded one, and EQTraders lists the trivial for this at 23) and hand them in along with your {{:Apprentice Skullcap - 1st Rank}} for your {{:Apprentice Skullcap - 2nd Rank}}.(Hint: [[Klok Sargin]] in [[Lake of Ill Omen]] usually has both components for sale).
+Talk to [[Master Xydoz]] again and ask him about the Second Rank Skullcap ("What second rank skullcap").  He tells you he wants a [[Mended Tapestry]].  You need to acquire two pieces of the now-destroyed tapestry and repair them. The pieces are [[Torn Tapestry]] and [[Ripped Tapestry]], which you find off of [[A Sarnak Hatchling]] in the [[Lake of Ill Omen]]. [[Skill_Tailoring|Tailor]] the two pieces together (the result is a [[Mended Tapestry]], not a faded one, and EQTraders lists the trivial for this at 23) and hand them in along with your {{:Apprentice Skullcap - 1st Rank}} for your {{:Apprentice Skullcap - 2nd Rank}}.(Hint: [[Klok Sargin]] in [[Lake of Ill Omen]] usually has both components for sale).
 
 == Necromancer 3rd Rank ==
 
-Talk to [[Master Rixiz]] and ask about the Third Rank Skullcap.  He tells you he wants the brain of a Sarnak Crypt Raider and hands you a glass canopic.  In this you must place the brain of a Sarnak Crypt Raider and embalming fluid.  This quest is going to take a little [[Smithing]] and [[Brewing]] to complete.
+Talk to [[Master Rixiz]] and ask about the Third Rank Skullcap ("I will do the bidding of the tower").  He tells you he wants the brain of a Sarnak Crypt Raider and hands you a glass canopic.  In this you must place the brain of a Sarnak Crypt Raider and embalming fluid.  This quest is going to take a little [[Smithing]] and [[Brewing]] to complete.
+
+You can search for Embalming Fluid in a Brew Barrel, and [[Jondin]] mentions an [[Alchemy]] recipe to make Bone Granite Powder, but that recipe doesn't seem to work. Instead use Blacksmithing:
 
 * [[Bone Granite Powder]]  '''TEMPORARY''' - [[Blacksmithing]] (Trivial: 21) in [[Forge]]:
 :* 2 x [[Bone Chips]] - Bought, Dropped

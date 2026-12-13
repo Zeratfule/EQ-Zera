@@ -9,6 +9,9 @@ A listing of quests by class or deity. The class-specific sections are cross lis
 == Bard ==
 {{:Class_Race_Quest_List/Bard}}
 
+== Beastlord ==
+{{:Class_Race_Quest_List/Beastlord}}
+
 == Cleric ==
 {{:Class_Race_Quest_List/Cleric}}
 

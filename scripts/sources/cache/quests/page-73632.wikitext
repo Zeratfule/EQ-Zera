@@ -9,10 +9,10 @@ __NOTOC__
 | [[Cabilis]]
 |-
 ! ''' Quest Giver: '''
-| [[Prime Patriarch Vuzx]]
+| [[Prime Patriarch Vuzx]] and [[Elder Patriarch Ixthal]]
 |-
 ! ''' Recommended Level: '''
-| 1+
+| 1+ (Tiers 3-6 require higher levels)
 |-
 ! ''' Classes: '''
 | [[Beastlord]]
@@ -28,14 +28,60 @@ __NOTOC__
 
 If you need to get faction with the Beastlord Guild, first do [[Trooper Mozo]]'s bone chips quest.
 
-== Step 1? ==
+== Tier 1 - Claw of the Cub ==
 You say, 'Hail, Prime Patriarch Vuzx'
 : Prime Patriarch Vuzx says, 'Greetings. I only train those who follow the path of the Patriarchs of Cabilis and have yet to develop their [powers] over the beasts of the wild, or maybe you are trained and are here to [help aid in our cause]?'
 You say, 'I will help aid in our cause'
 : Prime Patriarch Vuzx says, 'Good. Well we shall see how well you match up with our needs with this first mission. Go out beyond the safety of our city walls and bring back proof of your inner strength and training. This proof will be in the form of a sarnak raider brain, a froglok bounder javelin, an iksar bandit mask, and a mandible from a rogue shaman.'
 
-Collect:
-* [[Sarnak Raider Brain]] from ???
-* [[Froglok Bounder Javelin]] from ???
+'''Collect'''
+* [[Sarnak Raider Brain]] from a [[sarnak crypt raider]] in [[Lake of Ill Omen]]
+* [[Froglok Bounder Javelin]] from [[a froglok bounder]] from [[Swamp of No Hope]]
 * [[Iksar Bandit Mask]] from [[an iksar bandit]] found in and around the Pit in [[Field of Bone]]
 * [[Mandible]] from [[a rogue shaman]] near [[Kurn's Tower]] in [[Field of Bone]]
+
+'''Reward'''
+* [[Claw of the Cub]]
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 10.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
+
+: Prime Patriarch Vuzx says, 'You have done well on your way to becoming a great patriarch. Now I must tend to other pressing issues. Take your reward and wear it proudly.'
+
+== Tier 2 - Claw of the Scout ==
+
+After earning your [[Claw of the Cub]] it is time to talk to [[Elder Patriarch Ixthal]] who is in the same room as Prime Patriarch Vuzx.
+
+You say, 'Hail, Elder Patriarch Ixthal'
+: Elder Patriarch Ixthal says, 'Hello to you as well. I am Elder Patriarch Ixthal and I continue training when the Prime Patriarch becomes overwhelmed with duties. I will train you if you seek to one day [become a Patriarch of Cabilis].'
+You say, 'I wish to become a Patriarch of Cabilis'
+: Elder Patriarch Ixthal says, 'I thought you might. I can sense your spirit is strong. For your first mission, you will need to use the spirits to guide you to collect some [rare items] we need on a daily basis in order to keep up with the demands of the city. This mission will also be great [training] for you.'
+You say, 'Training for what?'
+: Elder Patriarch Ixthal says, 'Ah, you do not yet understand? Everything you do is to better educate you in what responsibilities we have here in the Legion.'
+You say, 'What rare items do you need?'
+: Elder Patriarch Ixthal says, 'We gather several items that we trade with the Hierophants. These items include a cracked femur, creeper cabbage, and lichenclover. Once you have all of these items, return them to me with your Claw of the Cub and you shall be rewarded.'
+
+'''Collect'''
+* [[Claw of the Cub]] from Part 1
+* [[Cracked Femur]] from skeletons all over the newbie zones, including the undead in [[Swamp of No Hope]]
+* [[Creeper Cabbage]] from [[man eating creeper]]s in [[Swamp of No Hope]]
+* [[Lichenclover]] from [[froglok ton warrior]]s in [[Swamp of No Hope]] (possible it can be foraged, but not confirmed)
+
+'''Reward'''
+* [[Claw of the Scout]]
+
+'''Faction'''
+* Your faction standing with [[Scaled Mystics]] has been adjusted by 10.
+* Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
+
+: Elder Patriarch Ixthal says, 'You have returned unharmed with the items I asked for. Here is your reward now. If you wish to [continue training] please let me know.'
+
+== Tier 3 - ?? ==
+
+====Under Level 20====
+You say, 'I wish to continue my training'
+: Elder Patriarch Ixthal says, "Ah, you do not yet understand? Everything you do is to better educate you in what responsibilities we have here in the Legion." I have not confirmed yet, but it seems you need to be level 20 before continuing with this quest.
+
+====Level 20+====
+You say, 'I wish to continue my training'

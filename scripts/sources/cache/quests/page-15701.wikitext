@@ -1,4 +1,5 @@
-{{Luclin Era}}Added in early Luclin.[[File:npc_trooper_vaurk.png|frame|Trooper Vaurk]]
+{{Kunark Era}}
+[[File:npc_trooper_vaurk.png|thumb|Trooper Vaurk]]
 {| class="questTopTable"
 ! ''' Start Zone: '''
 | [[Lake of Ill Omen]]
@@ -29,15 +30,15 @@ Speak with Trooper Vaurk in the Lake of Ill Omen, about halfway bewteen Cabilis 
 
 You say, 'Hail, Trooper Vaurk'
 
-: Trooper Vaurk says 'Have you been sent by the War Baron to [assist]?  The explorers from Firiona Vie draw closer. '
+: Trooper Vaurk says 'Have you been sent by the War Baron to [assist]?  The elvish explorers draw closer. '
 
-You say, 'i am here to assist'
+You say, 'I am here to assist'
 
 : Trooper Vaurk says 'That is good, I will stay here to halt any advances.  Head out near the lake and destroy the trespassers on our land!  Bring me four of their knives that they carry for survival.  Prove your allegiance to the Legion of Cabilis. '
 
-Not far from Trooper Vaurk is a large yellow tower, which was previously uninhabited. It is now occupied with about 6 explorers and a lead explorer.
+To the southwest, near the lake shore is a large yellow tower. It is occupied with 6 [[an explorer|explorers]] and [[a lead explorer]].
 
-The explorers were extremely green to a level 51, had about 600 hit points.
+The explorers are around level 18-19 and the lead explorer is a level 21 paladin.
 
 You have slain an explorer!
 <div class="facblock">

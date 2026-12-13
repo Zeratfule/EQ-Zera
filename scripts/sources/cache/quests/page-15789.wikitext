@@ -1,4 +1,4 @@
-{{Chardok Revamp Era}}
+{{Kunark Era}}
 [[File:npc_herald_telcha.png|frame|Herald Telcha]]
 {| class="questTopTable"
 ! ''' Start Zone: '''

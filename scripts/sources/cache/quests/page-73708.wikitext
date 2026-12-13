@@ -1,0 +1,294 @@
+== Beastlord — Claws of the Savage Spirit ==
+
+[[File:EQL Beastlord Epic.png|thumb|Claws of the Savage Spirit]]
+
+This checklist follows the EQLegends version of the Beastlord Epic 1.0 quest.
+
+Complete the stages in order. Keep all quest seals, claws and containers until the final turn-in.
+
+=== Stage 1 — Start the Quest ===
+
+==== Field of Bone ====
+
+{{CheckboxList}}
+
+(3303, 2057, -155)
+
+* '''Obtain the Official Seal of the Khati Sha'''
+  ** Find [[Elder Animist Dumu]] on the small island north of [[Field of Bone]].
+  ** Hail Dumu.
+  ** Say "what beast".
+  ** Hand Him [[Ancient War Commendation]] From Karnor's Castle
+  ** Receive the [[Official Seal of the Khati Sha]]. and Carved Wooden Chest
+
+{{End}}
+
+=== Stage Pre-1 — Obtain the Official Seal of the Khati Sha ===
+
+==== Karnor's Castle ====
+
+{{CheckboxList}}
+
+* '''Skeletal Warlord'''
+  ** Find and kill [[Skeletal Warlord]].
+  ** Loot his quest drop.
+  ** Return the drop to [[Elder Animist Dumu]] in [[Field of Bone]].
+  ** Receive another quest seal.
+
+{{End}}
+
+=== Stage 3 — Complete the Six Spirit Encounters ===
+
+Use the quest seal to trigger each spirit encounter. Kill the spirit in each zone and collect its quest seal.
+
+==== Emerald Jungle ====
+
+{{CheckboxList}}
+
+* '''Scout Vyrak''' (248, 4204, 32)
+  ** Find [[Scout Vyrak]] on the west side of the zone.
+  ** Give him the quest seal to trigger the encounter.
+  ** Kill the spirit just South of Vyrak. (-568, 4053, -53)
+  ** Hand him Totem of Gorilla to Collect the Wrapped Gorilla Totem. 
+
+{{End}}
+
+==== Permafrost ====
+
+{{CheckboxList}}
+
+(-231, -26, 4)
+
+* '''Scout Saoirse'''
+  ** Find [[Scout Saoirse]] just inside the zone.
+  ** Give her the quest seal to trigger the encounter.
+  ** Kill the spirit near the area where the raid Voidling is found.
+  ** Hand her Totem for Wrapped Ice Bear Totem
+
+{{End}}
+
+==== Feerrott ====
+
+{{CheckboxList}}
+
+(367, -2439, -37)
+
+* '''Scout Noglak'''
+  ** Find [[Scout Noglak]] on the east side of the zone.
+  ** Give him the quest seal to trigger the encounter.
+  ** Kill the spirit north of Noglak. (1104, -2828, -10)
+  ** Loot Totem of the Spider hand him to receive Wrapped Spider Totem
+
+{{End}}
+
+==== Lesser Faydark ====
+
+{{CheckboxList}}
+
+(192, -1894, -50)
+
+* '''Scout Rauntiq'''
+  ** Find [[Scout Rauntiq]] on the east side of the zone.
+  ** Give him the quest seal to trigger the encounter.
+  ** Kill the spirit to the south of Rauntiq. (-267, -1649, 4)
+  ** Totem of the Wolf for Wrapped Wolf Totem
+
+{{End}}
+
+==== Stonebrunt Mountains ====
+
+{{CheckboxList}}
+
+(3642, -3532, 1308)
+
+* '''Scout Skogsra'''
+  ** Find [[Scout Skogsra]] in the northeast corner of the zone.
+  ** Give Skogsra the quest seal to trigger the encounter.
+  ** Kill the spirit at the top of the waterfall. Levitate and run on top of waterfall.
+  ** Wrapped Watcher totem Collect
+{{End}}
+
+==== Swamp of No Hope ====
+
+{{CheckboxList}}
+
+(-3654, 2324, 40)
+
+* '''Scout ODyer'''
+  ** Find [[Scout ODyer]] near the [[Tomar's Terrorfields]] zone entrance.
+  ** Give ODyer the quest seal to trigger the encounter.
+  ** Kill the spirit northeast of ODyer. (-2900, 2187, -11)
+  ** Hand him Totem for Wrapped Alligator Totem
+
+{{End}}
+
+==== Field of Bone ====
+
+{{CheckboxList}}
+
+* '''Combine the Six Spirit Seals'''
+  ** After completing all six spirit encounters, combine the six collected seals.
+  ** Give the combined result to [[Elder Animist Dumu]].
+  ** Continue to the Timorous Deep stage.
+
+{{End}}
+
+=== Stage 4 — Timorous Deep Encounter ===
+
+==== Timorous Deep ====
+
+(-8974, 2978, 259)
+
+{{CheckboxList}}
+
+* '''Scout Sihmoj — Six Images'''
+  ** Find [[Scout Sihmoj]] on one of the two small islands southwest of the zone.
+  ** Give Sihmoj the combined spirit seals.
+  ** Receive a six-slot quest bag.
+  ** The encounter spawns six images inside a nearby building.
+  ** Kill all six images.
+  ** Loot the required quest items from the images.
+  ** Place the six items inside the quest bag.
+  ** Combine the filled bag.
+  ** Return the combined bag to Sihmoj.
+
+{{End}}
+
+==== Field of Bone ====
+
+{{CheckboxList}}
+
+(3303, 2057, -155)
+
+* '''Obtain the Note'''
+  ** Give the completed quest bag to [[Elder Animist Dumu]].
+  ** Receive a note for the next stage.
+
+{{End}}
+
+=== Stage 5 — Obtain the Collection Box ===
+
+==== Cabilis ====
+
+{{CheckboxList}}
+
+(973, 298)
+* '''Librarian Zimor'''
+  ** Find [[Librarian Zimor]] near the Shadowknight guild temple building.
+  ** Give him the note received from Dumu.
+  ** Receive a receipt.
+
+{{End}}
+
+==== Butcherblock Mountains ====
+
+{{CheckboxList}}
+
+* '''Weapons Master Paqas'''
+  ** Find [[Weapons Master Paqas]] near the [[Greater Faydark]] zone entrance.
+  ** Give him the receipt from Librarian Zimor.
+  ** Receive a quest collection box.
+  ** Keep this box. It is required for the next combines.
+
+{{End}}
+
+=== Stage 6 — Collect the Four Armory Components ===
+
+==== Trakanon's Teeth ====
+
+{{CheckboxList}}
+
+* '''Two Gems of the Void'''
+  ** Kill [[Spectral Champion]] and [[Spectral Commander]].
+  ** Collect a total of two [[Gem of the Void]].
+  ** Two gems are required for the collection box.
+
+{{End}}
+
+==== Sebilis ====
+
+{{CheckboxList}}
+
+* '''Chunk of Dense Fungal Padding'''
+  ** Kill [[Myconids]].
+  ** Loot one [[Chunk of Dense Fungal Padding]].
+
+{{End}}
+
+==== City of Mist ====
+
+{{CheckboxList}}
+
+* '''Skyiron Shard'''
+  ** Find and kill [[Mighty Golem]].
+  ** Loot one [[Skyiron Shard]].
+
+{{End}}
+
+=== Stage 7 — Create the Bane Claws ===
+
+==== Butcherblock Mountains ====
+
+{{CheckboxList}}
+
+* '''Combine the Four Armory Components'''
+  ** Place the following items inside the collection box:
+  *** 2x [[Gem of the Void]]
+  *** 1x [[Chunk of Dense Fungal Padding]]
+  *** 1x [[Skyiron Shard]]
+  ** Combine the items inside the box.
+  ** Give the combined box to [[Weapons Master Paqas]].
+  ** Receive two [[Jagged Claw of Rending]].
+
+{{End}}
+
+<big>'''Important:''' Do not hand the four individual components directly to Paqas. Put them inside the quest box and combine them first. Hand in the combined box.</big>
+
+=== Stage 8 — Obtain the Khati Sha Seal of War ===
+
+==== Field of Bone ====
+
+{{CheckboxList}}
+
+* '''Exchange the Bane Claws'''
+  ** Return to [[Elder Animist Dumu]].
+  ** Give him both [[Jagged Claw of Rending]].
+  ** Dumu returns both claws.
+  ** Receive the [[Khati Sha Seal of War]].
+  ** Receive the final quest box.
+
+{{End}}
+
+=== Stage 9 — Final Draz Nurakk Encounter ===
+
+==== Kaesora ====
+
+{{CheckboxList}}
+
+* '''Scout Zydox — Draz Nurakk'''
+  ** Find [[Scout Zydox]] in [[Kaesora]], toward the eastern end of the zone.
+  ** Give Zydox the [[Khati Sha Seal of War]].
+  ** This spawns [[Draz Nurakk]] nearby.
+  ** Draz Nurakk is immune to ordinary melee attacks.
+  ** Use the two [[Jagged Claw of Rending]] received from Dumu. They are required as bane weapons.
+  ** Kill Draz Nurakk.
+  ** Loot [[Draz Nurakk's Head]].
+
+{{End}}
+
+=== Stage 10 — Final Combine ===
+
+==== Field of Bone ====
+
+{{CheckboxList}}
+
+* '''Complete the Beastlord Epic'''
+  ** Place the following items inside the final quest box:
+  *** [[Draz Nurakk's Head]]
+  *** [[Khati Sha Seal of War]]
+  *** 2x [[Jagged Claw of Rending]]
+  ** Combine the items inside the box.
+  ** Give the resulting combined box to [[Elder Animist Dumu]].
+  ** Receive the Beastlord Epic: [[Claws of the Savage Spirit]].
+
+{{End}}

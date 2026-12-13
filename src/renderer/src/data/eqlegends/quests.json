@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-10T00:25:43.617Z",
+  "scrapedAt": "2026-12-10T21:48:42.848Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories",
   "quests": [
     {
@@ -3693,7 +3693,7 @@
         "Kill a white dragon (Lady Vox, Gorenaire), loot White Dragon Scales",
         "Give 1 metal bits (smithed), Red Dragon Scales and White Dragon Scales to Forpar, receive Mystical Lute Body",
         "Undead Dragongut Strings:",
-        "Give An Undead Bard your Mystical Lute Body. Kill An Undead Bard, upon death he spawns Trakanon (triggered), kill Trakanon (triggered) and loot Undead Dragongut Strings.",
+        "Kill Trakanon in a raid instance and loot Undead Dragongut Strings.",
         "Mystical Lute:",
         "Give Mystical Lute Head, Mystical Lute Body and Undead Dragongut Strings to Forpar, receive the Mystical Lute",
         "Singing Short Sword!:",
@@ -3933,10 +3933,7 @@
         [],
         [
           {
-            "page": "An Undead Bard"
-          },
-          {
-            "page": "Trakanon (triggered)"
+            "page": "Trakanon"
           }
         ],
         [],
@@ -10744,7 +10741,7 @@
       "name": "Claw of the Spiritual Elder Quest",
       "page": "Claw of the Spiritual Elder Quest",
       "startZone": "Cabilis",
-      "giver": "Prime Patriarch Vuzx",
+      "giver": "Prime Patriarch Vuzx and Elder Patriarch Ixthal",
       "minLevel": 1,
       "classes": [
         "Beastlord"
@@ -10755,23 +10752,53 @@
       "relatedNpcs": [
         "Various"
       ],
+      "rewards": [
+        {
+          "name": "Claw of the Cub"
+        },
+        {
+          "name": "Claw of the Scout"
+        }
+      ],
       "requiredItems": [
         "Sarnak Raider Brain",
         "Froglok Bounder Javelin",
         "Iksar Bandit Mask",
-        "Mandible"
+        "Mandible",
+        "Creeper Cabbage",
+        "Lichenclover"
       ],
       "steps": [
         "Pre-Quest Faction:",
         "If you need to get faction with the Beastlord Guild, first do Trooper Mozo's bone chips quest.",
-        "Step 1?:",
+        "Tier 1 - Claw of the Cub:",
         "You say, 'Hail, Prime Patriarch Vuzx'",
         "You say, 'I will help aid in our cause'",
-        "Collect:",
-        "Sarnak Raider Brain from ???",
-        "Froglok Bounder Javelin from ???",
+        "Collect",
+        "Sarnak Raider Brain from a sarnak crypt raider in Lake of Ill Omen",
+        "Froglok Bounder Javelin from a froglok bounder from Swamp of No Hope",
         "Iksar Bandit Mask from an iksar bandit found in and around the Pit in Field of Bone",
-        "Mandible from a rogue shaman near Kurn's Tower in Field of Bone"
+        "Mandible from a rogue shaman near Kurn's Tower in Field of Bone",
+        "Reward",
+        "Claw of the Cub",
+        "Tier 2 - Claw of the Scout:",
+        "After earning your Claw of the Cub it is time to talk to Elder Patriarch Ixthal who is in the same room as Prime Patriarch Vuzx.",
+        "You say, 'Hail, Elder Patriarch Ixthal'",
+        "You say, 'I wish to become a Patriarch of Cabilis'",
+        "You say, 'Training for what?'",
+        "You say, 'What rare items do you need?'",
+        "Collect",
+        "Claw of the Cub from Part 1",
+        "Cracked Femur from skeletons all over the newbie zones, including the undead in Swamp of No Hope",
+        "Creeper Cabbage from man eating creepers in Swamp of No Hope",
+        "Lichenclover from froglok ton warriors in Swamp of No Hope (possible it can be foraged, but not confirmed)",
+        "Reward",
+        "Claw of the Scout",
+        "Tier 3 - ??:",
+        "Under Level 20:",
+        "You say, 'I wish to continue my training'",
+        "Level 20+:",
+        "You say, 'I wish to continue my training'"
       ],
       "stepLinks": [
         [],
@@ -10784,8 +10811,22 @@
         [],
         [],
         [],
-        [],
-        [],
+        [
+          {
+            "page": "sarnak crypt raider"
+          },
+          {
+            "page": "Lake of Ill Omen"
+          }
+        ],
+        [
+          {
+            "page": "a froglok bounder"
+          },
+          {
+            "page": "Swamp of No Hope"
+          }
+        ],
         [
           {
             "page": "an iksar bandit"
@@ -10804,7 +10845,52 @@
           {
             "page": "Field of Bone"
           }
-        ]
+        ],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "Elder Patriarch Ixthal"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "Cracked Femur"
+          },
+          {
+            "page": "Swamp of No Hope"
+          }
+        ],
+        [
+          {
+            "page": "man eating creeper"
+          },
+          {
+            "page": "Swamp of No Hope"
+          }
+        ],
+        [
+          {
+            "page": "froglok ton warrior"
+          },
+          {
+            "page": "Swamp of No Hope"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
       ]
     },
     {
@@ -11164,17 +11250,19 @@
         "Give Ornate Sea Shell to Omat Vastsea in Timorous Deep -- receive Coral Statue of Tarew",
         "Give the Coral Statue of Tarew to a Seeker in The Temple of Solusek Ro causing them to become A Plasmatic Priest",
         "Kill A Plasmatic Priest in The Temple of Solusek Ro and loot Blood Soaked Plasmatic Priest Robe",
-        "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water",
+        "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water (This step is required to turn in the Signet Ring and may be time sensitive so have the Signet Ring before turning it in)",
         "Orb of Clear Water",
         "Loot Lord Gimblox's Signet Ring from Lord Gimblox in Solusek's Eye",
-        "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep –- receive Ornate Sea Shell(v2)",
+        "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep –- receive Ornate Sea Shell(v2) (Must be done after the Robe is turned in possibly directly after)",
         "Give Ornate Sea Shell(v2) to Naxot Deepwater in Burning Woods - receive Message to Natasha (This spawns Ixiblat Fer)",
         "Loot Sceptre of Ixiblat Fer from Ixiblat Fer in Burning Woods",
         "Loot Singed Scroll from Overking Bathezid in Chardok",
         "Give Sceptre of Ixiblat Fer and Singed Scroll to Omat Vastsea -– receive Orb of Clear Water",
         "Orb of Vapor (Classic)",
         "Give Message to Natasha (Received when spawning Ixiblat Fer) to Natasha Whitewater in Timorous Deep –- receive Shimmering Pearl* (This does not despawn Natasha)",
-        "Give Shimmering Pearl to Zordak Ragefire in Nagafen's Lair -- causes him to repop as Zordakalicus Ragefire and attack you - kill and loot Heart of Zordak Ragefire",
+        "Give Shimmering Pearl to Zordak Ragefire at (-1370, -331) in Nagafen's Lair -- he will poof and give you Swirling Pearl and Zordak's Box of Bindings.",
+        "Kill Mobs in Skyfire Mountains to get 4 Pearlescent Fragments combine them in the Zordak's Box of Bindings to create Assembled Pearlescent Shard",
+        "Loot the container Impure Heart of Zordak Ragefire and inside it combine the Swirling Pearl and Pearlescent Seal into the Heart of Zordak Ragefire.",
         "Give Heart of Zordak Ragefire to Omat Vastsea – receive Orb of Vapor (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)",
         "Water Sprinkler of Nem Ankh",
         "Give all three orbs (Frozen Water / Clear Water / Vapor) to Jhassad Oceanson in Timorous Deep -- receive Orb of Triumvirate (This spawns the Avatar of Water in the lake)",
@@ -11321,7 +11409,35 @@
             "page": "Nagafen's Lair"
           },
           {
-            "page": "Zordakalicus Ragefire"
+            "page": "Swirling Pearl"
+          },
+          {
+            "page": "Zordak's Box of Bindings"
+          }
+        ],
+        [
+          {
+            "page": "Skyfire Mountains"
+          },
+          {
+            "page": "Pearlescent Fragment"
+          },
+          {
+            "page": "Zordak's Box of Bindings"
+          },
+          {
+            "page": "Assembled Pearlescent Shard"
+          }
+        ],
+        [
+          {
+            "page": "Impure Heart of Zordak Ragefire"
+          },
+          {
+            "page": "Swirling Pearl"
+          },
+          {
+            "page": "Pearlescent Seal"
           }
         ],
         [
@@ -11346,6 +11462,40 @@
             "page": "Avatar of Water"
           }
         ]
+      ],
+      "stepLocs": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "ns": -1370,
+            "ew": -331,
+            "at": 45
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
       ]
     },
     {
@@ -14856,11 +15006,10 @@
         "Turn in Full Pack of Sarnak Heads and Pawn's Khukri to Lord Gikzic",
         "Receive Knave's Khukri",
         "Crusader's Test of Pain",
-        "Talk to Lord Gikzic and acquire 1 Page of a Tome (No Drop & Lore)",
+        "Talk to Lord Gikzic and acquire 1 Page of a Tome",
         "Kill Froglok Raiders in Swamp of No Hope",
         "Loot 1 Tome Binder",
-        "Loot 8 Page of a Tome (Lore)",
-        "Loot 1 Page of a Tome (Non-Lore)",
+        "Loot 9 Page of a Tome (pages One through Nine)",
         "Combine all pages in the binder to get Magically Locked Tome",
         "Turn in Magically Locked Tome and Knave's Khukri to Lord Gikzic",
         "Receive Squire's Khukri",
@@ -14977,11 +15126,6 @@
           }
         ],
         [],
-        [
-          {
-            "page": "Page of a Tome"
-          }
-        ],
         [
           {
             "page": "Page of a Tome"
@@ -18131,12 +18275,8 @@
         "Combine the Ancient Pattern, Platinum Speckled Powder, and Enchanted Clay in a Pottery Wheel to create a Runecrested Bowl.",
         "Trade Stones for an Elaborate Scimitar",
         "Give the Hardened Mixture and Runecrested Bowl to Ella Foodcrafter in Misty Thicket to receive a Softly Glowing Stone.",
-        "Create a Summoned: Firefly Globe (level 1 Druid spell, NO RENT, only castable at night: 7p - 4a).",
-        "Purchase Scroll of Resurrection (level 49 Cleric spell).",
-        "Give Venril Sathir Remains in Karnor's Castle the Summoned: Firefly Globe to spawn Spirit of Venril Sathir.",
-        "Give Spirit of Venril Sathir in Karnor's Castle the Spell: Resurrection to spawn Venril Sathir.",
-        "Slay Venril Sathir in Karnor's Castle and loot a Pulsing Green Stone.",
-        "Give Foloal Stormforest in Firiona Vie the Pulsing Green Stone and Softly Glowing Stone to receive a Warmly Glowing Stone.",
+        "Slay Drusilla Sathir in Karnor's Castle and loot a Pulsing Green Stone.",
+        "Give Foloal Stormforest in Tomar's Terrorfields (277, 5768) the Pulsing Green Stone and Softly Glowing Stone to receive a Warmly Glowing Stone.",
         "Give Ella Foodcrafter in Misty Thicket the Warmly Glowing Stone to receive an Elaborate Scimitar.",
         "Cleanse Spirits",
         "Cleanse the Spirits of Antonica",
@@ -18374,37 +18514,9 @@
             "page": "Misty Thicket"
           }
         ],
-        [],
         [
           {
-            "page": "Resurrection"
-          }
-        ],
-        [
-          {
-            "page": "Venril Sathir Remains"
-          },
-          {
-            "page": "Karnor's Castle"
-          },
-          {
-            "page": "Spirit of Venril Sathir"
-          }
-        ],
-        [
-          {
-            "page": "Spirit of Venril Sathir"
-          },
-          {
-            "page": "Karnor's Castle"
-          },
-          {
-            "page": "Venril Sathir"
-          }
-        ],
-        [
-          {
-            "page": "Venril Sathir"
+            "page": "Drusilla Sathir"
           }
         ],
         [
@@ -18412,7 +18524,7 @@
             "page": "Foloal Stormforest"
           },
           {
-            "page": "Firiona Vie"
+            "page": "Tomar's Terrorfields"
           }
         ],
         [
@@ -18630,11 +18742,13 @@
         [],
         [],
         [],
-        [],
-        [],
-        [],
-        [],
-        [],
+        [
+          {
+            "ns": 277,
+            "ew": 5768,
+            "at": 49
+          }
+        ],
         [],
         [],
         [],
@@ -21484,14 +21598,34 @@
       "steps": [
         "Speak with Trooper Vaurk in the Lake of Ill Omen, about halfway bewteen Cabilis and the lake shore, at loc 4575.60, -3095.45.",
         "You say, 'Hail, Trooper Vaurk'",
-        "You say, 'i am here to assist'",
-        "Not far from Trooper Vaurk is a large yellow tower, which was previously uninhabited. It is now occupied with about 6 explorers and a lead explorer.",
-        "The explorers were extremely green to a level 51, had about 600 hit points.",
+        "You say, 'I am here to assist'",
+        "To the southwest, near the lake shore is a large yellow tower. It is occupied with 6 explorers and a lead explorer.",
+        "The explorers are around level 18-19 and the lead explorer is a level 21 paladin.",
         "You have slain an explorer!",
         "The lead explorer was a paladin, LoHed himself, and took quite a bit more killing, although still a pushover for a 51 warrior.",
         "You have slain a lead explorer!",
         "The explorers dropped ringmail armor, food items, and the occasional Explorer Survival Knife (stackable). Give the knives to Trooper Vaurk:",
         "Need required faction level and name required to get quest."
+      ],
+      "stepLinks": [
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "an explorer",
+            "label": "explorers"
+          },
+          {
+            "page": "a lead explorer"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
       ],
       "stepLocs": [
         [
@@ -35538,7 +35672,7 @@
       ],
       "expReward": true,
       "steps": [
-        "Dugroz may be found at (411, -4023), in the tunnel to Trakanon's Teeth by the froglok temple in the Swamp of No Hope. Once inside the cave, follow the right wall and you will find a tunnel leading to Dugroz halfway between the tunnel entrance and the large area with the iksar outcasts. The tunnel is slightly above ground level, and the loc of the entrance is (1193, -3696). Once inside the tunnel the path will fork, follow the left fork and you will find Dugroz.",
+        "Dugroz may be found at (265, -1777), in just north of the medium settlement in the southeast of the Swamp of No Hope.",
         "You say, 'Hail, Dugroz'",
         "You say, 'What work for them?'",
         "You say, 'How did you escape?'",
@@ -35583,15 +35717,10 @@
       "stepLocs": [
         [
           {
-            "ns": 411,
-            "ew": -4023,
+            "ns": 265,
+            "ew": -1777,
             "zone": "Swamp of No Hope",
             "at": 24
-          },
-          {
-            "ns": 1193,
-            "ew": -3696,
-            "at": 362
           }
         ],
         [],
@@ -45340,9 +45469,10 @@
         "Necromancer 1st Rank:",
         "Ask Master Xydoz in the Tower of Death about the Apprentice Skullcap. He wants you to prove yourself by bringing him four Sarnak Hatchling Brain and he will reward you with Apprentice Skullcap - 1st Rank. A Sarnak Hatchling is found in the Lake of Ill Omen near the entrance to West Cabilis. The hatchlings also drop Torn Tapestry, and Ripped Tapestry, save these for the second skullcap.",
         "Necromancer 2nd Rank:",
-        "Talk to Master Xydoz again and ask him about the Second Rank Skullcap. He tells you he wants a Mended Tapestry. You need to acquire two pieces of the now-destroyed tapestry and repair them. The pieces are Torn Tapestry and Ripped Tapestry, which you find off of A Sarnak Hatchling in the Lake of Ill Omen. Tailor the two pieces together (the result is a Mended Tapestry, not a faded one, and EQTraders lists the trivial for this at 23) and hand them in along with your Apprentice Skullcap - 1st Rank for your Apprentice Skullcap - 2nd Rank.(Hint: Klok Sargin in Lake of Ill Omen usually has both com…",
+        "Talk to Master Xydoz again and ask him about the Second Rank Skullcap (\"What second rank skullcap\"). He tells you he wants a Mended Tapestry. You need to acquire two pieces of the now-destroyed tapestry and repair them. The pieces are Torn Tapestry and Ripped Tapestry, which you find off of A Sarnak Hatchling in the Lake of Ill Omen. Tailor the two pieces together (the result is a Mended Tapestry, not a faded one, and EQTraders lists the trivial for this at 23) and hand them in along with your Apprentice Skullcap - 1st Rank for your Apprentice Skullcap - 2nd Rank.(Hint: Klok Sargin in Lake of…",
         "Necromancer 3rd Rank:",
-        "Talk to Master Rixiz and ask about the Third Rank Skullcap. He tells you he wants the brain of a Sarnak Crypt Raider and hands you a glass canopic. In this you must place the brain of a Sarnak Crypt Raider and embalming fluid. This quest is going to take a little Smithing and Brewing to complete.",
+        "Talk to Master Rixiz and ask about the Third Rank Skullcap (\"I will do the bidding of the tower\"). He tells you he wants the brain of a Sarnak Crypt Raider and hands you a glass canopic. In this you must place the brain of a Sarnak Crypt Raider and embalming fluid. This quest is going to take a little Smithing and Brewing to complete.",
+        "You can search for Embalming Fluid in a Brew Barrel, and Jondin mentions an Alchemy recipe to make Bone Granite Powder, but that recipe doesn't seem to work. Instead use Blacksmithing:",
         "Bone Granite Powder TEMPORARY - Blacksmithing (Trivial: 21) in Forge:",
         "2 x Bone Chips - Bought, Dropped",
         "1 x Forging Hammer - Bought",
@@ -45438,6 +45568,14 @@
           },
           {
             "page": "Brewing"
+          }
+        ],
+        [
+          {
+            "page": "Jondin"
+          },
+          {
+            "page": "Alchemy"
           }
         ],
         [
@@ -45674,6 +45812,7 @@
         []
       ],
       "stepLocs": [
+        [],
         [],
         [],
         [],
@@ -49556,6 +49695,9 @@
         },
         {
           "name": "Patriarch's Leggings"
+        },
+        {
+          "name": "Patriarch's Claw"
         }
       ],
       "requiredItems": [
@@ -49564,7 +49706,8 @@
         "Scarab Carapace",
         "Watcher Signal Torch",
         "Goblin Hunter Javelin",
-        "Sarnak Broodling Fang"
+        "Sarnak Broodling Fang",
+        "Froglok Tuk Buckler"
       ],
       "steps": [
         "Pre-Quest Faction:",
@@ -49587,10 +49730,16 @@
         "4x Watcher Signal Torches from a goblin watcher.",
         "Reward",
         "Patriarch's Leggings",
-        "Part 4 - ???:",
+        "Part 4 - Patriarch's Claw:",
         "Collect",
-        "2x Goblin Hunter Javelins from a goblin hunter in Lake of Ill Omen?.",
-        "2x Sarnak Broodling Fangs from a Sarnak broodling in Lake of Ill Omen?.",
+        "2x Goblin Hunter Javelins from a goblin hunter in Lake of Ill Omen.",
+        "2x Sarnak Broodling Fangs from a Sarnak broodling in Lake of Ill Omen.",
+        "Both of these spawn near Cabilis - there's a single ruined building in the middle of the area filled with undead. Further out from Cabilis is a line of ruins where a Trooper stands guard. The hunters and broodlings spawn in the area around and between those. The broodlings are pretty rare and only about 1 out of 6 or so drops a fang. It's a pain.",
+        "Reward",
+        "Patriarch's Claw",
+        "Part 5 - ???:",
+        "Collect",
+        "4x Froglok Tuk Bucklers from a froglok tuk warrior in Swamp of No Hope??.",
         "Reward",
         "???"
       ],
@@ -49659,6 +49808,19 @@
           },
           {
             "page": "Lake of Ill Omen"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "page": "a froglok tuk warrior"
+          },
+          {
+            "page": "Swamp of No Hope"
           }
         ],
         [],
@@ -52997,7 +53159,6 @@
         "Silver Chained Locket",
         "Ancient Longsword",
         "Softly glowing stone",
-        "Summoned: Firefly Globe",
         "Warmly Glowing Stone",
         "Refined Ancient Sword",
         "Refined Mithril Blade",
@@ -53044,10 +53205,7 @@
         "Hand Kinlo the axe and you get the enchanted clay. If you hunted dwarf citizens in Butcher, invis yourself and head to the forge. The merchants, thankfully, are on a different faction table. Just go to the Everhot Forge and hand Kinlo a Jade Reaver to get the clay. Now combine the pattern, clay and powder in any pottery wheel to make the Runecrested Bowl.",
         "The Stones:",
         "Go Back to Misty Thicket and hand Ella Foodcrafter the hardened mixture and the rune crested bowl. She will make for you a softly glowing stone from it. Ella tells you to find one such as yourself.",
-        "Go to Karnor's Castle. Kill Venril Sathir for the Pulsing Green Stone.",
-        "Kill VS to spawn Venril Sathirs remains. If Venril Sathir has already been killed by another guild, the remains should already be up. If not it spawns every 20 hours +1/-1.",
-        "Cast the spell Dance of the Fireflies to Summon a Firefly Globe. Give the Firefly Globe to Venril Sathirs remains to spawn the Spirit of Venril Sathir. Give the scroll for the spell Resurrection to the Spirit of Venril Sathir to respawn Venril Sathir.",
-        "After you kill this respawned version of Venril Sathir two Pulsing Green Stone will drop.",
+        "Kill Drusella Sathir in Karnor's Castle raid for the Pulsing Green Stone.",
         "Go to Firiona Vie. Give the Softly Glowing Stone and the Pulsing Green Stone to Foloal Stormforest to get the Warmly Glowing Stone.",
         "Head back to Burning Woods and give Telin Darkforest the Warmly Glowing Stone to get the Ancient Longsword.",
         "The Hammers:",
@@ -53215,12 +53373,9 @@
         [],
         [
           {
-            "page": "Venril Sathir"
+            "page": "Drusella Sathir"
           }
         ],
-        [],
-        [],
-        [],
         [],
         [],
         [],
@@ -53275,9 +53430,6 @@
             "at": 193
           }
         ],
-        [],
-        [],
-        [],
         [],
         [],
         [],
@@ -55778,7 +55930,7 @@
       "steps": [
         "Obtain Stanos' Pouch",
         "(OPTIONAL) Acquire level 50 (will need assistance from a 50+ rogue if you are not high enough)",
-        "(OPTIONAL) Go to the Qeynos Aqueducts and find Malka Rale at +380, -210 (spawns at 8PM game time), tell her 'I can help' to receive Stanos' Pouch.",
+        "(OPTIONAL) Go to the Qeynos Aqueducts and find Malka Rale at +380, -210 (spawns at 10PM game time), tell her 'I can help' to receive Stanos' Pouch.",
         "Pickpocketing and Travel",
         "Pickpocket Stained Parchment Top from Founy Jestands in North Kaladim.",
         "Pickpocket Stained Parchment Bottom from Tani N`Mar in Neriak Third Gate.",
@@ -58578,12 +58730,15 @@
         "These Mobs spawn one after another, so they are fairly easy to get.",
         "Turn in these two medallions to Emperor Ganak and you should get the Trakanon Idol, which will get you into Old Sebilis, where you can find Trakanon.",
         "Key to Veeshan's Peak:",
-        "Trakanon's Tooth - Drop",
-        "Head of Troveg - Drop",
-        "Runic Golem Core - Drop",
-        "Blackened Crystal Heart - Drop",
+        "Collect Head of Troveg from Watch Captain Troveg in the raid instance of Karnor's Castle.",
+        "Collect Runic Golem Core from the Chest after killing the Protector golem in the raid instance of Karnor's Castle.",
+        "Collect Blackened Crystal Heart from Drusella Sathir in the raid instance of Karnor's Castle.",
+        "Trade Head of Troveg and Runic Golem Core to Packleader Tomar for Drolvarg Disguise. Iksar will need a sneak class in your trio [ BRD, MNK, RNG, ROG ]",
+        "Collect Trakanon's Tooth from Trakanon in his raid instance.",
+        "Trade Trakanon's Tooth with Emperor Ganak for the Key to the Peak.",
+        "Combine Drolvarg Disguise and Blackened Crystal Heart within Key to the Peak to receive Defiled Key to the Peak and Drolvarg Disguise.",
         "You need to obtain Trakanon's Tooth and turn it in to Emperor Ganak in Trakanon's Teeth and you will get you the Uncorrupted Key to Veeshan's Peak.",
-        "Once you've done this step, you need to go to Karnor's Keep and do the full raid. The first, fourth, and last bosses all drop components you need to finish the key. Take the Head of Troveg and Runic Golem Core to Packleader Tomar in Tomar's Terrorfields; he'll give you a disguise for them. Put the disguise and Blackened Crystal Heart into the Uncorrupted Key and hit combine. You will then be able to enter Veeshan's Peak."
+        "Once you've done this step, you need to go to Karnor's Castle and do the full raid. The first, fourth, and last bosses all drop components you need to finish the key. Take the Head of Troveg and Runic Golem Core to Packleader Tomar in Tomar's Terrorfields; he'll give you a disguise for them. Put the disguise and Blackened Crystal Heart into the Uncorrupted Key and hit combine. You will then be able to enter Veeshan's Peak."
       ],
       "stepLinks": [
         [],
@@ -58627,20 +58782,75 @@
           }
         ],
         [],
-        [],
         [
           {
             "page": "Head of Troveg"
+          },
+          {
+            "page": "Watch Captain Troveg"
+          },
+          {
+            "page": "Karnor's Castle"
           }
         ],
         [
           {
             "page": "Runic Golem Core"
+          },
+          {
+            "page": "Karnor's Castle"
           }
         ],
         [
           {
             "page": "Blackened Crystal Heart"
+          },
+          {
+            "page": "Drusella Sathir"
+          },
+          {
+            "page": "Karnor's Castle"
+          }
+        ],
+        [
+          {
+            "page": "Head of Troveg"
+          },
+          {
+            "page": "Runic Golem Core"
+          },
+          {
+            "page": "Packleader Tomar"
+          },
+          {
+            "page": "Drolvarg Disguise"
+          }
+        ],
+        [
+          {
+            "page": "Trakanon"
+          }
+        ],
+        [
+          {
+            "page": "Emperor Ganak"
+          },
+          {
+            "page": "Key to the Peak"
+          }
+        ],
+        [
+          {
+            "page": "Drolvarg Disguise"
+          },
+          {
+            "page": "Blackened Crystal Heart"
+          },
+          {
+            "page": "Key to the Peak"
+          },
+          {
+            "page": "Defiled Key to the Peak"
           }
         ],
         [
@@ -59165,7 +59375,7 @@
         "Give the Glohnor wrappings to Marl Kastane and receive the Will of Innoruuk (Make sure to con indifferent w/ hide!)",
         "Combine the Heart of Kyrenna with the Soulcase to produce the Heart of the Innocent",
         "Give the Corrupted Ghoulbane, the Heart of the Innocent, the Head of the Valiant and the Will of Innoruuk to Lhranc - Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade. He will respawn with the sword... prepare for a fight. You will receive Lhranc's Token. If you wipe in fight, Lhranc won't despawn.",
-        "Give Lhranc's Token to Marl Kastane (City of Mist) to receive Innoruuk's Curse! Gratz! A special version of Marl Kastane will spawn in City of Mist just outside of Lhranc's building when Lhranc dies. Don't miss him!"
+        "A special version of Marl Kastane will spawn in City of Mist just outside of Lhranc's building when Lhranc dies. Don't miss him! Give Lhranc's Token to Marl Kastane (City of Mist) to receive Innoruuk's Curse! Gratz!"
       ],
       "stepLinks": [
         [],
@@ -59388,10 +59598,10 @@
         ],
         [
           {
-            "page": "Lhranc's Token"
+            "page": "Marl Kastane"
           },
           {
-            "page": "Marl Kastane"
+            "page": "Lhranc's Token"
           }
         ]
       ]

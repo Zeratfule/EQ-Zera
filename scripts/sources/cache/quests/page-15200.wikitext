@@ -43,7 +43,7 @@
 ** Purchase one
 ** Slay [[a black reaver|black reavers]] in [[City of Mist]] and loot one
 * Acquire a [[Pulsing Green Stone]]
-** Slay [[Venril Sathir]] (spawned version) in [[Karnor's Castle]] and loot one
+** Slay [[Drusella Sathir]] in [[Karnor's Castle]] raid and loot one
 ** Purchase a Multi-quested one
 * Acquire a [[ Soulbound Hammer]] by spawning and killing [[Jaeil the Insane]] in [[The Hole]]
 * Acquire a [[Swirling Sphere of Color]] by slaying [[an essence tamer|essence tamers]] in [[Plane of Sky]]
@@ -96,12 +96,8 @@ This section does not require completing the earlier section.
 == Making Swiftwind ==
 * '''[[Hardened Mixture]] + [[Runecrested Bowl]] + [[Venril Sathir]] [[Pulsing Green Stone|Stone]] = [[Ancient Longsword]] = [[Swiftwind ]]'''
 ** Give the [[Hardened Mixture]] and [[Runecrested Bowl]] to Ella Foodcrafter, receiving a [[Softly glowing stone]].
-** Create a [[Summoned: Firefly Globe]] (level 1 Druid spell, NO RENT, only castable at night: 7p - 4a).
-** Purchase Scroll of [[Resurrection]] (level 49 Cleric spell).
-** Give [[Venril Sathir Remains]] in [[Karnor's Castle]] the Summoned: Firefly Globe to spawn [[Spirit of Venril Sathir]].
-** Give [[Spirit of Venril Sathir]] in [[Karnor's Castle]] the Spell: Resurrection to spawn [[Venril Sathir]].
-** Slay [[Venril Sathir]] in Karnor's Castle and loot a [[Pulsing Green Stone]].
-** Give [[Foloal Stormforest]] in [[Firiona Vie]] the Pulsing Green Stone and Softly Glowing Stone, receiving a [[Warmly Glowing Stone]].
+** Slay [[Drusella Sathir]] in Karnor's Castle raid and loot a [[Pulsing Green Stone]].
+** Give [[Foloal Stormforest]] in [[Tomar's Terrorlands]] (in Dreadlands zone tunnel) the Pulsing Green Stone and Softly Glowing Stone, receiving a [[Warmly Glowing Stone]].
 ** Give [[Telin Darkforest]] the [[Warmly Glowing Stone]] receiving an [[Ancient Longsword]].
 ** '''Check Below for How to Spawn Usbak the Old'''
 ** Hail [[Usbak the Old]] and give him the [[Ancient Longsword]] receiving a [[Refined Ancient Sword]].
@@ -197,14 +193,8 @@ Hand Kinlo the axe and you get the enchanted clay. If you hunted dwarf citizens 
 
 Go Back to Misty Thicket and hand Ella Foodcrafter the hardened mixture and the rune crested bowl. She will make for you a softly glowing stone from it. Ella tells you to find one such as yourself.
 
-Go to Karnor's Castle. Kill [[Venril Sathir]] for the [[Pulsing Green Stone]].
+Kill [[Drusella Sathir]] in Karnor's Castle raid for the [[Pulsing Green Stone]].
 
-Kill VS to spawn Venril Sathirs remains. If Venril Sathir has already been killed by another guild, the remains should already be up. If not it spawns every 20 hours +1/-1.
-
-Cast the spell Dance of the Fireflies to Summon a Firefly Globe. Give the Firefly Globe to Venril Sathirs remains to spawn the Spirit of Venril Sathir. Give the scroll for the spell Resurrection to the Spirit of Venril Sathir to respawn Venril Sathir.
-
-After you kill this respawned version of Venril Sathir two [[Pulsing Green Stone]] will drop.
-</div>
 Go to Firiona Vie. Give the Softly Glowing Stone and the Pulsing Green Stone to Foloal Stormforest to get the Warmly Glowing Stone.
 
 Head back to Burning Woods and give Telin Darkforest the Warmly Glowing Stone to get the Ancient Longsword.

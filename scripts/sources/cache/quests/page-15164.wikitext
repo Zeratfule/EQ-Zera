@@ -89,12 +89,12 @@ These sections of the quest are the most difficult parts.  Unlike the rest of th
 
 * '''Trade Stones for an [[Elaborate Scimitar]]'''
 :* Give the [[Hardened Mixture]] and [[Runecrested Bowl]] to [[Ella Foodcrafter]] in [[Misty Thicket]] to receive a [[Softly Glowing Stone]].
-:* Create a [[Summoned: Firefly Globe]] (level 1 Druid spell, NO RENT, only castable at night: 7p - 4a).
-:* Purchase Scroll of [[Resurrection]] (level 49 Cleric spell).
-:* Give [[Venril Sathir Remains]] in [[Karnor's Castle]] the Summoned: Firefly Globe to spawn [[Spirit of Venril Sathir]].
-:* Give [[Spirit of Venril Sathir]] in [[Karnor's Castle]] the Spell: Resurrection to spawn [[Venril Sathir]].
-:* Slay [[Venril Sathir]] in Karnor's Castle and loot a [[Pulsing Green Stone]].
-:* Give [[Foloal Stormforest]] in [[Firiona Vie]] the Pulsing Green Stone and Softly Glowing Stone to receive a [[Warmly Glowing Stone]].
+<!--:* Create a [[Summoned: Firefly Globe]] (level 1 Druid spell, NO RENT, only castable at night: 7p - 4a).-->
+<!--:* Purchase Scroll of [[Resurrection]] (level 49 Cleric spell).-->
+<!--:* Give [[Venril Sathir Remains]] in [[Karnor's Castle]] the Summoned: Firefly Globe to spawn [[Spirit of Venril Sathir]].-->
+<!--:* Give [[Spirit of Venril Sathir]] in [[Karnor's Castle]] the Spell: Resurrection to spawn [[Venril Sathir]].-->
+:* Slay [[Drusilla Sathir]] in Karnor's Castle and loot a [[Pulsing Green Stone]].
+:* Give [[Foloal Stormforest]] in [[Tomar's Terrorfields]] (277, 5768) the Pulsing Green Stone and Softly Glowing Stone to receive a [[Warmly Glowing Stone]].
 :* Give [[Ella Foodcrafter]] in [[Misty Thicket]] the Warmly Glowing Stone to receive an [[Elaborate Scimitar]].
 
 * '''Cleanse Spirits'''

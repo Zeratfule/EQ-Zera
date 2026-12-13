@@ -104,8 +104,9 @@ test('THE LEGACY MAP (generated from every release since v1.19.0): each moved qu
     assert.ok(v !== undefined && v !== '1.30.1', `${p} moved before v1.30.1 (${String(v)})`)
   }
   for (const p of ['Hungry Deputy', 'Dreadscale Armor']) assert.ok(!LEGACY_MOVED.has(p), `${p} only re-rendered`)
-  // It only re-rendered until Rulers of Kunark: the 2026-12-09 page drops the three medallion quests.
-  assert.equal(LEGACY_MOVED.get("Sebilis and Veeshan's Peak Key Quest"), '1.31.15')
+  // It only re-rendered until Rulers of Kunark: the 2026-12-09 page drops the three medallion quests,
+  // and the 2026-12-10 edit moves it again (15 -> 18 steps), so the newest release it differs from is 1.31.16.
+  assert.equal(LEGACY_MOVED.get("Sebilis and Veeshan's Peak Key Quest"), '1.31.16')
   for (const p of LEGACY_MOVED.keys()) assert.ok(stepsOf(p) !== undefined, `${p} is a catalog quest`)
 })
 
