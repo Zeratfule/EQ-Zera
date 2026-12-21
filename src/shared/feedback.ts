@@ -45,6 +45,7 @@
 // Plan of record: docs/plans/feedback-triage.md §3.1 (shape), §8.3 (handler contract).
 
 import { validatePerf, type FeedbackPerf } from './feedbackPerf'
+import { validateReadiness, type FeedbackReadiness } from './feedbackReadiness'
 import { hasWireControls, sanitizeMultiline } from './sanitizeText'
 import {
   MAX_ACHIEVEMENTS_LINES,
@@ -159,6 +160,8 @@ export interface FeedbackEnv {
    * with no probe, has no timeline, and an empty block is not a block.
    */
   perf?: FeedbackPerf
+  /** Is the engine reading this log (`./feedbackReadiness.ts`). Additive on `perf`'s terms. */
+  readiness?: FeedbackReadiness
 }
 
 /** Metadata about an attached slice. The BYTES go to S3, never through this JSON. */
@@ -511,6 +514,8 @@ export function validateEnv(input: unknown): Validated<FeedbackEnv> {
   // the field is then omitted below — the additive spelling, same as both attachments.
   const perf = validatePerf(input.perf)
   if (!perf.ok) return perf
+  const readiness = validateReadiness(input.readiness)
+  if (!readiness.ok) return readiness
 
   return {
     ok: true,
@@ -520,6 +525,7 @@ export function validateEnv(input: unknown): Validated<FeedbackEnv> {
       updateChannel: updateChannel.value,
       ...runtime,
       ...(perf.value === null ? {} : { perf: perf.value }),
+      ...(readiness.value === null ? {} : { readiness: readiness.value }),
     },
   }
 }

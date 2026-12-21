@@ -493,8 +493,13 @@ number inherited from the deleted parity probe, where a bound on patience only c
 post-cutover that stranded the session permanently: no panel ever filled and nothing ever asked
 again. The ruling, verbatim: *"it should only give up if the engine isn't doing anything or not
 present due to AV - in all cases but the most pathological, if its already parsing, why are we having
-a timeout?"* Every exit is a real event now: `live`, a superseded turn, or three refused polls in a
-row. Timeouts exist per REQUEST instead (`shared/dataServer/deadline.ts`, 15 s, above the engine's
+a timeout?"* Every exit is a real event now: `live` or a superseded turn. Three refused polls in a
+row used to be a third exit and stranded sessions `notLive` for hours ("6 hours later still
+spinning"); past the limit the loop now backs off (to 30 s) and keeps asking, and a refused
+`session.attach` is retried the same way (`attachWithRetry`). Both edges go to errors.log as fixed
+text. If the fold still stops moving for a minute while not attached or not live, the combat meter
+draws a "not ready" card instead of a spinner (`combatServeWatch.ts`, motion from `foldMotion.ts`).
+Timeouts exist per REQUEST instead (`shared/dataServer/deadline.ts`, 15 s, above the engine's
 own 5 s `SNAPSHOT_PATIENCE`), which is what catches the wedged-alive pathology without ever giving up
 on a fold that is running. A long fold narrates itself into the dev log about once every 30 seconds,
 counted in polls — nothing in this path reads a wall clock.

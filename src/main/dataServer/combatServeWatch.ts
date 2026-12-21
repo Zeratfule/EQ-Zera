@@ -15,7 +15,9 @@
 //   * The four READINESS reasons (no client, not connected, attached elsewhere, not live yet) are
 //     the engine as a whole not being ready, and the shell's engine banner owns that story - the
 //     catch-up bar, or its failure card. The combat surface keeps saying "Reading log…" there, and
-//     this watch resets: nothing about combat in particular has failed.
+//     this watch resets: nothing about combat in particular has failed. EXCEPT a stall: not
+//     attached or not live with the fold not moving for `READINESS_STALL_MS` is a session that will
+//     never load (a missed go-live edge, no log to attach), and the banner has nothing up for it.
 //   * A REFUSAL, a TIMEOUT or an answer that was not one, while the engine is otherwise ready, IS
 //     about combat. One of them is a hiccup (a two-second deadline missed under load); a run of
 //     them lasting `COMBAT_STUCK_MS` is a meter that will never draw, and is said as such.
@@ -35,6 +37,13 @@ import type { FallbackReason } from './readShim'
  */
 export const COMBAT_STUCK_MS = 15_000
 
+/**
+ * How long the engine may sit not attached or not live WITH THE FOLD NOT MOVING before the meter
+ * says it is not going to load. Progress resets it, so a nine-gigabyte catch-up that is still
+ * reading keeps its spinner however long it takes; only a fold that has gone still trips it.
+ */
+export const READINESS_STALL_MS = 60_000
+
 /** The fallback reasons that are about the engine as a whole rather than about combat. */
 const READINESS: ReadonlySet<FallbackReason> = new Set<FallbackReason>([
   'noClient',
@@ -43,15 +52,46 @@ const READINESS: ReadonlySet<FallbackReason> = new Set<FallbackReason>([
   'notLive'
 ])
 
+/** The readiness reasons a stalled fold can strand the session in. The other two (no client, not
+ *  connected) are the launch banner's failure card, which already says so. */
+const STALLABLE: ReadonlySet<FallbackReason> = new Set<FallbackReason>(['notAttached', 'notLive'])
+
+/** What the watch is told about the fold on every readiness fallback. */
+export interface FoldMotion {
+  /** When the fold last visibly moved (same clock as `now`), or null when it never has. */
+  readonly movedAt: number | null
+  /** There is a character log to read at all. */
+  readonly hasTarget: boolean
+}
+
+const NO_MOTION: FoldMotion = { movedAt: null, hasTarget: true }
+
+/** Which stalled state the card names, for the record. */
+export type StallCause = 'no-target' | 'not-attached' | 'not-live'
+
 export class CombatServeWatch {
   /** When the current run of combat-specific failures began, or null when there is none. */
   private failingSince: number | null = null
+  /** When the current run of stallable readiness fallbacks began, or null when there is none. */
+  private stalledSince: number | null = null
+  /** What the last stalled answer named, or null when the last answer was not a stall. */
+  private stalledAs: StallCause | null = null
 
-  constructor(private readonly stuckMs: number = COMBAT_STUCK_MS) {}
+  constructor(
+    private readonly stuckMs: number = COMBAT_STUCK_MS,
+    private readonly stallMs: number = READINESS_STALL_MS
+  ) {}
 
   /** A real answer arrived. Whatever was failing has stopped failing. */
   served(): void {
     this.failingSince = null
+    this.stalledSince = null
+    this.stalledAs = null
+  }
+
+  /** The stall the last fallback was called, or null. `serveShim.ts` records the edges. */
+  stall(): StallCause | null {
+    return this.stalledAs
   }
 
   /**
@@ -68,15 +108,46 @@ export class CombatServeWatch {
    * One read fell back. Returns what to draw instead of the loading state, or null to keep loading.
    * The detail is the reason in plain words - never the request's own error text.
    */
-  fellBack(why: FallbackReason, now: number): CombatUnavailable | null {
+  fellBack(why: FallbackReason, now: number, fold: FoldMotion = NO_MOTION): CombatUnavailable | null {
     if (READINESS.has(why)) {
       this.failingSince = null
-      return null
+      return this.readinessFallback(why, now, fold)
     }
+    this.stalledSince = null
+    this.stalledAs = null
     this.failingSince ??= now
     if (now - this.failingSince < this.stuckMs) return null
     return { reason: 'not-answering', detail: FALLBACK_WORDS[why] }
   }
+
+  /**
+   * THE READINESS-STUCK RULE. Not attached or not live keeps loading while the fold moves; once
+   * nothing has moved for `stallMs` (measured from the later of the run's start and the last
+   * movement) the meter says why it is not coming. Movement after that takes the card back down.
+   */
+  private readinessFallback(why: FallbackReason, now: number, fold: FoldMotion): CombatUnavailable | null {
+    if (!STALLABLE.has(why)) {
+      this.stalledSince = null
+      this.stalledAs = null
+      return null
+    }
+    this.stalledSince ??= now
+    const since = Math.max(this.stalledSince, fold.movedAt ?? Number.NEGATIVE_INFINITY)
+    if (now - since < this.stallMs) {
+      this.stalledAs = null
+      return null
+    }
+    const cause: StallCause = !fold.hasTarget ? 'no-target' : why === 'notLive' ? 'not-live' : 'not-attached'
+    this.stalledAs = cause
+    return { reason: 'not-ready', detail: STALL_WORDS[cause] }
+  }
+}
+
+/** What the card says happened, per stall. Plain words, no em dashes. */
+export const STALL_WORDS: Readonly<Record<StallCause, string>> = {
+  'no-target': 'EQ Zera has not found a character log to read.',
+  'not-attached': 'The data engine has not started reading your character log.',
+  'not-live': 'Reading your log stopped making progress before it caught up.'
 }
 
 /** What the card says happened when the engine's combat fold stopped. */

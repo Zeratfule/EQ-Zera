@@ -53,9 +53,14 @@
 // hold a cast like this one accountable.
 
 import { logError, logInfo } from '../errorLog'
-import { engineLogMtimeMs, engineRequest, engineServeReadiness } from './engineClientHost'
+import {
+  engineLogMtimeMs,
+  engineReadinessFacts,
+  engineRequest,
+  engineServeReadiness
+} from './engineClientHost'
 import { createReadShim, type ReadShim } from './readShim'
-import { CombatServeWatch } from './combatServeWatch'
+import { CombatServeWatch, READINESS_STALL_MS, type StallCause } from './combatServeWatch'
 import type {
   CombatSnapshot,
   CombatUnavailable,
@@ -297,10 +302,17 @@ export async function serveCombatSnapshot(
     'combat.snapshot',
     { opts: engineOpts(opts) },
     (r) =>
-      Math.abs(r.now - Date.now()) > NOW_SKEW_MS ? null : (r.snapshot as unknown as CombatSnapshot),
+      Math.abs(r.now - Date.now()) > NOW_SKEW_MS
+        ? null
+        : ((r.snapshot as unknown as CombatSnapshot | null | undefined) ?? null),
     (why) => {
       fell.at = true
-      fell.said = combatWatch.fellBack(why, Date.now())
+      const facts = engineReadinessFacts()
+      fell.said = combatWatch.fellBack(why, Date.now(), {
+        movedAt: facts.foldMovedAt,
+        hasTarget: facts.hasTarget
+      })
+      sayStall()
       return own()
     }
   )
@@ -309,6 +321,7 @@ export async function serveCombatSnapshot(
   }
   if (!fell.at) {
     combatWatch.served()
+    sayStall()
     saidUnavailable = null
     saySkipped(snap)
   }
@@ -333,6 +346,27 @@ function sayUnavailable(u: CombatUnavailable): CombatUnavailable {
     logError('combat.snapshot', err)
   }
   return u
+}
+
+/** The stall last written to errors.log, so each edge is one line rather than one per poll. */
+let saidStall: StallCause | null = null
+
+/**
+ * Record the readiness-stuck EDGES: into a stall (and which), and out of one. Fixed text only;
+ * the cause names a state, never a path.
+ */
+function sayStall(): void {
+  const now = combatWatch.stall()
+  if (now === saidStall) return
+  const was = saidStall
+  saidStall = now
+  const err = new Error(
+    now === null
+      ? `the engine is reading again after a stall (${String(was)})`
+      : `the engine made no progress for ${String(READINESS_STALL_MS / 1000)} s (${now})`
+  )
+  err.name = 'EngineReadinessStall'
+  logError('combat.snapshot', err)
 }
 
 /** Which skipped-work entries have been written this session. See `saySkipped`. */

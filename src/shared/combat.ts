@@ -1063,11 +1063,12 @@ export interface PetSummonNudge {
  *
  * `engine-fault` is the engine saying its combat fold stopped; `not-answering` is main observing
  * that the engine is up and live and yet every combat answer has failed for a while (a refusal, a
- * timeout, an answer that was not one). `detail` is what went wrong in plain words, for the card's
+ * timeout, an answer that was not one); `not-ready` is the engine sitting not attached or not live
+ * with the fold not moving for a minute. `detail` is what went wrong in plain words, for the card's
  * small print - a fixed sentence from `combatServeWatch.ts`, never engine or error text.
  */
 export interface CombatUnavailable {
-  readonly reason: 'engine-fault' | 'not-answering'
+  readonly reason: 'engine-fault' | 'not-answering' | 'not-ready'
   readonly detail: string
 }
 
