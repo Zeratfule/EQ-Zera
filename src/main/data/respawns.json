@@ -1948,6 +1948,12 @@
    "seconds": 140
   },
   {
+   "key": "hoptor thaggelum",
+   "page": "The Ghoul Lord",
+   "text": "9 min",
+   "seconds": 540
+  },
+  {
    "key": "hoshkar",
    "page": "Hoshkar",
    "text": "7 days +/- 8(?) hours",
@@ -2865,12 +2871,6 @@
    "page": "The Ghost of Kindle",
    "text": "21 minutes and 30 seconds",
    "seconds": 1290
-  },
-  {
-   "key": "the ghoul lord",
-   "page": "The Ghoul Lord",
-   "text": "9 min",
-   "seconds": 540
   },
   {
    "key": "the great oowomp",

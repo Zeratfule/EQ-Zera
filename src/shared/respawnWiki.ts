@@ -40,6 +40,8 @@
 // an estimate must come from something explicit or be labelled as absent. There is no fuzzy
 // fallback here and there should never be one.
 
+import { logNameForPage } from './mobLogNames'
+
 /** Upper sanity bound. The longest duration the sweep produced is 10 days (`864000s`). */
 const MAX_RESPAWN_SEC = 30 * 24 * 3600
 
@@ -202,7 +204,9 @@ const TRAILING_QUALIFIER_RE = /^(.*?)\s*\([^()]*\)\s*$/
  *
  * WHY (2026-10-07 rescrape): `The Ghoul Lord`'s `|name` reads `the ghoul lord (Hoptor
  * Thaggelum)`, so its row keyed under a name no death line prints and Lower Guk's named silently
- * lost its 9-minute floor (the 2026-08-22 file keyed it `the ghoul lord`). The parenthetical is the
+ * lost its 9-minute floor (the 2026-08-22 file keyed it `the ghoul lord`). CORRECTION 2026-12:
+ * that page's death line prints `Hoptor Thaggelum`, not `the ghoul lord`, so it is keyed by the
+ * override table in shared/mobLogNames.ts, checked first below. The parenthetical is the
  * wiki's DISAMBIGUATOR — 18 catalog names carry one (`Kaiaren (Mad)`, `a bottomless devourer
  * (Howling Stones)`, …) and the game prints none of them.
  *
@@ -213,6 +217,10 @@ const TRAILING_QUALIFIER_RE = /^(.*?)\s*\([^()]*\)\s*$/
  * untouched: this decides which of a page's two spellings is the in-game one, at scrape time.
  */
 export function respawnKey(name: string, title: string): string {
+  // A page whose log name the catalog does not state (shared/mobLogNames.ts) keys under what the
+  // death line prints. Applied here so a full scrape AND `--reparse` both keep it.
+  const logName = logNameForPage(title)
+  if (logName !== undefined) return logName.trim().toLowerCase()
   const m = TRAILING_QUALIFIER_RE.exec(name)
   const bare = m ? m[1].trim().toLowerCase() : ''
   if (bare !== '' && bare === title.trim().toLowerCase()) return bare
