@@ -14,7 +14,9 @@ import {
   COMBAT_STUCK_MS,
   CombatServeWatch,
   ENGINE_FAULT_WORDS,
-  FALLBACK_WORDS
+  FALLBACK_WORDS,
+  READINESS_STALL_MS,
+  STALL_WORDS
 } from '../src/main/dataServer/combatServeWatch'
 import { createReadShim, SERVABLE, type FallbackReason } from '../src/main/dataServer/readShim'
 import {
@@ -50,20 +52,72 @@ test('ONE REAL ANSWER FORGIVES THE RUN - a loaded machine missing a few deadline
   assert.equal(w.fellBack('timedOut', T0 + COMBAT_STUCK_MS + 1), null, 'the clock restarted')
 })
 
-test('THE ENGINE NOT BEING READY IS THE BANNER’S STORY, NOT COMBAT’S - it keeps loading and resets', () => {
-  // A catch-up that takes ten minutes is ten minutes of honest loading. The four readiness reasons
-  // are about the engine as a whole, which the shell's launch banner owns (the catch-up bar, or its
-  // failure card), so none of them can ever turn the meter into an error - however long they last.
+test('THE ENGINE NOT BEING READY IS THE BANNER’S STORY, NOT COMBAT’S - while the fold MOVES', () => {
+  // A catch-up that takes ten minutes is ten minutes of honest loading. As long as the fold keeps
+  // moving, none of the readiness reasons can turn the meter into an error, however long it lasts;
+  // no client / not connected are the banner's failure card and never trip the meter at all.
   const readiness: FallbackReason[] = ['noClient', 'notConnected', 'notAttached', 'notLive']
   for (const why of readiness) {
     const w = new CombatServeWatch()
-    for (let s = 0; s <= 600; s += 1) assert.equal(w.fellBack(why, T0 + s * 1000), null, why)
+    for (let s = 0; s <= 600; s += 1) {
+      const now = T0 + s * 1000
+      assert.equal(w.fellBack(why, now, { movedAt: now - 500, hasTarget: true }), null, why)
+    }
+  }
+  for (const why of ['noClient', 'notConnected'] as const) {
+    const w = new CombatServeWatch()
+    for (let s = 0; s <= 600; s += 1) {
+      assert.equal(w.fellBack(why, T0 + s * 1000, { movedAt: null, hasTarget: true }), null, why)
+    }
   }
   // …and one of them in the middle of a combat-specific run starts that run over.
   const w = new CombatServeWatch()
   w.fellBack('refused', T0)
   w.fellBack('notLive', T0 + 10_000)
   assert.equal(w.fellBack('refused', T0 + COMBAT_STUCK_MS + 1), null)
+})
+
+test('A STALLED FOLD BECOMES "not ready" AFTER A MINUTE WITH NO PROGRESS - and progress takes it down', () => {
+  // The "No fights yet ... six hours later still spinning" report: not live, nothing moving.
+  const w = new CombatServeWatch()
+  const still = { movedAt: T0 - 5_000, hasTarget: true }
+  for (let s = 0; s < READINESS_STALL_MS / 1000; s += 1) {
+    assert.equal(w.fellBack('notLive', T0 + s * 1000, still), null, `still loading at ${String(s)}s`)
+  }
+  assert.deepEqual(w.fellBack('notLive', T0 + READINESS_STALL_MS, still), {
+    reason: 'not-ready',
+    detail: STALL_WORDS['not-live']
+  })
+  assert.equal(w.stall(), 'not-live')
+  // The fold moves again: back to loading, and the minute starts over from the movement.
+  const moved = T0 + READINESS_STALL_MS + 1_000
+  assert.equal(w.fellBack('notLive', moved, { movedAt: moved, hasTarget: true }), null)
+  assert.equal(w.stall(), null)
+  assert.equal(w.fellBack('notLive', moved + READINESS_STALL_MS - 1, { movedAt: moved, hasTarget: true }), null)
+  assert.equal(w.fellBack('notLive', moved + READINESS_STALL_MS, { movedAt: moved, hasTarget: true })?.reason, 'not-ready')
+  // A real answer clears it.
+  w.served()
+  assert.equal(w.stall(), null)
+})
+
+test('NOT ATTACHED, AND NO LOG TO ATTACH, are named apart', () => {
+  const attached = new CombatServeWatch()
+  attached.fellBack('notAttached', T0, { movedAt: null, hasTarget: true })
+  assert.equal(
+    attached.fellBack('notAttached', T0 + READINESS_STALL_MS, { movedAt: null, hasTarget: true })?.detail,
+    STALL_WORDS['not-attached']
+  )
+  const none = new CombatServeWatch()
+  none.fellBack('notAttached', T0, { movedAt: null, hasTarget: false })
+  assert.deepEqual(none.fellBack('notAttached', T0 + READINESS_STALL_MS, { movedAt: null, hasTarget: false }), {
+    reason: 'not-ready',
+    detail: STALL_WORDS['no-target']
+  })
+  assert.equal(none.stall(), 'no-target')
+  for (const words of Object.values(STALL_WORDS)) assert.doesNotMatch(words, /—|`|[a-z][A-Z]/, words)
+  const card = combatUnavailableWords({ reason: 'not-ready', detail: STALL_WORDS['no-target'] })
+  assert.match(card.body, /EverQuest folder under Preferences/)
+  assert.doesNotMatch(`${card.headline} ${card.body}`, /—/)
 })
 
 test('THE ENGINE’S OWN FAULT IS A STATEMENT, SO IT IS SAID AT ONCE', () => {

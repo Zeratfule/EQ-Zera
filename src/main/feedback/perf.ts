@@ -37,8 +37,11 @@ import { OVERLAY_KINDS } from '../../shared/types'
 import {
   enginePerfBudgets,
   enginePerfSnapshot,
-  enginePerfTimeline
+  enginePerfTimeline,
+  engineReadinessFacts
 } from '../dataServer/engineClientHost'
+import { engineLaunchSay } from '../dataServer/engineLaunchState'
+import { readinessKb, readinessReason, type FeedbackReadiness } from '../../shared/feedbackReadiness'
 import { eqWindowMode } from '../eqWindowMode'
 import { peekLiveTimeline } from '../livePerfProbe'
 import { peekAttributionTimeline } from '../perfAttribution'
@@ -219,6 +222,28 @@ export async function feedbackPerfBlock(now = Date.now()): Promise<FeedbackPerf 
       now
     )
     return perf !== null && perfBytes(perf) <= MAX_PERF_BYTES ? perf : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * IS THE ENGINE READING THIS LOG (`shared/feedbackReadiness.ts`), for the report being composed.
+ * Field reads only, no round trip. Null if anything throws: a diagnostic never breaks a report.
+ */
+export function feedbackReadinessBlock(): FeedbackReadiness | null {
+  try {
+    const facts = engineReadinessFacts()
+    const reason = readinessReason(facts.readiness.ok ? 'ok' : facts.readiness.why)
+    if (reason === null) return null
+    const kb = readinessKb(facts.logSize)
+    return {
+      reason,
+      engineLive: facts.live,
+      attached: facts.attached,
+      ...(kb === undefined ? {} : { logKb: kb }),
+      banner: engineLaunchSay().phase
+    }
   } catch {
     return null
   }

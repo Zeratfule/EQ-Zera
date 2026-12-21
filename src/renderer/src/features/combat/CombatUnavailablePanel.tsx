@@ -25,6 +25,7 @@ import type { CombatSnapshot, CombatUnavailable } from '../../../../shared/comba
 import { combatReportPrefill, combatUnavailableWords } from '../../../../shared/combatUnavailable'
 import { useEngineLaunch } from '../../lib/engineLaunchHud'
 import { useReportBug, type ReportBug } from '../../lib/bugReport'
+import { COMBAT_FETCH_FAILED } from './combatFetchHealth'
 
 /** Why there is no meter, when it is not "still loading". */
 export type CombatNoMeter =
@@ -34,10 +35,12 @@ export type CombatNoMeter =
 /**
  * The second state, or null while the honest answer is still "loading". Asked only while the
  * snapshot is `hydrating` (or absent): a meter that is drawing has nothing to apologise for.
+ * `fetchFailed` is `useCombat`'s run of rejected requests, which leaves the snapshot null.
  */
-export function useCombatNoMeter(snap: CombatSnapshot | null): CombatNoMeter | null {
+export function useCombatNoMeter(snap: CombatSnapshot | null, fetchFailed = false): CombatNoMeter | null {
   const { say } = useEngineLaunch()
-  if (snap !== null && !snap.hydrating) return null
+  if (snap !== null && !snap.hydrating && !fetchFailed) return null
+  if (fetchFailed) return { kind: 'meter', unavailable: COMBAT_FETCH_FAILED }
   if (snap?.unavailable !== undefined) return { kind: 'meter', unavailable: snap.unavailable }
   // A RESTART card is not "cannot read your log": the engine does read it, keeps being replaced,
   // and the banner shows the catch-up bar beside its card. Loading is the true word there.

@@ -52,7 +52,7 @@ import {
   type AchievementsAttachment,
   type AchievementsResult
 } from './achievements'
-import { feedbackPerfBlock } from './perf'
+import { feedbackPerfBlock, feedbackReadinessBlock } from './perf'
 import { buildSlice, sliceMeta, type FeedbackSlice } from './slice'
 import { enqueue, installId, type QueuedReport } from './state'
 
@@ -98,6 +98,7 @@ const failure = (
  */
 export async function feedbackEnv(): Promise<FeedbackEnv> {
   const perf = await feedbackPerfBlock()
+  const readiness = feedbackReadinessBlock()
   return {
     appVersion: app.getVersion(),
     // 'e2e' is not a legal tag and can never be sent: the guard in `submitFeedback` fires first.
@@ -111,7 +112,8 @@ export async function feedbackEnv(): Promise<FeedbackEnv> {
     node: process.versions.node,
     // OMITTED, not null, when the rings are empty — an empty attachment is not an attachment
     // (slice.ts's rule, one artifact over), and absent is the spelling the validator reads.
-    ...(perf === null ? {} : { perf })
+    ...(perf === null ? {} : { perf }),
+    ...(readiness === null ? {} : { readiness })
   }
 }
 

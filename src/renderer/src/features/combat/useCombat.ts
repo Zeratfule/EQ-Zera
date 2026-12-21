@@ -1,5 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CombatSnapshot } from '@shared/combat'
+import {
+  COMBAT_FETCH_OK,
+  combatFetchFailed,
+  combatFetchOutcome,
+  type CombatFetchHealth
+} from './combatFetchHealth'
 import { LIVE_SELECTION, type CombatScope } from './dashboardData'
 import { useGlobalFight } from './useGlobalFight'
 import type { CombatFocus } from './combatFocus'
@@ -23,6 +29,8 @@ const DEFAULT_MAX_SEGMENTS = 100
 
 export interface UseCombat {
   snap: CombatSnapshot | null
+  /** The snapshot request has been rejected `COMBAT_FETCH_FAIL_LIMIT` times in a row. */
+  fetchFailed: boolean
   showUnparsed: boolean
   setShowUnparsed: (v: boolean) => void
   selection: string
@@ -86,6 +94,15 @@ export function useCombat(): UseCombat {
   const [maxSegments, setMaxSegments] = useState(DEFAULT_MAX_SEGMENTS)
   const [wantTimeline, setWantTimeline] = useState(true)
   const [snap, setSnap] = useState<CombatSnapshot | null>(null)
+  /** The request's own health (combatFetchHealth.ts). A ref, so a healthy poll re-renders nothing. */
+  const fetchHealth = useRef<CombatFetchHealth>(COMBAT_FETCH_OK)
+  const [fetchFailed, setFetchFailed] = useState(false)
+  const noteFetch = useCallback((ok: boolean): void => {
+    const { next, record } = combatFetchOutcome(fetchHealth.current, ok)
+    fetchHealth.current = next
+    if (record !== null) window.eq.reportError({ source: 'renderer:combatSnapshot', message: record })
+    setFetchFailed(combatFetchFailed(next))
+  }, [])
 
   /** What this surface is showing — the scope picks which of the two selections is in force. */
   const selection = scope === 'fight' ? fightId : zoneSelection
@@ -101,13 +118,23 @@ export function useCombat(): UseCombat {
       // The engine-side pet fold is GONE (not "off"): pet presentation is the renderer's nesting
       // pref (eq.combat.petRow) applied by petRows.meterPanel, and the snapshot always carries
       // the separate, authoritative sources — for this view and for the overlays alike.
-      const s = await window.eq.getCombatSnapshot({
-        selectedId: selection === LIVE ? undefined : selection,
-        showUnparsed,
-        maxSegments,
-        timeline: wantTimeline
-      })
-      if (alive) setSnap(s)
+      let s: CombatSnapshot
+      try {
+        s = await window.eq.getCombatSnapshot({
+          selectedId: selection === LIVE ? undefined : selection,
+          showUnparsed,
+          maxSegments,
+          timeline: wantTimeline
+        })
+      } catch {
+        // A REJECTED REQUEST IS COUNTED, NOT SWALLOWED: a null snapshot draws as loading, so a run
+        // of these used to be "Reading log..." forever. Fixed text only reaches errors.log.
+        if (alive) noteFetch(false)
+        return
+      }
+      if (!alive) return
+      noteFetch(true)
+      setSnap(s)
     }
     void tick()
     const off = window.eq.onCombatActivity(() => void tick())
@@ -117,7 +144,7 @@ export function useCombat(): UseCombat {
       off()
       clearInterval(iv)
     }
-  }, [selection, showUnparsed, maxSegments, wantTimeline])
+  }, [selection, showUnparsed, maxSegments, wantTimeline, noteFetch])
 
   const loadMore = (): void => setMaxSegments((n) => n + DEFAULT_MAX_SEGMENTS)
 
@@ -145,6 +172,7 @@ export function useCombat(): UseCombat {
 
   return {
     snap,
+    fetchFailed,
     showUnparsed,
     setShowUnparsed,
     selection,

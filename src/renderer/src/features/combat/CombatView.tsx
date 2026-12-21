@@ -403,7 +403,7 @@ export default function CombatView({
         body={
           <AbilityExpandProvider value={abilityExpand}>
             <CombatBody
-              snap={snap}
+              snap={snap} fetchFailed={combat.fetchFailed}
               view={view}
               seg={seg}
               tl={tl}
@@ -473,6 +473,7 @@ function ringlessOf(tl: TimelineView | null, seg: SegmentView | null): Ringless 
  */
 function CombatBody({
   snap,
+  fetchFailed,
   view,
   seg,
   tl,
@@ -480,6 +481,7 @@ function CombatBody({
   ...rest
 }: {
   snap: CombatSnapshot | null
+  fetchFailed: boolean
   view: 'dash' | 'timeline'
   seg: SegmentView | null
   tl: TimelineView | null
@@ -492,7 +494,7 @@ function CombatBody({
   ringless: Ringless
   scope: 'fight' | 'overall'
 }): React.JSX.Element {
-  const noMeter = useCombatNoMeter(snap)
+  const noMeter = useCombatNoMeter(snap, fetchFailed)
   if (noMeter !== null) return <CombatUnavailablePanel noMeter={noMeter} testId="combat-unavailable" />
   // `snap === null` (first fetch in flight) reads as loading, exactly as CombatView's own flag does.
   if (snap?.hydrating ?? true) return <HydratingPanel />

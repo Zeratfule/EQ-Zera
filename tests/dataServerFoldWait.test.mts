@@ -24,10 +24,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EngineError } from '../src/shared/dataServer/client'
 import {
+  ATTACH_RETRY_FIRST_MS,
+  ATTACH_RETRY_MAX_MS,
+  attachRetryPauseMs,
+  attachWithRetry,
+  FOLD_BACKOFF_MAX_MS,
   FOLD_NARRATE_EVERY,
   FOLD_POLL_MS,
   FOLD_REFUSAL_LIMIT,
   FOLD_REFUSAL_PAUSE_MS,
+  refusalPauseMs,
   stillFolding,
   waitForFold,
   type FoldHealth,
@@ -56,6 +62,8 @@ interface Rig {
   /** Every health answer the loop was handed, in order. */
   readonly saw: FoldHealth[]
   readonly notes: string[]
+  /** Every line bound for errors.log. */
+  readonly records: string[]
   /** Every sleep the loop asked for, in ms. */
   readonly rests: number[]
   asks: number
@@ -71,11 +79,13 @@ interface Rig {
 function rig(answers: (FoldHealth | Error)[], over?: Partial<FoldWaitDeps>): Rig {
   const saw: FoldHealth[] = []
   const notes: string[] = []
+  const records: string[] = []
   const rests: number[] = []
   const r: Rig = {
     asks: 0,
     saw,
     notes,
+    records,
     rests,
     deps: {
       ask: () => {
@@ -90,6 +100,7 @@ function rig(answers: (FoldHealth | Error)[], over?: Partial<FoldWaitDeps>): Rig
       },
       saw: (health) => saw.push(health),
       note: (line) => notes.push(line),
+      record: (line) => records.push(line),
       logSize: () => null,
       ...over
     }
@@ -154,20 +165,45 @@ test('a turn that has been superseded touches nothing', async () => {
 
 // ---- 2. the exits that are real events ----------------------------------------------------------
 
-test('A CONNECTION THAT DIES ENDS THE TURN, and does not hang', async () => {
-  const dead = new EngineError('unavailable', 'there is no open connection')
-  const r = rig([dead])
+test('A RUN OF REFUSALS BACKS OFF AND KEEPS ASKING, and arms when the engine answers again', async () => {
+  // The "spinner for six hours" shape: three refused polls used to return null, `engineLiveOn` was
+  // never set, and readiness said `notLive` for the rest of the session with a healthy engine.
+  const refused = new EngineError('timeout', 'the engine did not answer session.health within 15000 ms')
+  const script: (FoldHealth | Error)[] = []
+  for (let i = 0; i < 12; i += 1) script.push(refused)
+  script.push(live(4096, 40))
+  const r = rig(script)
 
-  assert.equal(await waitForFold(r.deps), null)
-  assert.equal(r.asks, FOLD_REFUSAL_LIMIT, 'it asked its bounded few times and then stopped')
-  assert.equal(r.saw.length, 0)
-  assert.ok(
-    r.notes.some((line) => line.includes('times running')),
-    `the giving-up is unexplained: ${r.notes.join(' | ')}`
+  const landed = await waitForFold(r.deps)
+  assert.equal(landed?.status, 'live', 'the wait outlived the old refusal limit and armed')
+  assert.equal(r.asks, 13)
+  assert.deepEqual(
+    r.rests,
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => refusalPauseMs(n)),
+    'every refusal was followed by its pause'
   )
-  // The retries are SPACED, and by the refusal pause rather than the ordinary beat: a refusal is
-  // not a measurement that came back uninteresting.
-  assert.deepEqual(r.rests, [FOLD_REFUSAL_PAUSE_MS, FOLD_REFUSAL_PAUSE_MS])
+  // Below the limit the pause is the plain refusal pause; past it, doubling to the cap.
+  assert.equal(refusalPauseMs(FOLD_REFUSAL_LIMIT - 1), FOLD_REFUSAL_PAUSE_MS)
+  assert.equal(refusalPauseMs(FOLD_REFUSAL_LIMIT), FOLD_REFUSAL_PAUSE_MS * 2)
+  assert.equal(refusalPauseMs(FOLD_REFUSAL_LIMIT + 1), FOLD_REFUSAL_PAUSE_MS * 4)
+  assert.equal(refusalPauseMs(1_000), FOLD_BACKOFF_MAX_MS)
+  // errors.log hears the backoff once and the recovery once, in fixed words with counts.
+  assert.deepEqual(r.records, [
+    `fold wait: session.health refused ${String(FOLD_REFUSAL_LIMIT)} times running; backing off and still asking`,
+    'fold wait: session.health answered again after 12 refusals'
+  ])
+  for (const line of r.records) assert.doesNotMatch(line, /15000|did not answer/, 'no engine text')
+})
+
+test('A CONNECTION THAT NEVER ANSWERS IS WAITED ON UNTIL THE TURN ENDS, never given up', async () => {
+  const dead = new EngineError('unavailable', 'there is no open connection')
+  let turns = 0
+  const r = rig([dead], { mine: () => (turns += 1) < 200 })
+  assert.equal(await waitForFold(r.deps), null, 'only the end of the turn ends it')
+  assert.ok(r.asks > FOLD_REFUSAL_LIMIT * 10, `it kept asking (${String(r.asks)} asks)`)
+  assert.equal(r.saw.length, 0)
+  assert.equal(Math.max(...r.rests), FOLD_BACKOFF_MAX_MS, 'the backoff is capped')
+  assert.equal(r.records.length, 1, 'the backoff is recorded once, not per poll')
 })
 
 test('A TRANSIENTLY REFUSED POLL RETRIES AND THEN ARMS', async () => {
@@ -240,4 +276,56 @@ test('a denominator the fold has already passed never reads backwards', () => {
   // different round trips, so the mark can legitimately be ahead of the last size the engine stated.
   // `x of y` where y < x would read as a bar past its own end.
   assert.match(stillFolding(folding(900, 9), 400), /900 B of 900 B/)
+})
+
+// ---- 4. a refused attach is retried, not abandoned -----------------------------------------------
+
+function attachRig(outcomes: ('ok' | 'superseded' | 'refused')[], mine: () => boolean = () => true) {
+  const rests: number[] = []
+  const records: string[] = []
+  let calls = 0
+  const run = attachWithRetry({
+    attach: () => Promise.resolve(outcomes[Math.min(calls++, outcomes.length - 1)] ?? 'ok'),
+    mine,
+    rest: (ms) => {
+      rests.push(ms)
+      return Promise.resolve()
+    },
+    record: (line) => records.push(line)
+  })
+  return { run, rests, records, calls: () => calls }
+}
+
+test('A REFUSED ATTACH IS RETRIED WITH BACKOFF until it lands', async () => {
+  // It used to leave the session `notAttached` until an unrelated world rebuild.
+  const r = attachRig(['refused', 'refused', 'refused', 'refused', 'ok'])
+  assert.equal(await r.run, true)
+  assert.equal(r.calls(), 5)
+  assert.deepEqual(r.rests, [1, 2, 3, 4].map((n) => attachRetryPauseMs(n)))
+  assert.equal(attachRetryPauseMs(1), ATTACH_RETRY_FIRST_MS)
+  assert.equal(attachRetryPauseMs(2), ATTACH_RETRY_FIRST_MS * 2)
+  assert.equal(attachRetryPauseMs(100), ATTACH_RETRY_MAX_MS)
+  // Recorded at 1, 2 and 4 refusals and on landing; fixed text and counts only.
+  assert.deepEqual(r.records, [
+    'attach: session.attach refused 1 times running; retrying',
+    'attach: session.attach refused 2 times running; retrying',
+    'attach: session.attach refused 4 times running; retrying',
+    'attach: session.attach landed after 4 refusals'
+  ])
+})
+
+test('an attach that lands first time records nothing; a lost turn stops retrying', async () => {
+  const ok = attachRig(['ok'])
+  assert.equal(await ok.run, true)
+  assert.deepEqual(ok.records, [])
+  assert.deepEqual(ok.rests, [])
+
+  const superseded = attachRig(['superseded'])
+  assert.equal(await superseded.run, false)
+  assert.equal(superseded.calls(), 1)
+
+  let turn = 0
+  const lost = attachRig(['refused'], () => (turn += 1) < 3)
+  assert.equal(await lost.run, false, 'a replaced turn ends the retry')
+  assert.ok(lost.calls() <= 2)
 })

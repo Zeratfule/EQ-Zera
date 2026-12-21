@@ -37,6 +37,14 @@ export function combatUnavailableWords(u: CombatUnavailable): CombatUnavailableW
         'Your log is being read, but the combat data has stopped answering, so this meter cannot be ' +
         'shown. The rest of the app keeps working. Restarting EQ Zera may help, and a bug report ' +
         'helps us fix it.'
+    },
+    'not-ready': {
+      headline: 'Your log is not being read',
+      body:
+        'EQ Zera has made no progress reading your log for over a minute, so there are no fights ' +
+        'to show. Check that the EverQuest folder under Preferences is right and that your ' +
+        'character has a log file there (logging is turned on in game with /log on). Restarting ' +
+        'EQ Zera may help, and a bug report helps us fix it.'
     }
   }
   return words[u.reason]

@@ -111,7 +111,14 @@ import { noteEngineFolding, noteEngineLive, noteFoldProgress } from './engineLau
 // in, so the shapes that matter — a fold past the old budget, a poll refused once and then answered,
 // a connection that dies mid-wait — are drivable in a unit test. Its header carries the owner ruling
 // that a folding engine is never given up on.
-import { waitForFold, type FoldHealth } from './foldWait'
+import { attachWithRetry, waitForFold, type FoldHealth } from './foldWait'
+import {
+  foldMovedAt,
+  noteFoldMoved,
+  noteFoldStarted,
+  recordReadiness,
+  type EngineReadinessFacts
+} from './foldMotion'
 import { SERVABLE, type Readiness } from './readShim'
 import type { ReadyEngine } from './supervisor'
 import type { ParamsFor, RequestOp, ResultFor } from '../../shared/dataServer/ops'
@@ -337,7 +344,9 @@ async function openConnection(mine: number, info: ReadyEngine, client: EngineCli
     // true of the log whichever loop measured it; the banner's own live-frame refusal is a separate
     // question and `noteFoldProgress` owns it.
     lastFoldLogSize = progress.logSize
-    noteFoldProgress(progress, Date.now())
+    const now = Date.now()
+    if (progress.live !== true) noteFoldMoved(progress.offset, now)
+    noteFoldProgress(progress, now)
   })
   // THE CON CARDS (JOS-496, boundary verdict 2) — `onFire`'s shape exactly, and for its reasons: a
   // thing that HAPPENED, connection-wide, nothing to reconcile. This file offers the frame and
@@ -557,7 +566,17 @@ async function attachAndProbe(mine: number): Promise<void> {
   // freshness risk: the engine folded the same file from byte zero and has been tailing it since,
   // which is the same lossless seam the app's own scan→tail handoff is. A character switch changes
   // the path and does attach, which is the case the re-attach exists for.
-  if (l.attachedTo !== target && (await sendAttach(mine, l, target)) === null) return
+  //
+  // A REFUSED ATTACH IS RETRIED with backoff for as long as the turn is ours (`attachWithRetry`).
+  if (l.attachedTo !== target) {
+    const landed = await attachWithRetry({
+      attach: () => sendAttach(mine, l, target),
+      mine: () => gen === mine,
+      rest: delay,
+      record: recordReadiness
+    })
+    if (!landed) return
+  }
   if (gen !== mine) return
   // THE FOLD IS WAITED FOR, AND NOTHING IS COMPARED (JOS-499). The wait is what records
   // `engineLiveOn`, which is what `engineServeReadiness()` reads on every served IPC — so this
@@ -567,7 +586,7 @@ async function attachAndProbe(mine: number): Promise<void> {
 }
 
 /**
- * `session.attach`, and what it answered. Null when it was refused or superseded.
+ * `session.attach`, and how it went: `ok`, `refused` (worth retrying) or `superseded`.
  *
  * THE ARTIFACT HANDOVER RIDES THIS CALL (JOS-497 item 2, boundary verdict 4), and it does so
  * BEFORE the request object exists rather than beside it. `attachStateDir` stops this process
@@ -581,7 +600,11 @@ async function attachAndProbe(mine: number): Promise<void> {
  * at all — so a flag-off launch sends the byte-identical attach it always has and keeps writing its
  * own files.
  */
-async function sendAttach(mine: number, l: LiveEngine, logPath: string): Promise<number | null> {
+async function sendAttach(
+  mine: number,
+  l: LiveEngine,
+  logPath: string
+): Promise<'ok' | 'superseded' | 'refused'> {
   const stateDir = attachStateDir({
     // ALWAYS (JOS-499 item 9). The `serving` argument used to carry `shimServing()`, so a
     // flag-off launch kept persisting its own artifacts. There is no such launch: an attach is
@@ -598,7 +621,7 @@ async function sendAttach(mine: number, l: LiveEngine, logPath: string): Promise
       'session.attach',
       stateDir === undefined ? { logPath, clock } : { logPath, stateDir, clock }
     )
-    if (gen !== mine) return null
+    if (gen !== mine) return 'superseded'
     l.attachedTo = logPath
     debug(
       `data-server engine attached: ${logPath} (epoch ${String(result.epoch)}, ` +
@@ -608,11 +631,14 @@ async function sendAttach(mine: number, l: LiveEngine, logPath: string): Promise
     // only place in the product that knows it. Gated on `accepted`, because `false` means this
     // attach LOST to a later one: the engine is folding somebody else's log and the caller has no
     // business claiming the banner for a fold it does not own (the winner's own attach already did).
-    if (result.accepted) noteEngineFolding()
-    return result.epoch
+    if (result.accepted) {
+      noteFoldStarted(Date.now())
+      noteEngineFolding()
+    }
+    return 'ok'
   } catch (err) {
     debug(`data-server client: session.attach was refused (${describeErr(err)})`)
-    return null
+    return gen === mine ? 'refused' : 'superseded'
   }
 }
 
@@ -751,9 +777,11 @@ async function waitForFoldHere(mine: number, l: LiveEngine): Promise<FoldHealth 
     mine: () => gen === mine,
     rest: delay,
     saw: (health) => {
+      if (health.status !== 'live') noteFoldMoved(health.mark?.offset, Date.now())
       sawHealth(l, health)
     },
     note: debug,
+    record: recordReadiness,
     logSize: () => lastFoldLogSize
   })
 }
@@ -854,6 +882,20 @@ export function engineServeReadiness(): Readiness {
   if (ours === null || l.attachedTo !== ours) return { ok: false, why: 'notAttached' }
   if (engineLiveOn !== ours) return { ok: false, why: 'notLive' }
   return SERVABLE
+}
+
+/** The facts behind `engineServeReadiness()` (`foldMotion.ts`), for the stuck rule and reports. */
+export function engineReadinessFacts(): EngineReadinessFacts {
+  const ours = tsWorldPath
+  const attached = ours !== null && live?.attachedTo === ours
+  return {
+    readiness: engineServeReadiness(),
+    live: attached && engineLiveOn === ours,
+    attached,
+    hasTarget: attachTarget() !== null,
+    logSize: lastFoldLogSize,
+    foldMovedAt: foldMovedAt()
+  }
 }
 
 /**

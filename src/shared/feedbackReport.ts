@@ -24,6 +24,7 @@
 //     tests/copyNoEmDash.test.mts, which scans all of `src/shared`).
 
 import { formatPerfBlock } from './feedbackPerf'
+import { formatReadiness } from './feedbackReadiness'
 import type { AchievementsDumpMeta, InventoryDumpMeta } from './feedbackAttachments'
 import type { FeedbackDraft, FeedbackEnv, LogSliceMeta } from './feedback'
 
@@ -134,6 +135,7 @@ export function formatReport(input: ReportInput): string {
     `${app} ${kind} report`,
     input.draft.description,
     installBlock(input.env),
+    input.env.readiness ? formatReadiness(input.env.readiness) : '',
     input.env.perf ? formatPerfBlock(input.env.perf) : '',
     attachmentsBlock(input)
   ]

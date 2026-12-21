@@ -33,9 +33,13 @@
 //   * the engine says `live` — the fold landed, which is the answer the loop was waiting for;
 //   * the turn was superseded (`mine()` answers false) — a respawn, a character switch or a world
 //     rebuild replaced the world, and the fresh turn is already waiting on its own fold;
-//   * the connection refused the poll a bounded few times running — the engine is not answering AT
-//     ALL, which is the wedged-alive pathology, and the supervisor's own health watch is what
-//     handles a process in that state (a respawn is a launch, and the fresh turn re-arms).
+//
+// A RUN OF REFUSALS IS NOT AN EXIT EITHER. Three refused polls in a row used to return null, and a
+// session whose engine was slow to answer for three seconds (a deadline missed under load, a sleep
+// and resume) stayed `notLive` for good with a healthy engine on the other end. Past
+// `FOLD_REFUSAL_LIMIT` the loop backs off instead, doubling up to `FOLD_BACKOFF_MAX_MS`, and keeps
+// asking for as long as the turn is its own. A truly wedged process is the supervisor's to replace,
+// and the respawn is a new turn.
 //
 // A log the size of the ones in those reports takes as long as it takes. The only thing this file
 // owes a person waiting on one is to SAY SO, which is the narration below.
@@ -60,19 +64,30 @@ import { humanBytes } from '../../shared/engineLaunch'
 export const FOLD_POLL_MS = 400
 
 /**
- * How many refusals IN A ROW end the turn.
+ * How many refusals IN A ROW before the wait backs off (and says so in errors.log).
  *
- * NOT ONE, WHICH IS WHAT IT USED TO BE. A single refusal ended the wait and therefore stranded the
- * session just as permanently as the budget did — and a refusal is the one failure here that is
- * routinely transient, because the client's own per-request deadline (JOS-518 item 2) turns a slow
- * answer into a rejection. Three consecutive refusals is a statement about the engine rather than
- * about one ask.
+ * A refusal is the one failure here that is routinely transient, because the client's own
+ * per-request deadline (JOS-518 item 2) turns a slow answer into a rejection. Three consecutive
+ * refusals is a statement about the engine rather than about one ask, so the loop slows down; it
+ * does not stop, because stopping stranded the session `notLive` for good.
  */
 export const FOLD_REFUSAL_LIMIT = 3
 
 /** The pause after a refused poll. Longer than the ordinary beat on purpose: a refusal is not a
  *  measurement that came back uninteresting, it is the engine failing to speak. */
 export const FOLD_REFUSAL_PAUSE_MS = 1_000
+
+/** The longest pause between two polls once refusals have passed the limit. The wait backs off to
+ *  this and stays there; it never stops. */
+export const FOLD_BACKOFF_MAX_MS = 30_000
+
+/** The pause after the `refusals`th refusal in a row: the plain refusal pause below the limit, then
+ *  doubling up to `FOLD_BACKOFF_MAX_MS`. */
+export function refusalPauseMs(refusals: number): number {
+  if (refusals < FOLD_REFUSAL_LIMIT) return FOLD_REFUSAL_PAUSE_MS
+  const doublings = Math.min(refusals - FOLD_REFUSAL_LIMIT + 1, 16)
+  return Math.min(FOLD_BACKOFF_MAX_MS, FOLD_REFUSAL_PAUSE_MS * 2 ** doublings)
+}
 
 /**
  * How many polls between two narration lines — thirty seconds' worth, counted rather than timed.
@@ -112,6 +127,8 @@ export interface FoldWaitDeps {
   readonly saw: (health: FoldHealth) => void
   /** The dev log. */
   readonly note: (line: string) => void
+  /** The persisted error log. Fixed text and counts only: never an engine message, never a path. */
+  readonly record: (line: string) => void
   /** What the engine last said this log's size was, or null before any progress frame. The
    *  narration's denominator, and the reason it is a callback: it moves while the fold runs
    *  (EverQuest is still appending), so a value captured at the start would go stale. */
@@ -121,8 +138,8 @@ export interface FoldWaitDeps {
 /**
  * POLL UNTIL THE ENGINE IS LIVE. The health answer that said so, or null when the turn ended.
  *
- * Null means "say nothing": either somebody replaced this world, or the engine stopped answering
- * and the supervisor owns what happens next. Neither is a thing to report from here.
+ * Null means exactly one thing: somebody replaced this world, and the fresh turn waits on its own
+ * fold. Refusals never end the wait; past the limit they slow it down.
  */
 export async function waitForFold(deps: FoldWaitDeps): Promise<FoldHealth | null> {
   let refusals = 0
@@ -134,24 +151,18 @@ export async function waitForFold(deps: FoldWaitDeps): Promise<FoldHealth | null
     } catch (err) {
       if (!deps.mine()) return null
       refusals += 1
-      if (refusals >= FOLD_REFUSAL_LIMIT) {
-        deps.note(
-          `data-server client: session.health was refused ${String(refusals)} times running — ` +
-            `this turn stops asking (${describeErr(err)})`
-        )
-        return null
-      }
-      deps.note(
-        `data-server client: session.health was refused (${describeErr(err)}); ` +
-          `asking again (${String(refusals)} of ${String(FOLD_REFUSAL_LIMIT)})`
-      )
-      await deps.rest(FOLD_REFUSAL_PAUSE_MS)
+      const pause = refusalPauseMs(refusals)
+      sayRefusal(deps, refusals, pause, err)
+      await deps.rest(pause)
       if (!deps.mine()) return null
       continue
     }
     if (!deps.mine()) return null
     // A POLL THAT WAS ANSWERED CLEARS THE COUNT. The limit is about consecutive silence; an engine
     // that refused once at minute three and has answered every poll since is not the pathology.
+    if (refusals >= FOLD_REFUSAL_LIMIT) {
+      deps.record(`fold wait: session.health answered again after ${String(refusals)} refusals`)
+    }
     refusals = 0
     deps.saw(health)
     if (health.status === 'live') return health
@@ -188,6 +199,69 @@ export function stillFolding(health: FoldHealth, logSize: number | null): string
         : `${humanBytes(offset)} of ${humanBytes(Math.max(offset, logSize))}`
   const events = health.events === undefined ? '' : `, ${health.events.toLocaleString('en-US')} events`
   return `data-server client: still folding — ${where}${events} (epoch ${String(health.epoch)})`
+}
+
+/** One refused poll, said: errors.log once when the backoff starts, the dev log for every refusal
+ *  up to the limit and then only at powers of two. */
+function sayRefusal(deps: FoldWaitDeps, refusals: number, pause: number, err: unknown): void {
+  if (refusals === FOLD_REFUSAL_LIMIT) {
+    deps.record(
+      `fold wait: session.health refused ${String(refusals)} times running; backing off and still asking`
+    )
+  }
+  if (refusals <= FOLD_REFUSAL_LIMIT || isPowerOfTwo(refusals)) {
+    deps.note(
+      `data-server client: session.health was refused (${describeErr(err)}); ` +
+        `asking again in ${String(pause)} ms (${String(refusals)} running)`
+    )
+  }
+}
+
+function isPowerOfTwo(n: number): boolean {
+  return n > 0 && (n & (n - 1)) === 0
+}
+
+/** What `attachWithRetry` needs: one attach, the turn, a sleep and the persisted log. */
+export interface AttachRetryDeps {
+  /** One `session.attach`: `ok` landed, `superseded` lost the turn, `refused` is worth retrying. */
+  readonly attach: () => Promise<'ok' | 'superseded' | 'refused'>
+  readonly mine: () => boolean
+  readonly rest: (ms: number) => Promise<void>
+  /** The persisted error log. Fixed text and counts only. */
+  readonly record: (line: string) => void
+}
+
+/** The first pause after a refused attach, and the longest. */
+export const ATTACH_RETRY_FIRST_MS = 2_000
+export const ATTACH_RETRY_MAX_MS = 60_000
+
+/** The pause after the `refusals`th refused attach in a row: doubling from the first, capped. */
+export function attachRetryPauseMs(refusals: number): number {
+  const doublings = Math.min(Math.max(refusals - 1, 0), 16)
+  return Math.min(ATTACH_RETRY_MAX_MS, ATTACH_RETRY_FIRST_MS * 2 ** doublings)
+}
+
+/**
+ * ATTACH, AND KEEP ASKING IF THE ENGINE SAYS NO. A refused attach used to leave the session
+ * `notAttached` until something unrelated rebuilt the world. True when the attach landed, false
+ * when the turn was replaced (the fresh turn attaches for itself).
+ */
+export async function attachWithRetry(deps: AttachRetryDeps): Promise<boolean> {
+  let refusals = 0
+  for (;;) {
+    const outcome = await deps.attach()
+    if (outcome === 'ok') {
+      if (refusals > 0) deps.record(`attach: session.attach landed after ${String(refusals)} refusals`)
+      return true
+    }
+    if (outcome === 'superseded' || !deps.mine()) return false
+    refusals += 1
+    if (refusals === 1 || isPowerOfTwo(refusals)) {
+      deps.record(`attach: session.attach refused ${String(refusals)} times running; retrying`)
+    }
+    await deps.rest(attachRetryPauseMs(refusals))
+    if (!deps.mine()) return false
+  }
 }
 
 /** The same two lines four other files in this directory spell for themselves. */
