@@ -18,6 +18,7 @@
 // the combo interval, which is revisable, is still joined at read time and never stamped.
 
 import { mobKey } from './mobKey'
+import { logNameFor } from './mobLogNames'
 
 /**
  * How far BACK a kill line may reach for the experience line that credits it. The measured gap
@@ -330,7 +331,10 @@ export function killIndex(kills: KillMap): KillMap {
  * sides of the join were folded by the same rule.
  */
 export function killsFor(index: KillMap, name: string): KillInfo | undefined {
-  return index[mobKey(name)]
+  // A catalog spelling the log never prints (`the ghoul lord (Hoptor Thaggelum)`, whose kills the
+  // engine files under `Hoptor Thaggelum`) folds to its log name first, through the committed
+  // override table in shared/mobLogNames.ts. Every other name passes through untouched.
+  return index[mobKey(logNameFor(name))]
 }
 
 /**

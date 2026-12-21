@@ -154,6 +154,17 @@ test('the committed wiki floor is well formed', () => {
   )
 })
 
+test('The Ghoul Lord keys under the name its death line prints, Hoptor Thaggelum', () => {
+  // `[Thu Aug 27 00:57:08 2026] Hoptor Thaggelum has been slain by Testplayer!` is the death
+  // line. The catalog's `|name` is `the ghoul lord (Hoptor Thaggelum)` and the bare title is `The
+  // Ghoul Lord`; neither is printed, so the override table (shared/mobLogNames.ts) decides.
+  assert.equal(respawnKey('the ghoul lord (Hoptor Thaggelum)', 'The Ghoul Lord'), 'hoptor thaggelum')
+  const row = FLOOR.rows.find((r) => r.page === 'The Ghoul Lord')
+  assert.ok(row, 'the committed floor carries The Ghoul Lord')
+  assert.equal(row.key, 'hoptor thaggelum')
+  assert.equal(row.seconds, 540)
+})
+
 test('every committed `seconds` is what the grammar reads from its own `text`', () => {
   // This is the whole reason the verbatim text is committed beside the number: the file can be
   // re-derived with no network (`npm run scrape:respawns -- --reparse`), and this pins that the
@@ -174,9 +185,7 @@ test('the floor is THIN, and the numbers that say so are the reason this feature
 })
 
 test('the join key drops a wiki disambiguator ONLY when the page title states the bare name', () => {
-  // The 2026-10-07 rescrape: `The Ghoul Lord`'s |name became `the ghoul lord (Hoptor Thaggelum)`,
-  // and the row keyed under a name no death line prints. The title is the witness for the bare name.
-  assert.equal(respawnKey('the ghoul lord (Hoptor Thaggelum)', 'The Ghoul Lord'), 'the ghoul lord')
+  // The title is the witness for the bare name.
   assert.equal(respawnKey('Kaiaren (Mad)', 'Kaiaren'), 'kaiaren')
   // A title that KEEPS its qualifier keeps the key it always had: no qualifier is stripped on our say.
   assert.equal(respawnKey('a kobold (Warrens)', 'A kobold (Warrens)'), 'a kobold (warrens)')
@@ -194,7 +203,7 @@ test('the four dungeons the report named still resolve to the values the wiki st
     ['korven nisere', 270], // Befallen — "4:30"
     ['unbound flame', 266], // Najena — "4:26"
     ['the froglok warden', 990], // Upper Guk — "16min 30sec"
-    ['the ghoul lord', 540], // Lower Guk — "9 min"
+    ['hoptor thaggelum', 540], // Lower Guk's The Ghoul Lord — "9 min"
     ['the froglok king', 1680] // Lower Guk — "28 min (or PH)"
   ]
   const byKey = new Map(FLOOR.rows.map((r) => [r.key, r]))
