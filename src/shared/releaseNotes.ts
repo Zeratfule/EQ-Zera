@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Discord bug reports: travel ports, Hoptor kills, stuck combat spinner.
+  {
+    version: '1.31.18',
+    date: '2026-12-21',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'Travel now uses wizard and druid ports to the Dreadlands once Kunark is out, so Skyfire to Dreadlands is one cast instead of a long run. The checkboxes are renamed Wizard ports and Druid ports.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Hoptor Thaggelum kills now count on the Mobs tab, and his respawn timer works. The game logs him by his real name, which is now matched to the Ghoul Lord entry.'
+      },
+      {
+        kind: 'fixed',
+        text: 'The Combat tab no longer spins on Reading log forever. It keeps retrying, and if nothing is read for a minute it tells you why and what to check.'
+      }
+    ]
+  },
   // Out-of-date skin toast; second post-Kunark quest refresh.
   {
     version: '1.31.17',
