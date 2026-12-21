@@ -2,7 +2,7 @@
 // switches (all off by default: nobody else ports you, and your own ports are opt-in).
 
 import type { JSX } from 'react'
-import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
+import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import { kunarkIsOut } from '../../../../shared/kunarkLaunch'
 import { kunarkToggleText } from '../../../../shared/travel/kunarkEdges'
 import type { TravelOptions } from '../../../../shared/travel/options'
@@ -10,15 +10,32 @@ import { filterZonePicks, picksFor, type ZonePick } from '../../../../shared/tra
 
 type BoolKey = 'avoidBoats' | 'questDoors' | 'gate' | 'origin' | 'wizardPorts' | 'druidPorts' | 'showLevels'
 
-function Toggle({ k, label, options, onChange }: { k: BoolKey; label: string; options: TravelOptions; onChange: (o: TravelOptions) => void }): JSX.Element {
-  return (
+function Toggle({
+  k,
+  label,
+  hint,
+  options,
+  onChange
+}: {
+  k: BoolKey
+  label: string
+  hint?: string
+  options: TravelOptions
+  onChange: (o: TravelOptions) => void
+}): JSX.Element {
+  const box = (
     <FormControlLabel
       data-testid={`travel-opt-${k}`}
       control={<Checkbox size="small" checked={options[k]} onChange={(e) => onChange({ ...options, [k]: e.target.checked })} />}
       label={<Typography variant="body2">{label}</Typography>}
     />
   )
+  return hint === undefined ? box : <Tooltip title={hint}>{box}</Tooltip>
 }
+
+/** The class port switches use the class's whole port list for the era, never the spellbook. */
+const PORT_HINT = (cls: string): string =>
+  `Uses every port a ${cls} gets in the current era (Kunark ports once Kunark is out). It does not read your spellbook, so turn it off if you have not scribed them.`
 
 /**
  * Kunark follows the calendar, not the user: off until Rulers of Kunark opens (Dec 8, 2026), on
@@ -110,8 +127,8 @@ export default function TravelOptionsRow({
         {options.gate && <OneZone label="Bound in" picks={picks} value={options.bind} onPick={(z) => onChange({ ...options, bind: z })} testId="travel-bind" />}
         <Toggle k="origin" label="Origin" {...common} />
         {options.origin && <OneZone label="Home city" picks={picks} value={options.home} onPick={(z) => onChange({ ...options, home: z })} testId="travel-home" />}
-        <Toggle k="wizardPorts" label="My wizard ports" {...common} />
-        <Toggle k="druidPorts" label="My druid ports" {...common} />
+        <Toggle k="wizardPorts" label="Wizard ports" hint={PORT_HINT('wizard')} {...common} />
+        <Toggle k="druidPorts" label="Druid ports" hint={PORT_HINT('druid')} {...common} />
       </Stack>
     </Stack>
   )
