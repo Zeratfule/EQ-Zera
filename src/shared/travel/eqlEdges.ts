@@ -383,8 +383,19 @@ export const SELF_TRAVEL_SOURCES: readonly TravelSource[] = [
   src('EQL wiki: Travel Guide (Teleportation Spell Lists)', 'Travel_Guide#Teleportation_Spell_Lists')
 ]
 
-/** Classic wizard self-port destinations open in EQ Legends (Alter Plane needs reagents, so Sky and Hate are left out). */
-export const WIZARD_PORTS: readonly string[] = ['gfaydark', 'northkarana', 'tox', 'cazicthule', 'nektulos', 'nro', 'commons', 'qey2hh1']
+// The port lists are every destination the class gets in the era, not the player's spellbook
+// (travel never reads the spellbook export). tests/travelGraph.test.mts checks them against the
+// committed spells.json both ways, so a list cannot drift from the spell data.
+
+/**
+ * Classic wizard self-port destinations open in EQ Legends (Alter Plane needs reagents, so Sky and
+ * Hate are left out). Stonebrunt Gate is a Velious-tagged spell for a zone EQ Legends has open.
+ */
+export const WIZARD_PORTS: readonly string[] = ['gfaydark', 'northkarana', 'tox', 'cazicthule', 'nektulos', 'nro', 'commons', 'qey2hh1', 'stonebrunt']
+/** Kunark wizard port destinations (Combine Gate / Combine Portal): edges only once Kunark is out. */
+export const WIZARD_KUNARK_PORTS: readonly string[] = ['dreadlands']
+/** Kunark druid port destinations (Ring of the Combines / Circle of the Combines): edges only once Kunark is out. */
+export const DRUID_KUNARK_PORTS: readonly string[] = ['dreadlands']
 /** Classic druid self-port destinations. */
 export const DRUID_PORTS: readonly string[] = [
   'butcher',

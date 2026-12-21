@@ -205,5 +205,5 @@ function unreachable(edges: readonly Edge[], to: ZoneShort, opts: TravelOptions)
 
 /** The fastest route in the real graph under these options, on the day `nowMs` falls on. */
 export function planRoute(from: ZoneShort, to: ZoneShort, opts: TravelOptions, nowMs: number = Date.now()): RouteResult {
-  return findRoute(buildEdges(opts), from, to, { ...opts, nowMs })
+  return findRoute(buildEdges(opts, nowMs), from, to, { ...opts, nowMs })
 }

@@ -11,6 +11,7 @@ import { ZONES, type ZoneEntry } from '../zones'
 import type { ZoneShort } from '../maps'
 import {
   CLOSED_HUBS,
+  DRUID_KUNARK_PORTS,
   DRUID_PORTS,
   EQL_EDGES,
   KUNARK_CLOSED,
@@ -21,6 +22,7 @@ import {
   SAFE_POINTS,
   SELF_TRAVEL_SOURCES,
   VELIOUS_CLOSED,
+  WIZARD_KUNARK_PORTS,
   WIZARD_PORTS,
   type ClosedZone,
   type LineNote
@@ -158,13 +160,21 @@ function selfEdge(from: string, to: string, kind: 'gate' | 'origin' | 'selfport'
   }
 }
 
-function selfEdges(opts: TravelOptions): Edge[] {
+/** The class ports the options turn on: every one the class gets in the current era (not the spellbook). */
+export function classPorts(opts: Pick<TravelOptions, 'wizardPorts' | 'druidPorts'>, nowMs: number): string[] {
+  const kunark = kunarkIsOut(nowMs)
+  const wizard = opts.wizardPorts ? [...WIZARD_PORTS, ...(kunark ? WIZARD_KUNARK_PORTS : [])] : []
+  const druid = opts.druidPorts ? [...DRUID_PORTS, ...(kunark ? DRUID_KUNARK_PORTS : [])] : []
+  return [...new Set([...wizard, ...druid])]
+}
+
+function selfEdges(opts: TravelOptions, nowMs: number): Edge[] {
   const out: Edge[] = []
-  const ports = [...(opts.wizardPorts ? WIZARD_PORTS : []), ...(opts.druidPorts ? DRUID_PORTS : [])]
+  const ports = classPorts(opts, nowMs)
   for (const z of ZONES) {
     if (opts.gate && opts.bind !== null && opts.bind !== z.short) out.push(selfEdge(z.short, opts.bind, 'gate', RITUAL_SEC))
     if (opts.origin && opts.home !== null && opts.home !== z.short) out.push(selfEdge(z.short, opts.home, 'origin', ORIGIN_SEC))
-    for (const p of new Set(ports)) if (p !== z.short) out.push(selfEdge(z.short, p, 'selfport', RITUAL_SEC))
+    for (const p of ports) if (p !== z.short) out.push(selfEdge(z.short, p, 'selfport', RITUAL_SEC))
   }
   return out
 }
@@ -185,9 +195,12 @@ export function baseEdges(): Edge[] {
   return [...lines, ...special.map(fromSpecial)]
 }
 
-/** The graph for these options: the base edges plus the self-only travel the user turned on. */
-export function buildEdges(opts: TravelOptions): Edge[] {
-  return [...baseEdges(), ...selfEdges(opts)]
+/**
+ * The graph for these options: the base edges plus the self-only travel the user turned on. The
+ * clock decides which class ports exist (Kunark ports only once Kunark is out).
+ */
+export function buildEdges(opts: TravelOptions, nowMs: number = Date.now()): Edge[] {
+  return [...baseEdges(), ...selfEdges(opts, nowMs)]
 }
 
 const ENTRY = new Map<string, ZoneEntry>(ZONES.map((z) => [z.short, z]))
