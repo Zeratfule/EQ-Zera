@@ -135,6 +135,29 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Completed quests + expansion tags; own data folder; Investigator Zeroszh (Discord reports).
+  {
+    version: '1.31.19',
+    date: '2026-12-21',
+    entries: [
+      {
+        kind: 'new',
+        text: 'The Quests tab has a Completed view: how many quests you have finished, by expansion, start zone and class, plus Plane of Sky and epics. Quests finished in your log are recorded on their own, including ones from before this update.'
+      },
+      {
+        kind: 'new',
+        text: 'Every quest page has a Mark complete button for quests the log cannot see, and shows which expansion the quest belongs to.'
+      },
+      {
+        kind: 'changed',
+        text: 'EQ Zera now keeps its data in its own folder, so it no longer clashes with the original EverQuest Companion. Your settings and progress are copied over on first launch, and the old folder is left alone.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Investigator Zeroszh in Howling Stones now has a Mobs tab entry with his two drops, Guise of the Hunter and Boots of Concentration, even though the wiki has no page for him yet.'
+      }
+    ]
+  },
   // Discord bug reports: travel ports, Hoptor kills, stuck combat spinner.
   {
     version: '1.31.18',
