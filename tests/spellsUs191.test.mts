@@ -29,7 +29,7 @@ test('every fixture row is 191 fields and the width is a measured one', () => {
   assert.equal(LINES.length, 12)
   for (const l of LINES) assert.equal(l.split('^').length, 191)
   assert.equal(KNOWN_ROW_LENGTHS.has(191), true)
-  assert.equal(KNOWN_ROW_LENGTHS.has(192), false, 'a wider tail is a new layout until measured')
+  assert.equal(KNOWN_ROW_LENGTHS.has(193), false, 'a wider tail is a new layout until measured')
 })
 
 test('the effect slots are still the last field and realign maps them to 172', () => {
@@ -106,10 +106,10 @@ test("Oathbreaker's Curse decodes from the real 191-field row, recourse included
   ])
 })
 
-test('one more tail column again (192) is skipped, not read at a guessed offset', () => {
+test('two more tail columns (193, a width nobody measured) is skipped, not read at a guessed offset', () => {
   const wider = LINES.map((l) => {
     const f = l.split('^')
-    return [...f.slice(0, 190), '0', f[190]].join('^')
+    return [...f.slice(0, 190), '0', '0', f[190]].join('^')
   })
   assert.deepEqual(parseSpellsUs(wider.join('\r\n')), {})
 })

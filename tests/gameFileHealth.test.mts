@@ -34,7 +34,7 @@ import {
 import { redactMessage } from '../src/shared/errorReport'
 import { KNOWN_ROW_LENGTHS } from '../src/main/resist/spellsUsParse'
 import { spellsUsSemantics } from '../src/main/resist/spellsUsSemantics'
-import { joinRows, shaped190, shaped191 } from './spellsUsShape.mjs'
+import { joinRows, shaped190, shaped191, shaped192 } from './spellsUsShape.mjs'
 import { probeGameFiles, spread } from '../src/main/gameFileHealth/probe'
 
 /** One spell row `width` fields wide: Lifetap's id and name, every class barred but SHD. */
@@ -51,6 +51,7 @@ function spellRow(width: number, id = 341, name = 'Lifetap'): string {
 function spellFile(width: number, rows: number): string {
   if (width === 190) return joinRows(Array.from({ length: rows }, (_, i) => shaped190(i)))
   if (width === 191) return joinRows(Array.from({ length: rows }, (_, i) => shaped191(i)))
+  if (width === 192) return joinRows(Array.from({ length: rows }, (_, i) => shaped192(i)))
   return Array.from({ length: rows }, (_, i) => spellRow(width, 1000 + i, `Spell ${String(i)}`)).join('\r\n')
 }
 
@@ -77,10 +78,18 @@ test('spells_us: the 191-field file of 2026-12-01 is ok, and every row is read',
   assert.deepEqual(r.histogram, { '191': 20 })
 })
 
-test('spells_us: a 192-field file (a tail that grew again) is unrecognised until it is measured', () => {
+test('spells_us: the 192-field file of 2026-12-15 is ok, and every row is read', () => {
   const r = spellsVerdict(spellFile(192, 20))
-  assert.equal(r.status, 'unrecognised')
+  assert.equal(r.status, 'ok')
   assert.equal(r.signature, 'fields-192')
+  assert.equal(r.facts.rowsRead, 20)
+  assert.deepEqual(r.histogram, { '192': 20 })
+})
+
+test('spells_us: a 193-field file (a tail that grew again) is unrecognised until it is measured', () => {
+  const r = spellsVerdict(spellFile(193, 20))
+  assert.equal(r.status, 'unrecognised')
+  assert.equal(r.signature, 'fields-193')
 })
 
 test('spells_us: a 200-field file is unrecognised and names the width it saw', () => {

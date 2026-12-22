@@ -58,7 +58,10 @@ const WIKI_RENAMES: Record<string, string> = {
   // client split the one Completionist into Class (26200, melee damage) and Race (26203, max hit
   // points) Completionist; the wiki row still reads `Reincarnation: Completionist` and describes
   // the class one, so that is the name it maps to).
-  'Reincarnation: Completionist': 'Reincarnation: Class Completionist'
+  'Reincarnation: Completionist': 'Reincarnation: Class Completionist',
+  // dbstr 399^1^Trickster's Misdirection (the 2026-12-15 patch added the apostrophe; the wiki row and
+  // the pre-patch client both read `Tricksters Misdirection`).
+  'Tricksters Misdirection': "Trickster's Misdirection"
 }
 
 export interface AaSectionBlock {

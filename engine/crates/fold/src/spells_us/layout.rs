@@ -16,16 +16,21 @@ const LAYOUT_2026_11B: usize = LAYOUT_2026_11 + 16;
 /// which stay last (raw 190). Measured on the owner's install 2026-12-02 (see the app's
 /// `LAYOUT_2026_12` for the measurement).
 const LAYOUT_2026_12: usize = LAYOUT_2026_11B + 1;
+/// The 2026-12-15 client: the 191-field row plus one more unread column (raw 190) before the slots,
+/// which stay last (raw 191). Measured on the owner's install 2026-12-22 (see the app's
+/// `LAYOUT_2026_12B` for the measurement).
+const LAYOUT_2026_12B: usize = LAYOUT_2026_12 + 1;
 /// Where the November column went in.
 const INSERTED_BEFORE: usize = 77;
 
 /// Every row width [`realign`] reads: measured layouts only. 172 is not one (no client has written
 /// it); it is what a patch that drops a column writes.
-pub const KNOWN_ROW_LENGTHS: [usize; 4] = [
+pub const KNOWN_ROW_LENGTHS: [usize; 5] = [
     LAYOUT_2026_08,
     LAYOUT_2026_11,
     LAYOUT_2026_11B,
     LAYOUT_2026_12,
+    LAYOUT_2026_12B,
 ];
 
 /// A row at a measured width, mapped onto the original field map; `None` for any other width, which
@@ -39,7 +44,7 @@ pub(crate) fn realign(f: Vec<&str>) -> Option<Vec<&str>> {
             Some(f)
         }
         // The tail layouts: 0..=172 of the 174-field row, then the slots, always the last field.
-        LAYOUT_2026_11B | LAYOUT_2026_12 => {
+        LAYOUT_2026_11B | LAYOUT_2026_12 | LAYOUT_2026_12B => {
             let mut out = f[..INSERTED_BEFORE].to_vec();
             out.extend_from_slice(&f[INSERTED_BEFORE + 1..=F_SLOTS]);
             out.push(f[f.len() - 1]);
@@ -232,6 +237,7 @@ mod tests {
         };
         assert!(recognised(&big("ok-190")));
         assert!(recognised(&big("ok-191")));
+        assert!(recognised(&big("ok-192")));
         assert!(!recognised(&big("moved-20-61")));
         assert!(!recognised(&big("moved-5-77")));
         let small = std::fs::read_to_string(dir.join("moved-20-61.txt")).expect("a parity file");
@@ -298,6 +304,7 @@ mod tests {
             (1, 0, LAYOUT_2026_11),
             (1, 16, LAYOUT_2026_11B),
             (1, 17, LAYOUT_2026_12),
+            (1, 18, LAYOUT_2026_12B),
         ] {
             let text = lifetap_at(extra, tail);
             assert_eq!(text.split('^').count(), width);
@@ -320,7 +327,7 @@ mod tests {
         let full = lifetap_at(0, 0);
         let dropped: Vec<&str> = full.split('^').skip(1).collect();
         assert!(parse_spells_us(&dropped.join("^")).is_empty(), "172 fields");
-        assert!(parse_spells_us(&lifetap_at(1, 18)).is_empty(), "192 fields");
-        assert_eq!(KNOWN_ROW_LENGTHS, [173, 174, 190, 191]);
+        assert!(parse_spells_us(&lifetap_at(1, 19)).is_empty(), "193 fields");
+        assert_eq!(KNOWN_ROW_LENGTHS, [173, 174, 190, 191, 192]);
     }
 }

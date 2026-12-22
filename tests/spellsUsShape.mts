@@ -73,6 +73,13 @@ export function shaped191(i: number): string[] {
   return f
 }
 
+/** The same row as the 2026-12-15 client writes it: 192 fields, one more tail column before the slots. */
+export function shaped192(i: number): string[] {
+  const f = shaped191(i)
+  f.splice(f.length - 1, 0, '0')
+  return f
+}
+
 export const joinRows =(rows: readonly (readonly string[])[]): string => rows.map((r) => r.join('^')).join('\r\n')
 
 /** Insert a '0' column at p and remove what was column q (unshifted coordinates), on every row. */
@@ -108,6 +115,8 @@ export function parityFixtures(): Record<string, { text: string; verdict: 'ok' |
     'ok-190': { text: join(base), verdict: 'ok' },
     'ok-191': { text: join(Array.from({ length: n }, (_, i) => shaped191(i))), verdict: 'ok' },
     'moved-20-61-191': { text: join(moveColumns(Array.from({ length: n }, (_, i) => shaped191(i)), 20, 61)), verdict: 'unrecognised' },
+    'ok-192': { text: join(Array.from({ length: n }, (_, i) => shaped192(i))), verdict: 'ok' },
+    'moved-20-61-192': { text: join(moveColumns(Array.from({ length: n }, (_, i) => shaped192(i)), 20, 61)), verdict: 'unrecognised' },
     'content-patch': { text: join(content), verdict: 'ok' },
     'moved-20-61': { text: join(moveColumns(base, 20, 61)), verdict: 'unrecognised' },
     'moved-5-77': { text: join(moveColumns(base, 5, 77)), verdict: 'unrecognised' },

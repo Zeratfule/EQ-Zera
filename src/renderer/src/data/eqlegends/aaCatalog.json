@@ -1939,7 +1939,7 @@
    ]
   },
   {
-   "name": "Tricksters Misdirection",
+   "name": "Trickster's Misdirection",
    "section": "class",
    "maxRank": 1,
    "costs": [
@@ -1955,6 +1955,7 @@
     "raw": "Level 50",
     "unparsed": []
    },
+   "wikiName": "Tricksters Misdirection",
    "classes": [
     "ENC"
    ]

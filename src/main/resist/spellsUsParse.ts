@@ -321,6 +321,15 @@ const LAYOUT_2026_11B = LAYOUT_2026_11 + 16
  * table): every field this parser reads agrees spell for spell.
  */
 const LAYOUT_2026_12 = LAYOUT_2026_11B + 1
+/**
+ * THE MID-DECEMBER 2026 LAYOUT (EQ Zera, 2026-12-22): 192 fields. The client patched on 2026-12-15
+ * writes the 191-field row with ONE more column in the unread tail, again right before the slots,
+ * which stay the last field (now 191). Measured on the owner's install, all 74,033 rows 192 wide:
+ * the twelve real 191-field rows in tests/fixtures/spellsUs191-rows.txt match their 192-field rows
+ * field for field once raw 190 is taken out, and Table Flip's 20 is still at raw 189. The new column
+ * is 0 on 72,691 rows and a small number (1, 5, 2, 13, 9, ...) on the rest; nothing reads it.
+ */
+const LAYOUT_2026_12B = LAYOUT_2026_12 + 1
 
 /**
  * Every row width `realign` accepts, for the game-file health check (shared/gameFileDetect.ts):
@@ -334,7 +343,13 @@ const LAYOUT_2026_12 = LAYOUT_2026_11B + 1
  * reading it would put every field after the drop one off with no slots at all. A width belongs
  * here only once a real file has been measured at it.
  */
-export const KNOWN_ROW_LENGTHS: ReadonlySet<number> = new Set([LAYOUT_2026_08, LAYOUT_2026_11, LAYOUT_2026_11B, LAYOUT_2026_12])
+export const KNOWN_ROW_LENGTHS: ReadonlySet<number> = new Set([
+  LAYOUT_2026_08,
+  LAYOUT_2026_11,
+  LAYOUT_2026_11B,
+  LAYOUT_2026_12,
+  LAYOUT_2026_12B
+])
 
 /**
  * The widths whose effect slots are found as the LAST field, after an unread tail. The rule is the
@@ -342,7 +357,7 @@ export const KNOWN_ROW_LENGTHS: ReadonlySet<number> = new Set([LAYOUT_2026_08, L
  * tail again costs one measured width here, never a new offset. Still a closed list: a width
  * nobody measured is skipped, and the field checks still judge everything before the tail.
  */
-const TAIL_LAYOUTS: ReadonlySet<number> = new Set([LAYOUT_2026_11B, LAYOUT_2026_12])
+const TAIL_LAYOUTS: ReadonlySet<number> = new Set([LAYOUT_2026_11B, LAYOUT_2026_12, LAYOUT_2026_12B])
 
 export function realign(f: string[]): string[] | null {
   if (f.length === LAYOUT_2026_08) return f
