@@ -28,6 +28,7 @@ import { useResolvedClasses } from '../alerts/lineIntel'
 import { QuestPage } from './QuestPage'
 import { QUEST_BY_PAGE, QUEST_CATALOG, QUEST_SCRAPED_AT, QUEST_ZONES, browseQuests, searchQuests } from './questSearch'
 import { TrackedQuests } from './TrackedQuests'
+import { CompletedQuests } from './CompletedQuests'
 import { useQuestItems } from './useQuestItems'
 import { epicGuides, type EpicGuideRow } from './epicGuides'
 import { useQuestPins } from './useQuestPins'
@@ -256,7 +257,8 @@ function FilterRow({
   epics,
   toggleEpics,
   zone,
-  setZone
+  setZone,
+  onCompleted
 }: {
   query: string
   setQuery: (q: string) => void
@@ -267,6 +269,8 @@ function FilterRow({
   toggleEpics: () => void
   zone: string
   setZone: (z: string) => void
+  /** open the Completed view */
+  onCompleted: () => void
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
@@ -296,6 +300,7 @@ function FilterRow({
         onClick={toggleEpics}
         data-testid="quests-filter-epics"
       />
+      <Chip size="small" label="Completed" color="success" variant="outlined" onClick={onCompleted} data-testid="quests-open-completed" />
       <Select size="small" displayEmpty disabled={epics} value={zone} onChange={(e) => setZone(e.target.value)} sx={{ minWidth: 200 }} data-testid="quests-filter-zone">
         <MenuItem value="">Any start zone</MenuItem>
         {QUEST_ZONES.map((z) => (
@@ -354,6 +359,8 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
   const [myClasses, setMyClasses] = useState(true)
   const [zone, setZone] = useState('')
   const [epics, setEpics] = useState(false)
+  // The Completed view (1.31.19). Held here, so Back from a quest opened in it lands back in it.
+  const [completedView, setCompletedView] = useState(false)
   const epicRows = useMemo(() => epicGuides(QUEST_CATALOG, classes), [classes])
   // A location chip left for the map from a page: coming back reopens it (questResume.ts).
   // Read in the initializer (pure: StrictMode may run it twice), retired after the mount.
@@ -395,6 +402,19 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
     )
   }
 
+  if (completedView) {
+    return (
+      <Stack spacing={1.5} sx={{ height: '100%', minHeight: 0 }} data-testid="quests-view">
+        <Stack direction="row">
+          <Button size="small" data-testid="quests-completed-back" onClick={() => setCompletedView(false)}>
+            All quests
+          </Button>
+        </Stack>
+        <CompletedQuests classes={classes} onOpen={setOpen} />
+      </Stack>
+    )
+  }
+
   const searching = deferred.trim() !== ''
   // Typing a search shows its hits even with the epic guides on: the box is the stronger ask.
   const showEpics = epics && !searching
@@ -415,6 +435,7 @@ export default function QuestsView({ onOpenLoot, anchor = null, anchorNonce = 0,
         toggleEpics={() => setEpics((v) => !v)}
         zone={zone}
         setZone={setZone}
+        onCompleted={() => setCompletedView(true)}
       />
       <Paper variant="outlined" sx={{ p: 1, flexGrow: 1, minHeight: 0, overflow: 'auto' }} data-testid="quests-list">
         <ListBody showEpics={showEpics} epicRows={epicRows} list={list} searching={searching} byQuest={byQuest} onOpen={setOpen} onOpenEpics={onOpenEpics} />

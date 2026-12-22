@@ -12,6 +12,7 @@
 import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
 import type { QuestPins } from '../shared/questPins'
+import type { QuestCompletions } from '../shared/questCompletions'
 
 export const questsApi = {
   /** The active character's TRACKED QUESTS — `[]` when it tracks none. */
@@ -23,5 +24,12 @@ export const questsApi = {
    * fit, then RETURNS what it actually stored, so a capped or stripped write is visible to the
    * caller rather than a silent divergence.
    */
-  setQuestPins: (pins: QuestPins): Promise<QuestPins> => ipcRenderer.invoke(IPC.questPinsSet, pins)
+  setQuestPins: (pins: QuestPins): Promise<QuestPins> => ipcRenderer.invoke(IPC.questPinsSet, pins),
+
+  /** The active character's COMPLETED QUESTS record — `[]` when it has none. */
+  getQuestCompletions: (): Promise<QuestCompletions> => ipcRenderer.invoke(IPC.questCompletionsGet),
+
+  /** Replace the whole completed-quests record; main re-validates and returns what it stored. */
+  setQuestCompletions: (list: QuestCompletions): Promise<QuestCompletions> =>
+    ipcRenderer.invoke(IPC.questCompletionsSet, list)
 }

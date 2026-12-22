@@ -21,6 +21,7 @@
 // one document.
 
 import { sanitizeQuestPins, type QuestPins } from '../shared/questPins'
+import { sanitizeQuestCompletions, type QuestCompletions } from '../shared/questCompletions'
 import { adoptStepsKeys, legacyRule, reconcileQuestTicks } from '../shared/questStepsSig'
 import { legacyBaseline } from './launchVersion'
 import { questStepsOf } from './questCatalog'
@@ -37,6 +38,18 @@ export function getQuestPins(charId: string): QuestPins {
   const pins = reconcileQuestTicks(stored, questStepsOf, legacyRule(legacyBaseline()))
   if (pins !== stored) setProgress(charId, { ...getProgress(charId), questPins: pins })
   return pins
+}
+
+/** This character's completed-quests record ([] when none, or the stored value is unusable). */
+export function getQuestCompletions(charId: string): QuestCompletions {
+  return sanitizeQuestCompletions(getProgress(charId).questCompletions)
+}
+
+/** Replace the whole completed-quests record for a character. Returns what was actually stored. */
+export function setQuestCompletions(charId: string, list: QuestCompletions): QuestCompletions {
+  const next = sanitizeQuestCompletions(list)
+  setProgress(charId, { ...getProgress(charId), questCompletions: next })
+  return next
 }
 
 /** Replace the whole tracker for a character. Returns what was actually stored. */

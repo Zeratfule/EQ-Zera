@@ -57,6 +57,8 @@ import { fireAppSignal } from '../alerts/player'
 import { getPoskyData } from '../../data'
 import { QUEST_BY_PAGE, QUEST_CATALOG } from './questSearch'
 import { ticksFor, useQuestPins, type QuestPinsApi } from './useQuestPins'
+import { recordLogQuestCompletions } from './useQuestCompletions'
+import type { LogCompletion } from '../../../../shared/questCompletions'
 import { useQuestEvidence } from './useQuestProgress'
 import type { QuestPins } from '../../../../shared/questPins'
 
@@ -123,6 +125,24 @@ function completionMap(pages: Iterable<string>, evidence: QuestEvidence, pins: Q
   return out
 }
 
+/**
+ * THE COMPLETED-QUESTS RECORD (1.31.19): every page the LOG alone completes, with EQ's instant. The
+ * hand ticks are deliberately left out (`[]`): a record marked `log` must be the log's statement,
+ * and a player who ticked a quest through by hand marks it complete themselves. Run on the silent
+ * baseline too, so the startup replay of the whole turn-in history is the backfill: completions
+ * from before this build are recorded without being celebrated.
+ */
+function logCompletions(pages: Iterable<string>, evidence: QuestEvidence): LogCompletion[] {
+  const out: LogCompletion[] = []
+  for (const page of pages) {
+    const quest = QUEST_BY_PAGE.get(page)
+    if (!quest) continue
+    const p = questProgress(quest, evidence, [])
+    if (p.complete) out.push(p.completeAt === undefined ? { page } : { page, doneAt: p.completeAt })
+  }
+  return out
+}
+
 /** The three surfaces one completion reaches: the sound, the card, and the tracker's own note. */
 function celebrate(quest: QuestEntry, ts: number, pins: QuestPins, api: QuestPinsApi): void {
   fireAppSignal('questComplete', quest.name)
@@ -181,7 +201,9 @@ export function useQuestComplete(): void {
     // whole snapshot and say nothing. The map has to cover every page the history could have
     // completed, or the next live turn-in would read a replayed completion as news.
     if (baseline === null || snap.length < baseline) {
-      completeRef.current = completionMap(candidatePages(snap), ev, pinsNow)
+      const seen = candidatePages(snap)
+      completeRef.current = completionMap(seen, ev, pinsNow)
+      recordLogQuestCompletions(logCompletions(seen, ev))
       return
     }
     const events = snap.slice(baseline)
@@ -191,6 +213,7 @@ export function useQuestComplete(): void {
     for (const page of candidatePages(events)) pages.add(page)
     const next = completionMap(pages, ev, pinsNow)
     completeRef.current = next
+    recordLogQuestCompletions(logCompletions(candidatePages(events), ev))
     for (const page of newlyCompleted(prev, next)) {
       const quest = QUEST_BY_PAGE.get(page)
       if (!quest) continue

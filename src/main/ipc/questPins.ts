@@ -19,17 +19,25 @@
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
 import { sanitizeQuestPins } from '../../shared/questPins'
+import { sanitizeQuestCompletions } from '../../shared/questCompletions'
 import { activeCharId } from '../session'
 import { getProgress } from '../store'
 // The tracker's store accessors live in their own module — store.ts is at its 400-code-line
 // ceiling, and this repo splits rather than ratchets (src/main/storeQuestPins.ts says why).
-import { getQuestPins, setQuestPins } from '../storeQuestPins'
+import { getQuestCompletions, getQuestPins, setQuestCompletions, setQuestPins } from '../storeQuestPins'
 import { sendToMain } from '../windows'
 
 export function registerQuestPinsIpc(): void {
   ipcMain.handle(IPC.questPinsGet, () => getQuestPins(activeCharId()))
   ipcMain.handle(IPC.questPinsSet, (_e, pins: unknown) => {
     const stored = setQuestPins(activeCharId(), sanitizeQuestPins(pins))
+    sendToMain(IPC.onProgress, getProgress(activeCharId()))
+    return stored
+  })
+  // The completed-quests record: the same door shape, over its own validator.
+  ipcMain.handle(IPC.questCompletionsGet, () => getQuestCompletions(activeCharId()))
+  ipcMain.handle(IPC.questCompletionsSet, (_e, list: unknown) => {
+    const stored = setQuestCompletions(activeCharId(), sanitizeQuestCompletions(list))
     sendToMain(IPC.onProgress, getProgress(activeCharId()))
     return stored
   })

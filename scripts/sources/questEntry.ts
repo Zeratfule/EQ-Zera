@@ -9,6 +9,7 @@
 import type { QuestEntry, QuestGroundSpawn } from '../../src/shared/questTypes'
 import { groundSpawnsOf } from './questGroundSpawns'
 import { isEmptyParse, parseQuestPage, type ParsedQuestPage } from './questPage'
+import { parsePageEraTag } from '../../src/main/itemLookupParse'
 
 /**
  * Why this page is NOT a quest, or null when it is one.
@@ -78,7 +79,13 @@ export function buildQuestCatalog(pages: readonly QuestSourcePage[], isItem: (ti
     const parsed = parseQuestPage(p.title, p.wikitext, isItem)
     const reason = nonQuestReason(parsed)
     if (reason) skipped.push({ page: p.title, reason })
-    else quests.push(toQuestEntry(parsed, groundSpawnsOf(p.wikitext, isItem)))
+    else {
+      const entry = toQuestEntry(parsed, groundSpawnsOf(p.wikitext, isItem))
+      // The page's era banner (or era category), read by the item corpus's own page reader.
+      const eraTag = parsePageEraTag(p.wikitext)
+      if (eraTag) entry.eraTag = eraTag
+      quests.push(entry)
+    }
   }
   // A FIXED collation: the default locale is the machine's, and the committed file must be the same
   // bytes wherever it is rebuilt (the committed-equals-rebuild law, tests/questHealth.test.mts).

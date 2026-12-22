@@ -24,6 +24,7 @@ import type { ExaltPlan } from './planner/types'
 import type { GearSet } from './planner/gearSet'
 import type { WishList } from './planner/wishlist'
 import type { QuestPin } from './questPins'
+import type { QuestCompletion } from './questCompletions'
 import type { ReincarnationRecord } from './reincarnation'
 
 /** Held-item counts keyed by lowercased item name. */
@@ -246,6 +247,13 @@ export interface ProgressState {
    * that predates the tracker (`tests/questPins.test.mts` pins the sanitizer both ways).
    */
   questPins?: QuestPin[]
+  /**
+   * COMPLETED QUESTS (EQ Zera 1.31.19, `shared/questCompletions.ts`): every catalog quest this
+   * character finished, whether the log saw the last turn-in or the player marked it, plus the
+   * pages the player un-marked. Separate from `questPins` because a completion must outlive
+   * unpinning and the pin cap. ADDITIVE and OPTIONAL, the `questPins` precedent: no schema bump.
+   */
+  questCompletions?: QuestCompletion[]
   /**
    * GROUP-ROSTER user edits (docs/plans/group-model.md §3). Character-scoped, like everything
    * else here. The roster itself is re-derived from the log on every replay; an edit is the one

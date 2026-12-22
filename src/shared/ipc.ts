@@ -662,6 +662,11 @@ export const IPC = {
   // reach the tracked-quests list and the completion watch without a refetch race.
   questPinsGet: 'questPins:get',
   questPinsSet: 'questPins:set',
+  // The COMPLETED-QUESTS record (shared/questCompletions.ts): the same whole-document get/set over
+  // `ProgressState.questCompletions`, validated at the handler and on the store read, and a set
+  // pushes `onProgress` so the quest page, the Completed view and the completion watch agree.
+  questCompletionsGet: 'questCompletions:get',
+  questCompletionsSet: 'questCompletions:set',
 
   // ---- character sheet (JOS-45) ----
   // renderer -> main: the armory grid + the gear sum, built from the active character's newest

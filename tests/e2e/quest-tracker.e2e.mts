@@ -66,6 +66,12 @@ const TRACKED_DONE = '[data-testid="quest-tracked-complete"]'
 const COMPLETE = '[data-testid="quest-complete"]'
 const STEP = '[data-testid="quest-step"]'
 const CHECK = '[data-testid="quest-step-check"]'
+/** The completed-quests record's button on the page (1.31.19): "Completed <date>" once recorded. */
+const RECORDED = '[data-testid="quest-completed"]'
+const MARK = '[data-testid="quest-mark-complete"]'
+const OPEN_COMPLETED = '[data-testid="quests-open-completed"]'
+const COMPLETED_ROW = '[data-testid="quests-completed-row"]'
+const COMPLETED_BACK = '[data-testid="quests-completed-back"]'
 /** The celebration card this feature sends, by the kind main stamped on it. */
 const QUEST_CARD = '[data-toast-kind="skyQuestComplete"]'
 
@@ -287,6 +293,14 @@ async function stepPageAfterTurnIn(page: Page): Promise<void> {
   )
   const line = await page.evaluate((sel) => (document.querySelector(sel) as HTMLElement | null)?.innerText.trim() ?? '', COMPLETE)
   check('…and the page says the quest is completed, dated', /^Completed /.test(line), line || '(no completion line)')
+  // THE COMPLETED-QUESTS RECORD (1.31.19): the same live turn-in is written to the per-character
+  // record, authored by the log.
+  const by = await settle(
+    () => page.evaluate((sel) => document.querySelector(sel)?.getAttribute('data-by') ?? '', RECORDED),
+    (v) => v !== '',
+    { timeoutMs: 15_000 }
+  )
+  check('THE COMPLETION IS RECORDED, AUTHORED BY THE LOG', by === 'log', by || '(no recorded completion)')
 }
 
 /**
@@ -379,6 +393,39 @@ async function stepRemembered(page: Page, index: number): Promise<void> {
     list.filter((s) => s.auto).map((s) => s.text).join(' | ')
   )
   check('…and so is the completion line', (await countOf(page, COMPLETE)) === 0)
+  await stepRecordSurvives(page)
+}
+
+/**
+ * THE COMPLETED-QUESTS RECORD OUTLIVES THE LOG (1.31.19). The derived completion line is gone with
+ * the trade that stated it (asserted just above); the RECORD is not, and the Completed view lists
+ * the quest. Then the player un-marks it and the page offers "Mark complete" again.
+ */
+async function stepRecordSurvives(page: Page): Promise<void> {
+  const by = await settle(
+    () => page.evaluate((sel) => document.querySelector(sel)?.getAttribute('data-by') ?? '', RECORDED),
+    (v) => v !== '',
+    { timeoutMs: 15_000 }
+  )
+  check('THE RECORDED COMPLETION SURVIVES A RESTART ON A LOG THAT NO LONGER SHOWS IT', by === 'log', by || '(not recorded)')
+  await page.click(BACK, { timeout: 15_000 })
+  await page.click(OPEN_COMPLETED, { timeout: 15_000 })
+  const rows = await settle(
+    () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => (e as HTMLElement).innerText), COMPLETED_ROW),
+    (r) => r.length > 0,
+    { timeoutMs: 15_000 }
+  )
+  check('…AND THE COMPLETED VIEW LISTS IT', rows.length === 1 && rows[0].includes(QUEST), rows.join(' | ') || '(no rows)')
+  if (rows.length === 0) return
+  await page.click(COMPLETED_ROW, { timeout: 15_000 })
+  await page.waitForSelector(RECORDED, { timeout: 15_000 })
+  await page.click(RECORDED, { timeout: 15_000 })
+  const back = await settle(() => countOf(page, MARK), (n) => n === 1, { timeoutMs: 15_000 })
+  check('…and un-marking it brings back "Mark complete"', back === 1)
+  await page.click(BACK, { timeout: 15_000 })
+  const left = await settle(() => countOf(page, COMPLETED_ROW), (n) => n === 0, { timeoutMs: 15_000 })
+  check('…and takes it off the Completed view', left === 0, `rows=${String(left)}`)
+  await page.click(COMPLETED_BACK, { timeout: 15_000 })
 }
 
 /**

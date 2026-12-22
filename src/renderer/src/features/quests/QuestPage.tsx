@@ -28,6 +28,9 @@ import { rememberQuestPage } from './questResume'
 import type { MapAnchor } from '../maps/mapTarget'
 import { isPinned, ticksFor, useQuestPins } from './useQuestPins'
 import { useQuestProgress } from './useQuestProgress'
+import { QuestCompleteControl } from './QuestCompleteControl'
+import { questEra } from '../../../../shared/questEra'
+import { ERA_LABEL } from '../../../../shared/planner/era'
 
 type Held = ReadonlyMap<string, LootedQuestItem>
 type OpenLoot = (item: string) => void
@@ -127,7 +130,9 @@ function QuestHeader({ quest }: { quest: QuestEntry }): JSX.Element {
   const open = questClasses(quest)
   const where = [quest.giver, quest.startZone].filter(Boolean).join(' · ')
   const wikiUrl = wikiPageUrl(quest.page)
+  const era = questEra(quest)
   const facts: { key: string; text: string; color?: string }[] = [
+    { key: 'era', text: era ? ERA_LABEL[era] : '', color: 'primary.light' },
     { key: 'where', text: where },
     { key: 'level', text: quest.minLevel === undefined ? '' : `Level ${String(quest.minLevel)}+` },
     { key: 'classes', text: open === 'all' ? 'Any class' : open.join(' · ') },
@@ -230,6 +235,7 @@ export function QuestPage({
         >
           {pinned ? 'Tracking' : 'Track this quest'}
         </Button>
+        <QuestCompleteControl page={quest.page} />
       </Stack>
       <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', pr: 0.5 }}>
         <Stack spacing={1.5}>

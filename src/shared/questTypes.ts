@@ -118,6 +118,13 @@ export interface QuestEntry {
   stepLocs?: QuestStepLoc[][]
   /** The ground spawns (and the object they combine in) the page's tables locate. Present only when some are. */
   groundSpawns?: QuestGroundSpawn[]
+  /**
+   * The page's own era claim, verbatim token: its `{{Kunark Era}}`-style banner, else its
+   * `[[Category:X Era]]` (itemLookupParse `parsePageEraTag`, the reader the item corpus uses).
+   * Absent when the page makes no claim or its banners disagree; `shared/questEra.ts` then falls
+   * back to the start zone's expansion.
+   */
+  eraTag?: string
 }
 
 export interface QuestData {

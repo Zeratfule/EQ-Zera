@@ -255,7 +255,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "A Job for Nanrum",
@@ -323,7 +324,8 @@
       "page": "A sealed letter",
       "requiredItems": [
         "Peacekeeper Staff"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Acquire a Mark of Karana",
@@ -369,7 +371,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Acumen Mask Quest",
@@ -443,7 +446,8 @@
             "page": "Ocean of Tears"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Aegis of Life Quest",
@@ -518,7 +522,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Aenia and Behroe",
@@ -697,7 +702,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Air Tight Box Quest",
@@ -803,7 +809,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Alchemical Solution",
@@ -939,7 +946,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ale for Beur",
@@ -996,7 +1004,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "All Positive Faction Quests",
@@ -1604,7 +1613,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Luclin"
     },
     {
       "name": "Animal Skin Armor",
@@ -1747,7 +1757,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Armor of Ro Quests",
@@ -2346,7 +2357,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Armor of the Priest Quests",
@@ -2679,7 +2691,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Armor Size",
@@ -2901,7 +2914,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Aviak Talons",
@@ -2967,7 +2981,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Azraxs' Legacy",
@@ -3201,7 +3216,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Azzar's Dreadful Hat Quest",
@@ -3255,7 +3271,8 @@
             "page": "Azzar's Dreadful Hat, Part 2"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Azzar's Dreadful Hat, Part 2",
@@ -3320,7 +3337,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bandages for Honeybugger",
@@ -3389,7 +3407,8 @@
         "Chesgard Sydwen, in the house of thunder, is willing to reward those who help eliminate the bandits in the Karanas. Bring him a Bandit Sash and he will give you xp (about one blue to a 12 bard), faction, some decent gold and a bronze weapon. (Location: Bottom right corner of map)",
         "Upon handing in a sash:",
         "You can hand in more than one sash, you will get multiple rewards."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bandit Sisters",
@@ -3562,7 +3581,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bandit Spectacles",
@@ -3604,7 +3624,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bard Epic Quest",
@@ -4060,7 +4081,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Bard Lambent Gems",
@@ -4630,7 +4652,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Bard Thurgadin Armor Quests",
@@ -4741,7 +4764,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Barnacle Breastplate Quest",
@@ -4888,7 +4912,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bat Fur and Beetle Legs",
@@ -4922,7 +4947,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "Bat Fur Quest",
@@ -4989,7 +5015,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bat Wings",
@@ -5042,7 +5069,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bat Wings and Snake Fangs",
@@ -5067,7 +5095,8 @@
         "You say, 'Who is Miragul?'",
         "Upon hand-in:",
         "You receive one of two level 1 Necromancer spells."
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "Bear Hide Armor",
@@ -5158,7 +5187,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bearskin Gloves Quest",
@@ -5252,7 +5282,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Erudin)",
@@ -5311,7 +5342,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Freeport)",
@@ -5374,7 +5406,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Halas)",
@@ -5436,7 +5469,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Kaladim)",
@@ -5499,7 +5533,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Neriak)",
@@ -5564,7 +5599,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Oggok)",
@@ -5626,7 +5662,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Paineel)",
@@ -5685,7 +5722,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Become PvP (Qeynos)",
@@ -5747,7 +5785,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Beguile Plants Quest",
@@ -5879,7 +5918,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Behead the Freeport Militia",
@@ -5922,7 +5962,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Berserker Epic Quest",
@@ -6067,7 +6108,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Bertoxxulous Symbol Quests",
@@ -6203,7 +6245,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Beta Neutral",
@@ -6242,7 +6285,8 @@
             "page": "Merchant Edina"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Black Wolf Skin Quest",
@@ -6309,7 +6353,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blackburrow Brewers",
@@ -6537,7 +6582,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blackburrow Stout Shipment",
@@ -6673,7 +6719,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blank Scrolls",
@@ -6766,7 +6813,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blessed Oil",
@@ -6818,7 +6866,8 @@
         "You say, 'What scroll strongboxes?'",
         "He doesn't respond to any text involving \"Whysia,\" so give him the key.",
         "The reward is a random cleric spell."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blessed Oil Quest",
@@ -6909,7 +6958,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blizzent's Fang Quest",
@@ -6965,7 +7015,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Blood Ink",
@@ -7001,7 +7052,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Bloodboil Quest",
@@ -7038,7 +7090,8 @@
         "You say, 'What about the frightlings?'",
         "You say, 'What about the undead sprites?'",
         "Talisyn wants you to obtain a wing dropped by an undead sprite named Bloodboil. Bloodboil spawns in the middle of the mushrooms. The wing is an uncommon drop. If you bring back the wing, you will get your reward."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blurred Map Quest",
@@ -7111,7 +7164,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Blyle Bundin's Head",
@@ -7188,7 +7242,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bone Chips (Kaladim)",
@@ -7301,7 +7356,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bone Chips Felwithe",
@@ -7359,7 +7415,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bone Chips Field of Bone",
@@ -7407,7 +7464,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Bone Chips Grobb",
@@ -7462,7 +7520,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bone Chips Qeynos",
@@ -7538,7 +7597,8 @@
         "Note that the Bone Granite Powder is Lore, and so if you create a 2nd, you will simply get a failure message.",
         "Give 1x Bone Granite Powder to Jondin.",
         "Note: Gained 13% experience as a level 5 Iksar Shaman."
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Bonethunder Staff Quest",
@@ -7615,7 +7675,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Book of Turmoil Quest",
@@ -7853,7 +7914,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Boysenberry Pie Quest",
@@ -7875,7 +7937,8 @@
         "You say, 'Hail Grudash the Baker'",
         "You say, 'I would like a boysenberry pie.'",
         "You say, 'hail Ruru the Cook'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Bozinite Pestle Quest",
@@ -8067,7 +8130,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bracers of Erollisi Quest",
@@ -8138,7 +8202,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Brain Bite (Evil)",
@@ -8181,7 +8246,8 @@
             "at": 14
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Brain Bite (Good)",
@@ -8287,14 +8353,16 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Bread Shipment Quests",
       "page": "Bread Shipment Quests",
       "requiredItems": [
         "Bag of Bread Loaves"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Brell Serilis Symbol Quests",
@@ -8527,7 +8595,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Broken Lute",
@@ -8693,7 +8762,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Brother Trintle (Quest)",
@@ -8797,7 +8867,8 @@
         "5. Giant Fire Beetle Leg",
         "6. Giant Wasp Wing",
         "After collecting the items, hit combine and give the box back to him, along with the list he gave you, for your reward. Make sure to hand them both in at the same time or he won't give you a reward or experience."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bugglegupp (Quest)",
@@ -8863,7 +8934,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Bulthar Trunks",
@@ -8968,7 +9040,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Burnished Wooden Staff Quest",
@@ -9025,7 +9098,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Burynai Bundt Cake",
@@ -9046,7 +9120,8 @@
         "He promises to reward you with a helm he got from a bard if you bring him a \"Burynai Bunt Cake\" (may be foraged?).",
         "It has been confirmed that this is not a quest at this time, but is simply a storyline. Thus, there is no reward available.",
         "Need all dialogues, /loc of quest mobs."
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Bvellos' Bounty",
@@ -9099,7 +9174,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cabilis Pale Ale (Cabilis)",
@@ -9117,7 +9193,8 @@
         "In the Tink 'N Babble at night there is an NPC named Grype. He spawns in the same place as Clerk Doval. If you hail him, he'll just be finishing his ale. Go buy four Cabilis Pale Ales and give them to him.",
         "You'll be rewarded with a loud burp and 1 copper (no faction or exp).",
         "When you ask, \"Who are the Blue Talons?\""
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Cabilis Pale Ale (Firiona Vie)",
@@ -9175,7 +9252,8 @@
             "at": 26
           }
         ]
-      ]
+      ],
+      "eraTag": "Unknown"
     },
     {
       "name": "Caduceus of Sacrament Quest",
@@ -9345,7 +9423,8 @@
             "page": "The Temple of Solusek Ro"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Call of Flame Quest",
@@ -9476,7 +9555,8 @@
             "label": "Spell: Call of Flame"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cannibalize II (Evil)",
@@ -9572,7 +9652,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Cannibalize II (Good)",
@@ -9707,7 +9788,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Captain Nalot's Triple Strength Rum",
@@ -9828,7 +9910,8 @@
             "page": "Nelet Durzit"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Captain Nealith's Brother",
@@ -9913,7 +9996,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Cat Courier",
@@ -9999,7 +10083,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "Catfish Croak Sandwich Quest",
@@ -10081,7 +10166,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Catfish Tail",
@@ -10212,7 +10298,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cazic Thule Symbol Quests",
@@ -10338,7 +10425,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Chalice of Conquest Quest",
@@ -10413,7 +10501,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cheslin's Illusion Cards",
@@ -10498,7 +10587,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cindl's Polar Bear Collection",
@@ -10608,7 +10698,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cindl's Wristband Collection",
@@ -10669,7 +10760,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Circlet of Mist Quest",
@@ -10735,7 +10827,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Claw of the Spiritual Elder Quest",
@@ -10891,7 +10984,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Clay Bracelet Quest",
@@ -10959,7 +11053,8 @@
             "page": "Ocean of Tears"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cleaner Clockwork",
@@ -11026,7 +11121,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cleanse the Ocean",
@@ -11154,7 +11250,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Clear Water Quest",
@@ -11496,7 +11593,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Cleric Kael Armor Quests",
@@ -11607,7 +11705,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cleric Skyshrine Armor Quests",
@@ -11718,7 +11817,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cleric Spells (Evil)",
@@ -11780,7 +11880,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Cleric Spells (Good)",
@@ -11846,7 +11947,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Cleric Supplies",
@@ -12023,7 +12125,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Clurg's New Creation",
@@ -12045,7 +12148,8 @@
       "expReward": true,
       "steps": [
         "Clurg the bartender has a new task available."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Clurg's Revenge",
@@ -12147,7 +12251,8 @@
             "label": "Ringmail Armor"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Coin of Tash (Tashania)",
@@ -12417,7 +12522,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cold Iron",
@@ -12496,7 +12602,8 @@
             "page": "Eichvul"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Coldain Books of Tactics",
@@ -12537,7 +12644,8 @@
         "Brell's Divine Strategy - resulted in the Bracelet of Sacrifice , Gauntlets of Iron Tactics , Book of Tactics or Circlet of Tallon",
         "War Tactics of the Frostreavers gets you a Book of Tactics and faction.",
         "Need all dialogues (these are transcripts), faction hits, items that work and list of corresponding rewards."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Coldain Military Wristguard Quest",
@@ -12623,7 +12731,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Coldain Prayer Shawl Quests",
@@ -13040,7 +13149,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Coldain Ring Quests",
@@ -13691,7 +13801,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Coldain Skulls",
@@ -13747,7 +13858,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Collect Drops of Shadow",
@@ -13995,7 +14107,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Corrupt Guards",
@@ -14088,7 +14201,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Corrupt Guards (Cleric version)",
@@ -14221,7 +14335,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cougarskin Sleeves Quest",
@@ -14396,7 +14511,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Crest of the Faerie Dragons Quest",
@@ -14446,7 +14562,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Crest of the Fauns Quest",
@@ -14523,7 +14640,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Crest of the Sifaye Quest",
@@ -14583,7 +14701,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Crest of the Unicorn Quest",
@@ -14638,7 +14757,8 @@
             "page": "a white stallion"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Crest of the Wood Nymphs Quest",
@@ -14753,7 +14873,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cromil's Remains",
@@ -14921,7 +15042,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Crusader's Tests",
@@ -15446,7 +15568,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Crush the Undead",
@@ -15634,7 +15757,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Crushbone Shoulderpads Quest",
@@ -15729,7 +15853,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Crustacean Shell Armor Quest",
@@ -15763,7 +15888,8 @@
             "page": "Captain Nalot's Triple Strength Rum"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Crystal Caverns' Ancient Artifacts",
@@ -15903,7 +16029,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cure Disease (Qeynos)",
@@ -16039,7 +16166,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Cure Poison (Qeynos)",
@@ -16129,7 +16257,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Curscale Armor Quest",
@@ -16245,7 +16374,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Curscale Shield",
@@ -16323,7 +16453,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Cursed Wafers Quest",
@@ -16379,7 +16510,8 @@
             "page": "Shaman Skull Quests"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Custom Plate Helms - Kael Drakkel",
@@ -16449,7 +16581,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Custom Plate Helms - Skyshrine",
@@ -16518,7 +16651,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Custom Plate Helms - Thurgadin",
@@ -16597,7 +16731,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Cutthroat Rings",
@@ -16653,7 +16788,8 @@
             "page": "Reserve Militia"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Dain's Head",
@@ -16735,7 +16871,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Darkforge Armor Quests",
@@ -16813,7 +16950,8 @@
         "There are two undead knights in the same room. Each knight accepts turn-ins for specific pieces of Darkforge Armor.",
         "Left undead knight: Bracer, Breastplate, Helm, Vambraces",
         "Right undead knight: Boots, Gauntlets, Greaves"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Darkwood Staff Quest",
@@ -16870,7 +17008,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Death of Lyda Nasin",
@@ -16917,7 +17056,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Deathfist Slashed Belts",
@@ -16991,7 +17131,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Deck of Spontaneous Generation Quest",
@@ -17164,7 +17305,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Demise of Blizzent",
@@ -17220,7 +17362,8 @@
             "page": "Blizzent"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Deputy Tagil's Debt",
@@ -17300,7 +17443,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Di'Zok Signet of Service Quest",
@@ -17390,7 +17534,8 @@
             "page": "Regal Band of Bathezid Quest"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Dire Wolf-Hide Cloak Quest",
@@ -17435,7 +17580,8 @@
             "page": "Shardwing Courier"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Direwolf Fur Cloak Quest",
@@ -17480,7 +17626,8 @@
           "ns": 1064,
           "ew": 2409
         }
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Direwolf Fur Hood Quest",
@@ -17508,7 +17655,8 @@
         "Ergrez Shortpaw works with the fur for awhile by skinning it and sewing it.",
         "There is no faction or experience associated with this quest.",
         "Bark Bindings can be foraged in Wakening Lands."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Disease Cures",
@@ -17581,7 +17729,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Dragon Heads",
@@ -17642,7 +17791,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Dragon Scales Quest",
@@ -17713,7 +17863,8 @@
             "page": "Squire Fuzzmin"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Dreadscale Armor",
@@ -17890,7 +18041,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Drolvarg Teeth",
@@ -17946,7 +18098,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Drosco the Zombie (evil)",
@@ -18058,7 +18211,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Drosco the Zombie (good)",
@@ -18883,7 +19037,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Druid Skyshrine Armor Quests",
@@ -18994,7 +19149,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Druid Thurgadin Armor Quests",
@@ -19105,7 +19261,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Duster Models",
@@ -19274,7 +19431,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Earthen Boots Quest",
@@ -19339,7 +19497,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Emberfold Exchange",
@@ -19476,7 +19635,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Emerald Warriors' Items",
@@ -19609,7 +19769,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Emil's Report",
@@ -19707,7 +19868,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Enchant Bonethunder",
@@ -19770,7 +19932,8 @@
             "page": "Bonethunder Staff Quest"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Enchanter Epic Quest",
@@ -20181,7 +20344,8 @@
             "page": "Burning Woods"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Enchanter Kael Armor Quests",
@@ -20292,7 +20456,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Enchanter Plane of Sky Tests",
@@ -20521,7 +20686,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Enchanter Spells (Evil)",
@@ -20569,7 +20735,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Enchanter Spells (Good)",
@@ -20635,7 +20802,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Enchanter Thurgadin Armor Quests",
@@ -20746,7 +20914,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Entalon's Quest",
@@ -20789,7 +20958,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Errand for Tonmerk",
@@ -20877,7 +21047,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Errand for Wolten",
@@ -21024,7 +21195,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Erudite Prisoners",
@@ -21054,7 +21226,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Escort the Cargo Clockwork",
@@ -21252,7 +21425,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Evil Research",
@@ -21299,7 +21473,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Exotic Drinks",
@@ -21448,7 +21623,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Experienced Courier",
@@ -21576,7 +21752,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "Explorer Survival Knives",
@@ -21644,7 +21821,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Eye of Stormhammer",
@@ -22219,7 +22397,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Faerie Dragon Wings",
@@ -22244,7 +22423,8 @@
         "You say, 'what task'",
         "Upon turning in both:",
         "Received: Holgresh Mojo Stick (Frost Shock)"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Fang Tooth (quest)",
@@ -22272,7 +22452,8 @@
         "Kill 2 Wharf Rats",
         "Kill Fang Tooth",
         "Deliver Fang Tooth's tooth"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Faren's Tacklebox",
@@ -22339,7 +22520,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Feeding Dooga",
@@ -22404,7 +22586,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fern Flower Collection",
@@ -22459,7 +22642,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Feskr's Supplies",
@@ -22513,7 +22697,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Field Supplies Quest",
@@ -22695,7 +22880,8 @@
             "page": "Gnome Mercenary"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Find Lucie Elron",
@@ -22836,7 +23022,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fire Goblin Runner",
@@ -22882,7 +23069,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "First Test of Kejaar",
@@ -22921,7 +23109,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fish Dinner",
@@ -22967,7 +23156,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fisherman Convert",
@@ -23132,7 +23322,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fresh Baked Muffins (Kaladim)",
@@ -23201,7 +23392,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fresh Baked Muffins (Qeynos)",
@@ -23225,7 +23417,8 @@
         "You say, 'What muffin supply?'",
         "Take the Box and fill it with 10 UNSTACKED baked Muffins and combine. It becomes Full Muffin Crate. (Obviously, you need to baking skill for this).",
         "Give the box back to Karn for some gold (I got 2gp and 4gp) and faction changes."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Friend of the Kin",
@@ -23306,7 +23499,8 @@
             "page": "Sentry Kale"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Friend of the Tunarean Court",
@@ -23622,7 +23816,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Froglock Tadpole Fleshies",
@@ -23714,7 +23909,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Froglok Tad Tongues",
@@ -23767,7 +23963,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Frostbite's Fish",
@@ -23849,7 +24046,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Fusibility Research",
@@ -23936,7 +24134,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Garath's Weapons to Trade",
@@ -23985,7 +24184,8 @@
         "You say, 'What Monk?'",
         "You say, 'What Knight?'",
         "Upon turning in either Primal Velium Battlehammer, Priceless Velium Battlehammer, Primal Velium Warsword or Priceless Velium Warsword: --- Hammer = Fist Wraps and Swords = Knight Sword"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Gathering Grain",
@@ -24049,7 +24249,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gearheart (Quest)",
@@ -24127,7 +24328,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gem Inlaid Gauntlets Quest",
@@ -24231,7 +24433,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Geozite Tool Quest",
@@ -24464,7 +24667,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Gharin's Note (evil)",
@@ -24771,7 +24975,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Gindlin's Poison",
@@ -24911,7 +25116,8 @@
             "page": "Vluudeen"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Gloves of Earthcrafting Quest",
@@ -24997,7 +25203,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Gnasher's Head",
@@ -25139,7 +25346,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gnoll Bounty",
@@ -25223,7 +25431,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gnoll Fur",
@@ -25334,7 +25543,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gnoll Paws",
@@ -25385,7 +25595,8 @@
         "Captain Orben collects Gnoll Scalps. He will give you some coins from 4sp up to 1pp and experience. You will raise faction with these groups:",
         "You may turn in up to four at once.",
         "This is a great way to improve faction with the shadier groups without losing any with the good groups."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gnomish Toy",
@@ -25460,7 +25671,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Unknown"
     },
     {
       "name": "Goblin Battlemasters",
@@ -25556,7 +25768,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Goblin Caster Necklace",
@@ -25639,7 +25852,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Goblin Raiders",
@@ -25706,7 +25920,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Going Postal",
@@ -25813,7 +26028,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Going Postal (Kaladim to Kelethin)",
@@ -25899,7 +26115,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Granite Pebbles",
@@ -25955,7 +26172,8 @@
           "ns": 890,
           "ew": -75
         }
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Greenblood Shadowknight Tunic",
@@ -26053,7 +26271,8 @@
             "page": "Greenblood Shadowknight Tunic"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Gretta's Baking Supplies Quest",
@@ -26133,7 +26352,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Grim's Tiger Revenge",
@@ -26229,7 +26449,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Groflah Steadirt's Death",
@@ -26318,7 +26539,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guard of Ik Quest",
@@ -26447,7 +26669,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Abbey of Deep Musing Cleric",
@@ -26477,7 +26700,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Abbey of Deep Musing Rogue",
@@ -26507,7 +26731,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Cathedral of Fortitude",
@@ -26564,7 +26789,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Cauldron of Hate",
@@ -26594,7 +26820,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Church of Underfoot",
@@ -26649,7 +26876,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Circle of Unseen Hands",
@@ -26703,7 +26931,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Coalition of Tradefolk Underground",
@@ -26757,7 +26986,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Craft Keepers",
@@ -26811,7 +27041,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Crimson Hands",
@@ -26862,7 +27093,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Da Bashers",
@@ -26892,7 +27124,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Ones",
@@ -26922,7 +27155,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Cleric",
@@ -26952,7 +27186,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Enchanter",
@@ -26982,7 +27217,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Magician",
@@ -27012,7 +27248,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Necromancer",
@@ -27042,7 +27279,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Rogue",
@@ -27072,7 +27310,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Warrior",
@@ -27102,7 +27341,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dark Reflection Wizard",
@@ -27132,7 +27372,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Deepwater Cleric",
@@ -27199,7 +27440,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Deepwater Paladin",
@@ -27266,7 +27508,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Cleric",
@@ -27320,7 +27563,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Enchanter",
@@ -27374,7 +27618,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Magician",
@@ -27428,7 +27673,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Necromancer",
@@ -27482,7 +27728,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Shadowknight",
@@ -27536,7 +27783,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Warrior",
@@ -27569,7 +27817,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Dismal Rage Wizard",
@@ -27623,7 +27872,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Emerald Warriors",
@@ -27681,7 +27931,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Faydark's Champions",
@@ -27739,7 +27990,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Fortress Craknek",
@@ -27769,7 +28021,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Gate Callers",
@@ -27823,7 +28076,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Gemchopper Hall",
@@ -27853,7 +28107,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Greenblood Rock",
@@ -27886,7 +28141,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of Sorcery Enchanter",
@@ -27940,7 +28196,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of Sorcery Magician",
@@ -27994,7 +28251,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of Sorcery Wizard",
@@ -28048,7 +28306,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of Steel",
@@ -28102,7 +28361,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of the Ebon Mask",
@@ -28132,7 +28392,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of Truth Cleric",
@@ -28195,7 +28456,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Hall of Truth Paladin",
@@ -28258,7 +28520,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Jaggedpine Treefolk",
@@ -28315,7 +28578,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Libary Mechanimagica Enchanter",
@@ -28345,7 +28609,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Libary Mechanimagica Magician",
@@ -28375,7 +28640,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Libary Mechanimagica Wizard",
@@ -28405,7 +28671,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Marsheart's Chords",
@@ -28462,7 +28729,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Miners Guild 628",
@@ -28517,7 +28785,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Murdunk's Palace",
@@ -28553,7 +28822,8 @@
             "page": "Greenblood Shadowknight Tunic"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Night Keep",
@@ -28585,7 +28855,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Order of the Silent Fist",
@@ -28639,7 +28910,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Paladins of the Underfoot",
@@ -28694,7 +28966,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Priests of Innoruuk",
@@ -28724,7 +28997,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Protectors of the Pine",
@@ -28781,7 +29055,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Rogues of the White Rose",
@@ -28802,7 +29077,8 @@
         "Upon creating a Barbarian Rogue, you will have a tattered note in your inventory. The note reads as follows:",
         "Upon handing him the tattered note:",
         "You also receive the Torn White Tunic*. Good luck, rogue!"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Scouts of Tunare",
@@ -28860,7 +29136,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shamen of Justice",
@@ -28890,7 +29167,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shrine of Bertoxxulous Enchanter",
@@ -28944,7 +29222,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shrine of Bertoxxulous Magician",
@@ -28998,7 +29277,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shrine of Bertoxxulous Necromancer",
@@ -29052,7 +29332,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shrine of Bertoxxulous Shadowknight",
@@ -29106,7 +29387,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shrine of Bertoxxulous Warrior",
@@ -29160,7 +29442,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Shrine of Bertoxxulous Wizard",
@@ -29214,7 +29497,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Soldiers of Tunare",
@@ -29272,7 +29556,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Songweavers",
@@ -29330,7 +29615,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Stormguard",
@@ -29385,7 +29671,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Tabernacle of Terror",
@@ -29445,7 +29732,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Bertoxxulous Cleric",
@@ -29499,7 +29787,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Divine Light Cleric",
@@ -29559,7 +29848,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Divine Light Paladin",
@@ -29619,7 +29909,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Life Cleric",
@@ -29679,7 +29970,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Life Paladin",
@@ -29739,7 +30031,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Marr Cleric",
@@ -29802,7 +30095,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Marr Paladin",
@@ -29865,7 +30159,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Thunder Cleric",
@@ -29925,7 +30220,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Temple of Thunder Paladin",
@@ -29985,7 +30281,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Abbatoir",
@@ -30045,7 +30342,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Amethyst Palace",
@@ -30102,7 +30400,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Dead Necromancer",
@@ -30132,7 +30431,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Dead Shadowknight",
@@ -30162,7 +30462,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Fell Blade",
@@ -30222,7 +30523,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Spurned Enchanter",
@@ -30255,7 +30557,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Spurned Magician",
@@ -30288,7 +30591,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Spurned Wizard",
@@ -30321,7 +30625,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - The Wind Spirit's Song",
@@ -30379,7 +30684,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Guild Summons - Wolves of the North",
@@ -30400,7 +30706,8 @@
         "Upon creating a Barbarian Warrior, you will have a tattered note in your inventory. The note reads as follows:",
         "Upon handing him the tattered note:",
         "You also receive the Patched Fur Tunic*. Good luck, Warrior!"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Halfling Raider Helms",
@@ -30451,7 +30758,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Handy Shillelagh",
@@ -30533,7 +30841,8 @@
             "label": "Beguile Plants"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Harvester Quest",
@@ -30621,7 +30930,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Hate Tail Guard Shield",
@@ -30779,7 +31089,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Head of Granin O'Gill",
@@ -30836,7 +31147,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Heal Yourself",
@@ -30868,7 +31180,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Healing (Dismal Rage)",
@@ -30888,7 +31201,8 @@
         "Vesagar Nekio says, 'If you wish me to lay my hands upon your wounds, you must first lay 10 gold coins upon my palm.'",
         "Vesagar Nekio says, 'Your gold has proven your faith in our ways as well as having made my pockets a bit heavier. Let the power of the Prince of Hate bind your wounds.'",
         "Vesagar Nekio begins to cast a spell. (Light Healing)"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Healing Quest",
@@ -30925,7 +31239,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Healing Spells from Hendi",
@@ -31036,7 +31351,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Health Potion",
@@ -31104,7 +31420,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "HEHE Meat Quest",
@@ -31310,7 +31627,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Helm of the Tracker Quest",
@@ -31393,7 +31711,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Helms of Giant Warriors",
@@ -31414,7 +31733,8 @@
         "Note: You can do turn-ins for this quest as low as dubious (he just won't talk to you). Currently Helmets are turned into Sentry Kcor for Claws of Veeshan and Yelinak faction.",
         "Upon turning in a Giant Warrior Helmet (You can turn in one at a time or four at once):",
         "The message you get seems to depend on your faction."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Help Hergor Get Fatter",
@@ -31502,7 +31822,8 @@
         "Yvonne Ani says, 'The herbs that the necromancers use, typically have properties that are useful in the preservation of dead flesh. Who knows what they use them for?'",
         "I am told that this is just a story line and that there is no more to it than this.",
         "Possible missing dialogues, faction hits, /loc of quest mobs, and list of additional quest rewards."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Heretic Battle",
@@ -31584,7 +31905,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Heretic Heads",
@@ -31629,7 +31951,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Heretic Toy",
@@ -31667,7 +31990,8 @@
             "page": "abandoned heretic pet"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Heretic's Toy",
@@ -31705,7 +32029,8 @@
             "page": "abandoned heretic pet"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Hero Bracers Quest",
@@ -31815,7 +32140,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "High Guard Battlestaff",
@@ -31933,7 +32259,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Hogcaller's Inn",
@@ -32017,7 +32344,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Hollow Skull Quest",
@@ -32116,7 +32444,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Holy Armor Buff Quest",
@@ -32264,7 +32593,8 @@
             "at": 89
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Honey Mead for Trumpy",
@@ -32312,7 +32642,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Honeybugger Assassin",
@@ -32419,7 +32750,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Hopeless Love, Part 2",
@@ -32575,7 +32907,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Hukulk's Love",
@@ -32716,7 +33049,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Hungry Deputy",
@@ -32877,7 +33211,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ice Goblin Necklaces",
@@ -33110,7 +33445,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Ilanic's Scroll",
@@ -33166,7 +33502,8 @@
             "label": "Spell: Column of Frost"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Illegible Cantrip Quest",
@@ -33270,7 +33607,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Illegible Scrolls",
@@ -33335,7 +33673,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Illegible Scrolls (Felwithe)",
@@ -33419,7 +33758,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Illusion: Iksar Quest",
@@ -33481,7 +33821,8 @@
             "page": "Lake of Ill Omen"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Illweed Parchment Quest",
@@ -33522,7 +33863,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Incandescent Armor Quests",
@@ -33852,7 +34194,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Incandescent Mask quest",
@@ -33937,7 +34280,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Inert Potion Quest",
@@ -34054,7 +34398,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Innoruuk Recommendation",
@@ -34141,7 +34486,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Innoruuk Symbol Quests",
@@ -34292,7 +34638,8 @@
             "page": "Ithvol K`Jasn"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ivan McMannus' Remains",
@@ -34522,7 +34869,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ivy Etched Armor Quests",
@@ -34867,7 +35215,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Jagged Pine Crook Staff",
@@ -34956,7 +35305,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Jillin's Stew",
@@ -35037,7 +35387,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Journal Strongbox",
@@ -35108,7 +35459,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Journeyman's Boots Quest",
@@ -35396,7 +35748,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Karana's Blessing",
@@ -35505,7 +35858,8 @@
             "page": "Goblin Spirit Caller"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Kelorek's Scales",
@@ -35579,7 +35933,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Kevlin Diggs' Debt",
@@ -35643,7 +35998,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Key to Charasis Quest",
@@ -35731,7 +36087,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Key to Cobalt Scar",
@@ -35783,7 +36140,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Key to Jaled Dar's Lair (Neb)",
@@ -35851,7 +36209,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Key to Jaled Dar's Lair (Zlandicar)",
@@ -35917,7 +36276,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Key to Sleeper's Tomb",
@@ -35993,7 +36353,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Kilij's Plans",
@@ -36077,7 +36438,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Knight Card Quest",
@@ -36329,7 +36691,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Kobold Killing",
@@ -36395,7 +36758,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Kobold Molars (Evil)",
@@ -36485,7 +36849,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Kobold Molars (Good)",
@@ -36561,7 +36926,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Kobold Shaman Artifacts",
@@ -36625,7 +36991,8 @@
             "page": "Krode the Diviner"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Kobold Shaman Paws",
@@ -36693,7 +37060,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Kwinn's Quest",
@@ -36732,7 +37100,8 @@
         "You say, 'What odd trinkets?'",
         "You say, 'What iron tail?'",
         "You say, 'I am looking to trade for the mechanical thing'"
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Kwint's Kwest",
@@ -36783,7 +37152,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lambent Armor Quests",
@@ -37083,7 +37453,8 @@
             "page": "Genni"
           }
         ]
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Langseax Quest",
@@ -37540,7 +37911,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Leatherfoot Raiders",
@@ -37600,7 +37972,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Left Goblin Ears",
@@ -37703,7 +38076,8 @@
             "page": "Trooper Neozite"
           }
         ]
-      ]
+      ],
+      "eraTag": "kunark"
     },
     {
       "name": "Lenka's Pouch",
@@ -37826,7 +38200,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Letter to Master Whoopal",
@@ -37875,7 +38250,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Leuz's Task",
@@ -37943,7 +38319,8 @@
             "page": "Commander Leuz"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Library Book",
@@ -38329,7 +38706,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Living Granite",
@@ -38364,7 +38742,8 @@
         "You say, 'I can make myself useful'",
         "Geonid shaman drop a Block of Living Granite. Hand in four:",
         "You receive A Gigantic Kromzek Pick."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Lizard Dolls",
@@ -38441,7 +38820,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lizard Meat Quest",
@@ -38496,7 +38876,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lizard Tails",
@@ -38539,7 +38920,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lizard Tails No 2",
@@ -38585,7 +38967,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lodizal Shell Shield Quest",
@@ -38659,7 +39042,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Long Iron Rod Quest",
@@ -38710,7 +39094,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Lord Grimlot's Love",
@@ -38747,7 +39132,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lupine Claw Gauntlets Quest",
@@ -38853,7 +39239,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Lynuga's Gem Collection",
@@ -38884,7 +39271,8 @@
         "You say, 'Collecting what?'",
         "You can buy a Ruby from most jewelry vendors for about 131pp. Upon giving her a Ruby:",
         "You receive one of the three rewards at random - the Hoop is the rarest of the rewards."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Madame Serena Quest",
@@ -39602,7 +39990,8 @@
             "page": "Manifest Elements"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Magician Kael Armor Quests",
@@ -39712,7 +40101,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Magician Skyshrine Armor Quests",
@@ -39822,7 +40212,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Magician Spells (Evil Version)",
@@ -39934,7 +40325,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Magician Spells (Good)",
@@ -39982,7 +40374,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Magician Thurgadin Armor Quests",
@@ -40093,7 +40486,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Majik Power",
@@ -40121,7 +40515,8 @@
         "You say, 'Hail Kaglari'",
         "You say, 'I wish majik power.'",
         "Give Kaglari two Froglok Tadpole Flesh and two Bone Chips."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Mammoth Calf Hides",
@@ -40316,7 +40711,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Marda's Secret Mission",
@@ -40459,7 +40855,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Marr Minnows for Palon",
@@ -40599,7 +40996,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "McMannus Revenge",
@@ -40636,7 +41034,8 @@
             "page": "Einhorst McMannus"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Mechanical Net Delivery",
@@ -40762,7 +41161,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Medallion of the Jarsath Quest",
@@ -40862,7 +41262,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Medallion of the Kylong Quest",
@@ -40954,7 +41355,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Medallion of the Obulus Quest",
@@ -41078,7 +41480,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Mercenary Assignments Quest",
@@ -41109,7 +41512,8 @@
         "Hand the Mercenary Assignments into Sentry Kcor, 1 to 4 at a time. Works with dubious faction.",
         "He'll give you some copper, silver, gold and platinum, along with...",
         "From just barely indifferent, it took me 14 assignment hand-ins and 6 mercenary kills to go from indifferent to amiable."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Merona's Brother",
@@ -41517,7 +41921,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Militia Seals",
@@ -41578,7 +41983,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Miner's Cap",
@@ -41643,7 +42049,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Miners Pick",
@@ -41912,7 +42319,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Mining Picks",
@@ -41956,7 +42364,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Minotaur Horns",
@@ -42027,7 +42436,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Miranda's Chocolate",
@@ -42094,7 +42504,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Miranda's Dice",
@@ -42142,7 +42553,8 @@
             "page": "Warrens"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Mirgon Dower's Head",
@@ -42317,7 +42729,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Monk Epic Quest",
@@ -42636,7 +43049,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Monk Headband Quests",
@@ -42931,7 +43345,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Monk Kael Armor Quests",
@@ -43041,7 +43456,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Monk Plane of Sky Tests",
@@ -43444,7 +43860,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Monk Shackle Quests",
@@ -43769,7 +44186,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Monk Skyshrine Armor Quests",
@@ -43879,7 +44297,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Monk Thurgadin Armor Quests",
@@ -43990,7 +44409,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Monks of The Whistling Fist",
@@ -44135,7 +44555,8 @@
             "page": "McNeal Jocub"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Mooto's Proof",
@@ -44199,7 +44620,8 @@
             "page": "Spirit Pouch"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Morin's Sword",
@@ -44265,7 +44687,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Moss Snakes",
@@ -44389,7 +44812,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Muffin Quests",
@@ -44787,7 +45211,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Natures Defender Quest",
@@ -44867,7 +45292,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Necro Spells",
@@ -44938,7 +45364,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Necromancer Epic Quest",
@@ -45169,7 +45596,8 @@
             "page": "Kazen Fecae"
           }
         ]
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Necromancer Kael Armor Quests",
@@ -45279,7 +45707,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Necromancer Plane of Sky Tests",
@@ -45883,7 +46312,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Necromancer Skyshrine Armor Quests",
@@ -45993,7 +46423,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Necromancer Spells (Cabilis)",
@@ -46150,7 +46581,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Necromancer Words - X`Ta Tempi",
@@ -46650,7 +47082,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "Nesiff's Statue",
@@ -46721,7 +47154,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Newbie Quest: Halfling Druid",
@@ -46766,7 +47200,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Newbie Quest: Troll Warrior",
@@ -46801,7 +47236,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Niblek's Gems",
@@ -46847,7 +47283,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Nillipuss the Brownie",
@@ -46940,7 +47377,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Noble Hunters",
@@ -47072,7 +47510,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Note for Janam",
@@ -47173,7 +47612,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Note for Konem",
@@ -47231,7 +47671,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Note for Rebby",
@@ -47317,7 +47758,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Note to Neclo Quest",
@@ -47408,7 +47850,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Odd Items",
@@ -47432,7 +47875,8 @@
         "You say, 'what odd items'",
         "Not sure where it goes from here, but you probably give him something. Upon giving him Kromdul Toothpick he says and returns nothing.",
         "Edit: I don't actually think you give him anything. There are multiple examples in Firiona Vie of people talking about rumored items in Kunark. I think this was just stand in dialogue without actual quests attached."
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Odus Pearls",
@@ -47628,7 +48072,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Old Dreams",
@@ -47732,7 +48177,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Hatchets",
@@ -47836,7 +48282,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Pawn Picks",
@@ -47888,7 +48335,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Picks",
@@ -47952,7 +48400,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Runner (Felwithe)",
@@ -48078,7 +48527,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Runner (Kelethin)",
@@ -48213,7 +48663,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Scalp Collecting",
@@ -48280,7 +48731,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Orc Vest",
@@ -48385,7 +48837,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Order of Thunder (from Drosco)",
@@ -48449,7 +48902,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ortallius' Cutthroat Rings",
@@ -48501,7 +48955,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Oven Mittens",
@@ -48601,7 +49056,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Paladin Epic Quest",
@@ -48773,7 +49229,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Paladin Hunting",
@@ -48920,7 +49377,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Paladin Kael Armor Quests",
@@ -49030,7 +49488,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Paladin Message",
@@ -49185,7 +49644,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Paladin Plane of Sky Tests",
@@ -49401,7 +49861,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Paladin Thurgadin Armor Quests",
@@ -49512,7 +49973,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Parrying Pick Quest",
@@ -49669,7 +50131,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Patriarch Armor Quest",
@@ -49825,7 +50288,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Paw of Opolla Quest",
@@ -49891,7 +50355,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Peacekeeper Staff Quest",
@@ -50076,7 +50541,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Phosphorous Powder for Zok Zribb",
@@ -50117,7 +50583,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Pickled Frogloks",
@@ -50174,7 +50641,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Piranha Hunting",
@@ -50221,7 +50689,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Pirate Earrings",
@@ -50274,7 +50743,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Pixie Dust (Kelethin Ranger)",
@@ -50369,7 +50839,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Pixie Dust (Kelethin Rogue)",
@@ -50449,7 +50920,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Plaguebringer Proof",
@@ -50753,7 +51225,8 @@
             "label": "Plane of Mischief Doll"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Plane of Mischief Faction Quest",
@@ -50801,7 +51274,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Plane of Sky Keys",
@@ -51188,7 +51662,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Poison Cures",
@@ -51262,7 +51737,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Polar Bear Cloak Quest",
@@ -51305,7 +51781,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Porlos' Fury Quest",
@@ -51372,7 +51849,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Potential of the Void",
@@ -51407,7 +51885,8 @@
         "Quest is to kill one of the Raid bosses listed above. Quest can be done once per boss, for a total of three quests and rewards each week.",
         "After earning 3 void-touched potentials, you will have to wait until 8AM Tuesday PDT to earn more.",
         "Note: If you have three Void-Touched Potential in your inventory already, this quest will not be given until at least one is used."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Preserved Meat Delivery",
@@ -51516,7 +51995,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Princess Lenya (Quest)",
@@ -51735,7 +52215,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Protect the Shipyard",
@@ -51811,7 +52292,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Putrid Skeletons",
@@ -51943,7 +52425,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Qeynos Badge Quests",
@@ -52313,7 +52796,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Quellious Symbol Quests",
@@ -52507,7 +52991,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Quench Lasen's Thirst",
@@ -52646,7 +53131,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Quest:Necromancer Spells",
@@ -52767,7 +53253,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rabid Wolves",
@@ -52835,7 +53322,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rain Caller Quest",
@@ -52966,7 +53454,8 @@
             "page": "Kinool Goldsinger"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ralgyn's Promise",
@@ -53053,7 +53542,8 @@
             "page": "Skyshrine"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Rallos Zek Symbol Quests",
@@ -53102,7 +53592,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Ranger Epic Quest",
@@ -53490,7 +53981,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Ranger Kael Armor Quests",
@@ -53600,7 +54092,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Ranger Skyshrine Armor Quests",
@@ -53710,7 +54203,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Ranger Thurgadin Armor Quests",
@@ -53821,7 +54315,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Ranjor's Test",
@@ -53859,7 +54354,8 @@
         "Obtain Froglok Meat and two Froglok Tadpole Flesh. Give the items to Ranjor.",
         "(Literally 1% at Level 2)",
         "You receive a Rusty Two Handed Battle Axe."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rare Coins",
@@ -53974,7 +54470,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Rat Ear Pie Quest",
@@ -54038,7 +54535,8 @@
             "page": "Paw of Opolla Quest"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rat Fur Cap Quest",
@@ -54170,7 +54668,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rat Pelt Cape Quest",
@@ -54288,7 +54787,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rat Shaped Rings",
@@ -54398,7 +54898,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Unknown"
     },
     {
       "name": "Rat's Foot Necklace Quest",
@@ -54457,7 +54958,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rathe Mountains Spiders",
@@ -54479,7 +54981,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rathmana's Traveling Offer",
@@ -54600,7 +55103,8 @@
             "page": "a venomous spikefish"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Recharge Prayer Beads",
@@ -54634,7 +55138,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Red Dragonscale Armor Quest",
@@ -54699,7 +55204,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Red V Clockwork",
@@ -54779,7 +55285,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Red Wine to Lady Shae",
@@ -54830,7 +55337,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Reebo's Carrots",
@@ -54972,7 +55480,8 @@
             "page": "Herald Telcha"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Reinforcements for The Tunarean Regiment",
@@ -55146,7 +55655,8 @@
             "page": "Noble Helssen"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Renew Bones Quest",
@@ -55220,7 +55730,8 @@
             "label": "Spell: Renew Bones"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Renouncing Your Faith",
@@ -55269,7 +55780,8 @@
             "page": "Plane of Hate"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Request of the Arcane",
@@ -55313,7 +55825,8 @@
         "You say, 'What rewards?'",
         "You say, 'What tasks?'",
         "You say, 'What request of the arcane?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Request of the Strong",
@@ -55349,7 +55862,8 @@
         "You say, 'What rewards?'",
         "You say, 'What tasks?'",
         "You say, 'What request of the strong?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Research Aid",
@@ -55426,7 +55940,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Reserve Militia",
@@ -55487,7 +56002,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Respecialization",
@@ -55654,7 +56170,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Robe of the Elements Quest",
@@ -55734,7 +56251,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rod of Insidious Glamour Quest",
@@ -55831,7 +56349,8 @@
             "page": "Tarn Visilin"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rognarog's Head",
@@ -55875,7 +56394,8 @@
             "page": "Rognarog"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rogue Epic Quest",
@@ -56195,7 +56715,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Rogue Errands",
@@ -56354,7 +56875,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Rogue Redemption",
@@ -56531,7 +57053,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Rogue Skyshrine Armor Quests",
@@ -56641,7 +57164,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Rogue Thurgadin Armor Quests",
@@ -56752,7 +57276,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Rohand's Brandy",
@@ -56906,7 +57431,8 @@
             "page": "Lavastorm"
           }
         ]
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Rungupp (Quest)",
@@ -56955,7 +57481,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Runnyeye Warbeads (Kaladim Rogue)",
@@ -57041,7 +57568,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Runnyeye Warbeads (Kaladim Warrior)",
@@ -57110,7 +57638,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Runnyeye Warbeads (Rivervale)",
@@ -57160,7 +57689,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Rusted Black Boxes",
@@ -57232,7 +57762,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Sad Klandicar",
@@ -57258,7 +57789,8 @@
         "You say, 'Why not cast off the shackles?'",
         "You say, 'What of the Kromzek?'",
         "You say, 'What about the Coldain?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Sarnak Hatchling Brains",
@@ -57315,7 +57847,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Saucy Salted Seadragon Steak",
@@ -57414,7 +57947,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Scaled Mystic Armor Quests",
@@ -57681,7 +58215,8 @@
             "page": "Swamp of No Hope"
           }
         ]
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Scarab Armor Quests",
@@ -57788,7 +58323,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Scholar Darnath's Help",
@@ -58026,7 +58562,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Scout Blade",
@@ -58221,7 +58758,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Scouts Cape Quest",
@@ -58337,7 +58875,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Scouts Leggings",
@@ -58443,7 +58982,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Scrap Metal Quest",
@@ -58650,7 +59190,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Scrolls of the Ancient Totem",
@@ -58686,7 +59227,8 @@
         "Scroll of Insight",
         "Scroll of Knowledge",
         "Turn in all four for your reward."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Sebilis and Veeshan's Peak Key Quest",
@@ -58884,7 +59426,8 @@
             "page": "Veeshan's Peak"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Second Test of Kejaar",
@@ -59002,7 +59545,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Sentry Xyrin Quest",
@@ -59276,7 +59820,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Shadow Knight Epic Quest",
@@ -59604,7 +60149,8 @@
             "page": "Lhranc's Token"
           }
         ]
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "ShadowBound Armor Quests",
@@ -59660,7 +60206,8 @@
         "You say, 'What robe components'",
         "Shadow Silk",
         "You say, 'What Shadow Silk'"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Shadowknight Kael Armor Quests",
@@ -59770,7 +60317,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shadowknight Skyshrine Armor Quests",
@@ -59880,7 +60428,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shadowknight Thurgadin Armor Quests",
@@ -59991,7 +60540,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shakey the Scarecrow's Head",
@@ -60364,7 +60914,8 @@
             "page": "Spirit Sentinel"
           }
         ]
-      ]
+      ],
+      "eraTag": "Epics"
     },
     {
       "name": "Shaman Kael Armor Quests",
@@ -60474,7 +61025,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shaman Skull Quests",
@@ -60888,7 +61440,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Shaman Skyshrine Armor Quests",
@@ -60998,7 +61551,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shaman Spells (Evil - Iksar)",
@@ -61046,7 +61600,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Shaman Spells (Evil)",
@@ -61094,7 +61649,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Shaman Spells (Good)",
@@ -61159,7 +61715,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Shaman Thurgadin Armor Quests",
@@ -61270,7 +61827,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shaman's Velium Sleeves",
@@ -61296,7 +61854,8 @@
         "You say, 'How do you make sleeves?'",
         "On handing in items:",
         "Terman Underbelly smiles warmly as he hands you your reward. 'You have done well, _____.'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Shark Hunting",
@@ -61431,7 +61990,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Shestar's Scaled Coif Quest",
@@ -61478,7 +62038,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Shield of the Devout Quest",
@@ -61531,7 +62092,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Shiny Rings",
@@ -61606,7 +62168,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Shiny Robe of the Underfoot Quest",
@@ -61653,7 +62216,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Shondo and the Tonic",
@@ -61688,7 +62252,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Shovel Of Ponz Quest",
@@ -61776,7 +62341,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Sifaye Abominations",
@@ -61798,7 +62364,8 @@
         "You say, 'what about minor task?'",
         "Do not hand in \"A Sifaye Wing\" which drops off many Sifaye. What is required is the \"Wing of a Sifaye Knight\" (Magic Lore No Drop) that is dropped (rarely) by the Knights - who are themselves pretty rare.",
         "The heads are dropped by Sifaye Thanes and Troubadours."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Sir Lindeal's Testimony",
@@ -61966,7 +62533,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Skeleton Killing",
@@ -62051,7 +62619,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Skunk Hunting",
@@ -62113,7 +62682,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Skunk Scent Gland (quest)",
@@ -62154,7 +62724,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Slaggak's Bounty",
@@ -62216,7 +62787,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Slave Keys",
@@ -62285,7 +62857,8 @@
         "Key 21:",
         "Hand Shackle Key 21 to an elven slave (Female High Elf).",
         "You receive 2 Platinum, 2Gold, 2 silver from an elven slave."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Snake Fang Necklace Quest",
@@ -62398,7 +62971,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Soil of Underfoot",
@@ -62458,7 +63032,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Soil of Underfoot Quest",
@@ -62526,7 +63101,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Soldier's Brooch Quest",
@@ -62581,7 +63157,8 @@
       "steps": [
         "General Information:",
         "The Soldier's Brooch is a set of Range slot items. The set of items granted all start with the name \"Soldier's Brooch Of\", and there are versions for most classes."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Solusek's Flower",
@@ -62647,7 +63224,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Solvedi Scimitar Quest",
@@ -62777,7 +63355,8 @@
             "page": "a ghost gill"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Something is Wrrrong",
@@ -62885,7 +63464,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Souvenir Mugs",
@@ -62982,7 +63562,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Sparring Armor",
@@ -63075,7 +63656,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Spear Delivery",
@@ -63142,7 +63724,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Spider Legs Quest",
@@ -63169,7 +63752,8 @@
         "You say, 'Hail, Sentry Kale'",
         "You say, 'I wish to prove myself.'",
         "Go out and kill the four INVISIBLE crystal spiders that spawn in the zone and bring back 4 Velium Spider Leg as proof."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Spiderling Silks",
@@ -63236,7 +63820,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Spirit Aid",
@@ -63465,7 +64050,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Spirit Powder",
@@ -63558,7 +64144,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Spirit Wracked Cord Quest",
@@ -63628,7 +64215,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Staff of Temperate Flux Quest",
@@ -63747,7 +64335,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Stanos' Head",
@@ -63923,7 +64512,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "EpicQuests"
     },
     {
       "name": "Steel Warrior Initiation",
@@ -64021,7 +64611,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Stein Of Ulissa Quest",
@@ -64113,7 +64704,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Storm Giant Toes to Sentry Kcor",
@@ -64182,7 +64774,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Strategies of the Ancient Dragons",
@@ -64236,7 +64829,8 @@
             "page": "a dragon construct"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Strife to the Coldain",
@@ -64272,7 +64866,8 @@
         "You receive the Mask of Malediction.",
         "Handing Clrakk Blackfists the Legs of Deaen Greyforge results in:",
         "You receive the Dark Spear of Venom."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Supplies for the New Sebilisian Expedition",
@@ -64365,7 +64960,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Talym Shoontar's Head",
@@ -64444,7 +65040,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tarton's Wheel",
@@ -64712,7 +65309,8 @@
           ],
           "context": "Locations: NOTE: All rods can be picked up while Invisibility is active and it does not break invis."
         }
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Taskmaster Earring",
@@ -64935,7 +65533,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Taxes",
@@ -65290,7 +65889,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tayla Ironforge",
@@ -65350,7 +65950,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Teir`Dal Courier",
@@ -65411,7 +66012,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Telescope Lenses",
@@ -65598,7 +66200,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Temple Blankets Quest",
@@ -65678,7 +66281,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tergon's Spellbook Quest",
@@ -65812,7 +66416,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Terrorantula Quest",
@@ -65847,7 +66452,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tesch Val Scrolls",
@@ -65902,7 +66508,8 @@
             "page": "Splitpaw Lair"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Test of Protection",
@@ -65939,7 +66546,8 @@
       "steps": [
         "You say, 'I wish to undertake the test of protection.'",
         "Return with a Ruby Tear, Emerald Tear, Emerald Symbol and a Platinum Symbol for the pauldrons."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Test of the Emerald Tear",
@@ -65977,7 +66585,8 @@
         "arcane and the strong.",
         "You say, 'What request of the three?'",
         "You say, 'What test of the emerald tear?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Test of the Fire Storm",
@@ -66029,7 +66638,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Test of the Living Flame",
@@ -66067,7 +66677,8 @@
       ],
       "steps": [
         "You say, 'what test of the flame'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Test of the Platinum Tear",
@@ -66103,7 +66714,8 @@
         "You say, 'What tasks?'",
         "You say, 'what request of the three?'",
         "You say, 'What test of the platinum tear?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Test of the Ruby Tear",
@@ -66138,7 +66750,8 @@
         "You say, 'What tasks?'",
         "You say, 'What request of the three?'",
         "You say, 'What test of the ruby tear?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Test of the Tooth",
@@ -66180,7 +66793,8 @@
       "steps": [
         "You say, 'What test of the tooth?'",
         "Return with a White Tear, White Symbol, Silver Symbol and a Glowing Drake Orb for the tooth."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Testament of Vanear Quest",
@@ -66374,7 +66988,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Ancient Tomes",
@@ -66444,7 +67059,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Bayle List",
@@ -66806,7 +67422,8 @@
             "page": "Plimptos"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bind",
@@ -66831,7 +67448,8 @@
         "Say \"I will take the Jumjum Juice\" and you will be provided with a case.",
         "Getting to Treant is a long walk. Go to North Karana and follow the water to the right. When you hit the mountains follow them and you will run right into him. I have been told you no longer have to levitate to give him the jum jum juice.",
         "You will also get some minor coin and a minor item."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bloody Shank",
@@ -66921,7 +67539,8 @@
             "page": "Slaythe"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bones of Darak Lightforge",
@@ -67183,14 +67802,16 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bread Shipment",
       "page": "The Bread Shipment",
       "requiredItems": [
         "Bag of Bread Loaves"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bread Shipment (East Freeport)",
@@ -67251,7 +67872,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bread Shipment (Erudin)",
@@ -67368,7 +67990,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bread Shipment (Halas)",
@@ -67423,7 +68046,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bread Shipment (Kaladim)",
@@ -67717,7 +68341,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Bread Shipment (W Karana Danin)",
@@ -68067,7 +68692,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Broodling",
@@ -68083,7 +68709,8 @@
         "hold this form\" when he dies and the faction changes are different, so I think you actually killing a Dorn imposter. You should have sow on at this point because he runs pretty fast. Catch",
         "him and kill him and his body will crumble to dust and a spider-like critter will spring forth and head to the zone at a very fast clip. Killing this creature gets you the Charasis Tome. The tome gives you background on the dungeon Charisis (Howling Stones) and some clues on how to get the key to enter. There is little practical reason to do this.",
         "Need all dialogues, faction hits if any, exact in-game name of quest items/rewards, exact in-game names of additional quest mobs."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Burning Dead",
@@ -68121,7 +68748,8 @@
         "I am not sure what the third is. A post on Allah's mentions a \"Burning Prince's Blessing\"",
         "Bring these to Opal and you should get the wand. You need a very high faction to get this quest.",
         "The Sapphire of Souls is speculated to be the Blackened Sapphire, while Marnek's Wand of the Burning Dead is speculated to be the Blackened Wand. Simply returning both items to Opal with kindly faction results in no reward."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Cigar",
@@ -68181,7 +68809,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Clothspinner Sisters (evil)",
@@ -68268,7 +68897,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Clothspinner Sisters (good)",
@@ -68487,7 +69117,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Donations",
@@ -68560,7 +69191,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Emissary",
@@ -68661,7 +69293,8 @@
             "page": "Marda's Secret Mission"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Etched Stone",
@@ -68816,7 +69449,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Falchion",
@@ -68887,7 +69521,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Family Chest Straps",
@@ -68925,7 +69560,8 @@
         "You say, 'what contests of the fist?'",
         "Bring him back the backbone of Phinigel Autropos from Kedge (yes, the backbone also used in the bard epic):",
         "Need all dialogues, current faction hits if any, /loc of Bjoskhua Blackfist, info on other quest rewards if any, minimum faction required to get quest, etc."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Fiery Avenger",
@@ -69106,7 +69742,8 @@
       "steps": [
         "You say, 'Hail, Gozzrem'",
         "You say, 'I seek the arcane.'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Fisherman",
@@ -69197,7 +69834,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "The Fishslayers",
@@ -69310,7 +69948,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Four Fragments",
@@ -69445,7 +70084,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Frikniller Family",
@@ -69494,7 +70134,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Geologist's Purloined Tools",
@@ -69636,7 +70277,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Gift Box",
@@ -69789,7 +70431,8 @@
             "page": "Hug"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Gnoll Slayer",
@@ -69928,7 +70571,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Gnome Take",
@@ -70109,7 +70753,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Grammar Manual",
@@ -70191,7 +70836,8 @@
             "label": "Chef Nilham"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Icestar Dims",
@@ -70394,7 +71040,8 @@
             "page": "Reaver of Xalgoz"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Lorekeeper's Scrolls",
@@ -70468,7 +71115,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Lost Circle",
@@ -70580,7 +71228,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "EpicQuests"
     },
     {
       "name": "The Lost Map",
@@ -70690,7 +71339,8 @@
             "page": "Captain Nalot"
           }
         ]
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Lost Pet",
@@ -70752,7 +71402,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "The Lost Snake",
@@ -70785,7 +71436,8 @@
             "page": "Animal Trainer Visop"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Lost Tome",
@@ -70831,7 +71483,8 @@
         "Tome of Elemental Thought (confirmed from Jualicn; Ralgyn; Jaelk; Lararith)",
         "Tome of Elemental Understanding (confirmed from Ralgyn; Jaelk)",
         "In exchange, you receive a Chord of Vines."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Lottery Ticket",
@@ -70946,7 +71599,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Luck of Allix",
@@ -70999,7 +71653,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Mighty Garou",
@@ -71085,7 +71740,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Mighty Snowfang Hero",
@@ -71323,7 +71979,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The New Worker",
@@ -71360,7 +72017,8 @@
             "page": "an undead foreman"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Nitrates and the Assassin",
@@ -71557,7 +72215,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Orc Impaler",
@@ -71949,7 +72608,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Power of the Gatecallers",
@@ -71982,7 +72642,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Rat King",
@@ -72106,7 +72767,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Regurgitonic",
@@ -72215,7 +72877,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Restraining Order",
@@ -72393,7 +73056,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Rogue Take",
@@ -72555,7 +73219,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Second Arcane Test",
@@ -72590,7 +73255,8 @@
         "You say, 'Hail, Gozzrem'",
         "You say, 'I seek the arcane'",
         "You say, 'What is the second quest?'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Spirit of Garzicor",
@@ -72980,7 +73646,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Summoning of Dread",
@@ -73024,7 +73691,8 @@
         "Griffon Eye",
         "Ice Giant Toes",
         "Powder of Reanimation"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Summoning of Fright",
@@ -73085,7 +73753,8 @@
             "page": "Lesser Faydark"
           }
         ]
-      ]
+      ],
+      "eraTag": "Paineel"
     },
     {
       "name": "The Summoning of Terror",
@@ -73157,7 +73826,8 @@
             "page": "Najena"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Supply Run - Eastern Wastes",
@@ -73185,7 +73855,8 @@
         "You say, 'what eastern wastes'",
         "Give 500gp to Svekk and you will receive a Giant Sack of Supplies.",
         "Fjloaren (at the Giant Fort loc: -1500, 3000ish) will give you a Velium Torque to return to Svekk, who will rewards you with approximately 100gp and faction for completing the mission."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Supply Run - Great Divide",
@@ -73220,7 +73891,8 @@
         "50pp will buy a \"Giant Sack of Supplies\"",
         "Bekerak (at the Giant Fort loc: -3011, -2766ish) gives you a note for Svekk, who gives you a Voucher tells you upon return that he needs a Klezendian Crystal (uncommon drop from random orcs or geonids in the Crystal Caverns). When you return the voucher and crystal, Svekk gives you a Large Supply Sack for Bekerak.",
         "Upon delivery to Bekerak you receive the Kromrif Battle Totem."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Supply Run - Wakening Land",
@@ -73317,7 +73989,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Sword of Nobility",
@@ -73422,7 +74095,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Tattered Pouch",
@@ -73565,7 +74239,8 @@
       "steps": [
         "At the observatory past the windmills in the Steamfonts a female gnome name Brona Frugrin is a telescope lens crafter and she believes that if you can get the retina of the beholder named Borxx, who may be found in either Runnyeye or Beholder at certain times, and return it to her, she can create a telescope unlike any other.",
         "Borxx is a L30 Evil Eye-type monster. Bringing back her loot, the evil eye lens, will yield a 2h blunt weapon called the Staff of the Observers."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Test of the Green and Blue",
@@ -73710,7 +74385,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "The Torn Pouch",
@@ -73787,7 +74463,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Torrid Corruptor",
@@ -74124,7 +74801,8 @@
           "note": "Combine the four components in the ruined harpsichord at (368, 65), in the main lobby near Lord Ollix Everling. It is directly to the left while facing the staircase.",
           "context": "Castle Access and Library Key: Complete Hate, Betrayal, and Trust to enter Nektropos Castle. Inside, hail Lord Ollix Everling and follow his dialogue. He is near the ruined harpsichord in the main hall; his exact NPC coordinates have not yet been recorded. For the Nektropos Library Key, collect these four glowing ground items. The coordinates are the items' ground-spawn positions, not the nearby…"
         }
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Traitor",
@@ -74433,7 +75111,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Unnamed Gift",
@@ -74751,7 +75430,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "The Vengeful Musicians",
@@ -75005,7 +75685,8 @@
             "page": ":Blued Two-Handed Hammer"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "The Waylaid Courier",
@@ -75679,7 +76360,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Thex Dagger Quest",
@@ -75763,7 +76445,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Thex Mallet Quest",
@@ -75866,7 +76549,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "This Means Warrr",
@@ -75973,7 +76657,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tibrinn's Quest",
@@ -76129,7 +76814,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Tiny Skeletons",
@@ -76269,7 +76955,8 @@
             "page": "Everfrost Peaks"
           }
         ]
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Titan Samples (evil)",
@@ -76318,7 +77005,8 @@
         "\"Excellent!!! These shall provide valuable information to my research on the Spirit Realm.\"",
         "No faction hits, No Coin.",
         "You receive Staff of the Moribund Spirits."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Titan Samples (good)",
@@ -76422,7 +77110,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Toko's Head",
@@ -76465,7 +77154,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tome of Ages",
@@ -76532,7 +77222,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tomer's Rescue",
@@ -76591,7 +77282,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tonics for Groflah",
@@ -76726,7 +77418,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Torch Of Alna Quest",
@@ -76819,7 +77512,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tormax's Head - Dragons",
@@ -76863,7 +77557,8 @@
         "He gives you White Dragonscale Boots.",
         "If you give him back the boots:",
         "He gives you: White Dragon Helm. If you give him back the helm, he gives you: Clawed Griffin Sword."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Tormax's Head - Dwarves",
@@ -76889,7 +77584,8 @@
         "Dain Frostreaver will accept Tormax's head at kindly or better faction.",
         "Upon turning in King Tormax's Head, obtained by killing King Tormax in Kael Drakkel, to Dain Frostreaver IV:",
         "Dain Frostreaver IV shouts 'Let it be know from this day forth that ______ and their companions are Heros of the Coldain Kingdom. King Tormax has been slain, it is a time for celebration. Let no tankard go unfilled!'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Totemic Armor Quests",
@@ -77623,7 +78319,8 @@
             "page": "Wolves of the North"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tribunal Healing",
@@ -77766,7 +78463,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Trooper Scale Armor",
@@ -78064,7 +78762,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Trueshot Longbow Quest",
@@ -78404,7 +79103,8 @@
             "page": "Lord Grimlot's Love"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tumpy Tonics",
@@ -78519,7 +79219,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tunare Scouts Dagger",
@@ -78580,7 +79281,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tunare Symbol Quests",
@@ -78721,7 +79423,8 @@
             "page": "Yeolarn Bronzeleaf"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Tunic of Ridossan Quest",
@@ -78893,7 +79596,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Ulthork Tusks Quest",
@@ -78991,7 +79695,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Unfortunate News",
@@ -79011,7 +79716,8 @@
       "expReward": true,
       "steps": [
         "Deliver the responses back to Dorian in Lake Nerius"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Unkempt Druids (Quest)",
@@ -79499,7 +80205,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Vasty Deep Water",
@@ -79766,7 +80473,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Velious Class Armor",
@@ -79868,7 +80576,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Velious Class Armor Comparisons",
@@ -80121,7 +80830,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Velium Retrieval",
@@ -80221,7 +80931,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Vengeance for Frenway",
@@ -80300,7 +81011,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Visceral Dagger",
@@ -80721,7 +81433,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Vkjor's Minor Task",
@@ -80765,7 +81478,8 @@
         "You receive 5 platinum from Graktar Bluehammer.",
         "Note: There are a few problems with this quest. One, Vkjor says Graktar's brother name is Vkalth. Graktar after turning in the Large Note says his name is Felkak and refers to him that way. Vkjor does not respond to anything about returning to him. What to do with the ring Graktar gives? Graktar refused it.",
         "Need all dialogues (these are transcriptions), current faction hits if any, /loc of quest mobs, quest items, quest rewards, any additional information required to solve the quest, etc."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wage War Upon The Coldain",
@@ -80810,7 +81524,8 @@
         "You say, 'what about the Coldain?'",
         "a kromrif recruiter says 'The Coldain are the ice dwarves who dwell in the city of Thurgadin. They are a blight upon the land known as Velious, speaking the word of their god, Brell.'",
         "On handing in heads you get faction, and..."
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wall Squad Ring",
@@ -81323,7 +82038,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Warrior Pike Quests",
@@ -81450,7 +82166,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Warrior Skyshrine Armor Quests",
@@ -81560,7 +82277,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Warrior Thurgadin Armor Quests",
@@ -81671,7 +82389,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Watcher Torches",
@@ -81702,7 +82421,8 @@
         "You say, 'What goblin watchers?'",
         "Hand in three Watcher Signal Torch:",
         "You receive 7 silver from Captain Gideen."
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Weapons Delivery",
@@ -81784,7 +82504,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Weeping Wand Quest",
@@ -81840,7 +82561,8 @@
             "page": "Solusek's Flower"
           }
         ]
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Wenbie's Muffins",
@@ -81863,7 +82585,8 @@
         "You say, 'Where is Voleen's Bakery?'",
         "Muffins can be purchased from Voleen Tassen or Karn Tassen in the shop (or elsewhere around the world). Give him 1-4 individual (not stacked) Muffins. (Will crafted muffins work?)",
         "You receive 3-5 copper from Guard Wenbie. Occasionally you will receive a Brass Ring."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Wenglawks The Traitor",
@@ -81913,7 +82636,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Werewolf Hunters",
@@ -81944,7 +82668,8 @@
         "(20261010 After doing 50 at a time of the 400 I needed to turn in, then emptying my bags of the books, and doing another 50, I decided to turn",
         "the final 250 all at once. My bags filled again, and about 20 were stacked on my cursor, but I got ALL the faction gains.)",
         "You receive a LORE book called Fixxin Followigs Silvery Blades, which contains information about how to craft silver weapons. The chief reward is all the positive faction hits, though."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Werewolf Skin Cloak Quest",
@@ -82006,7 +82731,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "What Happened Here?",
@@ -82389,7 +83115,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Winds of Karana",
@@ -82465,7 +83192,8 @@
             "label": "Song: Selo's Accelerando"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Wino",
@@ -82532,7 +83260,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Wisdom - The Long Battle",
@@ -82571,7 +83300,8 @@
         "You say, 'Hail, Gozzrem'",
         "You say, 'I seek wisdom'",
         "You say, 'I seek the long battle'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wisdom - The Short Battle",
@@ -82605,7 +83335,8 @@
         "You say, 'Hail, Gozzrem'",
         "You say, 'I seek wisdom'",
         "You say, 'I seek the short battle'"
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wislen Mamluk's Catfish",
@@ -82693,7 +83424,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Wizard Epic Quest",
@@ -82845,7 +83577,8 @@
             "page": "Solomen"
           }
         ]
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Wizard Kael Armor Quests",
@@ -82955,7 +83688,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wizard Skyshrine Armor Quests",
@@ -83065,7 +83799,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wizard Spells (Evil)",
@@ -83113,7 +83848,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Wizard Spells (Good)",
@@ -83175,7 +83911,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Kunark"
     },
     {
       "name": "Wizard Thurgadin Armor Quests",
@@ -83286,7 +84023,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Wizard's First Assignment",
@@ -83316,7 +84054,8 @@
         "(~1% at Level 3)",
         "You receive a random low-level spell.",
         "There are no faction changes."
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Wolf Hide Armor",
@@ -83355,7 +84094,8 @@
         "You say, 'What boots?'",
         "You say, 'What cloaks?",
         "You say, 'What belts?"
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Wolfskin Gloves Quest",
@@ -83518,7 +84258,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Temple"
     },
     {
       "name": "Xelha's Cyclops Eye",
@@ -83584,7 +84325,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Yegek's Test, Part 1",
@@ -83636,7 +84378,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Yegek's Test, Part 2",
@@ -83673,7 +84416,8 @@
         ],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Yelinak's Head Quest",
@@ -83719,7 +84463,8 @@
           }
         ],
         []
-      ]
+      ],
+      "eraTag": "Velious"
     },
     {
       "name": "Yuio's Illness",
@@ -83801,7 +84546,8 @@
         [],
         [],
         []
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Zimel's Blades (SoulFire)",
@@ -83975,7 +84721,8 @@
             "page": "Brother Hayle"
           }
         ]
-      ]
+      ],
+      "eraTag": "Classic"
     },
     {
       "name": "Zombie Flesh Quest",
