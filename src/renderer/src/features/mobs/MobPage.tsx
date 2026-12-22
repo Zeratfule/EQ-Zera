@@ -324,8 +324,28 @@ function KillsSection({ kill }: { kill?: MobKillFacts }): JSX.Element {
   )
 }
 
-/** Attribution for whatever the wiki contributed, when it contributed anything. */
-function WikiSourceLine({ wikiUrl }: { wikiUrl?: string }): JSX.Element | null {
+/**
+ * Attribution for whatever the wiki contributed, when it contributed anything. A hand-built
+ * catalog row (`docPages`) has no page of its own, so it credits the pages it was built from
+ * rather than linking a title the wiki would answer with "page does not exist".
+ */
+function WikiSourceLine({ page, docPages }: { page?: string; docPages?: string[] }): JSX.Element | null {
+  if (docPages?.length) {
+    return (
+      <Typography variant="caption" color="text.disabled" display="block" sx={{ mt: 2 }}>
+        No wiki page for this mob yet. Built from eqlwiki.com:{' '}
+        {docPages.map((title, i) => (
+          <span key={title}>
+            {i > 0 ? ', ' : ''}
+            <a href={wikiPageUrl(title)} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
+              {title}
+            </a>
+          </span>
+        ))}
+      </Typography>
+    )
+  }
+  const wikiUrl = wikiPageUrl(page)
   if (!wikiUrl) return null
   return (
     <Typography variant="caption" color="text.disabled" display="block" sx={{ mt: 2 }}>
@@ -363,7 +383,6 @@ export function MobPage({ target, kills }: { target: MobTarget; kills: KillMap }
 
   const { wiki, outOfEra, lines, byKey, extra } = dropSections(data)
   const quests = data?.quests ?? []
-  const wikiUrl = wikiPageUrl(data?.page)
 
   return (
     <>
@@ -392,7 +411,7 @@ export function MobPage({ target, kills }: { target: MobTarget; kills: KillMap }
       <KillsSection kill={kill} />
       {/* ---- 5. RESISTS ---- what it shrugs off and what it does not, mined from the logs. */}
       <ResistProfile mob={mob} />
-      <WikiSourceLine wikiUrl={wikiUrl} />
+      <WikiSourceLine page={data?.page} docPages={data?.docPages} />
 
       {/* One hop deep: the item's own dialog. Mounted only on demand (see ItemDrillDown). */}
       {drill && (

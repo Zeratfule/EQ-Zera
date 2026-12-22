@@ -42,6 +42,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
 import { isMobPage, parseMobPage } from './sources/mobPage'
+import { withCuratedMobs } from './sources/curatedMobs'
 import { corpusItemTest, corpusScrollTest, type ItemDbFile } from '../src/main/itemsDb'
 import type { MobData, MobEntry } from '../src/shared/types'
 
@@ -377,14 +378,18 @@ async function main(): Promise<void> {
     if (++done % 250 === 0) console.log(`  ${done}/${pages.length}  (mobs so far: ${mobs.length})`)
   }
 
-  mobs.sort((a, b) => a.page.localeCompare(b.page))
+  // Hand-built profiles for mobs with no wiki page of their own (scripts/sources/curatedMobs.ts).
+  const merged = withCuratedMobs(mobs)
+  for (const name of merged.superseded) {
+    console.log(`  curated row "${name}" now has a wiki page; the scraped row wins. Delete it from curatedMobs.ts.`)
+  }
   // A reparse fetched nothing, so the wikitext is as old as the last real scrape: keep its stamp.
   const prior = reparse && existsSync(OUT_PATH) ? (JSON.parse(readFileSync(OUT_PATH, 'utf8')) as MobData) : null
   const out: MobData = {
     scrapedAt: prior?.scrapedAt ?? new Date().toISOString(),
     source:
       'eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template',
-    mobs
+    mobs: merged.mobs
   }
   mkdirSync(dirname(OUT_PATH), { recursive: true })
   writeFileSync(OUT_PATH, JSON.stringify(out, null, 2))

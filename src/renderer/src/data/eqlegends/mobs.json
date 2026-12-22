@@ -101292,6 +101292,21 @@
       ]
     },
     {
+      "page": "Investigator Zeroszh",
+      "name": "Investigator Zeroszh",
+      "zones": [
+        "Howling Stones"
+      ],
+      "drops": [
+        "Boots of Concentration",
+        "Guise of the Hunter"
+      ],
+      "docPages": [
+        "Guise of the Hunter",
+        "Boots of Concentration"
+      ]
+    },
+    {
       "page": "Ioltos V`ghera",
       "name": "Ioltos V`ghera",
       "level": "54",

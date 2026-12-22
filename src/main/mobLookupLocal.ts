@@ -82,6 +82,7 @@ export function knowledgeFromCatalog(display: string, e: MobEntry): MobKnowledge
   if (e.level) out.levelText = e.level
   if (e.zones?.length) out.zone = e.zones.join(', ')
   if (e.drops?.length) out.dropsWiki = e.drops.map((item): MobDrop => ({ item }))
+  if (e.docPages?.length) out.docPages = [...e.docPages]
   return out
 }
 

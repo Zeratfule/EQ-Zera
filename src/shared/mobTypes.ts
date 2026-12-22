@@ -71,6 +71,13 @@ export interface MobEntry {
    * — which is the honest answer for the ~20% that say "Various" or "?" (world-model law 1).
    */
   loc?: MobLoc[]
+  /**
+   * HAND-BUILT ROWS ONLY (scripts/sources/curatedMobs.ts): the mob has no wiki page of its own,
+   * so `page` is just its name, and these are the wiki pages that DO document it (the item
+   * pages whose "drops from" names it). Every fact in such a row comes from one of them. The
+   * mob page links here instead of to a `page` that does not exist. Absent on scraped rows.
+   */
+  docPages?: string[]
 }
 
 export interface MobData {
@@ -163,6 +170,8 @@ export interface MobKnowledge {
   dropsSeen?: MobSeenDrop[]
   /** quests the local catalog ties to this mob. Absent when none do. */
   quests?: MobQuestUse[]
+  /** a hand-built catalog row's documenting pages (MobEntry.docPages); `page` has no wiki page */
+  docPages?: string[]
   /** served from the persistent cache (vs a fresh network lookup) */
   cached: boolean
   /** the wiki lookup ran and found no page for this mob (a real negative) */
