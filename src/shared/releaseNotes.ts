@@ -135,6 +135,21 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The 2026-12-15 client's 192-field spells_us.txt (Discord report, blueman3000).
+  {
+    version: '1.31.20',
+    date: '2026-12-22',
+    entries: [
+      {
+        kind: 'fixed',
+        text: "Mob resist estimates work again after the December 15 game patch, which added a column to the game's spell file. Con cards no longer say resists need your spells_us.txt."
+      },
+      {
+        kind: 'fixed',
+        text: "The AA planner matches Trickster's Misdirection again, which the same patch renamed."
+      }
+    ]
+  },
   // Completed quests + expansion tags; own data folder; Investigator Zeroszh (Discord reports).
   {
     version: '1.31.19',
