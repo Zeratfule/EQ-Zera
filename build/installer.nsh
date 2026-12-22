@@ -272,9 +272,10 @@ Var pid
 #    accidentally-empty define would be `RMDir /r "$APPDATA\"` - the entire roaming
 #    profile. It must stay in sync with package.json `name` (= Electron's
 #    app.getName(), there being no productName in package.json) and with the prod row of
-#    src/main/channel.ts. NEVER widen this: `%APPDATA%\eq-tools` is the pre-rename
-#    BACKUP that the one-time seed reads from, and `%APPDATA%\everquest-companion-dev`
-#    is the running dev app's data. Neither is ours to delete.
+#    src/main/channel.ts (eq-zera since 1.31.19). NEVER widen this: `%APPDATA%\eq-tools` and
+#    `%APPDATA%\everquest-companion` are the older dirs the one-time seed copies from (the
+#    latter is also the upstream EverQuest Companion's live data), and
+#    `%APPDATA%\eq-zera-dev` is the running dev app's data. None of them are ours to delete.
 !macro customUnInstall
   # Build-time proof that the hook actually fires. `!ifmacrodef customUnInstall` lives in
   # uninstaller.nsh, which is only !included in the -DBUILD_UNINSTALLER pass, so this line
@@ -306,7 +307,7 @@ Var pid
   ${If} $installMode == "all"
     SetShellVarContext current
   ${EndIf}
-  RMDir /r "$APPDATA\everquest-companion"
+  RMDir /r "$APPDATA\eq-zera"
   ${If} $installMode == "all"
     SetShellVarContext all
   ${EndIf}

@@ -349,8 +349,8 @@ docs/agents-archive.md.
   dev stdout, grep `[everquest-companion:error]` (source tags:
   `main:uncaughtException`, `renderer:ErrorBoundary`, …). `<userData>` is
   PER CHANNEL (below) — a dev-app error is in
-  `%APPDATA%\everquest-companion-dev\errors.log`, the installed app's in
-  `%APPDATA%\everquest-companion\errors.log`. Info logs use the
+  `%APPDATA%\eq-zera-dev\errors.log`, the installed app's in
+  `%APPDATA%\eq-zera\errors.log` (everquest-companion[-dev] before 1.31.19). Info logs use the
   `[everquest-companion]` prefix. ErrorBoundary prevents blank windows. Check
   it first when anything's weird.
 - `npm run typecheck` (node+web) before done. Small data JSONs are
@@ -1605,11 +1605,11 @@ the full per-lane evidence lives in docs/agents-archive.md.
 - **Uninstall asks before discarding user data.** `deleteAppDataOnUninstall`
   stays `false`; the ONLY deletion path is `customUnInstall` in
   `build/installer.nsh`, which prompts "Keep your settings and history?"
-  (Yes = default = keep) and only on No does `RMDir /r "$APPDATA\everquest-companion"`.
+  (Yes = default = keep) and only on No does `RMDir /r "$APPDATA\eq-zera"`.
   A `/S` uninstall NEVER prompts and ALWAYS preserves — that is the contract the
   sandbox harness and every scripted uninstall rely on. It must never widen to
-  `%APPDATA%\eq-tools` (the pre-rename backup the one-time seed reads) or
-  `%APPDATA%\everquest-companion-dev` (the running dev app). Gotcha: `${Silent}`
+  `%APPDATA%\eq-tools` or `%APPDATA%\everquest-companion` (seed sources; the latter
+  is also the upstream EverQuest Companion's live data) or `%APPDATA%\eq-zera-dev`. Gotcha: `${Silent}`
   is USELESS for that test — oneClick's `un.onInit` calls `SetSilent silent`
   after its own confirm dialog, so the section always sees silent; detect the real
   `/S` from `${GetParameters}`/`${GetOptions}` instead.
@@ -1657,8 +1657,8 @@ the full per-lane evidence lives in docs/agents-archive.md.
 
   | channel | when | userData |
   |---|---|---|
-  | prod | `app.isPackaged` | `%APPDATA%\everquest-companion` |
-  | dev | not packaged | `%APPDATA%\everquest-companion-dev` |
+  | prod | `app.isPackaged` | `%APPDATA%\eq-zera` |
+  | dev | not packaged | `%APPDATA%\eq-zera-dev` |
   | e2e | `EQ_E2E=1` | temp dir (`EQ_E2E_USER_DATA` or `mkdtemp`) |
 
 - Separate dirs ⇒ separate single-instance locks (Chromium keys
@@ -1667,8 +1667,15 @@ the full per-lane evidence lives in docs/agents-archive.md.
   that both won `requestSingleInstanceLock()` on different dirs and where
   the second lost on a shared dir. Never "fix" a second instance quitting by
   weakening the lock; check the channel first.
-- ONE-TIME SEED (prod + dev, never e2e): if the channel's dir does not exist
-  and `%APPDATA%\eq-tools` does, an allowlist is COPIED and a
+- OWN DATA FOLDER (1.31.19): prod/dev were `everquest-companion[-dev]`, the
+  SAME dir as the upstream EverQuest Companion, so the two apps shared one
+  single-instance lock (launching one silently focused the other) and
+  invalidated each other's engine checkpoints (KnineDHP's endless Combat
+  spinner, 2026-12-21). Never move back to a name upstream uses.
+- ONE-TIME SEED (prod + dev, never e2e), `src/main/userDataSeed.ts`: if the
+  channel's dir does not exist, everything in `everquest-companion[-dev]`
+  except Chromium caches is COPIED; failing that, `%APPDATA%\eq-tools` is
+  the source and an allowlist is COPIED and a
   `migrated-from.json` stamp written; Chromium caches / lockfile / errors.log
   deliberately skipped; the old dir is never modified — it's the backup.
   Guard is "target dir absent" so it can't run twice; failures log and

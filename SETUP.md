@@ -58,7 +58,7 @@ npm run dev
 ```
 
 The app opens with hot reload. In EverQuest type `/log on`. Dev builds keep their settings in
-`%AppData%\everquest-companion-dev\`, separate from an installed build.
+`%AppData%\eq-zera-dev\`, separate from an installed build.
 
 ## 5. Checks
 

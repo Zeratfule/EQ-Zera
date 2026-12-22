@@ -33,7 +33,7 @@ ask otherwise.
 | Thing                                              | Access                                 |
 | -------------------------------------------------- | -------------------------------------- |
 | Your EverQuest log file(s)                          | **read-only**, never modified. Uploaded only as an opt-in, previewed, scrubbed slice attached to a bug report you send — see [Feedback reports](#feedback-reports) |
-| `%APPDATA%\everquest-companion\`                    | read/write — your settings and progress |
+| `%APPDATA%\eq-zera\`                                | read/write — your settings and progress |
 | `%LOCALAPPDATA%\Programs\everquest-companion\`      | the install directory                   |
 | Windows registry (`HKCU`, uninstall entry)          | written by the installer only           |
 
