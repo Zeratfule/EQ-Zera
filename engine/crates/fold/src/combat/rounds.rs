@@ -317,6 +317,15 @@ impl RoundAccum {
         self.pending.clear();
     }
 
+    /// Close the open second for good and release the scratch, for a fight that will fold nothing
+    /// more. `snapshot()` answers the same before and after: it folds the open second the same way.
+    pub fn seal(&mut self) {
+        self.flush();
+        self.pending = JsMap::new();
+        self.open_second = -1;
+        self.key = String::new();
+    }
+
     /// The lanes as they stand, including the still-open second, without touching the accumulator.
     /// A snapshot can be taken any number of times, mid-fight, with byte-identical results.
     pub fn snapshot(&self) -> Vec<RoundLaneTally> {

@@ -211,6 +211,8 @@ pub fn finalize_current(st: &mut EngineState) {
     // Compute the immutable summary once, now that the encounter is frozen. A finalized fight's
     // summary never uses `now`, so 0 is a safe sentinel.
     enc.summary = Some(enc_summary(&enc, "fight", 0));
+    // A frozen fight folds nothing more, so its round accumulators collapse to what views read.
+    enc.agg.seal();
     enc.shrink_rings();
     st.history.push(Arc::new(enc));
     // Timeline memory bound: keep the event ring only for the most recent `TIMELINE_HISTORY_CAP`

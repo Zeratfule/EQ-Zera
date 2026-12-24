@@ -23,6 +23,7 @@ pub mod collate;
 pub mod encounter;
 pub mod healing;
 pub mod ingest;
+pub mod legacy_rounds;
 pub mod lifecycle;
 pub mod others;
 pub mod petnudge;

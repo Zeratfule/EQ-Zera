@@ -15,12 +15,26 @@
 //! is fine rather than a bug to fix: parity is deep equality, under which object key order is not a
 //! claim. What the order is load-bearing for is the arrays derived from `values()`, and those are
 //! built before serialization.
+//!
+//! THE INDEX IS BUILT ONLY FOR A MAP THAT GROWS PAST `INDEX_AFTER` ENTRIES (EQ Zera, 2026-12-24).
+//! Almost every map here is tiny: a fight's per-skill and per-category rows, a source's modifier
+//! tallies, a round lane's pending swings. The fold holds about a million of them on a long log, and
+//! each used to carry a `HashMap` index with a second owned copy of every key, which cost more than
+//! the rows themselves (a 1.24 GB log: about 1 GB of fold heap). A small map now finds a key by
+//! walking its entries, which for a handful of short strings is also faster than hashing; the index
+//! appears the moment a map passes the threshold and is kept complete from then on. Iteration order,
+//! lookups and serialization are unchanged: the entries vector was always the truth.
 
 use std::collections::HashMap;
+
+/// Past this many entries a map builds its hash index; at or below it a lookup walks the entries.
+const INDEX_AFTER: usize = 8;
 
 #[derive(Debug, Clone)]
 pub struct JsMap<V> {
     entries: Vec<(String, V)>,
+    /// Empty while the map is small. Once `entries` has grown past [`INDEX_AFTER`] it is complete
+    /// (every key, mapped to its position) and stays complete through inserts and removals.
     at: HashMap<String, usize>,
 }
 
@@ -40,7 +54,7 @@ impl<V> JsMap<V> {
 
     pub fn clear(&mut self) {
         self.entries.clear();
-        self.at.clear();
+        self.at = HashMap::new();
     }
 
     pub fn len(&self) -> usize {
@@ -51,57 +65,81 @@ impl<V> JsMap<V> {
         self.entries.is_empty()
     }
 
+    /// The position of `key`, through the index when there is one and by a walk when there is not.
+    fn find(&self, key: &str) -> Option<usize> {
+        if self.at.is_empty() {
+            self.entries.iter().position(|(k, _)| k == key)
+        } else {
+            self.at.get(key).copied()
+        }
+    }
+
+    /// Append a key known to be absent, building or extending the index as the size requires.
+    fn push(&mut self, key: String, value: V) -> usize {
+        let i = self.entries.len();
+        if !self.at.is_empty() {
+            self.at.insert(key.clone(), i);
+        }
+        self.entries.push((key, value));
+        if self.at.is_empty() && self.entries.len() > INDEX_AFTER {
+            self.at = self
+                .entries
+                .iter()
+                .enumerate()
+                .map(|(j, (k, _))| (k.clone(), j))
+                .collect();
+        }
+        i
+    }
+
     pub fn contains_key(&self, key: &str) -> bool {
-        self.at.contains_key(key)
+        self.find(key).is_some()
     }
 
     pub fn get(&self, key: &str) -> Option<&V> {
-        self.at.get(key).map(|&i| &self.entries[i].1)
+        self.find(key).map(|i| &self.entries[i].1)
     }
 
     pub fn get_mut(&mut self, key: &str) -> Option<&mut V> {
-        match self.at.get(key) {
-            Some(&i) => Some(&mut self.entries[i].1),
+        match self.find(key) {
+            Some(i) => Some(&mut self.entries[i].1),
             None => None,
         }
     }
 
-    /// The row for `key`, made by `make` and appended when absent - ONE hash, where the
+    /// The row for `key`, made by `make` and appended when absent - one lookup, where the
     /// `contains_key` / `insert` / `get_mut` spelling the fold used on every hit paid three, and an
     /// owned key only on the miss (Z Engine, 2026-09-06).
     pub fn get_or_insert_with(&mut self, key: &str, make: impl FnOnce() -> V) -> &mut V {
-        let i = match self.at.get(key) {
-            Some(&i) => i,
-            None => {
-                let i = self.entries.len();
-                self.at.insert(key.to_string(), i);
-                self.entries.push((key.to_string(), make()));
-                i
-            }
+        let i = match self.find(key) {
+            Some(i) => i,
+            None => self.push(key.to_string(), make()),
         };
         &mut self.entries[i].1
     }
 
     /// `map.set(k, v)` — an existing key keeps its position, a new one appends.
     pub fn insert(&mut self, key: String, value: V) {
-        match self.at.get(&key) {
-            Some(&i) => self.entries[i].1 = value,
+        match self.find(&key) {
+            Some(i) => self.entries[i].1 = value,
             None => {
-                self.at.insert(key.clone(), self.entries.len());
-                self.entries.push((key, value));
+                self.push(key, value);
             }
         }
     }
 
     /// `map.delete(k)` — true when something was removed. See the header on the cost.
     pub fn remove(&mut self, key: &str) -> bool {
-        let Some(i) = self.at.remove(key) else {
+        let Some(i) = self.find(key) else {
             return false;
         };
         self.entries.remove(i);
-        for slot in self.at.values_mut() {
-            if *slot > i {
-                *slot -= 1;
+        if !self.at.is_empty() {
+            self.at.remove(key);
+            for slot in self.at.values_mut() {
+                if *slot > i {
+                    *slot -= 1;
+                }
             }
         }
         true
@@ -186,5 +224,28 @@ mod tests {
         assert_eq!(m.get("c"), Some(&3));
         m.insert("b".into(), 4);
         assert_eq!(m.values().copied().collect::<Vec<_>>(), vec![9, 3, 4]);
+    }
+
+    #[test]
+    fn a_map_that_crosses_the_index_threshold_answers_the_same_both_sides_of_it() {
+        let mut m: JsMap<usize> = JsMap::new();
+        for n in 0..40 {
+            m.insert(format!("k{n}"), n);
+            for k in 0..=n {
+                assert_eq!(m.get(&format!("k{k}")), Some(&k));
+            }
+            assert!(!m.contains_key("absent"));
+        }
+        assert!(m.remove("k3"));
+        assert_eq!(m.get("k4"), Some(&4));
+        *m.get_or_insert_with("k5", || 0) += 100;
+        assert_eq!(m.get("k5"), Some(&105));
+        assert_eq!(m.keys().nth(3), Some("k4"));
+        let mut small: JsMap<usize> = JsMap::new();
+        small.insert("a".into(), 1);
+        small.insert("b".into(), 2);
+        assert!(small.remove("a"));
+        assert_eq!(small.get("b"), Some(&2));
+        assert_eq!(small.len(), 1);
     }
 }

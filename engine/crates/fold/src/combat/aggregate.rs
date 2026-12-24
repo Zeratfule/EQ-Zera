@@ -10,13 +10,15 @@
 //! `out` / `inc` / `targets` publish their iteration order, so they are `JsMap`s, never `HashMap`s.
 
 use crate::combat::healing::HealAccum;
+use crate::combat::legacy_rounds::accrue_round;
+pub use crate::combat::legacy_rounds::{finalize_rounds, RoundsAccum};
 use crate::combat::procdetect::{add_spell_proc, SpellProcFold, SpellProcLane};
 use crate::combat::procwindows::WindowAccum;
 use crate::combat::rounds::{RoundAccum, SwingRecord};
 use crate::jsmap::JsMap;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 /// The engine's internal damage record. Sourced from the canonical `damage` event, but with a
 /// non-null attacker — caster-less other-player DoTs carry `attacker: null` and are dropped by the
@@ -200,37 +202,6 @@ pub struct ModifierTally {
     /// Of those, how many carried no amount (an avoided swing).
     pub avoided: i64,
     pub total: i64,
-}
-
-/// The legacy melee-rounds heuristic: `skill_lower` → (`floor(ts/1000)` → hits in that bucket).
-///
-/// The buckets are the only state; the hits-per-round histogram is derived at view time and not
-/// cached back, because a view build may not write to the aggregate. `HashMap` and not `JsMap`
-/// because `finalize_rounds` counts the values and never publishes an order.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct RoundsAccum {
-    pub bucket: HashMap<String, HashMap<i64, i64>>,
-}
-
-fn accrue_round(r: &mut RoundsAccum, skill: &str, ts: i64) {
-    let seconds = r.bucket.entry(skill.to_lowercase()).or_default();
-    *seconds.entry(ts.div_euclid(1_000)).or_insert(0) += 1;
-}
-
-/// Collapse the in-progress buckets into the hits-per-round histogram. Read-only, so calling it at
-/// snapshot or finalize is safe and repeatable.
-pub fn finalize_rounds(r: &RoundsAccum) -> Vec<i64> {
-    let mut hist: Vec<i64> = Vec::new();
-    for seconds in r.bucket.values() {
-        for &hits in seconds.values() {
-            let idx = (hits - 1).max(0) as usize;
-            if hist.len() <= idx {
-                hist.resize(idx + 1, 0);
-            }
-            hist[idx] += 1;
-        }
-    }
-    hist
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -460,6 +431,15 @@ pub struct Agg {
 impl Agg {
     pub fn new() -> Self {
         Agg::default()
+    }
+
+    /// Release what only a fight still folding needs: every source's per-second round buckets and
+    /// its open round second. Every view of the aggregate answers the same before and after.
+    pub fn seal(&mut self) {
+        for s in self.out.values_mut().chain(self.inc.values_mut()) {
+            s.rounds.seal();
+            s.round_acc.seal();
+        }
     }
 
     /// Sum of a source map's totals — the DPS numerator for a segment.
