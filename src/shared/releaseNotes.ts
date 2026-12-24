@@ -135,6 +135,17 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Engine memory on long logs: small JsMaps carry no index, finished fights seal their round data.
+  {
+    version: '1.31.22',
+    date: '2026-12-24',
+    entries: [
+      {
+        kind: 'changed',
+        text: 'The data engine uses less memory on long logs. On a 1.2 GB log with 26,000 fights it dropped from about 1,150 MB to 855 MB, with the same numbers and the same load time.'
+      }
+    ]
+  },
   // Combat tab spinner when the engine stops reading a log (Discord report, KnineDHP).
   {
     version: '1.31.21',
