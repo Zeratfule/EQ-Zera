@@ -135,6 +135,17 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Combat tab spinner when the engine stops reading a log (Discord report, KnineDHP).
+  {
+    version: '1.31.21',
+    date: '2026-12-24',
+    entries: [
+      {
+        kind: 'fixed',
+        text: "The Combat tab no longer sits on Reading log forever when the data engine stops reading a log partway through. It now says so, and the engine's reason is written to errors.log so a bug report can pin it down."
+      }
+    ]
+  },
   // The 2026-12-15 client's 192-field spells_us.txt (Discord report, blueman3000).
   {
     version: '1.31.20',
