@@ -29,7 +29,7 @@
         <a class="eqz-btn eqz-btn-primary" href="https://github.com/Zeratfule/EQ-Zera/releases/latest/download/eq-zera-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM4 19h16v2H4z"/></svg>Download for Windows</a>
         <a class="eqz-btn eqz-btn-ghost" href="https://github.com/Zeratfule/EQ-Zera/releases">All releases</a>
       </div>
-      <p class="eqz-meta"><span><b>v1.31.21</b></span><span>Windows 10 / 11, 64-bit</span><span>140 MB</span><span>Free, source on GitHub</span><span>Updates itself</span></p>
+      <p class="eqz-meta"><span><b>v1.31.22</b></span><span>Windows 10 / 11, 64-bit</span><span>140 MB</span><span>Free, source on GitHub</span><span>Updates itself</span></p>
     </div>
 
     <figure class="eqz-shot">
@@ -232,6 +232,12 @@
     <h2>Recent releases</h2>
     <div class="eqz-releases">
       <div class="eqz-release">
+        <div class="v">1.31.22<small>2026-12-24</small></div>
+        <ul>
+          <li><span class="eqz-tag eqz-tag-changed">Changed</span>The data engine uses less memory on long logs. On a 1.2 GB log with 26,000 fights it dropped from about 1,150 MB to 855 MB, with the same numbers and the same load time.</li>
+        </ul>
+      </div>
+      <div class="eqz-release">
         <div class="v">1.31.21<small>2026-12-24</small></div>
         <ul>
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>The Combat tab no longer sits on Reading log forever when the data engine stops reading a log partway through. It now says so, and the engine's reason is written to errors.log so a bug report can pin it down.</li>
@@ -242,15 +248,6 @@
         <ul>
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Mob resist estimates work again after the December 15 game patch, which added a column to the game's spell file. Con cards no longer say resists need your spells_us.txt.</li>
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>The AA planner matches Trickster's Misdirection again, which the same patch renamed.</li>
-        </ul>
-      </div>
-      <div class="eqz-release">
-        <div class="v">1.31.19<small>2026-12-21</small></div>
-        <ul>
-          <li><span class="eqz-tag eqz-tag-new">New</span>The Quests tab has a Completed view: how many quests you have finished, by expansion, start zone and class, plus Plane of Sky and epics. Quests finished in your log are recorded on their own, including ones from before this update.</li>
-          <li><span class="eqz-tag eqz-tag-new">New</span>Every quest page has a Mark complete button for quests the log cannot see, and shows which expansion the quest belongs to.</li>
-          <li><span class="eqz-tag eqz-tag-changed">Changed</span>EQ Zera now keeps its data in its own folder, so it no longer clashes with the original EverQuest Companion. Your settings and progress are copied over on first launch, and the old folder is left alone.</li>
-          <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Investigator Zeroszh in Howling Stones now has a Mobs tab entry with his two drops, Guise of the Hunter and Boots of Concentration, even though the wiki has no page for him yet.</li>
         </ul>
       </div>
     </div>
