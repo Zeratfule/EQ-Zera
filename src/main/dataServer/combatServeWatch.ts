@@ -62,12 +62,15 @@ export interface FoldMotion {
   readonly movedAt: number | null
   /** There is a character log to read at all. */
   readonly hasTarget: boolean
+  /** The engine stopped reading this log before it caught up (it said `idle` after the attach).
+   *  Definitive, so the card goes up at once rather than after `READINESS_STALL_MS`. */
+  readonly ended?: boolean
 }
 
 const NO_MOTION: FoldMotion = { movedAt: null, hasTarget: true }
 
 /** Which stalled state the card names, for the record. */
-export type StallCause = 'no-target' | 'not-attached' | 'not-live'
+export type StallCause = 'no-target' | 'not-attached' | 'not-live' | 'read-ended'
 
 export class CombatServeWatch {
   /** When the current run of combat-specific failures began, or null when there is none. */
@@ -132,6 +135,10 @@ export class CombatServeWatch {
       return null
     }
     this.stalledSince ??= now
+    if (fold.ended === true && fold.hasTarget) {
+      this.stalledAs = 'read-ended'
+      return { reason: 'read-ended', detail: STALL_WORDS['read-ended'] }
+    }
     const since = Math.max(this.stalledSince, fold.movedAt ?? Number.NEGATIVE_INFINITY)
     if (now - since < this.stallMs) {
       this.stalledAs = null
@@ -147,7 +154,8 @@ export class CombatServeWatch {
 export const STALL_WORDS: Readonly<Record<StallCause, string>> = {
   'no-target': 'EQ Zera has not found a character log to read.',
   'not-attached': 'The data engine has not started reading your character log.',
-  'not-live': 'Reading your log stopped making progress before it caught up.'
+  'not-live': 'Reading your log stopped making progress before it caught up.',
+  'read-ended': 'The data engine stopped reading your log partway through.'
 }
 
 /** What the card says happened when the engine's combat fold stopped. */

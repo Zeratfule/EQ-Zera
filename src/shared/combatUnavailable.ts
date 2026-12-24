@@ -45,6 +45,14 @@ export function combatUnavailableWords(u: CombatUnavailable): CombatUnavailableW
         'to show. Check that the EverQuest folder under Preferences is right and that your ' +
         'character has a log file there (logging is turned on in game with /log on). Restarting ' +
         'EQ Zera may help, and a bug report helps us fix it.'
+    },
+    'read-ended': {
+      headline: 'EQ Zera could not finish reading your log',
+      body:
+        'Something in this character log stopped EQ Zera partway through, so there are no fights ' +
+        'to show. The rest of the app keeps working. A bug report helps us find the line and fix ' +
+        'it. Until then, renaming the log file (add .old to its name) lets the game start a fresh ' +
+        'one that EQ Zera can read.'
     }
   }
   return words[u.reason]

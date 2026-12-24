@@ -310,7 +310,8 @@ export async function serveCombatSnapshot(
       const facts = engineReadinessFacts()
       fell.said = combatWatch.fellBack(why, Date.now(), {
         movedAt: facts.foldMovedAt,
-        hasTarget: facts.hasTarget
+        hasTarget: facts.hasTarget,
+        ended: facts.foldEnded
       })
       sayStall()
       return own()
@@ -363,7 +364,9 @@ function sayStall(): void {
   const err = new Error(
     now === null
       ? `the engine is reading again after a stall (${String(was)})`
-      : `the engine made no progress for ${String(READINESS_STALL_MS / 1000)} s (${now})`
+      : now === 'read-ended'
+        ? 'the engine stopped reading the log before it caught up (read-ended)'
+        : `the engine made no progress for ${String(READINESS_STALL_MS / 1000)} s (${now})`
   )
   err.name = 'EngineReadinessStall'
   logError('combat.snapshot', err)

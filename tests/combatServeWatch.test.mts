@@ -120,6 +120,26 @@ test('NOT ATTACHED, AND NO LOG TO ATTACH, are named apart', () => {
   assert.doesNotMatch(`${card.headline} ${card.body}`, /—/)
 })
 
+test('A FOLD THE ENGINE GAVE UP ON IS SAID AT ONCE, not after a minute of spinner (KnineDHP, 1.31.20)', () => {
+  const w = new CombatServeWatch()
+  const ended = { movedAt: T0, hasTarget: true, ended: true }
+  assert.deepEqual(w.fellBack('notLive', T0, ended), {
+    reason: 'read-ended',
+    detail: STALL_WORDS['read-ended']
+  })
+  assert.equal(w.stall(), 'read-ended')
+  // Not ended: the same moment is still loading.
+  const fresh = new CombatServeWatch()
+  assert.equal(fresh.fellBack('notLive', T0, { movedAt: T0, hasTarget: true, ended: false }), null)
+  // A real answer (a re-attach that went live) takes the card down.
+  w.served()
+  assert.equal(w.stall(), null)
+  const card = combatUnavailableWords({ reason: 'read-ended', detail: STALL_WORDS['read-ended'] })
+  assert.match(card.body, /rest of the app keeps working/)
+  assert.match(card.body, /bug report/)
+  assert.doesNotMatch(`${card.headline} ${card.body}`, /—/)
+})
+
 test('THE ENGINE’S OWN FAULT IS A STATEMENT, SO IT IS SAID AT ONCE', () => {
   const w = new CombatServeWatch()
   assert.deepEqual(w.engineFault(), { reason: 'engine-fault', detail: ENGINE_FAULT_WORDS })

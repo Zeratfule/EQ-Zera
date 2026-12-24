@@ -165,6 +165,17 @@ test('a turn that has been superseded touches nothing', async () => {
 
 // ---- 2. the exits that are real events ----------------------------------------------------------
 
+test('AN ENGINE THAT SAYS idle MID-FOLD HAS GIVEN UP, so the wait ends and says so (KnineDHP, 1.31.20)', async () => {
+  // The ingest panicked or hit an I/O error a split second in and the world went `idle`. Nothing
+  // will move it again; polling it forever was "Reading log..." forever.
+  const idle: FoldHealth = { status: 'idle', epoch: 2, events: 40, mark: { offset: 4096 } }
+  const r = rig([folding(1024, 10), folding(4096, 40), idle, live(9999, 99)])
+  const ended = await waitForFold(r.deps)
+  assert.equal(ended?.status, 'idle')
+  assert.equal(r.asks, 3, 'no poll after the idle answer')
+  assert.deepEqual(r.records, ['fold wait: the engine stopped reading the log before it caught up'])
+})
+
 test('A RUN OF REFUSALS BACKS OFF AND KEEPS ASKING, and arms when the engine answers again', async () => {
   // The "spinner for six hours" shape: three refused polls used to return null, `engineLiveOn` was
   // never set, and readiness said `notLive` for the rest of the session with a healthy engine.

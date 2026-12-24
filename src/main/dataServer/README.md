@@ -493,7 +493,9 @@ number inherited from the deleted parity probe, where a bound on patience only c
 post-cutover that stranded the session permanently: no panel ever filled and nothing ever asked
 again. The ruling, verbatim: *"it should only give up if the engine isn't doing anything or not
 present due to AV - in all cases but the most pathological, if its already parsing, why are we having
-a timeout?"* Every exit is a real event now: `live` or a superseded turn. Three refused polls in a
+a timeout?"* Every exit is a real event now: `live`, `idle` (the ingest panicked or hit an I/O
+error, so the engine "isn't doing anything" and the combat meter says `read-ended` at once; the
+engine's own stderr reason goes to errors.log through `engineStderr.ts`) or a superseded turn. Three refused polls in a
 row used to be a third exit and stranded sessions `notLive` for hours ("6 hours later still
 spinning"); past the limit the loop now backs off (to 30 s) and keeps asking, and a refused
 `session.attach` is retried the same way (`attachWithRetry`). Both edges go to errors.log as fixed

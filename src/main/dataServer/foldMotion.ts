@@ -22,10 +22,24 @@ export function noteFoldMoved(offset: number | undefined, now: number): void {
   movedAt = now
 }
 
+/** The engine said `idle` after an accepted attach: the fold died and will not move again. */
+let endedEarly = false
+
 /** An accepted attach: a fold has just begun, which is movement with no mark yet. */
 export function noteFoldStarted(now: number): void {
   movedMark = null
   movedAt = now
+  endedEarly = false
+}
+
+/** The fold wait saw `idle` (see `foldWait.ts`). Cleared by the next accepted attach. */
+export function noteFoldEnded(): void {
+  endedEarly = true
+}
+
+/** Did the current fold die before it caught up? */
+export function foldEndedEarly(): boolean {
+  return endedEarly
 }
 
 /** When the fold last visibly moved (host clock), or null when it never has. */
@@ -54,4 +68,6 @@ export interface EngineReadinessFacts {
   readonly logSize: number | null
   /** When the fold last visibly moved (host clock), or null when it never has. */
   readonly foldMovedAt: number | null
+  /** The engine stopped reading this log before it caught up (it said `idle`). */
+  readonly foldEnded: boolean
 }

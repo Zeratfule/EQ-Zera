@@ -78,6 +78,8 @@ import { E2E } from '../e2e'
 import { setEnginePid } from '../processPriority'
 import { noteEngineEdge } from '../telemetry/breadcrumbs'
 import { mintToken } from './token'
+import { ENGINE_STDERR_RECORD_LIMIT, engineStderrRecord } from './engineStderr'
+import { recordReadiness } from './foldMotion'
 import {
   ENGINE_PROFILE_ENV,
   engineBinaryCandidates,
@@ -360,6 +362,24 @@ function describeErr(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
+/** How many engine stderr lines this session has put in errors.log. */
+let stderrRecorded = 0
+
+/**
+ * THE ENGINE'S OWN REASON, ON THE RECORD (KnineDHP's 1.31.20 report). A fold that panics or ends on
+ * an I/O error says so on stderr, which reached the console and nothing else, so the errors.log a
+ * person attaches said only that requests were refused. `engineStderrRecord` keeps the few shapes
+ * that mean a fold or thread died, as fixed text, and the count caps a fold that dies on every
+ * respawn at a handful of lines.
+ */
+function noteEngineStderr(line: string): void {
+  if (stderrRecorded >= ENGINE_STDERR_RECORD_LIMIT) return
+  const record = engineStderrRecord(line)
+  if (record === null) return
+  stderrRecorded += 1
+  recordReadiness(record)
+}
+
 /**
  * Spawn the engine.
  *
@@ -443,7 +463,10 @@ export function startEngineSupervisor(): void {
       powerMonitor.on('suspend', () => { handlers.suspend() })
       powerMonitor.on('resume', () => { handlers.resume() })
     },
-    debug: (line) => logInfo(`[everquest-companion] ${line}`),
+    debug: (line) => {
+      logInfo(`[everquest-companion] ${line}`)
+      noteEngineStderr(line)
+    },
     // The name/message/code triple `engineProtocol.ts` built. `logError` reads `name`, `message`,
     // `stack` and `code` off whatever it is handed (`caughtFields`), which is the whole reason the
     // supervisor reports an OBJECT rather than an Error — see childProcessGone.ts's header for the

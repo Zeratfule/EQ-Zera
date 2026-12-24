@@ -31,6 +31,7 @@
 // timer:
 //
 //   * the engine says `live` — the fold landed, which is the answer the loop was waiting for;
+//   * the engine says `idle` — the fold died (a panic, an I/O error) and nothing will move it again;
 //   * the turn was superseded (`mine()` answers false) — a respawn, a character switch or a world
 //     rebuild replaced the world, and the fresh turn is already waiting on its own fold;
 //
@@ -136,7 +137,8 @@ export interface FoldWaitDeps {
 }
 
 /**
- * POLL UNTIL THE ENGINE IS LIVE. The health answer that said so, or null when the turn ended.
+ * POLL UNTIL THE ENGINE IS LIVE. The health answer that said so, the `idle` answer that said the
+ * fold died, or null when the turn ended.
  *
  * Null means exactly one thing: somebody replaced this world, and the fresh turn waits on its own
  * fold. Refusals never end the wait; past the limit they slow it down.
@@ -166,6 +168,15 @@ export async function waitForFold(deps: FoldWaitDeps): Promise<FoldHealth | null
     refusals = 0
     deps.saw(health)
     if (health.status === 'live') return health
+    // IDLE AFTER AN ACCEPTED ATTACH IS A FOLD THAT DIED (KnineDHP, 1.31.20). The attach sets the
+    // world to `starting` under its own lock before it answers, so the only way back to `idle` is
+    // `report_idle`: the ingest panicked, hit an I/O error or never started. Nothing will move it
+    // again, and polling it forever was a spinner forever. This is the ruling's own exception, an
+    // engine that "isn't doing anything", so the wait ends and says so.
+    if (health.status === 'idle') {
+      deps.record('fold wait: the engine stopped reading the log before it caught up')
+      return health
+    }
     sincePoll += 1
     if (sincePoll >= FOLD_NARRATE_EVERY) {
       sincePoll = 0

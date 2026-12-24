@@ -113,7 +113,9 @@ import { noteEngineFolding, noteEngineLive, noteFoldProgress } from './engineLau
 // that a folding engine is never given up on.
 import { attachWithRetry, waitForFold, type FoldHealth } from './foldWait'
 import {
+  foldEndedEarly,
   foldMovedAt,
+  noteFoldEnded,
   noteFoldMoved,
   noteFoldStarted,
   recordReadiness,
@@ -582,7 +584,11 @@ async function attachAndProbe(mine: number): Promise<void> {
   // `engineLiveOn`, which is what `engineServeReadiness()` reads on every served IPC — so this
   // call is the arming of the read path, not the preamble to a probe. It has no deadline (JOS-518):
   // a folding engine is never given up on, so this `await` runs for as long as the log is big.
-  await waitForFoldHere(mine, l)
+  const landed = await waitForFoldHere(mine, l)
+  // THE FOLD DIED (`idle`, see `foldWait.ts`). Not re-attached: the same log would die on the same
+  // line, and a loop of whole re-folds is worse than one honest card. The next attach (a character
+  // switch, a respawn, a relaunch) clears it.
+  if (gen === mine && landed?.status === 'idle') noteFoldEnded()
 }
 
 /**
@@ -894,7 +900,8 @@ export function engineReadinessFacts(): EngineReadinessFacts {
     attached,
     hasTarget: attachTarget() !== null,
     logSize: lastFoldLogSize,
-    foldMovedAt: foldMovedAt()
+    foldMovedAt: foldMovedAt(),
+    foldEnded: attached && foldEndedEarly()
   }
 }
 
