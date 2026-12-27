@@ -135,6 +135,33 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The dropped engine connection, three pets, starred quest mobs, fragments (Discord reports, KnineDHP and Kremmel).
+  {
+    version: '1.31.24',
+    date: '2026-12-27',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'Characters with a very long history no longer get stuck on Reading log. Their loot history had grown too big for EQ Zera to read back, and it lost touch with its own log reader. If that link ever drops now, it reconnects by itself.'
+      },
+      {
+        kind: 'fixed',
+        text: 'All three of your pets now count in combat. EQ Zera expected one pet at a time, so the others went missing or showed up as a separate damage source.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Quest mobs whose names now start with a star, like *Zordak Ragefire, count toward kills and drops in the Mobs tab.'
+      },
+      {
+        kind: 'new',
+        text: 'The XP overlay tracks fragments per hour, next to motes. The rows appear once you loot one, and you can turn them off in the overlay footer.'
+      },
+      {
+        kind: 'changed',
+        text: 'The card you get when you consider a mob now says how many spells it has seen, instead of n=16.'
+      }
+    ]
+  },
   // AA data for the December caps, and the memory split in bug reports (email report, 2026-12-26).
   {
     version: '1.31.23',
