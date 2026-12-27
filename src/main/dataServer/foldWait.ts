@@ -275,8 +275,8 @@ export async function attachWithRetry(deps: AttachRetryDeps): Promise<boolean> {
   }
 }
 
-/** The same two lines four other files in this directory spell for themselves. */
-function describeErr(err: unknown): string {
+/** An error, for the dev log. */
+export function describeErr(err: unknown): string {
   if (err instanceof EngineError) return `${err.code}: ${err.message}`
   return err instanceof Error ? err.message : String(err)
 }

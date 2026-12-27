@@ -28,9 +28,13 @@ export const DELIMITER = '\n'
  * A FRAMING guard, not a protocol rule: a peer that never sends a delimiter would otherwise grow
  * the buffer without bound, which is a denial of service a loopback socket makes trivial. Payload
  * budgets — how big a view's window may be — are a protocol concern and live engine-side, nowhere
- * near this number. It matches `MAX_LINE_BYTES` in the Rust codec.
+ * near this number.
+ *
+ * IT IS FAR ABOVE THE RUST CODEC'S `MAX_LINE_BYTES` ON PURPOSE. That one bounds what a client may
+ * send the engine; this one bounds what the engine may answer, and a module's answer grows with the
+ * log. At 8 MB, a five-month log's loot history (8.7 MB) made this side hang up on a healthy engine.
  */
-export const MAX_LINE_CHARS = 8 * 1024 * 1024
+export const MAX_LINE_CHARS = 256 * 1024 * 1024
 
 /** Serialize one message into its wire form: the JSON, then the delimiter. */
 export function encodeLine(message: unknown): string {
@@ -69,25 +73,41 @@ export function decodeLine(line: string): unknown {
  * on a test double and fails on a socket.
  */
 export class LineDecoder {
-  private buffer = ''
+  /** The arrived pieces of an unfinished line. Kept apart and joined once, at its delimiter: a
+   *  many-megabyte frame arrives in 64 KB pieces, and re-scanning the whole of it per piece is
+   *  quadratic. */
+  private parts: string[] = []
+  private held = 0
 
   constructor(private readonly maxLineChars = MAX_LINE_CHARS) {}
 
   /** Feed a chunk; get back every whole line it completed, in order. */
   push(chunk: string): string[] {
-    this.buffer += chunk
     const lines: string[] = []
-    let at = this.buffer.indexOf(DELIMITER)
+    let from = 0
+    let at = chunk.indexOf(DELIMITER)
     while (at !== -1) {
-      lines.push(this.buffer.slice(0, at))
-      this.buffer = this.buffer.slice(at + 1)
-      at = this.buffer.indexOf(DELIMITER)
+      this.parts.push(chunk.slice(from, at))
+      lines.push(this.take())
+      from = at + 1
+      at = chunk.indexOf(DELIMITER, from)
     }
-    if (this.buffer.length > this.maxLineChars) {
-      this.buffer = ''
+    if (from < chunk.length) {
+      this.parts.push(from === 0 ? chunk : chunk.slice(from))
+      this.held += chunk.length - from
+    }
+    if (this.held > this.maxLineChars) {
+      this.take()
       throw new TransportError('frameTooLarge', `a frame exceeded ${String(this.maxLineChars)} characters`)
     }
     return lines
+  }
+
+  private take(): string {
+    const line = this.parts.length === 1 ? this.parts[0] : this.parts.join('')
+    this.parts = []
+    this.held = 0
+    return line
   }
 
   /**
@@ -96,7 +116,7 @@ export class LineDecoder {
    * transport reports it rather than dropping it.
    */
   get pending(): string {
-    return this.buffer
+    return this.parts.join('')
   }
 }
 

@@ -111,7 +111,8 @@ import { noteEngineFolding, noteEngineLive, noteFoldProgress } from './engineLau
 // in, so the shapes that matter — a fold past the old budget, a poll refused once and then answered,
 // a connection that dies mid-wait — are drivable in a unit test. Its header carries the owner ruling
 // that a folding engine is never given up on.
-import { attachWithRetry, waitForFold, type FoldHealth } from './foldWait'
+import { attachWithRetry, describeErr, waitForFold, type FoldHealth } from './foldWait'
+import { createReconnector } from './reconnect'
 import {
   foldEndedEarly,
   foldMovedAt,
@@ -239,11 +240,6 @@ function delay(ms: number): Promise<void> {
   })
 }
 
-function describeErr(err: unknown): string {
-  if (err instanceof EngineError) return `${err.code}: ${err.message}`
-  return err instanceof Error ? err.message : String(err)
-}
-
 /**
  * Where the engine should be pointed right now.
  *
@@ -308,21 +304,27 @@ export function onEngineReady(info: ReadyEngine | null): void {
     }
   })
   live = { engine: info, client, attachedTo: null }
-  void openConnection(mine, info, client)
+  // THE ENGINE CAN OUTLIVE ITS CONNECTION, and the supervisor watches only the process: a drop is
+  // redialled here (`reconnect.ts`). By identity, not turn: a respawn or a teardown replaces `live`.
+  const drop = reconnector.watch(client, () => live?.client === client, () => onEngineReady(info))
+  void openConnection(mine, info, client, drop)
 }
 
-async function openConnection(mine: number, info: ReadyEngine, client: EngineClient): Promise<void> {
+const reconnector = createReconnector({ now: Date.now, rest: delay, record: recordReadiness })
+
+async function openConnection(mine: number, info: ReadyEngine, client: EngineClient, drop: (error: unknown) => void): Promise<void> {
   let channel: ByteChannel
   try {
     channel = await connectToEngine(info.port, CONNECT_TIMEOUT_MS)
   } catch (err) {
     debug(`data-server client: could not reach the engine on port ${String(info.port)} (${describeErr(err)})`)
+    drop(err)
     return
   }
-  if (gen !== mine) {
-    channel.close()
-    return
-  }
+  // BY IDENTITY, NOT TURN: a world rebuild during the dial bumps `gen` and dials nothing itself, so
+  // giving up on it would leave a live engine with no connection.
+  if (live?.client !== client) { channel.close(); return }
+  reconnector.opened()
   // The hello rides this call — the client sends it the moment it has a transport, and queues
   // everything else behind the answer, so there is no handshake to sequence here.
   client.attach(createNdjsonTransport<ClientMessage, EngineMessage>(channel))
@@ -427,7 +429,7 @@ async function openConnection(mine: number, info: ReadyEngine, client: EngineCli
   // WHERE THE LOGS LIVE GOES FIRST, and above all BEFORE `attachAndProbe` — which returns early on
   // a launch with no character, which is the launch a served character list is most needed on. See
   // `pushLogDirNow`.
-  await pushLogDirNow(mine)
+  await pushLogDirNow(gen)
   if (gen !== mine) return
   await attachAndProbe(mine)
 }

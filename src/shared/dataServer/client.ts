@@ -104,6 +104,9 @@ export interface EngineClientOptions {
   debug?: (note: string) => void
 }
 
+/** `error` rides the `failed` edge only: what ended the connection. */
+export type StateListener = (state: ConnectionState, error?: EngineError) => void
+
 export interface EngineClient {
   readonly state: ConnectionState
   /** The world's generation, or null before the first frame that names one. */
@@ -112,7 +115,7 @@ export interface EngineClient {
   attach(transport: Transport<ClientMessage, EngineMessage>): void
   request<O extends RequestOp>(op: O, params: ParamsFor<O>): Promise<ResultFor<O>>
   subscribe(descriptor: ViewDescriptor, listener: ViewListener): ViewHandle
-  onState(listener: (state: ConnectionState) => void): () => void
+  onState(listener: StateListener): () => void
   /** Fold progress, for the loading UI. Arrives on connection-wide epoch frames. */
   onProgress(listener: (progress: FoldProgress) => void): () => void
   /**
@@ -200,17 +203,17 @@ interface ClientState {
   /** Requests made before the handshake landed. Sent, in order, the moment it does. */
   readonly outbox: ClientMessage[]
   readonly subs: Map<RequestId, LiveSubscription>
-  readonly stateListeners: Set<(state: ConnectionState) => void>
+  readonly stateListeners: Set<StateListener>
   readonly progressListeners: Set<(progress: FoldProgress) => void>
   /** The four connection-wide fan-outs, held together because they are one family — see
    *  `broadcasts.ts` for what makes them one. */
   readonly broadcasts: Broadcasts
 }
 
-function setConnectionState(s: ClientState, next: ConnectionState): void {
+function setConnectionState(s: ClientState, next: ConnectionState, error?: EngineError): void {
   if (s.state === next) return
   s.state = next
-  for (const listener of s.stateListeners) listener(next)
+  for (const listener of s.stateListeners) listener(next, error)
 }
 
 function emit(sub: LiveSubscription, view: ViewState): void {
@@ -278,7 +281,7 @@ function dropAllWindowState(s: ClientState): void {
 
 function failConnection(s: ClientState, error: EngineError): void {
   if (s.state === 'failed' || s.state === 'closed') return
-  setConnectionState(s, 'failed')
+  setConnectionState(s, 'failed', error)
   s.transport?.close()
   rejectAllPending(s, error)
   // The rows stay: they were true as of the last frame, and a user reading a table should not have
