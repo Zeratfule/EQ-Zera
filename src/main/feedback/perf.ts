@@ -30,6 +30,7 @@ import {
   type FeedbackPerf,
   type FeedbackPerfState
 } from '../../shared/feedbackPerf'
+import { foldPerfMemory } from '../../shared/feedbackPerfMemory'
 import type { EngineFoldInput } from '../../shared/feedbackPerfEngine'
 import { presenceNeeded } from '../../shared/presencePrefs'
 import type { RawProcessMetric } from '../../shared/perf'
@@ -106,10 +107,12 @@ function mb(kb: number): number {
   return Math.max(0, Math.round(kb / 1024))
 }
 
-/** Every process this app is running, summed — what WE were costing the machine while it stalled. */
-function workingSetKb(): number {
+/** Every process this app is running, summed — what WE were costing the machine while it stalled —
+ *  and the same reading split by kind, off ONE process list so the parts are the parts of the sum. */
+function appMemory(): Pick<FeedbackPerfState, 'workingSetMb' | 'memory'> {
   const metrics = app.getAppMetrics() as unknown as RawProcessMetric[]
-  return metrics.reduce((sum, m) => sum + (m.memory?.workingSetSize ?? 0), 0)
+  const total = metrics.reduce((sum, m) => sum + (m.memory?.workingSetSize ?? 0), 0)
+  return { workingSetMb: mb(total), memory: foldPerfMemory(metrics) }
 }
 
 /**
@@ -126,7 +129,7 @@ async function perfState(): Promise<FeedbackPerfState> {
     presenceOn: safely(() => presenceNeeded(getCursorRing(), getOverlayAutoHide()), false),
     ringOn: safely(() => getCursorRing().enabled, false),
     freeMemMb: mb(safely(() => process.getSystemMemoryInfo().free, 0)),
-    workingSetMb: mb(safely(workingSetKb, 0)),
+    ...safely(appMemory, { workingSetMb: 0 }),
     cpuCount: safely(() => cpus().length, 0),
     // Whole gibibytes, ROUNDED: a 16 GB machine reports 15.9 after the firmware and the iGPU have
     // taken their share, and truncating would file it as 15 (the `memGb` note in setupFacts.ts).

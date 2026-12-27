@@ -33,6 +33,7 @@
 // reach Electron, the DOM or `node:`.
 
 import { percentile, round } from './perf'
+import { formatPerfMemory, PERF_MEMORY_FIELDS, type FeedbackPerfMemory } from './feedbackPerfMemory'
 // THE OTHER HALF OF THE SAME BLOCK (JOS-458) — who owned the hitch, beside how bad it was. Its own
 // file because this one is at its factoring ceiling; see its header for the cut.
 import {
@@ -165,6 +166,8 @@ export interface FeedbackPerfState {
   freeMemMb: number
   /** Every process this app runs, summed — what WE were costing the machine while it stalled. */
   workingSetMb: number
+  /** That sum split by process kind. Absent on a report from a build before 1.31.23. */
+  memory?: FeedbackPerfMemory
   cpuCount: number
   totalMemGb: number
   gpuVendor: TelemetryGpuVendor
@@ -358,7 +361,7 @@ export function formatPerfState(perf: FeedbackPerf): string {
     `overlays ${st.overlaysOpen} (${st.overlaysLocked} locked)`,
     `presence ${st.presenceOn ? 'on' : 'off'}`,
     `ring ${st.ringOn ? 'on' : 'off'}`,
-    `us ${st.workingSetMb} MB`
+    `us ${st.workingSetMb} MB${formatPerfMemory(st.memory)}`
   ].join(' · ')
 }
 
@@ -523,6 +526,16 @@ const STATE_COUNTS = [
   ['totalMemGb', MAX_PERF_COUNT]
 ] as const
 
+const MEMORY_COUNTS = PERF_MEMORY_FIELDS.map((k) => [k, MAX_PERF_COUNT] as const)
+
+/** Absent and null are the same answer, as everywhere in this block; present and malformed is a 400. */
+function validateMemory(raw: unknown): PerfValidated<{ memory?: FeedbackPerfMemory }> {
+  if (raw === null || raw === undefined) return { ok: true, value: {} }
+  if (!isRec(raw)) return bad('env.perf.state.memory', 'env.perf.state.memory must be an object.')
+  const nums = counts(raw, 'env.perf.state.memory', MEMORY_COUNTS)
+  return nums.ok ? { ok: true, value: { memory: nums.value } } : nums
+}
+
 function validateState(raw: unknown): PerfValidated<FeedbackPerfState> {
   if (!isRec(raw)) return bad('env.perf.state', 'env.perf.state must be an object.')
   const nums = counts(raw, 'env.perf.state', STATE_COUNTS)
@@ -545,10 +558,13 @@ function validateState(raw: unknown): PerfValidated<FeedbackPerfState> {
     TELEMETRY_EQ_WINDOW_MODES
   )
   if (!eqWindowMode.ok) return eqWindowMode
+  const memory = validateMemory(raw.memory)
+  if (!memory.ok) return memory
   return {
     ok: true,
     value: {
       ...nums.value,
+      ...memory.value,
       presenceOn: presenceOn.value,
       ringOn: ringOn.value,
       gpuVendor: gpuVendor.value,
