@@ -2,8 +2,8 @@
 //
 // The catalog states every AA's max rank, but one General AA is capped BELOW it per class, and the
 // cap is only written in its description (eqlwiki `Alternate_Advancement`, Steadfast Will row):
-//   "Only tanks (WAR/PAL/SHD) can train the full 8/8, Rangers and Monks can reach 7/8 and all
-//    other classes are capped at 6/8."
+//   "Only tanks (WAR/PAL/SHD) can train the full 8/8; all other classes are capped at 7/8."
+//   (before the 2026-12 revisions: rangers and monks 7, everyone else 6)
 // A hand table rather than a description parser: one sentence is evidence, a parser would be a
 // matcher waiting to misread the next one. `tests/aaRankCaps.test.mts` re-reads the catalog and
 // fails when the sentence (or the max rank) moves, so the table cannot rot silently.
@@ -30,9 +30,9 @@ export interface AaClassCapRule {
 export const AA_CLASS_CAPS: readonly AaClassCapRule[] = [
   {
     name: 'Steadfast Will',
-    evidence: 'Only tanks (WAR/PAL/SHD) can train the full 8/8, Rangers and Monks can reach 7/8 and all other classes are capped at 6/8.',
-    byClass: { WAR: 8, PAL: 8, SHD: 8, RNG: 7, MNK: 7 },
-    otherwise: 6
+    evidence: 'Only tanks (WAR/PAL/SHD) can train the full 8/8; all other classes are capped at 7/8.',
+    byClass: { WAR: 8, PAL: 8, SHD: 8 },
+    otherwise: 7
   }
 ]
 

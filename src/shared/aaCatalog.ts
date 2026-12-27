@@ -21,13 +21,15 @@ export type AaGrant = 'reincarnation' | 'achievement'
 /** Another AA that must be held first, per rank of THIS AA. */
 export interface AaPrereq {
   name: string
-  /** the prerequisite's rank needed for each rank of this AA; length 1 = the same for every rank */
+  /** the prerequisite's rank needed for each rank of this AA (0 = none for that rank); the last
+   *  entry holds for every rank past it */
   ranks: number[]
 }
 
 export interface AaRequirements {
-  /** the character level each rank needs; length 1 = the same for every rank. Empty = none read. */
-  levels: number[]
+  /** the character level each rank needs; length 1 = the same for every rank. Empty = none read;
+   *  a null entry is a rank whose level the wiki does not state. */
+  levels: (number | null)[]
   prereqs: AaPrereq[]
   /** "Must spend N ability points" gates, when the wiki states one */
   pointsSpent: number | null

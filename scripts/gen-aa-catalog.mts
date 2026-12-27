@@ -21,6 +21,7 @@ import { dirname, join, resolve } from 'path'
 import { fileURLToPath } from 'url'
 import type { AaCatalogData } from '../src/shared/aaCatalog'
 import { parseAaCatalog } from './sources/aaCatalog'
+import { fillObservedCosts } from './sources/aaObservedCosts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -104,11 +105,13 @@ async function source(refresh: boolean): Promise<{ revid: number | null; wikitex
 async function main(): Promise<void> {
   const { revid, wikitext } = await source(process.argv.includes('--refresh'))
   const entries = parseAaCatalog(wikitext.replace(/\r\n/g, '\n'))
+  const unused = fillObservedCosts(entries)
   const data: AaCatalogData = { source: `eqlwiki.com ${TITLE}`, revision: revid, entries }
   writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`)
   const by = new Map<string, number>()
   for (const e of entries) by.set(e.section, (by.get(e.section) ?? 0) + 1)
   console.log(`gen:aa-catalog: ${String(entries.length)} AAs (rev ${String(revid)}) ${JSON.stringify(Object.fromEntries(by))}`)
+  if (unused.length > 0) console.log(`  ! the wiki now states these, delete them from aaObservedCosts.ts: ${unused.join(', ')}`)
   for (const e of entries) if (e.issues) console.log(`  ! ${e.name}: ${e.issues.join(' | ')}`)
 }
 

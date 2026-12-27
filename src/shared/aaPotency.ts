@@ -12,6 +12,11 @@
 //      length EQUALS maxRank — "8/8" in Steadfast Will is a fraction, not a rank list. One longer
 //      list is accepted only when the AA's own rank columns agree with its head (Banestrike's
 //      "2/4/7/10%" over three ranks: the first maxRank values, pinned in the test);
+//   3b. text scoped to some of the ranks ("Ranks 1–3: … by 2/5/10%. Rank 8: … by 25%.", the shape
+//      the wiki uses since the 2026-12-15 caps) → the scope's list at its own ranks, a single-rank
+//      scope's figure where it plainly names the same thing, and null for every rank in between.
+//      Text with no scope but a list of three or more values SHORTER than the ranks ("5/10/15%" on a
+//      4-rank Blood Rune) is the pre-patch text: ranks 1-3, the rest null;
 //   4. "N per rank" / "N% chance (per rank)" → N × rank;
 //   5. a granted AA's rank columns (`rankValues`), with the unit and label from the description.
 // Anything else — a single rank, or a description that states one number for every rank — is
@@ -175,6 +180,64 @@ function effectsFrom(desc: string, found: Found[]): AaEffect[] {
   })
 }
 
+const SCOPE = /\bRanks? (\d+)(?:[–-](\d+))?:\s*/g
+const SINGLE = /(?<![\w.%/])\d+(?:\.\d+)?%?(?![\w/%]|\.\d)/g
+
+interface RankScope {
+  from: number
+  to: number
+  text: string
+}
+
+function rankScopes(desc: string): RankScope[] {
+  const marks = [...desc.matchAll(SCOPE)]
+  return marks.map((m, i) => ({
+    from: Number(m[1]),
+    to: Number(m[2] ?? m[1]),
+    text: desc.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : desc.length)
+  }))
+}
+
+/** A one-rank scope's figures, each read as an effect of that single rank. */
+function singleEffects(text: string): AaEffect[] {
+  const found = [...text.matchAll(SINGLE)].map((m) => ({ start: m.index, end: m.index + m[0].length, raw: [m[0]] }))
+  return effectsFrom(text, found.filter((f) => !/requires level\s*$/i.test(text.slice(0, f.start))))
+}
+
+/** The single-rank figure for `effect`: the one labelled the same, or the only one when both have one. */
+function singleFor(effect: AaEffect, only: boolean, singles: AaEffect[]): string | null {
+  const same = singles.filter((s) => s.label.toLowerCase() === effect.label.toLowerCase() && s.lead === effect.lead)
+  const pct = (e: AaEffect): boolean => e.values.some((v) => v?.includes('%') ?? false)
+  const pick = same.length > 0 ? same : only && singles.length === 1 ? singles : []
+  return pick.length === 1 && pct(pick[0]) === pct(effect) ? pick[0].values[0] : null
+}
+
+/** The scope holding the list: the first "Ranks a–b:", else the unscoped text and its short list. */
+function listScope(entry: AaCatalogEntry, scopes: RankScope[]): RankScope | null {
+  const span = scopes.find((s) => s.to > s.from && s.to <= entry.maxRank)
+  if (span !== undefined) return span
+  const text = entry.description.split(SCOPE, 1)[0]
+  const lengths = [...text.matchAll(NUM_LIST)].map((m) => m[0].split('/').length)
+  const n = Math.max(0, ...lengths)
+  return n >= 3 && n < entry.maxRank ? { from: 1, to: n, text } : null
+}
+
+/** "Ranks 1–3: … Rank 8: …": the listed ranks from their list, a lone rank where it matches. */
+function scopedEffects(entry: AaCatalogEntry): AaEffect[] | null {
+  const scopes = rankScopes(entry.description)
+  const span = listScope(entry, scopes)
+  if (span === null) return null
+  const own = { ...entry, maxRank: span.to - span.from + 1, description: span.text, rankValues: undefined }
+  const effects = effectsFrom(span.text, findLists(own))
+  if (effects.length === 0) return null
+  const singles = scopes.filter((s) => s.from === s.to && s.to <= entry.maxRank).map((s) => ({ at: s.from, effects: singleEffects(s.text) }))
+  return effects.map((e) => {
+    const values = Array.from({ length: entry.maxRank }, (_, i) => (i + 1 < span.from ? null : (e.values[i + 1 - span.from] ?? null)))
+    for (const s of singles) values[s.at - 1] = singleFor(e, effects.length === 1, s.effects) ?? values[s.at - 1]
+    return { ...e, values }
+  })
+}
+
 function perRankEffect(entry: AaCatalogEntry): AaEffect | null {
   const desc = entry.description
   const m = PER_RANK.exec(desc)
@@ -234,6 +297,8 @@ function parse(entry: AaCatalogEntry): { kind: Exclude<AaPotencyKind, 'override'
   if (sections) return { kind: 'rankText', effects: [{ lead: '', label: '', values: sections }] }
   const lists = findLists(entry)
   if (lists.length > 0) return { kind: 'list', effects: effectsFrom(entry.description, lists) }
+  const scoped = scopedEffects(entry)
+  if (scoped) return { kind: 'list', effects: scoped }
   const per = perRankEffect(entry)
   if (per) return { kind: 'perRank', effects: [per] }
   const granted = grantedEffect(entry)

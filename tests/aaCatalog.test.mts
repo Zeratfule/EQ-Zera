@@ -8,6 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fillObservedCosts, OBSERVED_COSTS } from '../scripts/sources/aaObservedCosts'
 import { parseAaCatalog, parseCosts, parseRequirements, tableRowCells } from '../scripts/sources/aaCatalog'
 import type { AaCatalogData, AaCatalogEntry } from '../src/shared/aaCatalog'
 
@@ -103,13 +104,46 @@ test('the tokenizer ignores header rows', () => {
 const COMMITTED = JSON.parse(readFileSync(join(ROOT, 'src/renderer/src/data/eqlegends/aaCatalog.json'), 'utf8')) as AaCatalogData
 const CACHE = readFileSync(join(ROOT, 'scripts/sources/cache/aa/Alternate_Advancement.wikitext'), 'utf8').replace(/\r\n/g, '\n')
 
-test('the committed catalog is exactly what the parser makes of the committed cache', () => {
-  assert.deepEqual(COMMITTED.entries, parseAaCatalog(CACHE))
+test('the committed catalog is exactly the parsed cache plus the log-observed costs, none of them stale', () => {
+  const entries = parseAaCatalog(CACHE)
+  assert.deepEqual(fillObservedCosts(entries), [], 'the wiki states these now: delete them from aaObservedCosts.ts')
+  assert.deepEqual(COMMITTED.entries, entries)
+})
+
+test('observed costs fill unknown ranks only: a cost the wiki states is never replaced', () => {
+  const e = { ...byName('Turn Summoned'), costs: [3, 6, null] }
+  assert.deepEqual(fillObservedCosts([e], { 'Turn Summoned': { 2: 99, 3: 9 } }), ['Turn Summoned 2'])
+  assert.deepEqual(e.costs, [3, 6, 9])
+  assert.ok(Object.keys(OBSERVED_COSTS).length > 0)
+})
+
+test('costs written per span of ranks: uncovered ranks are unknown, and a span that does not fit is flagged', () => {
+  const issues: string[] = []
+  assert.deepEqual(parseCosts('2/4/6/8/10/12<br><small>Ranks 1–6</small><br>16 <small>(Rank 8)</small>', 8, issues), [2, 4, 6, 8, 10, 12, null, 16])
+  assert.deepEqual(parseCosts('0<br><small>Ranks 1–3</small>', 4, issues), [0, 0, 0, null])
+  assert.deepEqual(issues, [])
+  assert.deepEqual(parseCosts('2/4 Ranks 1-3', 4, issues), [null, null, null, null])
+  assert.equal(issues.length, 1)
+})
+
+test('text scoped to some ranks: levels land on their own ranks and the scope stays in the description', () => {
+  const r = parseRequirements("''Ranks 1–3''<br>Better by 2/5/10%. Requirements: Level 1.<br>''Rank 7''<br>Requires level 51 and more.<br>''Rank 8''<br>Better by 25%. Requirements: Level 55, Holy Steed Level 2.", 8)
+  assert.equal(r.description, 'Ranks 1–3: Better by 2/5/10%. Rank 7: Requires level 51 and more. Rank 8: Better by 25%.')
+  assert.deepEqual(r.req.levels, [1, 1, 1, null, null, null, 51, 55])
+  assert.deepEqual(r.req.prereqs, [{ name: 'Holy Steed', ranks: [0, 0, 0, 0, 0, 0, 0, 2] }], 'ranks below the scope need none of it')
+  assert.deepEqual(r.req.unparsed, [])
+  assert.deepEqual(parseRequirements('X. Requirements: Level 51/?/55.', 3).req.levels, [51, null, 55])
+})
+
+test('a prerequisite named without a rank is rank 1 of that AA', () => {
+  const p = byName('Project Illusion', COMMITTED.entries)
+  assert.deepEqual(p.req.prereqs, [{ name: 'Permanent Illusion', ranks: [1] }])
+  assert.deepEqual(p.req.unparsed, [])
 })
 
 test('committed catalog invariants', () => {
   const entries = COMMITTED.entries
-  assert.ok(entries.length >= 170, `${String(entries.length)} AAs`)
+  assert.ok(entries.length >= 210, `${String(entries.length)} AAs`)
   const keys = new Set<string>()
   for (const e of entries) {
     assert.ok(!keys.has(e.name.toLowerCase()), `${e.name} appears once`)

@@ -23,7 +23,7 @@ test('TRIPWIRE: every cap rule names a catalog AA whose description still carrie
   }
 })
 
-test('Steadfast Will: tanks 8, rangers and monks 7, everyone else 6; a loadout takes its best class', () => {
+test('Steadfast Will: tanks 8, everyone else 7; a loadout takes its best class', () => {
   assert.ok(WILL)
   assert.equal(WILL.maxRank, 8)
   assert.equal(rankCapFor(WILL, ['WAR', 'ENC', 'WIZ'], 3).cap, 8)
@@ -31,13 +31,13 @@ test('Steadfast Will: tanks 8, rangers and monks 7, everyone else 6; a loadout t
   assert.equal(rankCapFor(WILL, ['MNK', 'BRD', 'SHM'], 3).cap, 7)
   assert.equal(rankCapFor(WILL, ['RNG', 'DRU'], 2).cap, 7)
   const caster = rankCapFor(WILL, ['ENC', 'WIZ', 'NEC'], 3)
-  assert.deepEqual([caster.cap, caster.limited, caster.certain], [6, true, true])
+  assert.deepEqual([caster.cap, caster.limited, caster.certain], [7, true, true])
 })
 
 test('an unknown class slot makes the cap uncertain: nothing is enforced and the range is said', () => {
   assert.ok(WILL)
   const partial = rankCapFor(WILL, ['ENC', 'WIZ'], 3)
-  assert.deepEqual([partial.cap, partial.certain, partial.range], [8, false, [6, 8]])
+  assert.deepEqual([partial.cap, partial.certain, partial.range], [8, false, [7, 8]])
   const none = rankCapFor(WILL, [], 0)
   assert.deepEqual([none.cap, none.certain], [8, false])
 })

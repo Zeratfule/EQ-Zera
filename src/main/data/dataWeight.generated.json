@@ -3,31 +3,31 @@
     {
       "file": "src/main/data/itemModels.json",
       "bytes": 1185672,
-      "parseMs": 3.6,
+      "parseMs": 3.5,
       "heapMb": 2.7
     },
     {
       "file": "src/main/data/items.json",
       "bytes": 8992217,
-      "parseMs": 40.9,
+      "parseMs": 41.4,
       "heapMb": 20.8
     },
     {
       "file": "src/main/data/messageOverlay.baseline.json",
       "bytes": 410455,
-      "parseMs": 1.7,
+      "parseMs": 1.2,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/pageEra.json",
       "bytes": 236310,
-      "parseMs": 1.9,
+      "parseMs": 1.8,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/resistBaseline.json",
       "bytes": 969398,
-      "parseMs": 3.6,
+      "parseMs": 3.1,
       "heapMb": 1.7
     },
     {
@@ -39,17 +39,18 @@
     {
       "file": "src/main/data/spells.json",
       "bytes": 1079348,
-      "parseMs": 2.4,
+      "parseMs": 1.9,
       "heapMb": 1
     },
     {
       "file": "src/renderer/src/data/eqlegends/mobs.json",
       "bytes": 3184583,
-      "parseMs": 9.2,
+      "parseMs": 7.6,
       "heapMb": 4.7
     }
   ],
   "rendererOnly": [
+    "src/renderer/src/data/eqlegends/aaCatalog.json",
     "src/renderer/src/data/eqlegends/factionSources.json",
     "src/renderer/src/data/eqlegends/posky.json",
     "src/renderer/src/data/eqlegends/quests.json"

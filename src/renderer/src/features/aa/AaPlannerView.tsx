@@ -62,10 +62,18 @@ function useCollapsed(): [Set<string>, (s: string) => void] {
   return [collapsed, toggle]
 }
 
+/**
+ * WHY `/alternateadv list` IS NOT READ (bug report, 2026-12-26). Its lines carry a name, a
+ * description and a cost, no rank and no owned mark, and it lists AAs never bought (measured on real
+ * lists: Soul Abrasion printed 45 minutes before its first purchase). The most it proves is one rank
+ * less than the lowest it prints, so a maxed AA would read one rank short. The tab says so instead.
+ */
+const LIST_NOTE = "The game's /alternateadv list also shows AAs you have not bought, so it is not used here."
+
 function Header({ p }: { p: AaPlannerInputs }): JSX.Element {
   const trio = p.classes.length > 0 ? p.classes.join(' / ') : 'unknown'
   const partial = p.slots > p.classes.length && p.classes.length > 0 ? ` (${String(p.classes.length)} of ${String(p.slots)} known)` : ''
-  const seen = p.seenSince === null ? 'Your log has no AA lines yet.' : `Held ranks are what your log has seen since ${formatDate(p.seenSince)}; mark any others with "I hold".`
+  const seen = p.seenSince === null ? `Your log has no AA purchases yet; mark what you have with "I hold". ${LIST_NOTE}` : `Held ranks are what your log has seen since ${formatDate(p.seenSince)}; mark any others with "I hold". ${LIST_NOTE}`
   return (
     <Stack spacing={0.25}>
       <Typography variant="body2" data-testid="aa-planner-trio">

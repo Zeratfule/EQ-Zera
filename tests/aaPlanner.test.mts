@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { AaCatalogEntry } from '../src/shared/aaCatalog'
 import { aaLedger } from '../src/shared/aaLedger'
-import { catalogIndex, evaluatePlan, heldRanks, nextRankCost, plannerSections, rowBlocked, spanCost } from '../src/shared/aaPlanner'
+import { catalogIndex, evaluatePlan, heldRanks, loggedRank, nextRankCost, plannerSections, rowBlocked, spanCost } from '../src/shared/aaPlanner'
 import {
   aaPlanStorageKey,
   EMPTY_AA_PLAN,
@@ -64,6 +64,26 @@ test('held: the log ledger joins the catalog (toggle suffix folded, cost-0 grant
   assert.equal(held.get('fury of magic')?.rank, 2)
   assert.equal(held.get('symphonic aura')?.rank, 1)
   assert.deepEqual(unmatched, ['Something Off The Wiki'])
+})
+
+test('held: a toggle AA logged two ranks per rank bought (Disabled 9 paid, Enabled 10 free = rank 5); later lines are plain', () => {
+  assert.equal(loggedRank('Symphonic Aura: Enabled', 10), 5)
+  assert.equal(loggedRank('Symphonic Aura: Disabled', 9), 5)
+  assert.equal(loggedRank('Symphonic Aura', 6), 6)
+  const old = [
+    { ts: 1, ability: 'Symphonic Aura: Disabled 9', cost: 3, rank: 9 },
+    { ts: 2, ability: 'Symphonic Aura: Enabled 10', cost: 0, rank: 10 }
+  ]
+  assert.equal(heldRanks(aaLedger(old), {}, INDEX).held.get('symphonic aura')?.rank, 5)
+  const now = [...old, { ts: 3, ability: 'Symphonic Aura 6', cost: 3, rank: 6 }]
+  assert.equal(heldRanks(aaLedger(now), {}, INDEX).held.get('symphonic aura')?.rank, 6)
+})
+
+test('held: a log older than a client rename still matches, under the current name', () => {
+  const index = catalogIndex([aa("Trickster's Misdirection", { wikiName: 'Tricksters Misdirection' })])
+  const { held, unmatched } = heldRanks(aaLedger([{ ts: 1, ability: 'Tricksters Misdirection', cost: 9 }]), {}, index)
+  assert.equal(held.get("trickster's misdirection")?.rank, 1)
+  assert.deepEqual(unmatched, [])
 })
 
 test("held: the user's own mark raises a rank the log never saw, and is told apart from the log's", () => {

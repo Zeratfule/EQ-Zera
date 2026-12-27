@@ -43,16 +43,16 @@ export const AA_POTENCY_OVERRIDES: Readonly<Record<string, AaPotencyOverride>> =
     note: "The description leaves rank 3 unknown; its 1200 is from the game's spell files. Each use also has a 5% chance to trigger Infusion of Elemental Light I, which deals 32000 damage."
   },
   'lay on hands': {
-    effects: [{ label: 'heal at level 50 (scales with level)', values: ['5001', '6251', '7501', '8751', '10001', '11251', '12501', '13751', '15001', '16251'] }],
+    effects: [{ label: 'heal at level 50 (scales with level)', values: ['5001', '6251', '7501', '8751', '10001', '11251', '12501', '13751', '15001', '16251', null, null] }],
     source: GAME_FILES,
     url: null,
-    note: "The description's 6251 is rank 2's heal at level 50."
+    note: "The description's 6251 is rank 2's heal at level 50. Ranks 11 and 12 are newer than this table; the description gives their heals."
   },
   'harm touch': {
-    effects: [{ label: 'damage at level 50 (scales with level)', values: ['751', '751', '801', '801', '851', '851', '901', '901', '1001', '1001'] }],
+    effects: [{ label: 'damage at level 50 (scales with level)', values: ['751', '751', '801', '801', '851', '851', '901', '901', '1001', '1001', null, null] }],
     source: "Best reading of the game's spell files, not yet confirmed in game",
     url: null,
-    note: "The description's 751 is ranks 1 and 2 at level 50. Ranks 9 and 10 also add a damage over time effect."
+    note: "The description's 751 is ranks 1 and 2 at level 50. Ranks 9 and 10 also add a damage over time effect. Ranks 11 and 12 are not known yet."
   },
   'quick evacuation': {
     effects: [{ label: 'less cast time on evacuation and succor', values: ['10%', '25%', '50%'] }],
@@ -61,10 +61,10 @@ export const AA_POTENCY_OVERRIDES: Readonly<Record<string, AaPotencyOverride>> =
     note: "The description's 10% is rank 1 only."
   },
   'unbound companion': {
-    effects: [{ label: 'chance for pet to land a critical hit', values: ['2%', '4%', '6%'] }],
-    source: 'From eqprogression.com, not yet confirmed in game',
+    effects: [{ label: 'chance for pet to land a critical hit', values: ['2%', '4%', '6%', '8%'] }],
+    source: 'From eqlwiki.com, with rank 3 from eqprogression.com; rank 3 is not yet confirmed in game',
     url: 'https://www.eqprogression.com/legends/magician-aa/',
-    note: 'The description leaves ranks 2 and 3 unknown.'
+    note: 'The description leaves rank 3 unknown.'
   },
   banestrike: {
     // the catalog has 3 ranks; the wiki's text lists a 4th, which a log can show as held

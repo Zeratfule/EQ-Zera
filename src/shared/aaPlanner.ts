@@ -102,9 +102,23 @@ export function aaHeldKey(name: string): string {
   return aaKey(name.replace(/:\s*(enabled|disabled)$/i, ''))
 }
 
+/**
+ * The rank a purchase line's name and number state. Before the 2026-12-08 client a toggle AA logged
+ * TWO ranks per rank bought, `: Disabled 9` (paid) then `: Enabled 10` (free), so a name carrying its
+ * state counts in pairs: Enabled 10 is rank 5. Later lines carry no state and the plain rank.
+ */
+export function loggedRank(name: string, rank: number): number {
+  return /:\s*(enabled|disabled)$/i.test(name) ? Math.ceil(rank / 2) : rank
+}
+
 export function catalogIndex(entries: readonly AaCatalogEntry[]): Map<string, AaCatalogEntry> {
   const out = new Map<string, AaCatalogEntry>()
   for (const e of entries) out.set(aaKey(e.name), e)
+  // the wiki's spelling too, when no AA owns it: a log older than a client rename prints that one
+  for (const e of entries) {
+    const old = e.wikiName === undefined ? null : aaKey(e.wikiName)
+    if (old !== null && !out.has(old)) out.set(old, e)
+  }
   return out
 }
 
@@ -128,13 +142,13 @@ export function heldRanks(
     return h
   }
   for (const row of ledger) {
-    const key = aaHeldKey(row.name)
-    if (!index.has(key)) {
+    const entry = index.get(aaHeldKey(row.name))
+    if (!entry) {
       unmatched.push(row.name)
       continue
     }
-    const h = slot(key)
-    h.logged = Math.max(h.logged, row.topRank)
+    const h = slot(aaKey(entry.name))
+    h.logged = Math.max(h.logged, loggedRank(row.name, row.topRank))
     h.rank = Math.max(h.logged, h.stated)
   }
   for (const [name, rank] of Object.entries(stated)) {
@@ -244,6 +258,7 @@ function prereqChecks(entry: AaCatalogEntry, from: number, to: number, ctx: Prer
   for (const p of entry.req.prereqs) {
     let need = 0
     for (let r = from + 1; r <= to; r++) need = Math.max(need, prereqRank(p, r))
+    if (need === 0) continue
     const key = aaKey(p.name)
     const label = `needs ${p.name} rank ${String(need)}`
     if (!ctx.index.has(key)) {

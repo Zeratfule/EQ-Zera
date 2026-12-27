@@ -49,17 +49,60 @@ function coverage(overrides?: Record<string, AaPotencyOverride>): { kinds: Recor
   return { kinds, none: none.sort() }
 }
 
-test('COVERAGE (description alone): every multi-rank AA but three, and no single-rank AA', () => {
-  assert.equal(CATALOG.entries.length, 178)
+/** Multi-rank AAs whose text gives one rank's figure, or none (new in the 2026-12 revisions, mostly). */
+const NOT_STATED = [
+  'Ambidexterity',
+  'Area Taunt',
+  'Bestow Divine Aura',
+  'Blur of Axes',
+  'Dead Mesmerization',
+  'Deadly Aim',
+  'Divine Arbitration',
+  'Divine Aura',
+  'Divine Stun',
+  'Eldritch Rune',
+  'Energetic Attunement',
+  'Enhanced Root',
+  'Escape',
+  'Fleet of Foot',
+  'Guardian of the Forest',
+  'Hand of Piety',
+  'Hastened Stealth',
+  'Improved Divine Intervention',
+  'Improved Familiar',
+  'Improved War Cry',
+  'Innate Enlightenment',
+  'Living Shield',
+  'Mana Burn',
+  'Mend Companion',
+  'Nimble Evasion',
+  'Poison Injection',
+  'Purge Poison',
+  'Purify Body',
+  'Purify Soul',
+  'Rabid Bear',
+  'Radiant Cure',
+  'Rampage',
+  'Spirit of the Wood',
+  'Strong Root',
+  'Technique of Master Wu',
+  'Total Domination',
+  'Turn Undead',
+  'Virulent Paralysis',
+  'Wrath of the Wild'
+]
+
+test('COVERAGE (description alone): the multi-rank AAs whose text says what each rank gives, and no single-rank AA', () => {
+  assert.equal(CATALOG.entries.length, 213)
   const { kinds, none } = coverage(NO_OVERRIDES)
-  assert.deepEqual(kinds, { list: 73, perRank: 3, rankText: 1, granted: 33 })
-  assert.deepEqual(none, ['Harm Touch', 'Lay on Hands', 'Quick Evacuation'])
+  assert.deepEqual(kinds, { list: 76, perRank: 3, rankText: 1, granted: 34 })
+  assert.deepEqual(none, [...NOT_STATED, 'Harm Touch', 'Lay on Hands', 'Quick Evacuation'].sort())
 })
 
-test('COVERAGE (as shipped, with the curated table): all 113 multi-rank AAs', () => {
+test('COVERAGE (as shipped, with the curated table): the curated table covers what the text does not', () => {
   const { kinds, none } = coverage()
-  assert.deepEqual(kinds, { list: 70, perRank: 3, rankText: 1, granted: 33, override: 6 })
-  assert.deepEqual(none, [])
+  assert.deepEqual(kinds, { list: 73, perRank: 3, rankText: 1, granted: 34, override: 6 })
+  assert.deepEqual(none, NOT_STATED)
 })
 
 test('a slash list per rank, two effects, labels from the words after each list', () => {
@@ -84,7 +127,7 @@ test('"by N" reads the label from before the list, with + for increases and - fo
 })
 
 test('per-rank linear values multiply by the rank', () => {
-  assert.deepEqual(values('Mental Clarity'), ['1', '2', '3', '4'])
+  assert.deepEqual(values('Mental Clarity'), ['1', '2', '3', '4', '5', '6', '7', '8'])
   assert.deepEqual(values('Persistent Casting'), ['11%', '22%', '33%', '44%', '55%', '66%'])
   assert.equal(potency('Persistent Casting').effects[0].label, 'chance to regain your concentration')
   const hunter = values("Hunter's Attack Power")
@@ -93,7 +136,7 @@ test('per-rank linear values multiply by the rank', () => {
 })
 
 test('percent on every token, decimals and spaced slashes', () => {
-  assert.deepEqual(values('Double Riposte'), ['5%', '10%', '15%'])
+  assert.deepEqual(values('Double Riposte'), ['5%', '10%', '15%', null, null, '30%'])
   const slay = potency('Slay Undead')
   assert.deepEqual(slay.effects[0].values, ['2.25%', '2.35%', '2.4%'])
   assert.deepEqual(slay.effects[1].values, ['445%', '850%', '1250%'])
@@ -102,14 +145,14 @@ test('percent on every token, decimals and spaced slashes', () => {
 
 test('a "?" is UNKNOWN (null), never 0', () => {
   assert.deepEqual(values('Turn Summoned'), ['400', '800', null])
-  assert.deepEqual(values('Unbound Companion'), ['2%', null, null])
+  assert.deepEqual(values('Unbound Companion'), ['2%', '4%', null, '8%'])
   const fx = potency('Unbound Companion').effects[0]
-  assert.equal(effectValueAt(fx, 2), 'unknown')
+  assert.equal(effectValueAt(fx, 3), 'unknown')
 })
 
 test('word lists count as numbers', () => {
   const p = potency('Symphonic Aura')
-  assert.deepEqual(p.effects[0].values, ['1', '2', '3', '4', '5'])
+  assert.deepEqual(p.effects[0].values, ['1', '2', '3', '4', '5', '6'])
   assert.equal(effectTextAt(p.effects[0], 3), '3 Bard songs to auto pulse')
 })
 
@@ -125,6 +168,19 @@ test('only lists as long as maxRank count: Steadfast Will ignores 8/8, 7/8 and 6
   const p = potency('Steadfast Will')
   assert.equal(p.effects.length, 1)
   assert.deepEqual(p.effects[0].values, ['15%', '30%', '50%', '60%', '70%', '80%', '90%', '100%'])
+})
+
+test('text scoped to some ranks: the list at its own ranks, a lone rank where it names the same thing, the rest unknown', () => {
+  assert.deepEqual(values('Combat Agility'), ['2%', '5%', '10%', null, null, null, null, '25%'])
+  // "Rank 7: Requires level 51 and increases … by 14 points": the 51 is a level, not a value
+  assert.deepEqual(values('Innate Eminence'), ['2', '4', '6', '8', '10', null, '14', null, null, null, null, null, null, null, '30'])
+  const blow = potency('Finishing Blow')
+  assert.deepEqual(blow.effects.map((e) => e.values[5]), ['600%', '60', '15%'], 'three figures, each matched by its own label')
+  // no scope, and three values on a 4-rank AA: the pre-patch ranks, the new one unknown
+  assert.deepEqual(values('Blood Rune'), ['5%', '10%', '15%', null])
+  // nothing alike in the lone rank's text: unknown, never the nearest number
+  const odd = { ...entry('Combat Agility'), description: 'Ranks 1–3: Improves dodge by 1/2/3%. Rank 8: Hits 4 targets for 9 points.' }
+  assert.deepEqual(aaPotency(odd, NO_OVERRIDES)?.effects[0].values, ['1%', '2%', '3%', null, null, null, null, null])
 })
 
 test('a requirement list ("Critical Affliction rank 1/2/3") is not a potency', () => {
@@ -230,12 +286,12 @@ test('OVERRIDES win over the parse and carry their source; a wrong-length overri
 /** The shipped curated table, value for value (research pass 2026-11-28). */
 test('THE CURATED TABLE: each override as shipped', () => {
   // name, values per rank, what the hover source says, what the note under the table says
-  const rows: [string, string[], RegExp, RegExp][] = [
+  const rows: [string, (string | null)[], RegExp, RegExp][] = [
     ['Turn Summoned', ['400', '800', '1200'], /^From the game's spell files$/, /leaves rank 3 unknown.*5% chance to trigger Infusion of Elemental Light I/],
-    ['Lay on Hands', ['5001', '6251', '7501', '8751', '10001', '11251', '12501', '13751', '15001', '16251'], /^From the game's spell files$/, /6251 is rank 2/],
-    ['Harm Touch', ['751', '751', '801', '801', '851', '851', '901', '901', '1001', '1001'], /^Best reading of the game's spell files/, /Ranks 9 and 10/],
+    ['Lay on Hands', ['5001', '6251', '7501', '8751', '10001', '11251', '12501', '13751', '15001', '16251', null, null], /^From the game's spell files$/, /6251 is rank 2/],
+    ['Harm Touch', ['751', '751', '801', '801', '851', '851', '901', '901', '1001', '1001', null, null], /^Best reading of the game's spell files/, /Ranks 9 and 10/],
     ['Quick Evacuation', ['10%', '25%', '50%'], /eqlwiki\.com/, /10% is rank 1 only/],
-    ['Unbound Companion', ['2%', '4%', '6%'], /not yet confirmed in game/, /ranks 2 and 3 unknown/],
+    ['Unbound Companion', ['2%', '4%', '6%', '8%'], /not yet confirmed in game/, /rank 3 unknown/],
     ['Banestrike', ['2%', '4%', '7%', '10%'], /eqlwiki\.com/, /Rank 4 \(10%\)/]
   ]
   for (const [name, vals, source, note] of rows) {
