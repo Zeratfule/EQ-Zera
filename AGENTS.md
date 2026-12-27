@@ -1126,7 +1126,9 @@ the full per-lane evidence lives in docs/agents-archive.md.
   claimed-pet names refused. src/main/modules/buffFanOut.ts,
   docs/plans/group-model.md §1 G4; measurements: docs/agents-archive.md.
 - Summoned pets have random proper names; they persist across zones (charmed
-  pets do not). THREE binding signals, all through one `bindPetClaim`
+  pets do not). **UP TO THREE AT ONCE since the 2026-12-15 client** (one per class):
+  a new pet retires nobody by itself; one that misses the next whole order is
+  gone (`combat/pet_voices.rs`, shared by combat and buffs). THREE binding signals, all through one `bindPetClaim`
   (ingest.ts), on purpose — a separate path would be a third retirement seam
   for some model to forget (law 4 is a scar from exactly that):
   - The owner-only tell `<Name> told you, '… Master.'` — **THE TELL ONLY

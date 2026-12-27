@@ -26,6 +26,7 @@ pub mod ingest;
 pub mod legacy_rounds;
 pub mod lifecycle;
 pub mod others;
+pub mod pet_voices;
 pub mod petnudge;
 pub mod poisons;
 pub mod procbuffs;

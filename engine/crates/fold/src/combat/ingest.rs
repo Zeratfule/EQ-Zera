@@ -21,6 +21,7 @@ use crate::combat::ally::{AllyCastLine, AllyKind, AllyLeaderLine, AllyVerdict};
 use crate::combat::charm::CharmVerdict;
 use crate::combat::encounter::{ZoneSessionClose, CC_HOLD_MS};
 use crate::combat::lifecycle::{ensure_encounter, eval_closure, finalize_current};
+use crate::combat::pet_voices::could_be_your_pet;
 use crate::combat::procdetect::{
     castless_kind, is_castless_heal, lane_name_for, proc_eligible_damage, HealProcInput, ProcSide,
     SpellOrigin, SpellProcFold, QUICK_BUFF_AA,
@@ -303,7 +304,7 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
     let inst = if promote {
         st.world.charm(name, ts)
     } else {
-        st.world.claim(name, ts)
+        st.world.claim(name, ts, via == "tell")
     };
     let (label, id) = (inst.label.clone(), inst.instance_id.clone());
     st.drain_retirements();
@@ -320,7 +321,7 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
         "info",
         format!("⚡ {what} {label} [{id}]{}", claim_note(via)),
     );
-    // Single-pet succession: claiming a new summoned pet retires the previous one inside the world
+    // Succession: a claim can retire a pet that stopped answering (`pet_voices.rs`) inside the world
     // model, and the name index has to follow it out or routing would go on admitting the retired
     // pet's swings as yours. The world model decides; the index and the charm model are told.
     for gone in st.sync_pet_names() {
@@ -329,7 +330,7 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
             ts,
             "pet",
             "info",
-            format!("✕ {gone} retired - one pet at a time; {name} is yours now"),
+            format!("✕ {gone} retired - it no longer answers orders"),
         );
     }
 }
@@ -990,15 +991,7 @@ fn bind_pet_buff_landing(st: &mut EngineState, ev: &Event) {
         return;
     }
     let names = ev.candidate_names(Key::Candidates);
-    if !st.charm.pet_buff_landing(&names, ev.ts()) {
-        return;
+    if st.charm.pet_buff_landing(&names, ev.ts()) && could_be_your_pet(st, &target) {
+        bind_pet_claim(st, &target, ev.ts(), "petBuff");
     }
-    // A landing on YOURSELF is a self-buff the DB mislabels, never a pet: the third-person form can
-    // still name you when another player's buff lands on you in the same second. The
-    // `unwrap_or_default` is load-bearing: with no player key known yet the comparison is against
-    // the empty string, which a whitespace-only target's key also is.
-    if id_key_ref(&target).as_ref() == st.player_key.as_deref().unwrap_or_default() {
-        return;
-    }
-    bind_pet_claim(st, &target, ev.ts(), "petBuff");
 }

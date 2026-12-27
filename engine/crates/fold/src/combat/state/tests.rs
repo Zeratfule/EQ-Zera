@@ -42,9 +42,10 @@ fn a_healer_with_no_refusal_against_them_is_filed_a_player() {
 #[test]
 fn syncing_pet_names_drops_the_retired_and_keeps_the_history() {
     let mut st = EngineState::new();
-    st.world.claim("Jaber", 0);
+    st.world.claim("Jaber", 0, true);
     st.note_pet("jaber");
-    st.world.claim("Gonekn", 1_000);
+    st.world.claim("Gonekn", 10_000, true);
+    st.world.claim("Gonekn", 20_000, true);
     st.note_pet("gonekn");
     let dropped = st.sync_pet_names();
     assert_eq!(dropped, vec!["jaber".to_string()]);

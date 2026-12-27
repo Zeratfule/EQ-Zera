@@ -322,14 +322,18 @@ impl BuffsModule {
         if !same_as_broken && !same_as_charmed {
             // Single-pet invariant: charming a DIFFERENT entity retires the prior pet(s), including
             // a broken-charm entity never re-charmed — that one really is left behind.
-            for slot in [
+            let kin: Vec<String> = self
+                .pets
+                .summoned_kin
+                .iter()
+                .map(|(k, _)| k.clone())
+                .collect();
+            let slots = [
                 self.pets.charmed_key.clone(),
                 self.pets.broken_charm_key.clone(),
                 self.pets.summoned_key.clone(),
-            ]
-            .into_iter()
-            .flatten()
-            {
+            ];
+            for slot in slots.into_iter().flatten().chain(kin) {
                 self.inst.retire_entity(&slot, &mut self.pets);
             }
             self.pets.pet_target_key = None;
@@ -343,32 +347,25 @@ impl BuffsModule {
         self.pets.broken_charm_display = None;
     }
 
+    /// A summoned pet claimed you. A pet that stopped answering orders is retired with its buffs; the
+    /// others keep theirs (`pet_voices.rs`). A charmed pet, or one whose charm just broke, is a
+    /// different entity and is left behind by a pet you had not met.
     fn on_pet_claim(&mut self, ev: &Event) {
-        let name = ev.str(Key::Name).unwrap_or_default().to_string();
-        let key = id_key(&name);
-        let known = [
-            self.pets.charmed_key.as_deref(),
-            self.pets.summoned_key.as_deref(),
-            self.pets.broken_charm_key.as_deref(),
-        ]
-        .contains(&Some(key.as_str()));
-        if known {
+        let name = ev.str(Key::Name).unwrap_or_default();
+        let key = id_key(name);
+        let charm = [&self.pets.charmed_key, &self.pets.broken_charm_key];
+        if charm.contains(&&Some(key.clone())) {
             return;
         }
-        // Single-pet succession: claiming a DIFFERENT pet retires the prior pet(s), including a
-        // broken-charm entity never re-charmed.
-        for slot in [
-            self.pets.summoned_key.clone(),
-            self.pets.charmed_key.clone(),
-            self.pets.broken_charm_key.clone(),
-        ]
-        .into_iter()
-        .flatten()
-        {
+        let mut gone: Vec<String> = Vec::new();
+        if !self.pets.is_summoned(&key) {
+            gone.extend(charm.into_iter().flatten().cloned());
+        }
+        let spoke = ev.str(Key::Via).is_none_or(|via| via == "tell");
+        gone.extend(self.pets.claim_summoned(&key, name, ev.ts(), spoke));
+        for slot in gone {
             self.inst.retire_entity(&slot, &mut self.pets);
         }
-        self.pets.summoned_key = Some(key);
-        self.pets.summoned_display = Some(name);
     }
 
     /// A charm break is a disposition change, not a retirement. The mob keeps its identity and every
@@ -413,7 +410,7 @@ impl BuffsModule {
     fn death_retires_entity(&self, ev: &Event, key: &str) -> bool {
         let killer_is_you =
             ev.bool(Key::BySelf) || id_key(ev.str(Key::Killer).unwrap_or_default()) == "you";
-        if self.pets.summoned_key.as_deref() == Some(key) {
+        if self.pets.is_summoned(key) {
             return !killer_is_you;
         }
         if self.pets.charmed_key.as_deref() == Some(key) {

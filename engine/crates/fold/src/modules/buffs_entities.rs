@@ -5,6 +5,7 @@
 //! entity currently claimed: there are no pet-specific branches in the instance store, and the only
 //! pet-shaped knowledge is the slots below.
 
+use crate::combat::pet_voices::PetVoices;
 use crate::jsmap::JsMap;
 use crate::modules::buffs_shapes::{Disposition, SELF_KEY};
 use eqlog::names::id_key;
@@ -20,8 +21,13 @@ pub struct PetEntities {
     /// same name — with no intervening death or zone of it — reconnect to the same entity.
     pub broken_charm_key: Option<String>,
     pub broken_charm_display: Option<String>,
+    /// The newest summoned pet, which is what the possessive `pet` form means.
     pub summoned_key: Option<String>,
     pub summoned_display: Option<String>,
+    /// The other summoned pets alive beside it, oldest first (key, display).
+    pub summoned_kin: Vec<(String, String)>,
+    /// Which of them still answer an order.
+    voices: PetVoices,
     /// The pet's CURRENT hostile fight target (canonical key + display), if cheaply known.
     pub pet_target_key: Option<String>,
     pub pet_target_display: Option<String>,
@@ -48,6 +54,8 @@ impl PetEntities {
         self.broken_charm_display = None;
         self.summoned_key = None;
         self.summoned_display = None;
+        self.summoned_kin.clear();
+        self.voices.clear();
         self.pet_target_key = None;
         self.pet_target_display = None;
     }
@@ -72,13 +80,37 @@ impl PetEntities {
             .or(self.charmed_display.as_deref())
     }
 
+    /// Is this key one of the summoned pets?
+    pub fn is_summoned(&self, key: &str) -> bool {
+        self.summoned_key.as_deref() == Some(key) || self.summoned_kin.iter().any(|(k, _)| k == key)
+    }
+
+    /// The display name of a summoned pet, or `None` when the key is not one.
+    pub fn summoned_name(&self, key: &str) -> Option<String> {
+        if self.summoned_key.as_deref() == Some(key) {
+            return self.summoned_display.clone();
+        }
+        let kin = self.summoned_kin.iter().find(|(k, _)| k == key);
+        kin.map(|(_, display)| display.clone())
+    }
+
+    /// A summoned pet claimed you. Returns the pets the roll call says are gone.
+    pub fn claim_summoned(&mut self, key: &str, name: &str, ts: i64, spoke: bool) -> Vec<String> {
+        if !self.is_summoned(key) {
+            let prior = self.summoned_key.replace(key.to_string());
+            let shown = self.summoned_display.replace(name.to_string());
+            self.summoned_kin.extend(prior.zip(shown));
+        }
+        self.voices.claim(key, ts, spoke)
+    }
+
     /// Disposition for a named message target: a live pet, else hostile.
     pub fn disp_for_named_target(&self, target: &str) -> Disposition {
         let k = id_key(target);
         if self.charmed_key.as_deref() == Some(k.as_str()) {
             return Disposition::Charmed;
         }
-        if self.summoned_key.as_deref() == Some(k.as_str()) {
+        if self.is_summoned(&k) {
             return Disposition::Summoned;
         }
         Disposition::Hostile
@@ -100,7 +132,7 @@ impl PetEntities {
             }
             return Disposition::Summoned;
         }
-        if self.summoned_key.as_deref() == Some(key) {
+        if self.is_summoned(key) {
             return Disposition::Summoned;
         }
         if self.charmed_or_broken() == Some(key) {
@@ -156,8 +188,8 @@ impl PetEntities {
 
     /// Best display name for an entity key (a pet, the inferred target, a named mob, else the key).
     pub fn entity_display_for(&self, entity_key: &str) -> Option<String> {
-        if self.summoned_key.as_deref() == Some(entity_key) {
-            return self.summoned_display.clone();
+        if let Some(name) = self.summoned_name(entity_key) {
+            return Some(name);
         }
         if self.charmed_key.as_deref() == Some(entity_key) {
             return self.charmed_display.clone();
@@ -186,9 +218,11 @@ impl PetEntities {
             self.broken_charm_key = None;
             self.broken_charm_display = None;
         }
+        self.voices.remove(entity_key);
+        self.summoned_kin.retain(|(k, _)| k != entity_key);
         if self.summoned_key.as_deref() == Some(entity_key) {
-            self.summoned_key = None;
-            self.summoned_display = None;
+            let heir = self.summoned_kin.pop();
+            (self.summoned_key, self.summoned_display) = heir.unzip();
         }
     }
 

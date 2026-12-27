@@ -172,13 +172,13 @@ export function playPetOrder(log: FixtureLog): number {
  * tails `eqlog_Primitive_freeport.txt`, so the answer this pet gives has to name Primitive to
  * work at all.
  *
- * It plays THREE facts at once, in the order the game would print them:
+ * It plays FIVE facts at once, in the order the game would print them:
  *   1. a NEW pet swings while nothing has bound it            — must stay invisible
  *   2. it answers `/pet who leader`                            — binds, forward only
  *   3. it swings again                                         — the whole of its row
- *   4. the PREVIOUS pet swings once more                       — must not move, ever: the
- *      single-pet succession (JOS-54) retired it when this one bound, and retirement ends a
- *      future without touching a past.
+ *   4. it answers two orders the PREVIOUS pet does not           — which retires that one
+ *   5. the PREVIOUS pet swings once more                       — must not move, ever:
+ *      retirement ends a future without touching a past.
  *
  * The sentence is verbatim from the owner's log (`Jaber says, 'My leader is Primitive.'`,
  * Thu Aug 06 12:44:20, the corpus's only occurrence) with the pet's name swapped; `Gonekn` is
@@ -187,7 +187,7 @@ export function playPetOrder(log: FixtureLog): number {
 export const PET_LEADER_NAME = 'Gonekn'
 
 /** Every line `playPetLeaderAnswer` writes. */
-export const PET_LEADER_LINES = 4
+export const PET_LEADER_LINES = 6
 
 /** The successor's hit BEFORE it answers. A say binds forward, so nothing may ever show this. */
 export const PET_LEADER_UNBOUND_DAMAGE = 55
@@ -213,7 +213,10 @@ export function playPetLeaderAnswer(log: FixtureLog): number {
   written += log.appendAt(new Date(t0), hit(PET_LEADER_NAME, PET_LEADER_UNBOUND_DAMAGE))
   written += log.appendAt(new Date(t0 + 1000), `${PET_LEADER_NAME} says, 'My leader is Primitive.'`)
   written += log.appendAt(new Date(t0 + 2000), hit(PET_LEADER_NAME, PET_LEADER_BOUND_DAMAGE))
-  written += log.appendAt(new Date(t0 + 3000), hit(PET_NAME, PET_RETIRED_DAMAGE))
+  // Two orders only the new pet answers: a character may keep three pets, so the old one is retired
+  // by its silence and not by the newcomer (engine pet_voices.rs).
+  for (const at of [3000, 6000]) written += log.appendAt(new Date(t0 + at), `${PET_LEADER_NAME} told you, 'Attacking ${PULL_TARGET} Master.'`)
+  written += log.appendAt(new Date(t0 + 7000), hit(PET_NAME, PET_RETIRED_DAMAGE))
   return written
 }
 

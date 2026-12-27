@@ -183,7 +183,7 @@ impl BuffInstances {
             if pets.charmed_key.as_deref() == Some(sub) {
                 return Disposition::Charmed;
             }
-            if pets.summoned_key.as_deref() == Some(sub) {
+            if pets.is_summoned(sub) {
                 return Disposition::Summoned;
             }
             return if pets.summoned_key.is_some() {

@@ -29,6 +29,7 @@
 //! `Encounter.cc_active_until` claims a mez'd mob is still alive; once the instance is retired that
 //! claim is false forever, because a later sighting of the name spawns a fresh `nameKey#gen`.
 
+use crate::combat::pet_voices::PetVoices;
 use crate::jsmap::JsMap;
 use eqlog::names::{id_key, id_key_ref};
 use serde::{Deserialize, Serialize};
@@ -109,6 +110,8 @@ pub struct WorldModel {
     /// Killers each charmed pet has been observed tanking (pet handle → attacker nameKeys that hit
     /// it / that it hit). Drives death case (b).
     pet_tanked_by: HashMap<usize, HashSet<String>>,
+    /// Which summoned pets still answer an order.
+    voices: PetVoices,
     /// The retirement announcement queue — see the module header. Drained by `EngineState` at every
     /// call site that can retire.
     pub retired_ids: Vec<String>,
@@ -125,6 +128,7 @@ impl WorldModel {
         self.by_id.clear();
         self.gens.clear();
         self.pet_tanked_by.clear();
+        self.voices.clear();
         self.retired_ids.clear();
     }
 
@@ -325,14 +329,18 @@ impl WorldModel {
         self.resolved(at)
     }
 
-    /// `claim(name)` — mark a summoned pet. Idempotent FIRST, and that ordering is load-bearing: a
-    /// pet re-tells you every few seconds, so its repeat tells resolve to the same live instance and
-    /// never reach the succession below.
-    pub fn claim(&mut self, name: &str, ts: i64) -> Resolved {
+    /// `claim(name)` — mark a summoned pet. Idempotent: a pet re-tells you every few seconds, so its
+    /// repeat tells resolve to the same live instance and only answer the roll call. `spoke` is that
+    /// tell, as against a leader answer or a pet-only buff.
+    pub fn claim(&mut self, name: &str, ts: i64, spoke: bool) -> Resolved {
         let key = id_key(name);
         self.retire_stale(&key, ts);
         if let Some(at) = self.charmed_active(&key) {
             self.insts[at].last_seen_ts = ts;
+            if self.insts[at].pet_kind == Some(PetKind::Summoned) {
+                let gone = self.voices.claim(&key, ts, spoke);
+                self.retire_silent(gone, ts);
+            }
             return self.resolved(at);
         }
         let act: Vec<usize> = self.active(&key).to_vec();
@@ -351,43 +359,20 @@ impl WorldModel {
             self.spawn(&key, name, ts, Some(PetKind::Summoned))
         };
         self.pet_tanked_by.insert(at, HashSet::new());
-        self.retire_prior_summoned(at, ts);
+        let gone = self.voices.claim(&key, ts, spoke);
+        self.retire_silent(gone, ts);
         self.resolved(at)
     }
 
-    /// The single-pet invariant, for summoned pets (world-model law 4).
-    ///
-    /// You get one class pet, and re-summoning despawns the one you had — the game prints nothing
-    /// when it happens, so the successor's own claim tell is the only evidence that ever arrives.
+    /// Retire the summoned pets the roll call says are gone (`pet_voices.rs`, world-model law 4).
     ///
     /// Retirement, not deletion: the old pet keeps its instance and everything already attributed to
-    /// it (aggregates key by instanceId). What ends is its future.
-    ///
-    /// Summoned only. A charmed pet and a summoned one demonstrably alive together is an unobserved
-    /// shape, and the awaiting-sample law says it gets no rule invented for it — least of all one
-    /// whose failure mode is deleting a live pet's damage.
-    fn retire_prior_summoned(&mut self, pet: usize, ts: i64) {
-        let keys: Vec<String> = self
-            .active_by_name
-            .iter()
-            .map(|(k, _)| k.to_string())
-            .collect();
-        for key in keys {
-            // Backwards by index, for the reason `retire_stale` states: `retire()` splices these.
-            let mut i = match self.active_by_name.get(&key) {
-                Some(live) => live.len(),
-                None => continue,
-            };
-            while i > 0 {
-                i -= 1;
-                let at = match self.active_by_name.get(&key) {
-                    Some(live) if i < live.len() => live[i],
-                    _ => continue,
-                };
-                let inst = &self.insts[at];
-                if !inst.charmed || inst.pet_kind != Some(PetKind::Summoned) || at == pet {
-                    continue;
-                }
+    /// it (aggregates key by instanceId). What ends is its future. Summoned only: a charmed pet has
+    /// its own break line, and nothing here speaks for it.
+    fn retire_silent(&mut self, gone: Vec<String>, ts: i64) {
+        for key in gone {
+            let at = self.charmed_active(&key);
+            if let Some(at) = at.filter(|&i| self.insts[i].pet_kind == Some(PetKind::Summoned)) {
                 self.retire(at, ts);
             }
         }
@@ -548,6 +533,7 @@ impl WorldModel {
     /// The one place retirement is recorded. Everything above funnels through it, which is what
     /// makes the announcement queue complete rather than best-effort.
     fn retire(&mut self, at: usize, ts: i64) {
+        let was_pet = self.insts[at].pet_kind == Some(PetKind::Summoned);
         {
             let inst = &mut self.insts[at];
             inst.retired = true;
@@ -557,6 +543,9 @@ impl WorldModel {
         }
         self.pet_tanked_by.remove(&at);
         let name_key = self.insts[at].name_key.clone();
+        if was_pet {
+            self.voices.remove(&name_key); // a hostile twin's death says nothing about the pet
+        }
         if let Some(live) = self.active_by_name.get_mut(&name_key) {
             if let Some(pos) = live.iter().position(|&i| i == at) {
                 live.remove(pos);

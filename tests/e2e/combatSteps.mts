@@ -697,8 +697,8 @@ export async function stepPetAnswersWhoLeads(page: Page, log: FixtureLog): Promi
     heir?.total === PET_LEADER_BOUND_DAMAGE,
     `${String(heir?.total ?? 0)} of ${String(PET_LEADER_BOUND_DAMAGE)} (unbound ${String(PET_LEADER_UNBOUND_DAMAGE)} dropped)`
   )
-  // ONE PET AT A TIME (JOS-54), through the whole product: binding the successor retired the
-  // predecessor, so its LATER swing is nobody's — while everything it earned while it was yours
+  // A REPLACED PET (JOS-54), through the whole product: two orders went by without the predecessor,
+  // so its LATER swing is nobody's — while everything it earned while it was yours
   // stays exactly where it was. Settle first: an unchanged number is an absence, and an absence
   // is asserted by waiting for the reading to stop moving.
   const held = await settleStable(
@@ -706,7 +706,7 @@ export async function stepPetAnswersWhoLeads(page: Page, log: FixtureLog): Promi
     { timeoutMs: 10_000 }
   )
   check(
-    `the retired pet keeps its ${String(PET_BOUND_DAMAGE)} and earns nothing more — one pet at a time`,
+    `the retired pet keeps its ${String(PET_BOUND_DAMAGE)} and earns nothing more once it stops answering`,
     held === String(PET_BOUND_DAMAGE),
     `${held} (the ${String(PET_RETIRED_DAMAGE)} it swung after the succession is not yours)`
   )

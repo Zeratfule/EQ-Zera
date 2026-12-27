@@ -109,8 +109,8 @@ fn resolve_target_label(
     if cls == BuffClass::Debuff && entity_key == SELF_KEY {
         return (pets.pet_target_display.clone(), true);
     }
-    if disp == Some(Disposition::Summoned) && pets.summoned_key.as_deref() == Some(entity_key) {
-        return (pets.summoned_display.clone(), false);
+    if disp == Some(Disposition::Summoned) && pets.is_summoned(entity_key) {
+        return (pets.summoned_name(entity_key), false);
     }
     if disp == Some(Disposition::Charmed) && pets.charmed_key.as_deref() == Some(entity_key) {
         return (pets.charmed_display.clone(), false);

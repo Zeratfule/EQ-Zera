@@ -106,7 +106,7 @@
       "file": "crates/fold/src/combat/ingest.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 712
+      "value": 709
     },
     {
       "file": "crates/fold/src/combat/procviews.rs",
@@ -160,7 +160,7 @@
       "file": "crates/fold/src/combat/world.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 469
+      "value": 464
     },
     {
       "file": "crates/fold/src/event.rs",
@@ -238,7 +238,7 @@
       "file": "crates/fold/src/modules/buffs.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 535
+      "value": 531
     },
     {
       "file": "crates/fold/src/modules/buffs.rs",

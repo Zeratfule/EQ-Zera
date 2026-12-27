@@ -1068,7 +1068,7 @@ mod tests {
     fn st_with_pet(pet: &str) -> EngineState {
         let mut st = EngineState::new();
         st.set_player_name("Primitive");
-        st.world.claim(pet, 0);
+        st.world.claim(pet, 0, true);
         st.note_pet(&id_key_ref(pet));
         st
     }

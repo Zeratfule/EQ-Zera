@@ -53,26 +53,61 @@ fn a_pet_never_ages_out_but_a_hostile_twin_does() {
     assert!(w.is_retired("a fire giant warrior#2"));
 }
 
-/// The single-pet invariant: claiming a new summoned pet retires the one you had.
+/// A replaced pet is retired once an order goes by without it.
 #[test]
-fn a_new_summoned_pet_retires_the_prior_one() {
+fn a_new_summoned_pet_retires_the_prior_one_when_it_stops_answering() {
     let mut w = WorldModel::new();
-    let first = w.claim("Jaber", 0);
-    let second = w.claim("Gonekn", 1_000);
+    let first = w.claim("Jaber", 0, true);
+    let second = w.claim("Gonekn", 10_000, true);
+    assert!(w.is_live_pet(&first.instance_id));
+    w.claim("Gonekn", 20_000, true);
     assert!(w.is_retired(&first.instance_id));
     assert!(w.is_live_pet(&second.instance_id));
     // A charmed pet is untouched — the two kinds co-exist.
-    let charmed = w.charm("a rock golem", 2_000);
-    w.claim("Vebarn", 3_000);
+    let charmed = w.charm("a rock golem", 30_000);
+    w.claim("Vebarn", 40_000, true);
     assert!(w.is_live_pet(&charmed.instance_id));
+}
+
+/// Three classes, three pets: every order is answered by all of them, and none loses its place.
+#[test]
+fn three_pets_that_answer_together_are_all_yours() {
+    let mut w = WorldModel::new();
+    let names = ["Jeber", "Genektik", "Songasaurus`s warder"];
+    let first: Vec<String> = names
+        .iter()
+        .map(|n| w.claim(n, 0, true).instance_id)
+        .collect();
+    for ts in [30_000, 60_000, 3_600_000] {
+        for (n, id) in names.iter().zip(&first) {
+            assert_eq!(&w.claim(n, ts, true).instance_id, id);
+        }
+    }
+    assert!(first.iter().all(|id| w.is_live_pet(id)));
+    assert!(w.retired_ids.is_empty());
+}
+
+/// A mob bound by mistake (a pet-only buff's message read off the wrong target) goes at the next
+/// orders it does not answer, even when a hostile of the same name died in between.
+#[test]
+fn a_twins_death_does_not_shield_a_pet_that_never_answers() {
+    let mut w = WorldModel::new();
+    w.claim("Jeber", 0, true);
+    let wrong = w.claim("a drolvarg sentry", 10_000, false);
+    w.note_twin_evidence("a drolvarg sentry", 11_000);
+    w.death("a drolvarg sentry", 12_000, Some("Jeber"));
+    assert!(w.is_live_pet(&wrong.instance_id));
+    w.claim("Jeber", 20_000, true);
+    w.claim("Jeber", 30_000, true);
+    assert!(!w.is_live_pet(&wrong.instance_id));
 }
 
 /// A repeat tell from the SAME pet converges on one entity and never reaches the succession.
 #[test]
 fn repeat_claims_from_one_pet_are_idempotent() {
     let mut w = WorldModel::new();
-    let a = w.claim("Jaber", 0);
-    let b = w.claim("Jaber", 5_000);
+    let a = w.claim("Jaber", 0, true);
+    let b = w.claim("Jaber", 5_000, true);
     assert_eq!(a.instance_id, b.instance_id);
     assert!(!w.is_retired(&a.instance_id));
 }
@@ -106,7 +141,7 @@ fn a_same_named_death_with_only_the_pet_live_is_a_real_pet_death() {
 fn a_zone_keeps_the_summoned_pet_and_leaves_everything_else() {
     let mut w = WorldModel::new();
     let charmed = w.charm("a rock golem", 0);
-    let summoned = w.claim("Vebarn", 0);
+    let summoned = w.claim("Vebarn", 0, true);
     let mob = w.resolve("a spite golem", 0, false);
     let survivors = w.zone(1_000);
     assert_eq!(survivors.len(), 1);
