@@ -97,6 +97,15 @@ export function notableChips(chips: readonly ConCardChip[]): ConCardNotableChip[
 }
 
 /**
+ * The card's line when no resist is worth flagging. It used to end in `n=16`, which read as an error
+ * (Discord report, Kremmel): the number is how many spell results on this mob the log has shown.
+ */
+export function noResistsText(totalN: number): string {
+  if (totalN <= 0) return 'no resist data yet'
+  return `no notable resists · ${String(totalN)} ${totalN === 1 ? 'spell' : 'spells'} seen`
+}
+
+/**
  * How many observations the whole profile is standing on — what the card's empty state says after
  * "no notable resists", so "we looked and there is nothing to flag" can be told from "we have never
  * seen a spell land on this". Zero is a real and different answer, and it prints as one.

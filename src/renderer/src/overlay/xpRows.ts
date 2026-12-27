@@ -68,7 +68,7 @@ import { ETA_ABSURD_MS, atCap, levelEta } from '../../../shared/levelEta'
 // the number on a floating window is most likely to be wrong.
 import { currentLevelRead, type LevelStatement } from '../../../shared/currentLevel'
 import { aaEta } from '../../../shared/aaPace'
-import { moteRates, xpRowVisible, type XpRowId } from '../../../shared/xpOverlay'
+import { fragmentRates, moteRates, xpRowVisible, type MoteRateRow, type MoteRatesArgs, type XpRowId } from '../../../shared/xpOverlay'
 // WHICH HOUR (JOS-288). The union, the default and the just-arrived gate live in
 // shared/rateBasis.ts; this file picks halves of pairs and chooses words. The REFUSAL SENTENCE that
 // lives there too is no longer read here — it was a row hover, and JOS-358 took those.
@@ -313,13 +313,25 @@ function etaRow(
  * section reads as a broken window, and "none here" is a measurement over a span the caption
  * beside it already states.
  */
-function moteRows(
-  loot: readonly LootEvent[],
-  slice: Timeslice,
-  stats: RangeStats,
-  read: BasisRead
-): XpOverlayRow[] {
-  const rows = moteRates({
+function moteRows(args: MoteRatesArgs, read: BasisRead): XpOverlayRow[] {
+  const rows = moteRates(args)
+  if (rows.length > 0) return rows.map((m) => dropRow(m, 'motes', read))
+  return [
+    {
+      id: 'motes-none',
+      row: 'motes',
+      label: 'Motes',
+      value: NONE,
+      unit: '',
+      detail: 'none here',
+      inferred: false
+    }
+  ]
+}
+
+/** What the drop rows are measured over: the slice, and the spans every rate beside them divides by. */
+function dropArgs(loot: readonly LootEvent[], slice: Timeslice, stats: RangeStats): MoteRatesArgs {
+  return {
     events: loot,
     t0: slice.range.t0,
     t1: slice.range.t1,
@@ -329,35 +341,24 @@ function moteRows(
     spans: stats,
     zoneKey: slice.zoneKey,
     zoneExactKey: slice.zoneExactKey
-  })
-  if (rows.length === 0) {
-    return [
-      {
-        id: 'motes-none',
-        row: 'motes',
-        label: 'Motes',
-        value: NONE,
-        unit: '',
-        detail: 'none here',
-        inferred: false
-      }
-    ]
   }
-  return rows.map((m) => {
-    const r = split(rate(pickRate(read, m.perHourActive, m.perHourWall), formatDropRate))
-    // THE COUNT IS NEVER GATED, only the rate. "3 looted in Befallen this session" is a fact about
-    // the log that a short stretch does not make less true; "3.00 drops/hr" over ninety seconds is
-    // the extrapolation. So the detail and the hover keep stating what was observed.
-    return {
-      id: `mote-${m.key}`,
-      row: 'motes' as const,
-      label: m.tier,
-      value: r.value,
-      unit: r.unit || 'drops/hr',
-      detail: `${m.drops.toLocaleString()}×`,
-      inferred: false
-    }
-  })
+}
+
+/** One mote or fragment type. */
+function dropRow(m: MoteRateRow, row: 'motes' | 'fragments', read: BasisRead): XpOverlayRow {
+  const r = split(rate(pickRate(read, m.perHourActive, m.perHourWall), formatDropRate))
+  // THE COUNT IS NEVER GATED, only the rate. "3 looted in Befallen this session" is a fact about
+  // the log that a short stretch does not make less true; "3.00 drops/hr" over ninety seconds is
+  // the extrapolation. So the detail and the hover keep stating what was observed.
+  return {
+    id: `mote-${m.key}`,
+    row,
+    label: m.tier,
+    value: r.value,
+    unit: r.unit || 'drops/hr',
+    detail: `${m.drops.toLocaleString()}×`,
+    inferred: false
+  }
 }
 
 export interface XpRowsArgs {
@@ -397,7 +398,9 @@ export function xpOverlayView(args: XpRowsArgs): XpOverlayView {
   const rows: XpOverlayRow[] = []
   if (xpRowVisible('xp', visible)) rows.push(...paceRows(stats, capped, basis))
   if (xpRowVisible('eta', visible)) rows.push(etaRow(snap, stats, level, basis))
-  if (xpRowVisible('motes', visible)) rows.push(...moteRows(loot, slice, stats, basis))
+  const drops = dropArgs(loot, slice, stats)
+  if (xpRowVisible('motes', visible)) rows.push(...moteRows(drops, basis))
+  if (xpRowVisible('fragments', visible)) rows.push(...fragmentRates(drops).map((m) => dropRow(m, 'fragments', basis)))
   const read = currentLevelRead(level, snap)
   return {
     rows,

@@ -33,6 +33,9 @@ import { windowItemRows } from './lootRates'
  *             measurements).
  *   'eta'   — what is next: time to the level, or (at cap) the inferred wait for the next AA.
  *   'motes' — motes per hour, one line per mote type seen in the slice.
+ *   'fragments' — the same for `Fragment of <tier> Potential` (Discord request, Kremmel). Drawn only
+ *             when the slice holds one: they come from Dungeon Crawl chests and the odd boss, and a
+ *             standing "none here" line would cost every other session a row.
  *
  * SO A CHECKLIST ENTRY IS NOT A ROW COUNT. `XpRowId` is what a user switches off; how many lines
  * that draws is the window's business (`overlay/xpRows.ts`), and it changes with what the log has
@@ -43,7 +46,7 @@ import { windowItemRows } from './lootRates'
  * A CLOSED UNION, because it is persisted: a stored id this build does not know is dropped rather
  * than rendered, and a future row cannot be turned on by a hand-edited store.
  */
-export const XP_ROW_IDS = ['xp', 'eta', 'motes'] as const
+export const XP_ROW_IDS = ['xp', 'eta', 'motes', 'fragments'] as const
 export type XpRowId = (typeof XP_ROW_IDS)[number]
 
 /**
@@ -113,13 +116,27 @@ export function moteTier(item: string): string {
     : rest
 }
 
+const FRAGMENT_PREFIX = 'Fragment of '
+
+/** Is this loot item an upgrade fragment? Both ends are checked: quest items are called fragments too
+ *  (`Blackbox Fragment`), and only these end in the motes' own word. */
+export function isFragment(item: string): boolean {
+  return item.startsWith(FRAGMENT_PREFIX) && item.endsWith(MOTE_SUFFIX.trim())
+}
+
+/** `Fragment of Major Potential` → `Major fragment`: beside mote rows that print the tier alone, the
+ *  row has to say which of the two it is. */
+export function fragmentLabel(item: string): string {
+  return isFragment(item) ? `${moteTier(`${MOTE_PREFIX}${item.slice(FRAGMENT_PREFIX.length)}`)} fragment` : item
+}
+
 /** One mote type observed in the slice. */
 export interface MoteRateRow {
   /** `windowItemRows`' own key (lowercased item name) — the React key. */
   key: string
   /** RAW item name, first-seen casing. The hover text. */
   item: string
-  /** The tier word the row prints (`moteTier`). */
+  /** What the row prints: `moteTier` for a mote, `fragmentLabel` for a fragment. */
   tier: string
   /** Σ stack sizes inside the slice — the same quantity the loot ledger's group count states. */
   drops: number
@@ -165,12 +182,21 @@ export interface MoteRatesArgs {
  * Counting them apart states what the log stated; ordering them by worth would not.
  */
 export function moteRates(args: MoteRatesArgs): MoteRateRow[] {
+  return familyRates(args, isMote, moteTier)
+}
+
+/** Fragments per hour, by type: `moteRates` over the other family. */
+export function fragmentRates(args: MoteRatesArgs): MoteRateRow[] {
+  return familyRates(args, isFragment, fragmentLabel)
+}
+
+function familyRates(args: MoteRatesArgs, member: (item: string) => boolean, label: (item: string) => string): MoteRateRow[] {
   return windowItemRows(args)
-    .filter((r) => isMote(r.item))
+    .filter((r) => member(r.item))
     .map((r) => ({
       key: r.key,
       item: r.item,
-      tier: moteTier(r.item),
+      tier: label(r.item),
       drops: r.drops,
       perHourActive: r.dropsPerHourActive,
       perHourWall: r.dropsPerHourWall

@@ -58,7 +58,7 @@ import {
   resistRateText
 } from '../features/resists/resistRow'
 import { CARD_ENTER_MS, CARD_EXIT_MS } from './cardQueue'
-import { CON_CARD_OPEN_HINT, conCardTotalN, notableChips, type ConCardNotableChip } from './conCardRows'
+import { CON_CARD_OPEN_HINT, conCardTotalN, noResistsText, notableChips, type ConCardNotableChip } from './conCardRows'
 import { PALETTE, withAlpha } from '../../../shared/palette'
 
 const MUTED = '#a8b0c6'
@@ -227,7 +227,7 @@ function Chip({ chip }: { chip: ConCardNotableChip }): JSX.Element {
  *
  * THE EMPTY STATE IS A SENTENCE, NOT AN ABSENCE. "no notable resists" plus the observation count is
  * the card saying we looked — which is the half of the old five-chips argument that had to survive
- * the cut (conCardRows.ts `notableChips`). `n = 0` prints as "nothing seen yet" rather than as a
+ * the cut (conCardRows.ts `notableChips`). Zero prints as "no resist data yet" rather than as a
  * confident all-clear, because those are different answers and the difference is the whole reason
  * the count is on the line at all.
  */
@@ -244,7 +244,7 @@ function Chips({ payload }: { payload: ConCardPayload }): JSX.Element {
       )}
       {chips.length === 0 ? (
         <div data-testid="con-card-no-resists" style={{ color: DIM, fontSize: 11 }}>
-          {totalN > 0 ? `no notable resists · ${countText(totalN)}` : 'no notable resists · nothing seen yet'}
+          {noResistsText(totalN)}
         </div>
       ) : (
         /* A GRID OF COLUMNS AS WIDE AS A CHIP NEEDS, as many as fit (JOS-406).

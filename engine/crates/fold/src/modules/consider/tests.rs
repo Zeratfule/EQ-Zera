@@ -233,3 +233,19 @@ fn the_union_across_two_spellings_is_one_creatures_history() {
     assert_eq!(seen[0].count, 2);
     assert_eq!(seen[0].last_ts, 400);
 }
+
+#[test]
+fn a_quest_spawns_star_is_not_part_of_its_identity() {
+    // `src/shared/mobKey.ts`'s twin, pinned by tests/mobKeyStar.test.mts on the other side.
+    for (logged, key) in [
+        ("*Zordak Ragefire", "zordak ragefire"),
+        (
+            " *Maligar`s Enraged Dopplganger (2) ",
+            "maligar's enraged dopplganger",
+        ),
+        ("*a plasmatic priest", "a plasmatic priest"),
+        ("Old Used Robe*", "old used robe*"),
+    ] {
+        assert_eq!(super::mob_key(logged), key);
+    }
+}

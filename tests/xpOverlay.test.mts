@@ -22,6 +22,8 @@ import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import { availableSlices, resolveSlice, resolveSliceId, type SliceId } from '../src/shared/timeslice'
 import {
   XP_ROW_IDS,
+  fragmentLabel,
+  isFragment,
   isMote,
   moteRates,
   moteTier,
@@ -136,9 +138,9 @@ test('a stored row list is rebuilt: unknown ids dropped, duplicates collapsed, o
 
 test('toggling a row off then on returns exactly the full set, in order', () => {
   const off = toggleXpRow('eta', undefined)
-  assert.deepEqual(off, ['xp', 'motes'], 'toggling off an absent list starts from every row')
+  assert.deepEqual(off, ['xp', 'motes', 'fragments'], 'toggling off an absent list starts from every row')
   assert.deepEqual(toggleXpRow('eta', off), [...XP_ROW_IDS])
-  assert.deepEqual(toggleXpRow('xp', toggleXpRow('motes', off)), [])
+  assert.deepEqual(toggleXpRow('fragments', toggleXpRow('xp', toggleXpRow('motes', off))), [])
 })
 
 test('a hidden row is ABSENT from the window, never present and blank', () => {
@@ -199,6 +201,27 @@ test('motes are ordered by what was OBSERVED, and a stack counts as its size', (
   })
   assert.equal(halfIdle[0].perHourActive, 6)
   assert.equal(halfIdle[0].perHourWall, 3, 'the medding stays in the elapsed denominator, deliberately')
+})
+
+test('fragments get rows of their own, named as fragments, and only when the slice holds one', () => {
+  assert.equal(isFragment('Fragment of Major Potential'), true)
+  assert.equal(isFragment('Blackbox Fragment'), false, 'a quest item that is merely called one')
+  assert.equal(isFragment('Fragment of a Broken Blade'), false)
+  assert.equal(fragmentLabel('Fragment of Major Potential'), 'Major fragment')
+  assert.equal(fragmentLabel('Fragment of Potential'), 'Potential fragment')
+  const zone = 'Nagafen’s Lair - Solo 4 (Refined)'
+  const snap = farming({ pct: 1 })
+  const events = [loot('Fragment of Major Potential', 30 * MIN, zone, 8), loot('Mote of Major Potential', 20 * MIN, zone)]
+  const rows = view(snap, events).rows
+  assert.deepEqual(
+    rows.filter((r) => r.row === 'motes' || r.row === 'fragments').map((r) => [r.row, r.label, r.detail]),
+    [
+      ['motes', 'Major', '1×'],
+      ['fragments', 'Major fragment', '8×']
+    ]
+  )
+  assert.equal(view(snap, []).rows.some((r) => r.row === 'fragments'), false, 'no standing "none here" line')
+  assert.equal(view(snap, events, 'all', ['xp', 'motes']).rows.some((r) => r.row === 'fragments'), false, 'and it can be switched off')
 })
 
 test('a slice with no mote says so, once, instead of leaving a blank section', () => {

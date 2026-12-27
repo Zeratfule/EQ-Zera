@@ -48,6 +48,11 @@
  * The cache SHAPE is unchanged, so no CACHE_VERSION bump and no purge: the old ' (N)'-keyed
  * entries simply become unreachable, and being negatives they age out under NEG_TTL_MS anyway.
  *
+ * A LEADING `*` IS STRIPPED TOO. The client marks quest spawns with one (`You have slain *Zordak
+ * Ragefire!`, December 2026) and no wiki page or catalog row carries it, so every kill, drop and
+ * resist of those mobs was filed under a name nothing could look up (Discord report, Kremmel). As
+ * with the copy number, DISPLAY stays raw.
+ *
  * Deliberately does NOT strip the leading article: "a giant rat" and "giant rat" are different
  * page titles on the wiki, and the log always prints the article, so keeping it is both honest
  * and lossless. Article-insensitive matching is a BOSS-matching rule (law 2), not this one.
@@ -55,6 +60,7 @@
 export function mobKey(name: string): string {
   return name
     .trim()
+    .replace(/^\*+\s*/, '')
     .replace(/\s*\(\d+\)$/, '')
     .toLowerCase()
     .replace(/[`’´]/g, "'")

@@ -32,6 +32,7 @@ import {
   CON_CARD_NOTABLE_TAGS,
   CON_CARD_OPEN_HINT,
   conCardTotalN,
+  noResistsText,
   notableChips
 } from '../src/renderer/src/overlay/conCardRows'
 import { fitChanged, overlayFitRequest } from '../src/renderer/src/overlay/overlayFit'
@@ -459,4 +460,10 @@ test('"never" reaches the queue as an infinite hold, and never as a number on th
 test('a mob name is capped and whitespace-folded before it can push a card off the screen', () => {
   assert.equal(cappedName('  A  lava   guardian '), 'A lava guardian')
   assert.equal(cappedName('x'.repeat(400)).length, 96)
+})
+
+test('the empty line says what its number counts, and says so when there is none', () => {
+  assert.equal(noResistsText(16), 'no notable resists · 16 spells seen')
+  assert.equal(noResistsText(1), 'no notable resists · 1 spell seen')
+  assert.equal(noResistsText(0), 'no resist data yet')
 })

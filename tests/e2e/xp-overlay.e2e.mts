@@ -239,7 +239,7 @@ async function stepRowChecklist(overlay: Page): Promise<void> {
   // 'motes' covers however many tiers dropped (shared/xpOverlay.ts states the rule). The
   // denominator toggle beside them is `xp-basis` and deliberately does NOT share this prefix — it
   // switches an hour, not a row, and a selector that swept it up would be counting two things.
-  check('the checklist offers one toggle per entry', (await countOf(overlay, '[data-testid^="xp-toggle-"]')) === 3)
+  check('the checklist offers one toggle per entry', (await countOf(overlay, '[data-testid^="xp-toggle-"]')) === 4)
   check('…and the denominator toggle sits beside them, outside the row prefix', (await countOf(overlay, '[data-testid="xp-basis"]')) === 1)
 
   await setConfig(overlay, { xpRows: ['xp', 'eta'] })
@@ -414,7 +414,7 @@ async function stepZoneScope(overlay: Page): Promise<void> {
   )
   check(
     '…while the checklist prefix still selects rows only',
-    (await countOf(overlay, '[data-testid^="xp-toggle-"]')) === 3,
+    (await countOf(overlay, '[data-testid^="xp-toggle-"]')) === 4,
     'the tier toggle is `xp-tier`, deliberately outside the row prefix'
   )
 

@@ -97,7 +97,7 @@ export async function stepNotableChips(card: Page): Promise<void> {
   // is the CUT itself: every chip that survives is one of the two words that change what you cast,
   // and an empty card says it looked.
   if (shown.length === 0) {
-    check('…and a card with nothing to flag SAYS it looked, with the count it looked at', /no notable resists · n=\d+/.test(text), text.slice(0, 200))
+    check('…and a card with nothing to flag SAYS it looked, with the count it looked at', /no notable resists · \d+ spells? seen/.test(text), text.slice(0, 200))
   } else {
     for (const axis of shown) {
       const word = await textOf(card, `[data-testid="con-chip-tag-${axis}"]`)

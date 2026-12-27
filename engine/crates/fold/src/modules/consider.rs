@@ -53,6 +53,9 @@ pub const CONSIDER_BACKFILL: usize = 12;
 /// a copy number is not part of an identity. Only DIGITS are stripped — a parenthesized WORD is part
 /// of the name (the instance tiers, "(Awakened)" and friends).
 ///
+/// A LEADING `*` goes as well: the client marks quest spawns with one (`*Zordak Ragefire`, December
+/// 2026) and no catalog row carries it.
+///
 /// It does NOT strip the leading article: "a giant rat" and "giant rat" are different wiki pages and
 /// the log always prints the article, so keeping it is honest and lossless.
 pub fn mob_key(name: &str) -> String {
@@ -62,10 +65,11 @@ pub fn mob_key(name: &str) -> String {
     let copy = COPY.get_or_init(|| Regex::new(&format!(r"{s}*\([0-9]+\)$", s = JS_S)).unwrap());
     let quote = QUOTE.get_or_init(|| Regex::new(r"[`\u{2019}\u{00b4}]").unwrap());
     let spaces = SPACES.get_or_init(|| Regex::new(&format!(r"{s}+", s = JS_S)).unwrap());
-    // The TS chain in its own order: trim, strip the copy number, lowercase, fold the quotes,
+    // The TS chain in its own order: trim, strip the quest mark, strip the copy number, lowercase, fold the quotes,
     // collapse whitespace runs. Lowercasing before the quote fold is free and is kept in place so
     // the two files read the same.
-    let a = copy.replace(js_trim(name), "");
+    let bare = js_trim(js_trim(name).trim_start_matches('*'));
+    let a = copy.replace(bare, "");
     let b = a.to_lowercase();
     let c = quote.replace_all(&b, "'");
     spaces.replace_all(&c, " ").into_owned()
