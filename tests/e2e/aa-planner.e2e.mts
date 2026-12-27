@@ -76,9 +76,9 @@ async function stepCatalog(page: Page): Promise<void> {
     check(`the ${s} section is drawn`, (await countOf(page, `[data-testid="aa-planner-section-${s}"]`)) === 1)
   }
   const held = await settle(() => attr(page, rowOf('Burst of Power'), 'data-held'), (v) => v === '3', { timeoutMs: 30_000 })
-  check('HELD RANKS COME FROM THE LOG: Burst of Power reads 3 of 3', held === '3', `held=${String(held)}`)
-  check('…and a maxed AA offers no plan control', (await countOf(page, `${rowOf('Burst of Power')} [data-testid="aa-planner-target"]`)) === 0)
-  check('Healing Boon reads 1 of 3', (await attr(page, rowOf('Healing Boon'), 'data-held')) === '1')
+  check('HELD RANKS COME FROM THE LOG: Burst of Power reads 3 of 12', held === '3', `held=${String(held)}`)
+  check('…and its ranks past the ones held can be planned', (await countOf(page, `${rowOf('Burst of Power')} [data-testid="aa-planner-target"]`)) === 1)
+  check('Healing Boon reads 1 of 6', (await attr(page, rowOf('Healing Boon'), 'data-held')) === '1')
   const reinc = rowOf('Class Reincarnation: Warrior')
   check('a reincarnation AA is in the list', (await countOf(page, reinc)) === 1)
   check('…GRANTED BY REINCARNATION, never bought', (await textOf(page, `${reinc} [data-testid="aa-planner-next"]`)) === 'granted by reincarnation')
@@ -243,6 +243,12 @@ async function stepCap(page: Page, log: FixtureLog): Promise<void> {
   }
   check('…the plan stepper stops at the cap', (await textOf(page, `${will} [data-testid="aa-planner-target-value"]`)) === '7')
   await search(page, '')
+  // the monk trio lists Rapid Feign (3 ranks), held at 2 by the fixture
+  await search(page, 'Rapid Feign')
+  const target = `${rowOf('Rapid Feign')} [data-testid="aa-planner-target"]`
+  const before = await settleCount(page, target, 1, { timeoutMs: 10_000 })
+  log.append('You have improved Rapid Feign 3 at a cost of 9 ability points.')
+  check('BUYING THE LAST RANK of an AA takes its plan control away', before === 1 && (await settleGone(page, target, { timeoutMs: 30_000 })))
 }
 
 /** The plan, a collapsed section, the race and the respec survive the view unmounting. */
