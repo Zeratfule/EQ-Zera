@@ -135,6 +135,33 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // AA data for the December caps, and the memory split in bug reports (email report, 2026-12-26).
+  {
+    version: '1.31.23',
+    date: '2026-12-27',
+    entries: [
+      {
+        kind: 'new',
+        text: 'The AAs tab has the December AAs: 35 new ones, and higher maximum ranks on about 60 others. Ranks nobody has documented yet show as unknown.'
+      },
+      {
+        kind: 'changed',
+        text: 'The AAs tab says why it does not read the /alternateadv list command: that list also shows AAs you have not bought. Use "I hold" to mark anything you bought before logging was on.'
+      },
+      {
+        kind: 'changed',
+        text: 'Bug reports now show how much memory the main app, graphics and windows each use.'
+      },
+      {
+        kind: 'fixed',
+        text: 'On/off AAs such as Symphonic Aura no longer show twice the rank you own when they were bought before December.'
+      },
+      {
+        kind: 'fixed',
+        text: "AA plans let every non-tank class reach Steadfast Will rank 7, and Trickster's Misdirection counts as owned when an older log spells it without the apostrophe."
+      }
+    ]
+  },
   // Engine memory on long logs: small JsMaps carry no index, finished fights seal their round data.
   {
     version: '1.31.22',
