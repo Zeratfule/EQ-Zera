@@ -43,19 +43,13 @@ import {
 } from './combatPrefsSteps.mjs'
 import {
   PET_BOUND_DAMAGE,
-  PET_LEADER_BOUND_DAMAGE,
-  PET_LEADER_LINES,
-  PET_LEADER_NAME,
-  PET_LEADER_UNBOUND_DAMAGE,
   PET_NAME,
   PET_ORDER_LINES,
   PET_PULL_LINES,
-  PET_RETIRED_DAMAGE,
   PET_UNBOUND_DAMAGE,
   PULL_DAMAGE,
   PULL_LINES,
   PULL_TARGET,
-  playPetLeaderAnswer,
   playPetOrder,
   playPetPull,
   playPull
@@ -63,6 +57,9 @@ import {
 import type { FixtureLog } from './logFixture.mjs'
 
 const TOGGLE = '[data-testid="direction-toggle"]'
+
+/** Everything the scripted pet did while it was yours, whichever side of its first order. */
+export const PET_TOTAL = PET_UNBOUND_DAMAGE + PET_BOUND_DAMAGE
 
 /**
  * A toggle-button group's selected index, 1-based — the CONDITION a click on one produces.
@@ -574,31 +571,16 @@ export async function stepPetNeverAsked(page: Page, log: FixtureLog): Promise<vo
   const bound = await settle(() => snapshot(page), (s) => petOf(s) !== undefined, { timeoutMs: 20_000 })
   const row = petOf(bound)
   if (!check('one pet command puts the pet on the meter', !!row, row ? row.name : 'still no pet row')) return
-  // A TELL BINDS FORWARD, NOT BACKWARD (measured, JOS-49): the row is the ONE hit that landed
-  // after the tell, and the three that came before it stay unattributed. That is the honest cost
-  // of ordering late, and it is why the instruction is "order it when you summon it".
+  // ORDERING LATE COSTS NOTHING (2026-12-28): the three hits before the tell are credited too. The
+  // row can appear a beat before the hit that follows the tell, so this waits for the whole sum.
+  const whole = await settle(() => snapshot(page), (s) => petOf(s)?.total === PET_TOTAL, { timeoutMs: 10_000 })
   check(
-    '…and the row is what it did AFTER the order — a tell does not reach backwards',
-    row?.total === PET_BOUND_DAMAGE,
-    `${String(row?.total ?? 0)} of ${String(PET_BOUND_DAMAGE)} (unbound ${String(PET_UNBOUND_DAMAGE)} stays invisible)`
+    '…with everything it did, before the order as well as after',
+    petOf(whole)?.total === PET_TOTAL,
+    `${String(petOf(whole)?.total ?? 0)} of ${String(PET_TOTAL)}`
   )
 }
 
-/** The pet rows are matched on the display name with the spawn-generation ` (N)` suffix off —
- *  `WorldModel.label()` appends one and it appears in no log line (world-model law 2). */
-const petRowFor = (s: Snap, name: string): SnapEntity | undefined =>
-  s.selected?.entities.find((e) => e.kind === 'pet' && e.name.replace(/\s+\(\d+\)$/, '') === name)
-
-/**
- * THE OTHER CURE: `/pet who leader` (JOS-52) — runs straight after `stepPetNeverAsked` and
- * inherits its bound pet, because the point is the SUCCESSION as much as the bind.
- *
- * This is the only place the rule can be proved end to end. Its whole guard is that the leader
- * the pet names is the TAILED CHARACTER, and that name arrives from the session
- * (session.ts `resetWorldFor` → rulesets.ts `installCharacterName`), never from a constant. A
- * unit test installs it by hand; only a real launch proves the product does — and the harness
- * tails `eqlog_Primitive_freeport.txt`, so the answer has to name Primitive to work at all.
- */
 // ── THE DPS LEGEND SWITCHES ITS OWN LINES OFF (JOS-264) ────────────────────────────────────
 //
 // From a report of the chart read from across a room: four curves plus four marker colours in one
@@ -682,32 +664,4 @@ export async function stepChartLegendToggles(page: Page): Promise<void> {
   for (const k of entries) await page.click(legendSel(k), { timeout: 15_000 })
   const back = await settleCount(page, DPS_PLOT, 1, { timeoutMs: 10_000 })
   check('switching them back on restores the chart', back === 1 && (await countOf(page, lineSel('out'))) === 1)
-}
-
-export async function stepPetAnswersWhoLeads(page: Page, log: FixtureLog): Promise<void> {
-  const asked = playPetLeaderAnswer(log)
-  check('the harness asked the new pet who its leader is', asked === PET_LEADER_LINES, `${String(asked)} lines`)
-  const after = await settle(() => snapshot(page), (s) => petRowFor(s, PET_LEADER_NAME) !== undefined, {
-    timeoutMs: 20_000
-  })
-  const heir = petRowFor(after, PET_LEADER_NAME)
-  if (!check('a pet that NAMES YOU ITS LEADER lands on the meter', !!heir, heir ? heir.name : 'no row')) return
-  check(
-    '…forward only, exactly like the tell — the hit before the answer stays invisible',
-    heir?.total === PET_LEADER_BOUND_DAMAGE,
-    `${String(heir?.total ?? 0)} of ${String(PET_LEADER_BOUND_DAMAGE)} (unbound ${String(PET_LEADER_UNBOUND_DAMAGE)} dropped)`
-  )
-  // A REPLACED PET (JOS-54), through the whole product: two orders went by without the predecessor,
-  // so its LATER swing is nobody's — while everything it earned while it was yours
-  // stays exactly where it was. Settle first: an unchanged number is an absence, and an absence
-  // is asserted by waiting for the reading to stop moving.
-  const held = await settleStable(
-    () => snapshot(page).then((s) => String(petRowFor(s, PET_NAME)?.total ?? -1)),
-    { timeoutMs: 10_000 }
-  )
-  check(
-    `the retired pet keeps its ${String(PET_BOUND_DAMAGE)} and earns nothing more once it stops answering`,
-    held === String(PET_BOUND_DAMAGE),
-    `${held} (the ${String(PET_RETIRED_DAMAGE)} it swung after the succession is not yours)`
-  )
 }

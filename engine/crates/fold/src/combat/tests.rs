@@ -268,3 +268,82 @@ fn a_slow_rollup_with_no_samples_states_no_statistics() {
 }
 
 mod more;
+
+/// A hit by `who` on the kodiak, as the parser emits it.
+fn hit_by(who: &str, ts: i64, amount: i64) -> String {
+    hit(ts, ts, amount).replace(r#""attacker":"You""#, &format!(r#""attacker":"{who}""#))
+}
+
+fn claim(who: &str, ts: i64, via: &str) -> String {
+    format!(r#"{{"kind":"petClaim","seq":{ts},"ts":{ts},"raw":"c","name":"{who}","via":"{via}"}}"#)
+}
+
+/// `(kind, total)` of every row called `who`: the open fight, then each finished one, then the zone.
+fn rows_of(e: &CombatEngine, who: &str) -> Vec<(&'static str, i64)> {
+    let st = e.st.borrow();
+    let fights = st.current.iter().map(|c| &c.agg);
+    let aggs = fights.chain(st.history.iter().map(|h| &h.agg));
+    aggs.chain([&st.zone_agg])
+        .flat_map(|a| a.out.values())
+        .filter(|s| s.name == who)
+        .map(|s| (s.kind.as_str(), s.total))
+        .collect()
+}
+
+/// Three fresh pets fight before anyone gives an order, and `/pet leader` is the first word from
+/// them. Everything they did is yours, in the finished fight and the open one.
+#[test]
+fn pets_that_fought_before_their_first_order_keep_that_damage() {
+    let pets = ["Zibober", "Gibab", "Konober"];
+    let mut lines = vec![r#"{"kind":"zone","seq":0,"ts":10,"raw":"z","zone":"Hate"}"#.to_string()];
+    for start in [1_000, 200_000] {
+        lines.push(hit(start, start, 10));
+        lines.extend(pets.map(|p| hit_by(p, start + 1_000, 100)));
+    }
+    lines.extend(pets.map(|p| claim(p, 202_000, "leader")));
+    lines.extend(pets.map(|p| hit_by(p, 203_000, 50)));
+    let e = fold(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+    for p in pets {
+        assert_eq!(rows_of(&e, p), [("pet", 150), ("pet", 100), ("pet", 250)]);
+    }
+}
+
+/// Another player's pet had the name first. It fought before your last order, which your own pet of
+/// that name did not answer, so that fight stays theirs.
+#[test]
+fn a_namesake_from_before_your_last_order_is_not_yours() {
+    let lines = [
+        r#"{"kind":"zone","seq":0,"ts":10,"raw":"z","zone":"Hate"}"#.to_string(),
+        hit(1_000, 1_000, 10),
+        hit_by("Xober", 2_000, 900),
+        claim("Jobn", 100_000, "tell"),
+        hit(200_000, 200_000, 10),
+        hit_by("Xober", 201_000, 70),
+        claim("Jobn", 202_000, "tell"),
+        claim("Xober", 202_000, "tell"),
+        hit_by("Xober", 203_000, 5),
+    ];
+    let e = fold(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+    // The open fight is credited, the old one is not, and the zone total starts from the claim.
+    assert_eq!(
+        rows_of(&e, "Xober"),
+        [("pet", 75), ("other", 900), ("pet", 5)]
+    );
+}
+
+/// "Following you, Master." before the first order: heard by everyone, so it settles nothing, and it
+/// must not cost the pet what it had done.
+#[test]
+fn a_pet_that_speaks_before_its_first_order_keeps_its_damage() {
+    let lines = [
+        r#"{"kind":"zone","seq":0,"ts":10,"raw":"z","zone":"Hate"}"#.to_string(),
+        hit(1_000, 1_000, 10),
+        hit_by("Vebarn", 2_000, 100),
+        r#"{"kind":"petSay","seq":3000,"ts":3000,"raw":"s","name":"Vebarn","say":"follow"}"#
+            .to_string(),
+        hit_by("Vebarn", 4_000, 20),
+        claim("Vebarn", 5_000, "tell"),
+    ];
+    let e = fold(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+    assert_eq!(rows_of(&e, "Vebarn"), [("pet", 120), ("pet", 120)]);
+}

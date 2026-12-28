@@ -1128,7 +1128,8 @@ the full per-lane evidence lives in docs/agents-archive.md.
 - Summoned pets have random proper names; they persist across zones (charmed
   pets do not). **UP TO THREE AT ONCE since the 2026-12-15 client** (one per class):
   a new pet retires nobody by itself; one that misses the next whole order is
-  gone (`combat/pet_voices.rs`, shared by combat and buffs). THREE binding signals, all through one `bindPetClaim`
+  gone, unless it has swung since (the pet window can order one of three)
+  (`combat/pet_voices.rs`, shared by combat and buffs). THREE binding signals, all through one `bindPetClaim`
   (ingest.ts), on purpose — a separate path would be a third retirement seam
   for some model to forget (law 4 is a scar from exactly that):
   - The owner-only tell `<Name> told you, '… Master.'` — **THE TELL ONLY
@@ -1137,8 +1138,11 @@ the full per-lane evidence lives in docs/agents-archive.md.
     THE BLIND SPOT IS ACCEPTED** (owner, JOS-49): the ask-the-user offer and
     the pet-say nomination rung are DELETED — the answer is to order it
     once; an unordered pet is a documented non-distinguishable (law 6). **A
-    TELL BINDS FORWARD, NOT BACKWARD** — nothing reaches back over damage
-    already filed as nobody's.
+    CLAIM REACHES BACK** (2026-12-28, reversing "binds forward only"): the
+    recorded row a pet earned before its first order MOVES to the pet
+    (`combat/pet_claims.rs`) instead of being deleted. The bound is your
+    previous order: a fight that ended before it is a namesake's and stays
+    theirs. Charm binds still drop the row (that damage was not yours).
   - The `/pet who leader` answer `<Name> says, 'My leader is <You>.'`
     (JOS-52) — EXACT sentence, never a `/leader/` pattern (the six-says
     rule). **THE LEADER'S NAME IS THE WHOLE GUARD** (compared to

@@ -12,7 +12,8 @@
 //! stays silent through the next whole order is gone. The verdict falls when the order AFTER that
 //! one begins, because the answers to an order arrive one line at a time and none of them is last
 //! until time has passed. A despawned pet lingers for an order or two in the meantime, which costs
-//! nothing: it swings at nobody.
+//! nothing: it swings at nobody. Which is also the one defence: a pet that has answered before and has
+//! SWUNG since the order was never asked (the pet window can order one of three), so it stays.
 //!
 //! Used by the combat world model and the buffs model, so the two cannot disagree about who is alive.
 
@@ -31,6 +32,9 @@ struct Voice {
     joined: i64,
     /// The last time it answered an order; `None` for a pet bound some other way.
     spoke: Option<i64>,
+    /// The last time it swung at something. Only the combat model sees swings.
+    #[serde(default)]
+    acted: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -38,6 +42,9 @@ pub struct PetVoices {
     pets: Vec<Voice>,
     /// When the order being answered began.
     order: Option<i64>,
+    /// When the order before that one began.
+    #[serde(default)]
+    prior_order: Option<i64>,
     /// When a newcomer last put the others on notice; cleared by the verdict.
     notice: Option<i64>,
 }
@@ -49,7 +56,7 @@ impl PetVoices {
         let mut gone = Vec::new();
         if spoke && self.order.is_none_or(|o| ts > o + ORDER_MS) {
             gone = self.verdict();
-            self.order = Some(ts);
+            self.prior_order = self.order.replace(ts);
         }
         match self.pets.iter_mut().find(|p| p.key == key) {
             Some(p) if spoke => p.spoke = Some(ts),
@@ -62,6 +69,7 @@ impl PetVoices {
                     key: key.to_string(),
                     joined: ts,
                     spoke: spoke.then_some(ts),
+                    acted: None,
                 });
             }
         }
@@ -86,16 +94,38 @@ impl PetVoices {
         if order + ORDER_MS < notice {
             return Vec::new(); // the newcomer arrived after that order: nobody has been asked yet
         }
-        self.notice = None;
         let silent = |p: &Voice| p.joined < order && p.spoke.is_none_or(|t| t < order);
+        // Never for a pet that has not once answered: that may be a mob bound by mistake.
+        let busy = |p: &Voice| p.spoke.is_some() && p.acted.is_some_and(|t| t > order);
+        // Whoever is spared for swinging stays on notice for the next order.
+        let spared = self.pets.iter().any(|p| silent(p) && busy(p));
+        self.notice = spared.then_some(order);
         let gone = self
             .pets
             .iter()
-            .filter(|p| silent(p))
+            .filter(|p| silent(p) && !busy(p))
             .map(|p| p.key.clone());
         let gone: Vec<String> = gone.collect();
         self.pets.retain(|p| !gone.contains(&p.key));
         gone
+    }
+
+    /// `key` swung at something that is not one of your pets.
+    pub fn acted(&mut self, key: &str, ts: i64) {
+        if let Some(p) = self.pets.iter_mut().find(|p| p.key == key) {
+            p.acted = Some(ts);
+        }
+    }
+
+    /// The last order given before the claim at `ts`: a pet first heard from now was not yours then,
+    /// or it would have answered. `None` when you have never given one.
+    pub fn asked_before(&self, ts: i64) -> Option<i64> {
+        let current = self.order.is_some_and(|o| ts <= o + ORDER_MS);
+        if current {
+            self.prior_order
+        } else {
+            self.order
+        }
     }
 
     /// It died, or was left behind.
@@ -165,6 +195,30 @@ mod tests {
         order(&mut v, 0, &["a", "b", "warder"]);
         assert!(order(&mut v, 60_000, &["c", "d", "warder"]).is_empty());
         assert_eq!(order(&mut v, 90_000, &["c", "d", "warder"]), ["a", "b"]);
+    }
+
+    #[test]
+    fn a_pet_that_was_not_asked_but_is_fighting_stays() {
+        let mut v = PetVoices::default();
+        order(&mut v, 0, &["a", "b"]);
+        // `c` is summoned, then ordered alone from the pet window while the others fight on.
+        assert!(order(&mut v, 60_000, &["c"]).is_empty());
+        v.acted("a", 70_000);
+        assert_eq!(order(&mut v, 90_000, &["c"]), ["b"]);
+        // …and it is still on notice: silent AND idle through the next order, it goes.
+        assert_eq!(order(&mut v, 120_000, &["c"]), ["a"]);
+    }
+
+    #[test]
+    fn a_newcomer_reaches_back_to_the_order_before_it() {
+        let mut v = PetVoices::default();
+        order(&mut v, 0, &["a"]);
+        assert_eq!(v.asked_before(0), None);
+        order(&mut v, 60_000, &["a", "b"]);
+        assert_eq!(v.asked_before(60_000), Some(0));
+        // A leader answer is not an order, so the last order itself is the bound.
+        v.claim("c", 90_000, false);
+        assert_eq!(v.asked_before(90_000), Some(60_000));
     }
 
     #[test]

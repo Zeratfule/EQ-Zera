@@ -71,6 +71,7 @@ import {
 } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
+import { stepPetAnswersWhoLeads, stepPetHelp } from './petClaimSteps.mjs'
 import type { FixtureLog } from './logFixture.mjs'
 import { meterRows, stepDrillAcrossFights, stepDrillRoundTrip } from './drill.mjs'
 import {
@@ -82,7 +83,6 @@ import {
   stepMeterDrill,
   stepMeterScope,
   stepAbilityStats,
-  stepPetAnswersWhoLeads,
   stepPetNeverAsked,
   stepScriptedPull
 } from './combatSteps.mjs'
@@ -575,8 +575,10 @@ async function main(): Promise<void> {
     //     `/pet attack` puts it on the meter. LAST, because it scripts a pull and leaves it OPEN
     //     so the assertions read a live meter. Nothing below it may assume a quiet log.
     await stepPetNeverAsked(page, log)
+    // 14b. …and the steps for claiming one are a click away.
+    await stepPetHelp(page)
     // 15. …AND THE PET YOU ASK INSTEAD (JOS-52) — `/pet who leader` binds a successor that was
-    //     never ordered, forward only, and retires the pet it replaced. Straight after 14 because
+    //     never ordered, and retires the pet it replaced. Straight after 14 because
     //     it inherits that step's bound pet: the succession is half of what it proves.
     await stepPetAnswersWhoLeads(page, log)
     // 16. …AND THE LINE ABOVE THE ROWS ANSWERS THE PET PREFERENCE (JOS-170). It inherits 14 and 15

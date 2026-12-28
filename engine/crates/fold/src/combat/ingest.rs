@@ -21,6 +21,7 @@ use crate::combat::ally::{AllyCastLine, AllyKind, AllyLeaderLine, AllyVerdict};
 use crate::combat::charm::CharmVerdict;
 use crate::combat::encounter::{ZoneSessionClose, CC_HOLD_MS};
 use crate::combat::lifecycle::{ensure_encounter, eval_closure, finalize_current};
+use crate::combat::pet_claims::{credit_earlier_damage, retire_unanswering};
 use crate::combat::pet_voices::could_be_your_pet;
 use crate::combat::procdetect::{
     castless_kind, is_castless_heal, lane_name_for, proc_eligible_damage, HealProcInput, ProcSide,
@@ -175,21 +176,10 @@ fn ingest_world(st: &mut EngineState, ev: &Event) -> bool {
             ingest_ally_pet_leader(st, ev);
             true
         }
-        Kind::PetSay => {
-            // A `says` line is broadcast and proves nothing about WHOSE pet the speaker is. What it
-            // does prove is that the speaker is somebody's pet, which no other rung of the
-            // record-everything ladder can establish: EQ spells a summoned pet's name with the same
-            // grammar it gives people, so without this a raid's strangers' pets keep rows of their
-            // own.
-            if let Some(name) = ev.str(Key::Name) {
-                let why = format!(
-                    "said a pet sentence ({})",
-                    ev.str(Key::Say).unwrap_or_default()
-                );
-                st.retract_other(&id_key(name), &why);
-            }
-            true
-        }
+        // A `says` line is broadcast: it proves the speaker is somebody's pet and nothing about whose.
+        // Your own pets say it whenever you press follow or guard, often before their first order, so
+        // the recorded row stands until a claim says who it belongs to (`pet_claims.rs`).
+        Kind::PetSay => true,
         Kind::Uncharm => {
             // `Your <charm spell> spell has worn off of <mob>` — only the caster sees this, so it is
             // retroactive proof the bind was ours. Corroborate first (a bind that ends this way was
@@ -308,6 +298,9 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
     };
     let (label, id) = (inst.label.clone(), inst.instance_id.clone());
     st.drain_retirements();
+    if !promote {
+        credit_earlier_damage(st, &key, &label, &id, ts);
+    }
     st.note_pet(&key);
     // The claim is also the corroboration a provisional charm bind was waiting for.
     st.charm.note_pet_evidence(&key);
@@ -321,18 +314,7 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
         "info",
         format!("⚡ {what} {label} [{id}]{}", claim_note(via)),
     );
-    // Succession: a claim can retire a pet that stopped answering (`pet_voices.rs`) inside the world
-    // model, and the name index has to follow it out or routing would go on admitting the retired
-    // pet's swings as yours. The world model decides; the index and the charm model are told.
-    for gone in st.sync_pet_names() {
-        st.charm.release(&gone);
-        st.log(
-            ts,
-            "pet",
-            "info",
-            format!("✕ {gone} retired - it no longer answers orders"),
-        );
-    }
+    retire_unanswering(st, ts);
 }
 
 /// `<PetName> says, 'My leader is <Player>.'` about somebody else — the strongest ally bind, and the

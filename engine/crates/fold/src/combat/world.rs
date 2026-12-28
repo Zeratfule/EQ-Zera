@@ -111,7 +111,7 @@ pub struct WorldModel {
     /// it / that it hit). Drives death case (b).
     pet_tanked_by: HashMap<usize, HashSet<String>>,
     /// Which summoned pets still answer an order.
-    voices: PetVoices,
+    pub(in crate::combat) voices: PetVoices,
     /// The retirement announcement queue — see the module header. Drained by `EngineState` at every
     /// call site that can retire.
     pub retired_ids: Vec<String>,

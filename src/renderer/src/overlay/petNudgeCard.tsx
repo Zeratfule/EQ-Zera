@@ -31,13 +31,15 @@ import type { PetSummonNudge } from '@shared/combat'
 import { PALETTE, withAlpha } from '../../../shared/palette'
 
 /**
- * THE COPY, and it is the owner's own sentence (ruling 2026-08-12).
+ * THE COPY: the owner's sentence (ruling 2026-08-12), plus where the button and macro steps are
+ * (2026-12-28, features/combat/PetClaimHelp.tsx).
  *
  * A NORMAL DASH WITH SPACES, never an em dash - the repo-wide copy rule, guarded by
  * tests/copyNoEmDash.test.mts. `/pet who leader` is typed verbatim in the game, so it is quoted as
  * the player must type it and nothing is abbreviated away from it.
  */
-export const PET_NUDGE_TEXT = 'Pet summoned - order it once or type /pet who leader so the meter can see it'
+export const PET_NUDGE_TEXT = 
+  'Pet summoned - order it once or type /pet who leader. One-click setup: Combat tab, Pet help'
 
 /**
  * The card. Nothing to configure: it either has a nudge to draw or renders nothing at all, which is

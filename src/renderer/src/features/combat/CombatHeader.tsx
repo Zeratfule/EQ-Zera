@@ -17,6 +17,7 @@ import { FightPicker } from './FightPicker'
 // The pill-track chrome for all three switches below. It moved to its own module when the meter
 // card grew tabs of its own (JOS-361) and had to wear the same control — see segmented.ts.
 import { segmented } from './segmented'
+import { PetHelpButton } from './PetClaimHelp'
 import { ScopeStatus } from './ScopeStatus'
 import type { CombatScope, MeterMode, ScopeOptions } from './dashboardData'
 import type { MeterScope, RosterSnap } from '@shared/roster'
@@ -520,6 +521,7 @@ export function CombatHeader(p: CombatHeaderProps): React.JSX.Element {
             compact because this line never wraps — its two-rank height is a contract the
             headless harness measures. */}
         {p.view === 'dash' && p.mode !== 'in' && <ScopeStatus scope={p.meterScope} roster={p.roster} />}
+        {p.view === 'dash' && p.mode === 'out' && <PetHelpButton />}
 
         <Box sx={{ flexGrow: 1, minWidth: 8 }} />
 

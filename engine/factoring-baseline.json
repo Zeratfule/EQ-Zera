@@ -100,13 +100,13 @@
       "file": "crates/fold/src/combat/ingest.rs",
       "metric": "complexity",
       "name": "ingest_world",
-      "value": 15
+      "value": 14
     },
     {
       "file": "crates/fold/src/combat/ingest.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 709
+      "value": 696
     },
     {
       "file": "crates/fold/src/combat/procviews.rs",
@@ -136,7 +136,7 @@
       "file": "crates/fold/src/combat/routing.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 977
+      "value": 976
     },
     {
       "file": "crates/fold/src/combat/spellfacts.rs",

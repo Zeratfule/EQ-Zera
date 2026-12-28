@@ -21,6 +21,7 @@ import { type JSX } from 'react'
 import { FormControlLabel, Stack, Switch, Typography } from '@mui/material'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import { useCombinePetRow } from '../combat/useCombatPrefs'
+import { PetClaimSteps } from '../combat/PetClaimHelp'
 import { MeterScopeSetting } from './MeterScopeSetting'
 import { ResistEvidenceSetting } from './ResistEvidenceSetting'
 import type { PrefSection } from './PreferencesView'
@@ -86,6 +87,12 @@ export function combatSection(): PrefSection {
         label: 'Show your pet inside your damage',
         keywords: 'pet combine merge damage breakdown solo meter drill charm nest source zoom default level',
         content: <PetNestingSetting />
+      },
+      {
+        id: 'claim-pets',
+        label: 'Make your pets count',
+        keywords: 'pet pets claim leader macro button hotbar missing damage dps summon three triple who leader order',
+        content: <PetClaimSteps />
       },
       {
         id: 'resist-evidence',

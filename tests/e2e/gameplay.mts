@@ -123,7 +123,7 @@ export const PET_SECOND_TARGET = 'a greater kobold'
 /** Every line `playPetPull` writes — stated so the caller asserts a number, not a hope. */
 export const PET_PULL_LINES = 6
 
-/** Σ of the pet's UNBOUND hits. Nothing in the app may ever show this number. */
+/** Σ of the pet's UNBOUND hits: nobody's until the pet answers, then credited to it (2026-12-28). */
 export const PET_UNBOUND_DAMAGE = 21 + 52 + 46
 
 /** Play an unbound pet fighting beside you, and leave the fight open. Returns lines written. */
@@ -143,8 +143,7 @@ export function playPetPull(log: FixtureLog): number {
 /** Every line `playPetOrder` writes. */
 export const PET_ORDER_LINES = 2
 
-/** The one hit the pet lands AFTER its tell — and therefore the whole of its meter row, because
- *  a tell binds FORWARD from its own timestamp and never reaches back (measured, JOS-49). */
+/** The one hit the pet lands AFTER its tell. Its meter row is this plus PET_UNBOUND_DAMAGE. */
 export const PET_BOUND_DAMAGE = 63
 
 /**
@@ -173,9 +172,9 @@ export function playPetOrder(log: FixtureLog): number {
  * work at all.
  *
  * It plays FIVE facts at once, in the order the game would print them:
- *   1. a NEW pet swings while nothing has bound it            — must stay invisible
- *   2. it answers `/pet who leader`                            — binds, forward only
- *   3. it swings again                                         — the whole of its row
+ *   1. a NEW pet swings while nothing has bound it            — no pet row yet
+ *   2. it answers `/pet who leader`                            — binds, with that swing
+ *   3. it swings again                                         — the rest of its row
  *   4. it answers two orders the PREVIOUS pet does not           — which retires that one
  *   5. the PREVIOUS pet swings once more                       — must not move, ever:
  *      retirement ends a future without touching a past.
@@ -189,13 +188,13 @@ export const PET_LEADER_NAME = 'Gonekn'
 /** Every line `playPetLeaderAnswer` writes. */
 export const PET_LEADER_LINES = 6
 
-/** The successor's hit BEFORE it answers. A say binds forward, so nothing may ever show this. */
+/** The successor's hit BEFORE it answers, credited to it once it does. */
 export const PET_LEADER_UNBOUND_DAMAGE = 55
 
-/** The successor's hit AFTER it answers — and therefore the whole of its meter row. */
+/** The successor's hit AFTER it answers. */
 export const PET_LEADER_BOUND_DAMAGE = 88
 
-/** What the RETIRED pet swings for afterwards. Its row must stay on PET_BOUND_DAMAGE. */
+/** What the RETIRED pet swings for afterwards. Its row must not move. */
 export const PET_RETIRED_DAMAGE = 999
 
 /**

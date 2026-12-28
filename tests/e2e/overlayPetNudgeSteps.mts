@@ -92,7 +92,8 @@ export async function stepPetNudge(log: FixtureLog, overlay: Page): Promise<void
   const box = shown as NudgeBox
 
   check('it names both ways out of the blind spot', /order it once/i.test(box.text) && /\/pet who leader/i.test(box.text), box.text)
-  check('one sentence, not a paragraph', box.text.length <= 90, `${box.text.length} chars`)
+  check('it says where the button and macro steps are', /Combat tab, Pet help/.test(box.text), box.text)
+  check('one line of copy, not a paragraph', box.text.length <= 100, `${box.text.length} chars`)
   check('no em dash in copy a player reads', !/[–—]/.test(box.text), box.text)
   check('it is drawn ON the meter`s own content background, not above it', box.overPane)
   // The whole panel below a pinned meter's header offers no hit target; a coaching hint is exactly

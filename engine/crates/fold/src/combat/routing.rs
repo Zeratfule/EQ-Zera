@@ -26,6 +26,7 @@ use crate::combat::ally::AllyBind;
 use crate::combat::encounter::{TimelineRaw, ACTIVE_MS};
 use crate::combat::healing::{HealInput, HealSourceKind};
 use crate::combat::lifecycle::ensure_encounter;
+use crate::combat::pet_claims;
 use crate::combat::procdetect::base_lane_name;
 use crate::combat::state::EngineState;
 use crate::combat::world::Resolved;
@@ -263,6 +264,7 @@ pub fn route(st: &mut EngineState, ev: &DamageEvent<'_>) -> Option<Attribution> 
     if at == Attribution::Incoming {
         note_other_hostile(st, ev.attacker);
     }
+    pet_claims::note_swing(st, &at, ev);
     drop(classify_span);
     if at == Attribution::Ignore {
         // Offered to the two models that read it — the record-everything ladder first, then a third
@@ -280,13 +282,10 @@ pub fn route(st: &mut EngineState, ev: &DamageEvent<'_>) -> Option<Attribution> 
         st.world.note_twin_evidence(ev.target, ev.ts);
         st.drain_retirements();
     }
-    if matches!(
-        &at,
-        Attribution::OutPet {
-            ambiguous: true,
-            ..
-        }
-    ) {
+    if let Attribution::OutPet {
+        ambiguous: true, ..
+    } = &at
+    {
         st.world.note_twin_evidence(ev.target, ev.ts);
         st.drain_retirements();
     }
