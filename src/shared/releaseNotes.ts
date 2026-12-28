@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Pet damage from before the first order (Discord, Kremmel relaying a stream).
+  {
+    version: '1.31.25',
+    date: '2026-12-28',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'Pets now get credit for the damage they did before you gave them an order. That damage used to disappear the first time a new pet answered you.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Ordering one pet at a time no longer risks dropping your other pets from the meter while they are still fighting.'
+      },
+      {
+        kind: 'new',
+        text: 'Pet help on the Combat tab shows how to claim your pets with one click, using a pet window button or a macro. The game log does not say a pet is yours until it answers you. The hint on the damage overlay now points there too.'
+      }
+    ]
+  },
   // The dropped engine connection, three pets, starred quest mobs, fragments (Discord reports, KnineDHP and Kremmel).
   {
     version: '1.31.24',
