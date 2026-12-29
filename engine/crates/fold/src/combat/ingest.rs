@@ -21,7 +21,7 @@ use crate::combat::ally::{AllyCastLine, AllyKind, AllyLeaderLine, AllyVerdict};
 use crate::combat::charm::CharmVerdict;
 use crate::combat::encounter::{ZoneSessionClose, CC_HOLD_MS};
 use crate::combat::lifecycle::{ensure_encounter, eval_closure, finalize_current};
-use crate::combat::pet_claims::{credit_earlier_damage, retire_unanswering};
+use crate::combat::pet_claims::{self, credit_earlier_damage, retire_unanswering};
 use crate::combat::pet_voices::could_be_your_pet;
 use crate::combat::procdetect::{
     castless_kind, is_castless_heal, lane_name_for, proc_eligible_damage, HealProcInput, ProcSide,
@@ -284,7 +284,7 @@ fn claim_note(via: &str) -> &'static str {
 /// declined to bind is bound here, and bound as charmed rather than summoned. Otherwise it binds a
 /// summoned pet idempotently — a charmed mob sends the tell too, and `world.claim()` leaves an
 /// already-charmed instance's kind alone.
-fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
+pub fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
     let key = id_key(name);
     // Anything that names itself yours stops being anybody else's. All three claim routes are
     // first-person and ownership-definitive; an ally bind rests on a broadcast, which is weaker by
@@ -431,7 +431,7 @@ fn ingest_death(st: &mut EngineState, ev: &Event) {
     } else {
         ev.str(Key::Killer).map(id_key)
     };
-    let res = st.world.death(&name, ev.ts(), killer_key.as_deref());
+    let res = pet_claims::death(st, &name, ev.ts(), killer_key.as_deref());
     let pet_note = if res.was_pet { " (pet)" } else { "" };
     let amb_note = if res.ambiguous { " ~ambiguous" } else { "" };
     st.log(

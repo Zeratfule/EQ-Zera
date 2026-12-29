@@ -66,6 +66,10 @@ export function PetClaimSteps(): JSX.Element {
           'Drag it to your hotbar.'
         ]}
       />
+      <Typography variant="body2" color="text.secondary" data-testid="pet-warder-note">
+        Beastlord warders count without this, because their name says whose they are. If you have two or three out, the
+        game log gives them all the same name, so EQ Zera shows them as one row with their damage added together.
+      </Typography>
     </Stack>
   )
 }

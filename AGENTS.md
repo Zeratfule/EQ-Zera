@@ -1144,6 +1144,9 @@ the full per-lane evidence lives in docs/agents-archive.md.
     (`combat/pet_claims.rs`) instead of being deleted. The bound is your
     previous order: a fight that ended before it is a namesake's and stays
     theirs. Charm binds still drop the row (that damage was not yours).
+    A beastlord pet needs no claim: `<You>`s warder` is yours by NAME from its
+    first swing, all of them share that name (one row, inseparable in the log),
+    so one dying or not answering an order retires nothing (`claim_warder`).
   - The `/pet who leader` answer `<Name> says, 'My leader is <You>.'`
     (JOS-52) — EXACT sentence, never a `/leader/` pattern (the six-says
     rule). **THE LEADER'S NAME IS THE WHOLE GUARD** (compared to

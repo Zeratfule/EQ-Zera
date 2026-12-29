@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Beastlord warders: yours by name, and one dying no longer drops the rest (Discord, Kremmel).
+  {
+    version: '1.31.27',
+    date: '2026-12-29',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'Beastlord warders now count from their first swing, with no order needed. Damage they did before your first order used to be lost.'
+      },
+      {
+        kind: 'fixed',
+        text: 'If you have two or three warders out and one dies, the others keep counting. They could stop until your next order.'
+      },
+      {
+        kind: 'changed',
+        text: 'Pet help now explains why two or three warders show as one row. The game log gives them all the same name, so their damage is added together.'
+      }
+    ]
+  },
   // Loot routed to the Collections window (Discord, Kremmel), and chests named only Chest.
   {
     version: '1.31.26',

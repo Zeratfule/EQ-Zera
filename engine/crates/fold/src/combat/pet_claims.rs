@@ -12,10 +12,48 @@
 
 use crate::combat::aggregate::{Agg, DamageEvent, SourceKind, SourceRef};
 use crate::combat::encounter::Encounter;
+use crate::combat::ingest::bind_pet_claim;
+use crate::combat::pet_voices::WARDER;
 use crate::combat::routing::Attribution;
 use crate::combat::state::EngineState;
+use crate::combat::world::DeathResolution;
+use crate::event::{Event, Key, Kind};
 use eqlog::names::id_key_ref;
 use std::sync::Arc;
+
+/// `Kremmel\`s warder` - the one summoned pet whose NAME says whose it is.
+fn is_your_warder(st: &EngineState, name: &str) -> bool {
+    let key = id_key_ref(name);
+    let owner = key.strip_suffix(WARDER);
+    owner.is_some() && owner == st.player_key.as_deref()
+}
+
+/// Your warder swung, so it is yours from that swing on: there is nothing to ask it.
+pub fn claim_warder(st: &mut EngineState, ev: &Event) {
+    if !matches!(ev.kind_of(), Kind::Damage | Kind::Miss) {
+        return;
+    }
+    let Some(name) = ev.str(Key::Attacker).filter(|n| n.ends_with(WARDER)) else {
+        return;
+    };
+    if is_your_warder(st, name) && !st.pet_names.contains(id_key_ref(name).as_ref()) {
+        bind_pet_claim(st, name, ev.ts(), "name");
+    }
+}
+
+/// Two or three warders are out at once under ONE name, and the log never says which of them died.
+/// So a warder's death retires nobody: the name stays yours, and the survivors keep counting in the
+/// same row. If it was the only one, nothing swings under that name until you summon another.
+pub fn death(st: &mut EngineState, name: &str, ts: i64, killer: Option<&str>) -> DeathResolution {
+    if !is_your_warder(st, name) {
+        return st.world.death(name, ts, killer);
+    }
+    DeathResolution {
+        was_pet: true,
+        ambiguous: false,
+        reason: "your warder; any others share its name".to_string(),
+    }
+}
 
 /// Your pet landed a hit on something that is not one of your pets, so it is alive whether or not it
 /// answers the next order (`pet_voices.rs`).

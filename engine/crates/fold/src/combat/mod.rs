@@ -230,6 +230,7 @@ impl CombatEngine {
             st.set_live();
         }
         st.refresh_roster(roster);
+        pet_claims::claim_warder(st, ev);
         ingest::ingest_event(st, ev);
     }
 

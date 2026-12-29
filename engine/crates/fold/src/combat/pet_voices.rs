@@ -26,6 +26,9 @@ pub const MAX_PETS: usize = 3;
 /// Answers to one order share a second in the log; two covers one that straddles the tick.
 const ORDER_MS: i64 = 2_000;
 
+/// A beastlord pet is `<You>\`s warder`. Two or three share that one name, so its silence says nothing.
+pub const WARDER: &str = "`s warder";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Voice {
     key: String,
@@ -57,6 +60,9 @@ impl PetVoices {
         if spoke && self.order.is_none_or(|o| ts > o + ORDER_MS) {
             gone = self.verdict();
             self.prior_order = self.order.replace(ts);
+        }
+        if key.ends_with(WARDER) {
+            return gone; // its name already says whose it is: never on trial, and condemns nobody
         }
         match self.pets.iter_mut().find(|p| p.key == key) {
             Some(p) if spoke => p.spoke = Some(ts),

@@ -24,7 +24,10 @@ import {
   PET_LEADER_UNBOUND_DAMAGE,
   PET_NAME,
   PET_RETIRED_DAMAGE,
-  playPetLeaderAnswer
+  playPetLeaderAnswer,
+  playWarders,
+  WARDER_DAMAGE,
+  WARDER_NAME
 } from './gameplay.mjs'
 import type { FixtureLog } from './logFixture.mjs'
 
@@ -35,12 +38,27 @@ export async function stepPetHelp(page: Page): Promise<void> {
   if (!check('Pet help opens its steps', (await settleCount(page, STEPS)) === 1)) return
   const text = (await page.textContent(STEPS)) ?? ''
   check('…with the command, the button and the macro', /\/pet who leader/.test(text) && /Right-click/.test(text) && /New Macro/.test(text))
+  check('…and what happens with two beastlord warders', /same name/.test(text))
   const box = await page.locator(STEPS).boundingBox()
   const height = await page.evaluate(() => window.innerHeight)
   check('…all of it on screen', !!box && box.y >= 0 && box.y + box.height <= height, JSON.stringify(box))
   await page.screenshot({ path: join(ARTIFACTS, 'pet-help.png') }).catch(() => undefined)
   await page.keyboard.press('Escape')
   check('…and Escape puts it away', await settleGone(page, STEPS, { timeoutMs: 8_000 }))
+}
+
+/** TWO WARDERS, ONE NAME (Discord, Kremmel 2026-12-29): never ordered, one killed mid-fight, and every
+ *  swing still lands in one row. That the name is YOURS comes from the session, as below. */
+export async function stepWardersShareARow(page: Page, log: FixtureLog): Promise<void> {
+  playWarders(log)
+  const total = (s: Snap): number => petRowFor(s, WARDER_NAME)?.total ?? 0
+  const after = await settle(() => snapshot(page), (s) => total(s) === WARDER_DAMAGE, { timeoutMs: 20_000 })
+  const rows = after.selected?.entities.filter((e) => e.name.startsWith(WARDER_NAME)) ?? []
+  check(
+    'warders count with no order given, and one dying does not lose the other',
+    total(after) === WARDER_DAMAGE && rows.length === 1,
+    `${String(total(after))} of ${String(WARDER_DAMAGE)} in ${String(rows.length)} row(s)`
+  )
 }
 
 /** The pet rows are matched on the display name with the spawn-generation ` (N)` suffix off —

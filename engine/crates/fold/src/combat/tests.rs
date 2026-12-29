@@ -308,6 +308,30 @@ fn pets_that_fought_before_their_first_order_keep_that_damage() {
     }
 }
 
+/// Two warders share one name. Nobody has to order them, and one dying while it tanks leaves the
+/// other counting in the same row. Somebody else's warder is still somebody else's.
+#[test]
+fn warders_are_yours_by_name_and_one_dying_does_not_lose_the_other() {
+    let warder = "Primitive`s warder";
+    let lines = [
+        r#"{"kind":"zone","seq":0,"ts":10,"raw":"z","zone":"Hate"}"#.to_string(),
+        hit(1_000, 1_000, 10),
+        hit_by(warder, 2_000, 100),
+        hit_by(warder, 2_000, 40),
+        hit_by("Roekai`s warder", 2_000, 7),
+        hit(3_000, 3_000, 5)
+            .replace("You", "a kodiak")
+            .replace(r#""target":"a kodiak""#, &format!(r#""target":"{warder}""#)),
+        format!(
+            r#"{{"kind":"death","seq":4000,"ts":4000,"raw":"x","name":"{warder}","bySelf":false,"killer":"a kodiak"}}"#
+        ),
+        hit_by(warder, 5_000, 60),
+    ];
+    let e = fold(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+    assert_eq!(rows_of(&e, warder), [("pet", 200), ("pet", 200)]);
+    assert_eq!(rows_of(&e, "Roekai`s warder"), []);
+}
+
 /// Another player's pet had the name first. It fought before your last order, which your own pet of
 /// that name did not answer, so that fight stays theirs.
 #[test]

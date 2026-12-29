@@ -71,7 +71,7 @@ import {
 } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
-import { stepPetAnswersWhoLeads, stepPetHelp } from './petClaimSteps.mjs'
+import { stepPetAnswersWhoLeads, stepPetHelp, stepWardersShareARow } from './petClaimSteps.mjs'
 import type { FixtureLog } from './logFixture.mjs'
 import { meterRows, stepDrillAcrossFights, stepDrillRoundTrip } from './drill.mjs'
 import {
@@ -581,6 +581,8 @@ async function main(): Promise<void> {
     //     never ordered, and retires the pet it replaced. Straight after 14 because
     //     it inherits that step's bound pet: the succession is half of what it proves.
     await stepPetAnswersWhoLeads(page, log)
+    // 15b. …and the pets that need no asking, because they are named after you.
+    await stepWardersShareARow(page, log)
     // 16. …AND THE LINE ABOVE THE ROWS ANSWERS THE PET PREFERENCE (JOS-170). It inherits 14 and 15
     //     because it needs exactly what they leave: a live fight carrying YOUR damage and a bound
     //     pet's, so the folded and unfolded You totals are two different numbers.

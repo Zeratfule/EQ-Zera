@@ -219,6 +219,21 @@ export function playPetLeaderAnswer(log: FixtureLog): number {
   return written
 }
 
+/** Beastlord pets are named after their owner, all of them alike. */
+export const WARDER_NAME = 'Primitive`s warder'
+
+/** Everything the two warders deal, before and after one of them dies tanking. */
+export const WARDER_DAMAGE = 100 + 40 + 60
+
+export function playWarders(log: FixtureLog): void {
+  const t0 = Date.now() + 10_000
+  const hit = (n: number): string => `${WARDER_NAME} slashes ${PULL_TARGET} for ${String(n)} points of damage.`
+  log.appendAt(new Date(t0), hit(100), hit(40))
+  log.appendAt(new Date(t0 + 1000), `${PULL_TARGET} hits ${WARDER_NAME} for 30 points of damage.`)
+  log.appendAt(new Date(t0 + 2000), `${WARDER_NAME} has been slain by ${PULL_TARGET}!`)
+  log.appendAt(new Date(t0 + 3000), hit(60))
+}
+
 /**
  * The self `/who` row — the ONE line the log ever prints that states the class loadout
  * (AGENTS.md: keyed on the tailed character's name, never a constant; the scrub exempts the
