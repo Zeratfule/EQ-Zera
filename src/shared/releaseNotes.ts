@@ -135,6 +135,21 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Loot routed to the Collections window (Discord, Kremmel), and chests named only Chest.
+  {
+    version: '1.31.26',
+    date: '2026-12-29',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'Armor that goes straight to your Collections window now counts as looted, including second copies that merge there. EQ Zera reads your log again after this update, so pieces it missed before should show up.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Loot from a chest that is just called Chest now shows under the right item name. It used to read like "Curio of Rage from Chest".'
+      }
+    ]
+  },
   // Pet damage from before the first order (Discord, Kremmel relaying a stream).
   {
     version: '1.31.25',

@@ -74,7 +74,7 @@ export function isAcquisition(row: { disposition?: LootDisposition }): boolean {
  * 'combined' IS KEPT, deliberately. The looted copy is consumed, but it is consumed INTO `created`,
  * whose base name is the same one (`itemTierKey` folds the ` +N`; 847 of 847 real combine lines in
  * the sweep create `<same base> +N`, zero cross-base). You finish the line owning one, so the
- * ownership answer is yes. 'currency'/'hoard'/'depot' are ordinary kept storage and the bare
+ * ownership answer is yes. 'currency'/'hoard'/'depot'/'collection' are ordinary kept storage and the bare
  * dashed loot is the plain case.
  */
 export function isKept(row: { disposition?: LootDisposition }): boolean {

@@ -223,6 +223,7 @@ const DISPOSITIONS: readonly LootDisposition[] = [
   'sold',
   'hoard',
   'depot',
+  'collection',
   'combined',
   'destroyed'
 ]

@@ -70,7 +70,7 @@
       "file": "crates/eqlog/src/parse/world.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 476
+      "value": 461
     },
     {
       "file": "crates/eqlog/src/spelldb/overlay.rs",

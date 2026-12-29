@@ -1085,8 +1085,9 @@ the full per-lane evidence lives in docs/agents-archive.md.
   ladder rung. Pre-JOS-166 history: docs/agents-archive.md.
 - Loot family (sole item-into-inventory lines): dashed
   `--You have looted X from Y's corpse.--`; currency (`…stored it in your
-  currency`, NO period); sold (`…sold it for <money|free>.`). Dragon
-  Hoard / depot / combine variants exist and are NOT yet parsed.
+  currency`, NO period); sold (`…sold it for <money|free>.`); Dragon Hoard / tradeskill depot /
+  collections (`…stored it in your <place>`); combine (`…to create a X +N`,
+  optionally `and merged it in your collections`).
 - AA: gains `…gained N ability point(s)! You now have M` (M = UNSPENT);
   spends in TWO formats (quoted rank-1 / `improved X <rank>`); cost-0 =
   auto-grants; respecs re-log purchases; no refund line exists. The quoted
@@ -1967,8 +1968,7 @@ in the tree.
   backwards): needs order-independent folding in every module — a real
   architecture change, not yet attempted; the `hydrating` flag keeps today's
   ~6s replay honest meanwhile.
-- Not yet parsed: Dragon Hoard / tradeskill depot / combine loot lines.
-  Group-member combat tracking: future scope.
+- Group-member combat tracking: future scope.
 - **Open chips (2026-08-05, full briefs in the chips + docs/agents-archive.md):**
   the combo swap-back blind spot — the hardest inference fix in the repo, do
   not rush it (PARTLY CLOSED by JOS-79: `reinstatedDrops`; a swap between

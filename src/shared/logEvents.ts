@@ -86,6 +86,8 @@ export type LootSourceKind = 'corpse' | 'chest'
  *   'sold'     — auto-vendored the instant it dropped (gone, never held)
  *   'hoard'    — stored in the Dragon Hoard (bank-type storage — HELD)
  *   'depot'    — stored in the tradeskill depot (bank-type storage — HELD)
+ *   'collection' — stored in the Collections window (armor sets — HELD). A second copy merges
+ *      there (`merged it in your collections to create …`) and is a 'combined' like any other.
  *   'combined' — consumed on pickup to create an upgraded `<item> +N` (see `created`;
  *      net-ZERO for held counts — the looted copy and a held copy merge into one)
  *   'destroyed' — the ONE member of this family that is a SUBTRACTION (JOS-401). It rides the
@@ -93,7 +95,7 @@ export type LootSourceKind = 'corpse' | 'chest'
  *      already reads loot rows (the module, the snapshot, the deltas, every held-count fold);
  *      what it means to each reader is `shared/lootDisposition.ts`.
  */
-export type LootDisposition = 'currency' | 'sold' | 'hoard' | 'depot' | 'combined' | 'destroyed'
+export type LootDisposition = 'currency' | 'sold' | 'hoard' | 'depot' | 'collection' | 'combined' | 'destroyed'
 
 /** `--You have looted a <item> from <mob>'s corpse.--` (self-loot). */
 export interface LootEventE extends LogEventBase {

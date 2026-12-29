@@ -62,7 +62,7 @@ import {
   waitHydrated
 } from './appHarness.mjs'
 import { closeWindows, mainWindow } from './appWindow.mjs'
-import { launchOnFixture } from './logFixture.mjs'
+import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { stepEnginePerfPanel } from './enginePerfSteps.mjs'
 
 const FIXTURE = 'wl40-farm-run.log'
@@ -83,6 +83,10 @@ const MIN_ROWS = 8
  *  four Electron apps and a Rust child on one machine, and the renderer's own retry is on a 4 s
  *  cadence, so this is several attempts rather than one. */
 const CONNECT_BUDGET_MS = 90_000
+
+/** Set armor the client files away itself (Discord, Kremmel 2026-12-28): the newest row of both ledgers. */
+const COLLECTED = 'Legionnaire Scale Helm'
+const COLLECTED_LINE = `You looted a ${COLLECTED} from a nightmare's corpse and stored it in your collections`
 
 /** One rendered ledger: every row's cells, in the order the table drew them. */
 type Ledger = string[][]
@@ -244,11 +248,23 @@ function stepRowsAgree(app: Ledger, engine: Ledger): void {
   }
 }
 
+/** The drop is in the ledger, wearing the chip that says where it went. */
+function stepCollected(name: string, rows: Ledger): void {
+  const row = rows.find((cells) => cells.some((c) => c.includes(COLLECTED)))
+  check(
+    `armor stored in collections is a loot row, labelled as such (${name})`,
+    row?.some((c) => c.includes('collection')) === true,
+    JSON.stringify(row ?? null)
+  )
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   buildEngineIfStale()
 
-  const launch = await launchOnFixture(FIXTURE, { env: { EQC_ENGINE: '1' } })
+  const log = stageFixture(FIXTURE)
+  log.appendAt(new Date(), COLLECTED_LINE)
+  const launch = await launchOnFixture(log, { env: { EQC_ENGINE: '1' } })
   try {
     const page = await mainWindow(launch.app)
     if (await stepFlatLedger(page)) {
@@ -263,6 +279,8 @@ async function main(): Promise<void> {
           `app ${JSON.stringify(appHeadings)} · engine ${JSON.stringify(engineHeadings)}`
         )
         stepRowsAgree(app, engine)
+        stepCollected('app', app)
+        stepCollected('engine', engine)
         // BACK, because a one-way toggle is a toggle nobody proved. The app ledger has to return
         // whole — same rows, same order — from a component that was unmounted while the engine's
         // was up.

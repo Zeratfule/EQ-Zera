@@ -8,6 +8,7 @@
 //   'currency' — stored in the currency tab (Wind Runes) → held (quest-countable).
 //   'hoard'    — stored in the Dragon Hoard (bank-type storage) → held.
 //   'depot'    — stored in the tradeskill depot (bank-type storage) → held.
+//   'collection' — stored in the Collections window (armor sets) → held.
 //   'sold'     — auto-vendored the instant it dropped → GONE, never held; skipping it
 //      here also keeps reconcile from ever subtracting a never-held item downstream.
 //   'combined' — the looted copy merged with an ALREADY-HELD copy to create the upgraded

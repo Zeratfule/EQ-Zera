@@ -18,13 +18,12 @@ const DOOR_UNLOCK_PREFIX: &str = "You quickly and quietly unlock the door";
 /// named. `corpse` is tried first so a mob whose name ends in `Chest` still reads as a corpse, and
 /// the container arm is anchored on the trailing word so an ITEM called `... Chestplate` (which
 /// the real log prints) can never be mistaken for one.
-const LOOT_SOURCE: &str = r"(.+? corpse|.+? Chest)";
+const LOOT_SOURCE: &str = r"(.+? corpse|(?:.+? )?Chest) ?";
 const AA_POTION_LANDING: &str = "You are filled with the spirit of alternate adventure.";
 
 pub struct WorldRes {
     loot: Regex,
     loot_plain: Regex,
-    loot_currency: Regex,
     loot_sold: Regex,
     loot_stored: Regex,
     loot_combine: Regex,
@@ -73,20 +72,16 @@ impl WorldRes {
                 r"^You have looted (?:([0-9]+) |an? )?(.+?)(?: from {LOOT_SOURCE})?\.$"
             ))
             .unwrap(),
-            loot_currency: Regex::new(&format!(
-                r"^You looted (?:([0-9]+) |an? )?(.+?) from {LOOT_SOURCE} and stored it in your currency\.?$"
-            ))
-            .unwrap(),
             loot_sold: Regex::new(&format!(
                 r"^You looted (?:([0-9]+) |an? )?(.+?) from {LOOT_SOURCE} and sold it for (free|[0-9,]+ (?:platinum|gold|silver|copper).*?)\.?$"
             ))
             .unwrap(),
             loot_stored: Regex::new(&format!(
-                r"^You looted (?:([0-9]+) |an? )?(.+?) from {LOOT_SOURCE} and stored it in your (Dragon Hoard|tradeskill depot)\.?$"
+                r"^You looted (?:([0-9]+) |an? )?(.+?) from {LOOT_SOURCE} and stored it in your (currency|Dragon Hoard|tradeskill depot|collections)\.?$"
             ))
             .unwrap(),
             loot_combine: Regex::new(&format!(
-                r"^You looted (?:([0-9]+) |an? )?(.+?) from {LOOT_SOURCE} to create (?:an? )?(.+?)\.?$"
+                r"^You looted (?:([0-9]+) |an? )?(.+?) from {LOOT_SOURCE} (?:and merged it in your collections )?to create (?:an? )?(.+?)\.?$"
             ))
             .unwrap(),
             destroy: Regex::new(r"^You successfully destroyed ([0-9]+) (.+?)\.$").unwrap(),
@@ -331,17 +326,6 @@ pub fn classify_loot(r: &WorldRes, a: &AcquireRes, c: &Ctx, out: &mut Ev) -> boo
         );
         return true;
     }
-    if let Some(m) = r.loot_currency.captures(text) {
-        loot(
-            c,
-            out,
-            &m[2],
-            m.get(3).map(|g| g.as_str()),
-            Some("currency"),
-            m.get(1).map(|g| g.as_str()),
-        );
-        return true;
-    }
     if let Some(m) = r.loot_sold.captures(text) {
         loot(
             c,
@@ -355,10 +339,11 @@ pub fn classify_loot(r: &WorldRes, a: &AcquireRes, c: &Ctx, out: &mut Ev) -> boo
         return true;
     }
     if let Some(m) = r.loot_stored.captures(text) {
-        let disposition = if &m[4] == "Dragon Hoard" {
-            "hoard"
-        } else {
-            "depot"
+        let disposition = match &m[4] {
+            "Dragon Hoard" => "hoard",
+            "tradeskill depot" => "depot",
+            "collections" => "collection",
+            _ => "currency",
         };
         loot(
             c,
