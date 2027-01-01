@@ -493,6 +493,9 @@ Two boundary laws hold this up, and both FAIL THE BUILD rather than relying on m
   `src/renderer/**`, exemptions inline and reasoned, count only ever shrinks
   (`tests/domainMunging.test.mts`).
 
+- COMBINED LOGS (`zengine/src/sources.rs`, `shared/combinedLogs.ts`): `alsoLogPaths` merges other
+  logs into the attach's history by stamp, reading their character's name as this one's. The mark is
+  the SUM over the logs; exports and per-character settings stay the main character's.
 - **THE LOG CLOCK IS THE HOST'S TO NAME, AND A SILENT UTC IS A DEFECT (JOS-536).** A log stamp is
   a zone-less local wall clock; the engine's own probe (`iana-time-zone`, a WinRT call) fails under
   Wine and on some real installs, and a UTC fallback moves every event by whole hours so fights close
@@ -1312,6 +1315,8 @@ the full per-lane evidence lives in docs/agents-archive.md.
 - eqlwiki.com MediaWiki API (helper: `scripts/sources/eqlegends.ts`).
   Scrapers (output committed): `scrape:posky` (quest-item cells: iterate
   `<li>` items — `<br>`-splitting once dropped trailing unhinted items),
+  (RAID ROSTER: `encounter: true` = several mobs, one fight (Karnor's Protectors): down when ALL
+  are, and never merged into one creature by the alias tables. Kunark bosses are EQL's own lists.)
   `scrape:bosses` (curated list incl. efreeti spawn-chain "Other:" bosses;
   since Kunark each row's `era` is read off its page banner and a
   later-than-`CURRENT_ERA` row fails the run; committed portraits are

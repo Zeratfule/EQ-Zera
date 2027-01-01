@@ -17,7 +17,7 @@
 //! ever.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -35,6 +35,7 @@ use protocol::generated::{
 use crate::budgets;
 use crate::clock::clock_source;
 use crate::ingest::{self, Starter};
+use crate::sources::{Attach, Logs};
 use crate::translate::{clamp_i64, moment_row, perf_status, serve_rows};
 use crate::views::{self, FrameKind, Meter, Prepared, SourceDef};
 
@@ -245,24 +246,6 @@ pub struct FoldMark {
     ///
     /// It goes on the wire as `FoldProgress.live`, present only when true — see that field.
     pub live: bool,
-}
-
-/// One file's last-modified time, in epoch milliseconds, or `None` when there is no answer.
-///
-/// The server owns log-file facts, so the reading lives here rather than app-side. This is the
-/// whole of the reading.
-///
-/// Every failure is `None`, and that is the honest answer: a missing file, a permission refusal, a
-/// filesystem with no modification time and a stamp before the epoch are four reasons and one
-/// outcome — this engine cannot state the fact. `0` would claim 1970, which a client would draw as
-/// a real date beside a real character name.
-///
-/// Truncated, not rounded, so it equals `Math.floor(statSync(log).mtimeMs)`: Node reports the same
-/// NTFS stamp as a float with sub-millisecond digits, and the schema field is an integer.
-fn mtime_ms(log: &Path) -> Option<i64> {
-    let modified = std::fs::metadata(log).ok()?.modified().ok()?;
-    let since = modified.duration_since(std::time::UNIX_EPOCH).ok()?;
-    i64::try_from(since.as_millis()).ok()
 }
 
 /// What the fold has consumed, as a coordinate the caller can name.
@@ -579,7 +562,7 @@ impl World {
             // The file fact. Absent before an attach because there is no file, and absent when the
             // stat fails because a log renamed out from under the engine has no answer — `0` would
             // claim 1970 rather than admit the miss.
-            log_mtime_ms: fold.log.as_deref().and_then(mtime_ms),
+            log_mtime_ms: fold.log.as_deref().and_then(crate::logs::mtime_of),
             mark,
         }
     }
@@ -1275,13 +1258,15 @@ impl World {
     /// nothing. Both are parameters rather than a second method, even though almost every caller
     /// here passes nothing, because a convenience wrapper would let a future call site attach
     /// without considering the question.
+    ///
+    /// `logs` is the character's own log, and any to read into the same history with it.
     pub fn attach(
         &self,
-        log_path: &str,
+        logs: impl Into<Logs>,
         state_dir: Option<&str>,
         clock: eqlog::ZoneHint,
     ) -> AttachResult {
-        let log = PathBuf::from(log_path);
+        let Logs { log, also } = logs.into();
         let state_dir = state_dir.map(PathBuf::from);
         let generation;
         let epoch;
@@ -1328,8 +1313,9 @@ impl World {
         (self.inner.ingest)(
             self,
             generation,
-            ingest::Attach {
+            Attach {
                 log,
+                also,
                 state_dir,
                 clock,
             },

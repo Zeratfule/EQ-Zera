@@ -16,6 +16,7 @@ import { E2E } from './e2e'
 import { logInfo } from './errorLog'
 import { listCharacters, parseLogName } from './log/config'
 import { POLL_MS, QUIET_MS, QuietSwitchWatcher, logIsQuiet, type SiblingSample } from './log/quietSwitch'
+import { combinedLogPaths } from './storeCombinedLogs'
 import { sendToMain } from './windows'
 
 /**
@@ -53,10 +54,15 @@ export function noteTailLine(): void {
   lastLineAt = Date.now()
 }
 
-/** Every character log in the effective Logs dir, with the size this poll found. */
+/**
+ * Every character log in the effective Logs dir, with the size this poll found - except the ones
+ * already being read with the attached character, which there is nothing to switch to.
+ */
 function sampleLogs(): SiblingSample[] {
   const out: SiblingSample[] = []
+  const combined = new Set(attached ? combinedLogPaths(attached.logPath) : [])
   for (const ref of listCharacters()) {
+    if (combined.has(ref.logPath)) continue
     try {
       out.push({ path: ref.logPath, size: statSync(ref.logPath).size })
     } catch {

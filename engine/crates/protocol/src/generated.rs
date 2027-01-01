@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:d6119722a0d96d8903ba44a94c70905c56d8ab2b9e88cb7d39ca60c8828c8e97
+//! schema-digest: sha256:b1bcb297b42a041a2bf93cd09ee95b4eb8c7332c757b716839c55b9c0b86ee72
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 /// Error types.
@@ -9036,6 +9036,13 @@ impl ::std::fmt::Display for RowKey {
 ///    "logPath"
 ///  ],
 ///  "properties": {
+///    "alsoLogPaths": {
+///      "description": "Other EverQuest logs to read into the SAME history as `logPath`, merged line by line on their own stamps: an EQ Legends alias writes a log of its own. Each is an absolute path the app resolved. One that is missing, repeated or the same as `logPath` is skipped. The fold is still `logPath`'s character: in these logs their own character's name is read as that one's. Absent means one log.",
+///      "type": "array",
+///      "items": {
+///        "type": "string"
+///      }
+///    },
 ///    "clock": {
 ///      "$ref": "#/$defs/ClockHint"
 ///    },
@@ -9055,6 +9062,13 @@ impl ::std::fmt::Display for RowKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct SessionAttachParams {
+    ///Other EverQuest logs to read into the SAME history as `logPath`, merged line by line on their own stamps: an EQ Legends alias writes a log of its own. Each is an absolute path the app resolved. One that is missing, repeated or the same as `logPath` is skipped. The fold is still `logPath`'s character: in these logs their own character's name is read as that one's. Absent means one log.
+    #[serde(
+        rename = "alsoLogPaths",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
+    pub also_log_paths: ::std::vec::Vec<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub clock: ::std::option::Option<ClockHint>,
     ///Absolute path to the EverQuest log file. The engine never discovers a path of its own and never reads a settings file — the app owns discovery and pushes the answer in.

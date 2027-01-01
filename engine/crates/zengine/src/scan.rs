@@ -21,14 +21,14 @@
 //! returns early it drops the receiver; the parser's next `send` fails and the thread ends. A read
 //! error is delivered as a batch, so `run` sees the same `io::Result` it saw from its own `read`.
 
-use std::fs::File;
-use std::io::{self, Read, Seek, SeekFrom};
+use std::io;
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 use std::thread::{self, JoinHandle};
 
 use eqlog::event::{Ev, Payload};
 use eqlog::parse::Parser;
-use eqlog::tail::TailCore;
+
+use crate::sources::Sources;
 
 /// The chunk the parser reads at a time; one batch per chunk. The scan is deliberately impolite -
 /// no yield, no throttle, no slice sleep; the process boundary is what keeps it off the UI. A
@@ -50,7 +50,8 @@ pub struct Owned {
 /// One chunk's worth of events, with the line core's coordinates at the chunk's end.
 pub struct Batch {
     pub events: Vec<Owned>,
-    /// `TailCore::checkpoint_offset` after this chunk: the end of the last complete line.
+    /// `TailCore::checkpoint_offset` after this chunk: the end of the last complete line, summed
+    /// over every log of the attach.
     pub checkpoint: u64,
     /// The `seq` the next event will carry.
     pub next_seq: i64,
@@ -59,7 +60,7 @@ pub struct Batch {
 /// What the parser thread hands back when the file is exhausted: everything the tail needs.
 pub struct ScanEnd {
     pub parser: Parser,
-    pub core: TailCore,
+    pub sources: Sources,
     pub seq: i64,
 }
 
@@ -69,19 +70,13 @@ pub struct ScanPipeline {
 }
 
 impl ScanPipeline {
-    /// Start parsing `file` at byte `offset` (a line boundary - a checkpoint's mark, or zero) on
-    /// a helper thread, numbering the first event `first_seq`.
-    pub fn start_at(
-        parser: Parser,
-        mut file: File,
-        offset: u64,
-        first_seq: i64,
-    ) -> io::Result<Self> {
-        file.seek(SeekFrom::Start(offset))?;
+    /// Start parsing `sources` from where each was opened (a line boundary - a checkpoint's mark,
+    /// or zero) on a helper thread, numbering the first event `first_seq`.
+    pub fn start(parser: Parser, sources: Sources, first_seq: i64) -> io::Result<Self> {
         let (tx, rx) = sync_channel::<io::Result<Batch>>(IN_FLIGHT);
         let handle = thread::Builder::new()
             .name("zengine-parse".to_owned())
-            .spawn(move || parse_all(parser, file, offset, first_seq, &tx))?;
+            .spawn(move || parse_all(parser, sources, first_seq, &tx))?;
         Ok(Self { rx, handle })
     }
 
@@ -103,26 +98,16 @@ impl ScanPipeline {
 /// The parser thread's whole life: chunks in, batches out, until EOF or the fold stops listening.
 fn parse_all(
     parser: Parser,
-    mut file: File,
-    offset: u64,
+    mut sources: Sources,
     first_seq: i64,
     tx: &SyncSender<io::Result<Batch>>,
 ) -> ScanEnd {
-    let mut core = TailCore::at(offset);
     let mut ev = Ev::new();
     let mut seq: i64 = first_seq;
     let mut buf = vec![0u8; READ_BYTES];
     loop {
-        let got = match file.read(&mut buf) {
-            Ok(0) => break,
-            Ok(n) => n,
-            Err(e) => {
-                let _dropped = tx.send(Err(e));
-                break;
-            }
-        };
         let mut events = Vec::new();
-        core.consume(&buf[..got], |line| {
+        let stepped = sources.step(&parser, &mut buf, |line| {
             if parser.parse_event(line, seq, &mut ev) {
                 let (json, payload) = ev.done();
                 events.push(Owned {
@@ -133,9 +118,20 @@ fn parse_all(
                 seq += 1;
             }
         });
+        let more = match stepped {
+            Ok(more) => more,
+            Err(e) => {
+                let _dropped = tx.send(Err(e));
+                break;
+            }
+        };
+        // Two logs can finish with lines still in hand; one log's last step is always empty.
+        if !more && events.is_empty() {
+            break;
+        }
         let batch = Batch {
             events,
-            checkpoint: core.checkpoint_offset(),
+            checkpoint: sources.total().checkpoint_offset(),
             next_seq: seq,
         };
         // A failed send means the fold has gone (preempted, or ended): nothing left to parse for.
@@ -143,5 +139,9 @@ fn parse_all(
             break;
         }
     }
-    ScanEnd { parser, core, seq }
+    ScanEnd {
+        parser,
+        sources,
+        seq,
+    }
 }

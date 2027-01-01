@@ -466,6 +466,7 @@ pub fn attach_with_state(id: i64, log_path: &str, state_dir: Option<&str>) -> Cl
         id,
         SessionAttachParams {
             log_path: log_path.to_owned(),
+            also_log_paths: Vec::new(),
             state_dir: state_dir.map(str::to_owned),
             clock: None,
         },

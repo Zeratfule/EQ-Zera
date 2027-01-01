@@ -28,7 +28,6 @@ use protocol::generated::{
 };
 use protocol::generated::{LogsListRequestOp, LogsListResult, LogsSetDirRequestOp};
 
-use crate::clock::zone_hint;
 use crate::ingest::CombatOpts;
 use crate::world::{CombatAnswer, ListenerId, PerfAnswer, SnapshotAnswer, World};
 
@@ -791,9 +790,9 @@ fn attached(world: &World, request: protocol::generated::SessionAttachRequest) -
     reply(
         request.id,
         ReplyResult::AttachResult(world.attach(
-            &request.params.log_path,
+            crate::sources::Logs::of(&request.params),
             request.params.state_dir.as_deref(),
-            zone_hint(request.params.clock.as_ref()),
+            crate::clock::zone_hint(request.params.clock.as_ref()),
         )),
     )
 }
@@ -1206,6 +1205,7 @@ mod tests {
                 op: SessionAttachRequestOp::SessionAttach,
                 params: SessionAttachParams {
                     log_path: "C:/nowhere/eqlog_Primitive_freeport.txt".to_owned(),
+                    also_log_paths: Vec::new(),
                     state_dir: None,
                     clock: None,
                 },

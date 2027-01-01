@@ -450,6 +450,13 @@
           "description": "Absolute path to the EverQuest log file. The engine never discovers a path of its own and never reads a settings file — the app owns discovery and pushes the answer in.",
           "type": "string"
         },
+        "alsoLogPaths": {
+          "description": "Other EverQuest logs to read into the SAME history as `logPath`, merged line by line on their own stamps: an EQ Legends alias writes a log of its own. Each is an absolute path the app resolved. One that is missing, repeated or the same as `logPath` is skipped. The fold is still `logPath`'s character: in these logs their own character's name is read as that one's. Absent means one log.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "stateDir": {
           "description": "WHERE THE ENGINE'S OWN PERSISTED KNOWLEDGE LIVES — Electron's `userData` directory, pushed in because the engine cannot derive it (boundary verdict 4, cutover ledger item 6). Two artifacts are read out of it at attach and written back on the engine's own cadence: `resist-ledger.json` and `message-overlay.json`, both in the app's EXISTING format, verbatim, so the two implementations can hold the same file. IT IS A FIELD OF THE ATTACH RATHER THAN A `*.define`, and the distinction is load-bearing twice over. A define may arrive mid-fold and this may not: the seed has to be in place BEFORE the first byte is folded, because a bucket seeded after the fold began would be added to the fold's own output — the JOS-231 doubling — and because `begin_source` can only discard a bucket it already has. And a state dir that could be changed halfway through a fold would mean the engine could be told to write this log's ledger somewhere else mid-flight, which is not a thing with an honest meaning. It rides `logPath` because it is the same KIND of fact: this world, folded from this log, filed beside this profile. ABSENT MEANS NO PERSISTENCE AT ALL — nothing is read, nothing is written, and the fold is exactly the file-free one the equivalence oracle records. That is the default and it is what every non-app client (the parity runner, every test) gets by saying nothing.",
           "type": "string"

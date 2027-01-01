@@ -130,7 +130,7 @@ fn split_log_name(file_name: &str) -> Option<(String, String)> {
 ///
 /// Truncated rather than rounded, to equal the app's `Math.floor(mtimeMs)`: Node reports the same
 /// NTFS stamp as a float with sub-millisecond digits and the schema field is an integer. Every
-/// failure answers `None` rather than `0` — see `world::mtime_ms`.
+/// failure answers `None` rather than `0` — see [`mtime_of`].
 fn mtime_ms(meta: &std::fs::Metadata) -> Option<i64> {
     let since = meta
         .modified()
@@ -177,6 +177,23 @@ impl LogDir {
     pub fn get(&self) -> Option<&Path> {
         self.0.as_deref()
     }
+}
+
+/// One file's last-modified time, in epoch milliseconds, or `None` when there is no answer.
+///
+/// The server owns log-file facts, so the reading lives here rather than app-side. This is the
+/// whole of the reading.
+///
+/// Every failure is `None`, and that is the honest answer: a missing file, a permission refusal, a
+/// filesystem with no modification time and a stamp before the epoch are four reasons and one
+/// outcome — this engine cannot state the fact. `0` would claim 1970, which a client would draw as
+/// a real date beside a real character name.
+///
+/// Truncated, not rounded, so it equals `Math.floor(statSync(log).mtimeMs)`: Node reports the same
+/// NTFS stamp as a float with sub-millisecond digits, and the schema field is an integer.
+#[must_use]
+pub fn mtime_of(log: &Path) -> Option<i64> {
+    mtime_ms(&std::fs::metadata(log).ok()?)
 }
 
 #[cfg(test)]

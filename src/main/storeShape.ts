@@ -24,6 +24,7 @@ import type { ShareLinkRecord } from '../shared/shareLinks'
 import type { DiscordChannel } from '../shared/discordChannels'
 import type { CelebrationPostPrefs } from '../shared/celebrationPost'
 import type { AwayAlertsPrefs } from '../shared/awayAlerts'
+import type { CombinedLogs } from '../shared/combinedLogs'
 import type { LuclinPrefs } from '../shared/luclinModels'
 import type { StoredBaseline } from '../shared/questStepsSig'
 import type { WindowBounds } from './store'
@@ -68,6 +69,8 @@ export interface StoreShape {
   byCharacter: Record<string, ProgressState>
   /** last selected character's log path */
   activeLogPath?: string
+  /** other logs read together with a character's own (shared/combinedLogs.ts); absent = none */
+  combinedLogs?: CombinedLogs
   /**
    * Manual EQ install-dir override (Settings gear). When set + non-empty it wins
    * over auto-discovery; cleared/undefined ⇒ the app auto-detects the install.

@@ -117,6 +117,14 @@ impl Parser {
         true
     }
 
+    /// When `raw` was stamped, without parsing the rest of it; `None` for a line with no readable
+    /// stamp. What puts two logs' lines in one order before either is folded.
+    #[must_use]
+    pub fn stamp_of(&self, raw: &str) -> Option<i64> {
+        let (stamp, _) = raw.strip_prefix('[')?.split_once(']')?;
+        Some(self.stamp_ts(stamp)).filter(|ts| *ts != 0)
+    }
+
     /// The stamp's instant, through the memo above. An unparsable stamp is never remembered, so it
     /// is counted every time it appears, exactly as it was before the memo.
     fn stamp_ts(&self, stamp: &str) -> i64 {

@@ -102,6 +102,7 @@ import { lookupItem } from '../itemLookup'
 import { noteEngineEdge } from '../telemetry/breadcrumbs'
 import { lookupMob } from '../mobLookup'
 import { attachStateDir, takeArtifactsBack } from './artifactOwner'
+import { combinedLogPaths } from '../storeCombinedLogs'
 import { hostClockHint, resolvedTimeZone } from './hostClock'
 // THE LAUNCH BANNER'S THREE EDGES (JOS-503). This file is the only place that knows when a
 // historical fold BEGINS (an accepted attach), how far it has got (the engine's progress frames)
@@ -143,6 +144,8 @@ interface LiveEngine {
   readonly client: EngineClient
   /** The log this client last successfully attached the engine to. */
   attachedTo: string | null
+  /** The other logs that attach read with it, joined: combining one is a new fold, like a switch. */
+  attachedWith: string
 }
 
 let live: LiveEngine | null = null
@@ -303,7 +306,7 @@ export function onEngineReady(info: ReadyEngine | null): void {
       debug(`data-server client: ${note}`)
     }
   })
-  live = { engine: info, client, attachedTo: null }
+  live = { engine: info, client, attachedTo: null, attachedWith: '' }
   // THE ENGINE CAN OUTLIVE ITS CONNECTION, and the supervisor watches only the process: a drop is
   // redialled here (`reconnect.ts`). By identity, not turn: a respawn or a teardown replaces `live`.
   const drop = reconnector.watch(client, () => live?.client === client, () => onEngineReady(info))
@@ -572,9 +575,10 @@ async function attachAndProbe(mine: number): Promise<void> {
   // the path and does attach, which is the case the re-attach exists for.
   //
   // A REFUSED ATTACH IS RETRIED with backoff for as long as the turn is ours (`attachWithRetry`).
-  if (l.attachedTo !== target) {
+  const also = combinedLogPaths(target)
+  if (l.attachedTo !== target || l.attachedWith !== also.join('\n')) {
     const landed = await attachWithRetry({
-      attach: () => sendAttach(mine, l, target),
+      attach: () => sendAttach(mine, l, target, also),
       mine: () => gen === mine,
       rest: delay,
       record: recordReadiness
@@ -611,7 +615,8 @@ async function attachAndProbe(mine: number): Promise<void> {
 async function sendAttach(
   mine: number,
   l: LiveEngine,
-  logPath: string
+  logPath: string,
+  also: string[]
 ): Promise<'ok' | 'superseded' | 'refused'> {
   const stateDir = attachStateDir({
     // ALWAYS (JOS-499 item 9). The `serving` argument used to carry `shimServing()`, so a
@@ -625,12 +630,10 @@ async function sendAttach(
   // a hint computed anywhere but at the attach is wrong across a DST transition.
   const clock = hostClockHint(new Date(), resolvedTimeZone)
   try {
-    const result = await l.client.request(
-      'session.attach',
-      stateDir === undefined ? { logPath, clock } : { logPath, stateDir, clock }
-    )
+    const result = await l.client.request('session.attach', { logPath, alsoLogPaths: also, stateDir, clock })
     if (gen !== mine) return 'superseded'
     l.attachedTo = logPath
+    l.attachedWith = also.join('\n')
     debug(
       `data-server engine attached: ${logPath} (epoch ${String(result.epoch)}, ` +
         `accepted ${String(result.accepted)})`

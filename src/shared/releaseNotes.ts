@@ -135,6 +135,21 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Combined character logs (Discord, KnineDHP) and the EQ Legends Kunark raid bosses (Discord, Kremmel).
+  {
+    version: '1.31.28',
+    date: '2027-01-01',
+    entries: [
+      {
+        kind: 'new',
+        text: 'You can now read more than one character log together, for example your main character and an alias. Turn it on in Preferences under Game, in Combine character logs.'
+      },
+      {
+        kind: 'fixed',
+        text: "The Kunark raid targets were outdated. Karnor's Castle, Chardok, Sebilis and Veeshan's Peak now list the EQ Legends bosses."
+      }
+    ]
+  },
   // Beastlord warders: yours by name, and one dying no longer drops the rest (Discord, Kremmel).
   {
     version: '1.31.27',

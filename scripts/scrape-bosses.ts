@@ -41,6 +41,8 @@ interface Curated {
   /** manual image URL override (highest priority) */
   image?: string
   match: string[]
+  /** `match` names SEVERAL mobs fought together, not several spellings of one (types.ts) */
+  encounter?: boolean
   zone?: string
   /** era fallback, used ONLY when the eqlwiki page carries no `{{X Era}}` banner */
   era?: Era
@@ -111,13 +113,11 @@ const TARGETS: Curated[] = [
   { name: 'The Hand of Veeshan', category: 'Plane of Sky', page: 'The Hand of Veeshan', match: ['The Hand of Veeshan', 'the Hand of Veeshan'], zone: 'Plane of Sky — Efreeti Cycle (Island 8)' },
 
   // ---- RULERS OF KUNARK (live 2026-12-08) ----
-  // eqlwiki's `Category:Raid Encounters` filtered to pages bannered `{{Kunark Era}}` (read
-  // 2026-12-09). Each `name`/`match` is the page's own `name =` field, the in-game spelling (wiki
-  // TITLES fold the backtick to an apostrophe, hence the one `page` override).
-  // NOT YET SEEN IN A LOG: Kunark had been live one day and no Kunark raid kill line was on hand,
-  // so a slain-line spelling that differs from the wiki's is a known risk. The pages themselves
-  // are still mostly the pre-launch import of classic EQ data, and EQ Legends rebuilt Chardok,
-  // Karnor's Castle and Veeshan's Peak as raids, so expect the wiki (and this list) to move.
+  // The instanced raids are EQ LEGENDS' OWN boss lists, read off each zone's eqlwiki raid page
+  // (Karnor's Castle, Chardok, Old Sebilis, Veeshan's Peak) on 2027-01-01 after a Discord report.
+  // The launch-day list came from the wiki's pre-launch import of classic EQ, which had Venril
+  // Sathir in Karnor's and three Veeshan's Peak dragons EQ Legends has already killed off.
+  // Slain-line spellings are the wiki's and mostly not yet seen in a log.
   //
   // Open-world dragons, in level order (Faydedar 55, then the three 60s).
   { name: 'Faydedar', category: 'Kunark Open World', match: ['Faydedar'], zone: 'Timorous Deep' },
@@ -125,23 +125,41 @@ const TARGETS: Curated[] = [
   { name: 'Severilous', category: 'Kunark Open World', match: ['Severilous'], zone: 'Emerald Jungle' },
   { name: 'Talendor', category: 'Kunark Open World', match: ['Talendor'], zone: 'Skyfire Mountains' },
 
-  // Karnor's Castle
-  { name: 'Venril Sathir', category: "Karnor's Castle", match: ['Venril Sathir'], zone: "Karnor's Castle" },
+  // Karnor's Castle, in raid-map order. The Protectors are ONE fight of three mobs (one chest).
+  { name: 'Watch Captain Troveg', category: "Karnor's Castle", match: ['Watch Captain Troveg'], zone: "Karnor's Castle" },
+  { name: 'Enraged Pawbuster', category: "Karnor's Castle", match: ['Enraged Pawbuster'], zone: "Karnor's Castle" },
+  { name: 'Plague Caller of Sathir', category: "Karnor's Castle", match: ['Plague Caller of Sathir'], zone: "Karnor's Castle" },
+  {
+    name: 'The Protectors',
+    category: "Karnor's Castle",
+    page: 'Mortiferous Protector',
+    match: ['Mortiferous Protector', 'Praesidium Protector', 'Atrox Protector'],
+    encounter: true,
+    zone: "Karnor's Castle",
+    era: 'kunark'
+  },
+  { name: 'Drusella Sathir', category: "Karnor's Castle", match: ['Drusella Sathir'], zone: "Karnor's Castle" },
 
-  // Chardok. The wiki's pages describe live EQ's post-revamp Chardok, not EQ Legends' rebuild.
-  { name: 'Queen Velazul Di`Zok', category: 'Chardok', match: ['Queen Velazul Di`Zok'], zone: 'Chardok' },
+  // Chardok, in raid-map order.
   { name: 'Prince Selrach Di`Zok', category: 'Chardok', page: "Prince Selrach Di'zok", match: ['Prince Selrach Di`Zok'], zone: 'Chardok' },
+  { name: 'Loremaster Piza`tak', category: 'Chardok', match: ['Loremaster Piza`tak'], zone: 'Chardok' },
+  { name: 'Grand Lorekeeper Kino Shai`din', category: 'Chardok', match: ['Grand Lorekeeper Kino Shai`din'], zone: 'Chardok' },
   { name: 'Overking Bathezid', category: 'Chardok', match: ['Overking Bathezid'], zone: 'Chardok' },
+  { name: 'Grand Advisor Zum`uul', category: 'Chardok', match: ['Grand Advisor Zum`uul'], zone: 'Chardok' },
+  { name: 'Queen Velazul Di`Zok', category: 'Chardok', match: ['Queen Velazul Di`Zok'], zone: 'Chardok' },
 
-  // Sebilis (keyed through Emperor Ganak in Trakanon's Teeth)
+  // Sebilis
+  { name: 'Tolapumj', category: 'Sebilis', match: ['Tolapumj'], zone: 'Old Sebilis' },
+  { name: 'Sebilite Protector', category: 'Sebilis', match: ['Sebilite Protector'], zone: 'Old Sebilis' },
   { name: 'Trakanon', category: 'Sebilis', match: ['Trakanon'], zone: 'Old Sebilis' },
 
-  // Veeshan's Peak: the five wiki-alphabetical dragons, then Phara Dar, the zone's top dragon.
-  { name: 'Druushk', category: "Veeshan's Peak", match: ['Druushk'], zone: "Veeshan's Peak" },
+  // Veeshan's Peak: Venril Sathir's invaders, then the three dragons still standing.
+  { name: 'Commander Grimsnarl', category: "Veeshan's Peak", match: ['Commander Grimsnarl'], zone: "Veeshan's Peak" },
+  { name: 'Venril`s Left Hand', category: "Veeshan's Peak", match: ['Venril`s Left Hand'], zone: "Veeshan's Peak" },
+  { name: 'Venril Sathir', category: "Veeshan's Peak", match: ['Venril Sathir'], zone: "Veeshan's Peak" },
+  { name: 'Drolvarg Scoundrel', category: "Veeshan's Peak", match: ['Drolvarg Scoundrel'], zone: "Veeshan's Peak" },
   { name: 'Hoshkar', category: "Veeshan's Peak", match: ['Hoshkar'], zone: "Veeshan's Peak" },
   { name: 'Nexona', category: "Veeshan's Peak", match: ['Nexona'], zone: "Veeshan's Peak" },
-  { name: 'Silverwing', category: "Veeshan's Peak", match: ['Silverwing'], zone: "Veeshan's Peak" },
-  { name: 'Xygoz', category: "Veeshan's Peak", match: ['Xygoz'], zone: "Veeshan's Peak" },
   { name: 'Phara Dar', category: "Veeshan's Peak", match: ['Phara Dar'], zone: "Veeshan's Peak" }
 ]
 
@@ -397,7 +415,7 @@ async function main(): Promise<void> {
   for (const [i, t] of TARGETS.entries()) {
     const image = t.image ?? kept.get(t.name) ?? (await fetchImage(t))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, era: eras[i], image })
+    targets.push({ name: t.name, category: t.category, match: t.match, encounter: t.encounter, zone: t.zone, era: eras[i], image })
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name} (${eras[i]})`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }

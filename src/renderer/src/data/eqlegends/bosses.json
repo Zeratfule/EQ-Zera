@@ -361,21 +361,51 @@
       "era": "kunark"
     },
     {
-      "name": "Venril Sathir",
+      "name": "Watch Captain Troveg",
       "category": "Karnor's Castle",
       "match": [
-        "Venril Sathir"
+        "Watch Captain Troveg"
       ],
       "zone": "Karnor's Castle",
       "era": "kunark"
     },
     {
-      "name": "Queen Velazul Di`Zok",
-      "category": "Chardok",
+      "name": "Enraged Pawbuster",
+      "category": "Karnor's Castle",
       "match": [
-        "Queen Velazul Di`Zok"
+        "Enraged Pawbuster"
       ],
-      "zone": "Chardok",
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Plague Caller of Sathir",
+      "category": "Karnor's Castle",
+      "match": [
+        "Plague Caller of Sathir"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "The Protectors",
+      "category": "Karnor's Castle",
+      "match": [
+        "Mortiferous Protector",
+        "Praesidium Protector",
+        "Atrox Protector"
+      ],
+      "encounter": true,
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Drusella Sathir",
+      "category": "Karnor's Castle",
+      "match": [
+        "Drusella Sathir"
+      ],
+      "zone": "Karnor's Castle",
       "era": "kunark"
     },
     {
@@ -383,6 +413,24 @@
       "category": "Chardok",
       "match": [
         "Prince Selrach Di`Zok"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Loremaster Piza`tak",
+      "category": "Chardok",
+      "match": [
+        "Loremaster Piza`tak"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Grand Lorekeeper Kino Shai`din",
+      "category": "Chardok",
+      "match": [
+        "Grand Lorekeeper Kino Shai`din"
       ],
       "zone": "Chardok",
       "era": "kunark"
@@ -397,6 +445,42 @@
       "era": "kunark"
     },
     {
+      "name": "Grand Advisor Zum`uul",
+      "category": "Chardok",
+      "match": [
+        "Grand Advisor Zum`uul"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Queen Velazul Di`Zok",
+      "category": "Chardok",
+      "match": [
+        "Queen Velazul Di`Zok"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Tolapumj",
+      "category": "Sebilis",
+      "match": [
+        "Tolapumj"
+      ],
+      "zone": "Old Sebilis",
+      "era": "kunark"
+    },
+    {
+      "name": "Sebilite Protector",
+      "category": "Sebilis",
+      "match": [
+        "Sebilite Protector"
+      ],
+      "zone": "Old Sebilis",
+      "era": "kunark"
+    },
+    {
       "name": "Trakanon",
       "category": "Sebilis",
       "match": [
@@ -406,10 +490,37 @@
       "era": "kunark"
     },
     {
-      "name": "Druushk",
+      "name": "Commander Grimsnarl",
       "category": "Veeshan's Peak",
       "match": [
-        "Druushk"
+        "Commander Grimsnarl"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Venril`s Left Hand",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Venril`s Left Hand"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Venril Sathir",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Venril Sathir"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Drolvarg Scoundrel",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Drolvarg Scoundrel"
       ],
       "zone": "Veeshan's Peak",
       "era": "kunark"
@@ -428,24 +539,6 @@
       "category": "Veeshan's Peak",
       "match": [
         "Nexona"
-      ],
-      "zone": "Veeshan's Peak",
-      "era": "kunark"
-    },
-    {
-      "name": "Silverwing",
-      "category": "Veeshan's Peak",
-      "match": [
-        "Silverwing"
-      ],
-      "zone": "Veeshan's Peak",
-      "era": "kunark"
-    },
-    {
-      "name": "Xygoz",
-      "category": "Veeshan's Peak",
-      "match": [
-        "Xygoz"
       ],
       "zone": "Veeshan's Peak",
       "era": "kunark"

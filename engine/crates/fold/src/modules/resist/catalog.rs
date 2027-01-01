@@ -88,6 +88,9 @@ struct BossTarget {
     name: String,
     #[serde(default, rename = "match")]
     matches: Vec<String>,
+    /// `matches` names several mobs in one fight rather than spellings of one.
+    #[serde(default)]
+    encounter: bool,
 }
 
 #[derive(Deserialize)]
@@ -115,7 +118,8 @@ fn alias_index() -> &'static HashMap<String, MobIdentity> {
         let file: BossFile =
             serde_json::from_str(BOSSES_JSON).expect("bosses.json is not readable");
         let mut out: HashMap<String, MobIdentity> = HashMap::new();
-        for t in &file.targets {
+        // An encounter is several mobs in one fight, not one creature spelled several ways.
+        for t in file.targets.iter().filter(|t| !t.encounter) {
             let mut keys: Vec<String> = Vec::new();
             for spelling in std::iter::once(&t.name).chain(t.matches.iter()) {
                 let k = mob_key(spelling);

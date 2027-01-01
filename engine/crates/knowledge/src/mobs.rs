@@ -170,6 +170,10 @@ fn build_identities() -> std::collections::HashMap<String, Identity> {
     let file: Value = serde_json::from_str(BOSSES_JSON).expect("bosses.json is not readable");
     let mut by_key: std::collections::HashMap<String, Identity> = std::collections::HashMap::new();
     for t in file["targets"].as_array().unwrap_or(&Vec::new()) {
+        // An encounter is several mobs in one fight, not one creature spelled several ways.
+        if t["encounter"] == true {
+            continue;
+        }
         let Some(name) = t["name"].as_str() else {
             continue;
         };

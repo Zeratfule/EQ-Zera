@@ -695,6 +695,11 @@ export interface RaidTarget {
   category: string
   /** exact in-log "slain" names to match against kills */
   match: string[]
+  /**
+   * `match` names SEVERAL mobs that are one fight (Karnor's Protectors), not several spellings of
+   * one creature. The target is down when EVERY name is, and no alias table may merge the names.
+   */
+  encounter?: boolean
   /** hotlinked wiki image URL */
   image?: string
   /** home zone / instance */

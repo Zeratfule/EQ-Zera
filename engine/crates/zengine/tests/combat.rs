@@ -255,6 +255,7 @@ fn live_client_with(engine: &Engine, staged: &Staged, clock: Option<ClockHint>) 
         1,
         SessionAttachParams {
             log_path: staged.log().to_string_lossy().into_owned(),
+            also_log_paths: Vec::new(),
             state_dir: None,
             clock,
         },

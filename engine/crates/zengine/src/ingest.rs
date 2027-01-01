@@ -11,10 +11,9 @@
 //! The historical scan never ticks — the tick loop lives past the `TailStart::At` handoff, which is
 //! what keeps a replay a pure function of its bytes.
 
-use std::fs::File;
 use std::io;
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
 use std::thread;
@@ -24,9 +23,10 @@ use protocol::generated::HealthResultStatus;
 
 use eqlog::event::Ev;
 use eqlog::parse::Parser;
-use eqlog::tail::{FileTail, TailCore, TailStart, DEFAULT_POLL_INTERVAL, LIVE};
+use eqlog::tail::{TailCore, DEFAULT_POLL_INTERVAL, LIVE};
 use eqlog::{spelldb, Clock};
 
+use crate::sources::{Attach, Sources};
 use crate::views::{self, Meter};
 use crate::world::{FoldMark, World};
 use crate::{clock, spawn::DIAGNOSTIC_PREFIX};
@@ -682,18 +682,6 @@ pub fn counting_sinks() -> SinkFactory {
 /// The third argument is everything the attach carried — see [`Attach`].
 pub type Starter = Arc<dyn Fn(&World, u64, Attach) + Send + Sync>;
 
-/// What one attach hands its ingest. The three facts travel together from `session.attach` to the
-/// parser, and one struct is what stops a call site dropping the one it has no use for.
-#[derive(Debug, Clone, Default)]
-pub struct Attach {
-    /// The log to fold.
-    pub log: PathBuf,
-    /// The app's `userData`, or `None` for no persistence at all. See [`crate::state`].
-    pub state_dir: Option<PathBuf>,
-    /// What the host says about its own clock. Empty means the engine resolves alone.
-    pub clock: eqlog::ZoneHint,
-}
-
 /// The starter a real engine uses: one ingest thread per attach, folding into `sinks`.
 #[must_use]
 pub fn starter(sinks: SinkFactory) -> Starter {
@@ -909,8 +897,8 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
         crate::checkpoint::Ctx::for_attach(attach, world, &resolved.zone, character.as_deref());
     let resume = crate::checkpoint::try_restore(&mut *sink, &ck_ctx);
 
-    let file = File::open(log)?;
-    let size = file.metadata()?.len();
+    let sources = Sources::open(attach, character.as_deref(), &resume.offsets)?;
+    let size = sources.size();
 
     if !world.report_status(generation, HealthResultStatus::Folding) {
         return Ok(Ended::Preempted);
@@ -943,7 +931,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     // back for the tail.
     let mut cadence = Cadence::new();
     let scanning = Instant::now();
-    let pipeline = crate::scan::ScanPipeline::start_at(parser, file, resume.offset, resume.seq)?;
+    let pipeline = crate::scan::ScanPipeline::start(parser, sources, resume.seq)?;
     while let Some(batch) = pipeline.next() {
         let batch = batch?;
         for e in &batch.events {
@@ -975,7 +963,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     }
     let crate::scan::ScanEnd {
         parser,
-        core,
+        sources,
         mut seq,
     } = pipeline.finish()?;
     let mut ev = Ev::new();
@@ -983,16 +971,16 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     // The final measurement is not optional and does not ask the cadence. It is the one frame that
     // states the whole fold — `pct` at its ceiling and the exact event count — and a client whose
     // loading bar depends on it must never lose it to a fold that finished inside one interval.
-    let landed = mark(&core, size, seq, &*sink);
+    let landed = mark(&sources.total(), size, seq, &*sink);
     // The checkpoint, at the landing and BEFORE the first beat: the fold is still a pure function
     // of the bytes here, and the next launch continues from this mark.
-    crate::checkpoint::save(&*sink, &ck_ctx, landed.checkpoint, resume.offset);
+    crate::checkpoint::save(&*sink, &ck_ctx, &sources.marks(), &resume);
     let landed_at = Instant::now();
     // The scan's own bill, closed at the instant it landed. `read_offset` rather than the file's
     // size at open: the file may have grown under the scan, and this measurement is about the bytes
     // this fold actually read.
     serving.cost.scan_ms = Some(u64::try_from(scanning.elapsed().as_millis()).unwrap_or(u64::MAX));
-    serving.cost.scan_bytes = Some(core.read_offset());
+    serving.cost.scan_bytes = Some(landed.checkpoint);
     if !world.report_progress(generation, landed) {
         return Ok(Ended::Preempted);
     }
@@ -1033,7 +1021,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     // the meter's cadence: a session quiet enough never to reach the cadence would otherwise never
     // report the one pass it did make.
     serving.say(true);
-    let mut tail = FileTail::open(log, TailStart::At(landed.checkpoint));
+    let mut tail = sources.into_tails();
 
     // The tail: live, until something newer takes the world. `announced` is what has been
     // announced, not what has been folded — the cadence may defer a frame but must never drop one,

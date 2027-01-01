@@ -1,9 +1,10 @@
-// GameSection - Preferences -> Game: the EverQuest install folder, the Luclin character models and
+// GameSection - Preferences -> Game: the EverQuest install folder, combined character logs, the Luclin character models and
 // the Brewall map pack.
 // The descriptor lives here rather than in PreferencesView for the same reason the other sections'
 // do: that file is at the 400-code-line factoring ceiling.
 
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports'
+import { CombinedLogsSetting } from './CombinedLogsSetting'
 import { EqFolderSetting } from './EqFolderSetting'
 import { LuclinModelsSetting } from './LuclinModelsSetting'
 import { MapPackSetting } from './MapPackSetting'
@@ -20,6 +21,12 @@ export function gameSection(): PrefSection {
         label: 'EverQuest install folder',
         keywords: 'path directory logs eqlog character detect override install location',
         content: <EqFolderSetting />
+      },
+      {
+        id: 'combined-logs',
+        label: 'Combine character logs',
+        keywords: 'merge combine join alias second name two logs log file eqlog character together missing drops quests aa',
+        content: <CombinedLogsSetting />
       },
       {
         id: 'luclin-models',

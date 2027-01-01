@@ -340,7 +340,7 @@
       "file": "crates/zengine/src/ingest.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 727
+      "value": 721
     },
     {
       "file": "crates/zengine/src/ingest.rs",
@@ -412,7 +412,7 @@
       "file": "crates/zengine/src/world.rs",
       "metric": "file-lines",
       "name": "",
-      "value": 1086
+      "value": 1083
     }
   ]
 }

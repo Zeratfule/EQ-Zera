@@ -20,6 +20,7 @@ import {
   tailCharacter
 } from '../session'
 import { getProgress, setEqInstallDir, setInventory, setQuestTurnIns } from '../store'
+import { combinedLogsView, setCombinedLog } from '../storeCombinedLogs'
 import { setItemOverride } from '../storeItemOverrides'
 import { getMainWindow, sendToMain } from '../windows'
 
@@ -52,6 +53,19 @@ export function registerCharacterIpc(): void {
   })
 
   // ---- EQ install-dir discovery + override (Settings gear) ----
+  // Combined logs (shared/combinedLogs.ts). Only a log this app itself listed can be switched on, and
+  // the change is a re-tail of the same character: the engine re-attaches because its logs changed.
+  ipcMain.handle(IPC.getCombinedLogs, () => combinedLogsView(getActiveCharacter()))
+  ipcMain.handle(IPC.setCombinedLog, async (_e, logPath: unknown, on: unknown) => {
+    const into = getActiveCharacter()
+    const other = listCharacters().find((c) => c.logPath === logPath)
+    if (into && other) {
+      setCombinedLog(into, other, on === true)
+      await tailCharacter(into)
+    }
+    return combinedLogsView(getActiveCharacter())
+  })
+
   ipcMain.handle(IPC.getEqConfig, () => buildEqConfig())
 
   /**

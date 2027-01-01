@@ -45,6 +45,8 @@ const HASH_CHUNK: usize = 1 << 20;
 /// What the checkpoint's key is computed from.
 pub struct Ctx {
     pub log: PathBuf,
+    /// The other logs merged into this fold, in the order they were opened (`crate::sources`).
+    pub also: Vec<PathBuf>,
     pub state_dir: Option<PathBuf>,
     pub defines: Vec<(String, serde_json::Value)>,
     pub zone: String,
@@ -58,13 +60,14 @@ impl Ctx {
     /// The key's inputs as `ingest::run` has them at the attach: the log and state directory,
     /// every held define, the resolved zone and the character.
     pub fn for_attach(
-        attach: &crate::ingest::Attach,
+        attach: &crate::sources::Attach,
         world: &crate::world::World,
         zone: &impl std::fmt::Debug,
         character: Option<&str>,
     ) -> Self {
         Ctx {
             log: attach.log.clone(),
+            also: attach.also.clone(),
             state_dir: attach.state_dir.clone(),
             defines: world.held_defines(),
             zone: format!("{zone:?}"),
@@ -75,9 +78,10 @@ impl Ctx {
 }
 
 /// Where a restored fold continues from; the default is byte zero, a cold fold.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Resume {
-    pub offset: u64,
+    /// Per log, the character's own first.
+    pub offsets: Vec<u64>,
     pub seq: i64,
 }
 
@@ -93,6 +97,8 @@ struct Header {
     key: Key,
     offset: u64,
     prefix: String,
+    /// The other logs' marks and prefixes, in the key's order.
+    also: Vec<(u64, String)>,
     events: u64,
     last_ts: i64,
     epoch_fired: bool,
@@ -147,6 +153,7 @@ fn inputs_identity(ctx: &Ctx) -> String {
     if let Some(root) = ctx.log.parent().and_then(Path::parent) {
         file_stamp(&root.join("spells_us.txt"), &mut h);
     }
+    ctx.also.hash(&mut h);
     ctx.zone.hash(&mut h);
     ctx.character.hash(&mut h);
     hex(h.finish())
@@ -255,7 +262,7 @@ pub fn try_restore(sink: &mut dyn EventSink, ctx: &Ctx) -> Resume {
             say(&format!(
                 "restored from {} at byte {} ({} events); the scan continues from there",
                 path.display(),
-                resume.offset,
+                resume.offsets.iter().sum::<u64>(),
                 resume.seq
             ));
             resume
@@ -289,7 +296,13 @@ fn read_and_restore(sink: &mut dyn EventSink, ctx: &Ctx, path: &Path) -> io::Res
             "the engine build or the fold's inputs changed",
         ));
     }
-    if prefix_hash(&ctx.log, header.offset)? != header.prefix {
+    let mut same = prefix_hash(&ctx.log, header.offset)? == header.prefix;
+    let mut offsets = vec![header.offset];
+    for (log, (offset, prefix)) in ctx.also.iter().zip(&header.also) {
+        same = same && prefix_hash(log, *offset)? == *prefix;
+        offsets.push(*offset);
+    }
+    if !same {
         return Err(io::Error::other(
             "the log's bytes before the checkpoint changed",
         ));
@@ -322,14 +335,16 @@ fn read_and_restore(sink: &mut dyn EventSink, ctx: &Ctx, path: &Path) -> io::Res
     };
     sink.restore(&ck).map_err(io::Error::other)?;
     Ok(Resume {
-        offset: header.offset,
+        offsets,
         seq: i64::try_from(header.events).unwrap_or(i64::MAX),
     })
 }
 
-/// Write the fold at `offset` - the landing's mark - unless a recent enough checkpoint stands.
+/// Write the fold at `offsets` - the landing's mark in each log - unless a recent enough checkpoint stands.
 /// Failures are said and swallowed: a checkpoint is a convenience, never the truth.
-pub fn save(sink: &dyn EventSink, ctx: &Ctx, offset: u64, resumed_from: u64) {
+pub fn save(sink: &dyn EventSink, ctx: &Ctx, offsets: &[u64], resumed: &Resume) {
+    let offset: u64 = offsets.iter().sum();
+    let resumed_from: u64 = resumed.offsets.iter().sum();
     let Some(path) = path_for(ctx) else {
         return;
     };
@@ -341,7 +356,7 @@ pub fn save(sink: &dyn EventSink, ctx: &Ctx, offset: u64, resumed_from: u64) {
         say("not taken: the fold cannot checkpoint at this landing");
         return;
     };
-    match write(ctx, &path, offset, &ck) {
+    match write(ctx, &path, offsets, &ck) {
         Ok(bytes) => say(&format!(
             "written to {} ({} MB, {} ms) at byte {offset}",
             path.display(),
@@ -352,7 +367,16 @@ pub fn save(sink: &dyn EventSink, ctx: &Ctx, offset: u64, resumed_from: u64) {
     }
 }
 
-fn write(ctx: &Ctx, path: &Path, offset: u64, ck: &FoldCheckpoint) -> io::Result<u64> {
+fn write(ctx: &Ctx, path: &Path, offsets: &[u64], ck: &FoldCheckpoint) -> io::Result<u64> {
+    let Some((&offset, rest)) = offsets.split_first() else {
+        return Err(io::Error::other("a fold of no log"));
+    };
+    let also = ctx
+        .also
+        .iter()
+        .zip(rest)
+        .map(|(log, at)| Ok((*at, prefix_hash(log, *at)?)))
+        .collect::<io::Result<Vec<_>>>()?;
     let header = Header {
         format: ck.format,
         key: Key {
@@ -361,6 +385,7 @@ fn write(ctx: &Ctx, path: &Path, offset: u64, ck: &FoldCheckpoint) -> io::Result
         },
         offset,
         prefix: prefix_hash(&ctx.log, offset)?,
+        also,
         events: ck.events,
         last_ts: ck.last_ts,
         epoch_fired: ck.epoch_fired,

@@ -56,8 +56,37 @@ export function lowerKillMap(kills: KillMap): KillMap {
   return m
 }
 
+/**
+ * ONE FIGHT OF SEVERAL MOBS (Karnor's Protectors): per tier, only what EVERY mob has. The fight is
+ * down once the last of them is, so counts and last kills are the least of them, and the first
+ * clear is the latest of their firsts. Summing them, as spellings of one creature are summed, would
+ * say "3 kills" for one clear, cheer three times, and call the fight won at the first death.
+ */
+function encounterTiers(target: RaidTarget, killByLower: KillMap): Record<number, KillTierRun> {
+  const [head, ...rest] = target.match.map((name) => killByLower[matchKey(name)]?.tiers ?? {})
+  const tiers: Record<number, KillTierRun> = {}
+  for (const [key, first] of Object.entries(head ?? {})) {
+    const tier = Number(key)
+    const runs = [first, ...rest.flatMap((t) => (t[tier] ? [t[tier]] : []))]
+    if (runs.length < target.match.length) continue
+    const least = (of: (r: KillTierRun) => number): number => Math.min(...runs.map(of))
+    tiers[tier] = {
+      count: least((r) => r.count),
+      firstTs: Math.max(...runs.map((r) => r.firstTs)),
+      lastTs: least((r) => r.lastTs),
+      credited: least((r) => r.credited),
+      lastCreditedTs: least((r) => r.lastCreditedTs)
+    }
+  }
+  return tiers
+}
+
 /** Fold a target's roster `match` names against the (article-insensitive) kill map. */
 export function statusFor(target: RaidTarget, killByLower: KillMap): TargetStatus {
+  if (target.encounter) {
+    const tiers = encounterTiers(target, killByLower)
+    return { target, killed: Object.keys(tiers).length > 0, ...killTotals(tiers), tiers }
+  }
   const tiers: Record<number, KillTierRun> = {}
   let killed = false
   for (const name of target.match) {

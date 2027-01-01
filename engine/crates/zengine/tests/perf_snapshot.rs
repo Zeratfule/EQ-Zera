@@ -567,6 +567,7 @@ fn attach_with_clock(id: i64, log_path: &str, clock: Option<ClockHint>) -> Clien
         id,
         SessionAttachParams {
             log_path: log_path.to_owned(),
+            also_log_paths: Vec::new(),
             state_dir: None,
             clock,
         },

@@ -49,6 +49,9 @@ export const IPC = {
   getCharacter: 'character:get',
   listCharacters: 'character:list',
   setCharacter: 'character:set',
+  // Which other logs are read together with the active one (shared/combinedLogs.ts).
+  getCombinedLogs: 'character:combinedLogs',
+  setCombinedLog: 'character:setCombinedLog',
 
   // ---- EQ install-dir discovery + override (Settings gear) ----
   // renderer -> main: read the effective EQ config (root + how it resolved + log count).

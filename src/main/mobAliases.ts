@@ -69,6 +69,7 @@ const bossData = bossesJson as unknown as BossData
  */
 const identityByKey = new Map<string, MobIdentity>()
 for (const t of bossData.targets ?? []) {
+  if (t.encounter) continue // several mobs in one fight, not one creature spelled several ways
   const keys: string[] = []
   for (const spelling of [t.name, ...(t.match ?? [])]) {
     const k = mobKey(spelling)

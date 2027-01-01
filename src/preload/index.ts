@@ -37,6 +37,7 @@ import { syncApi } from './syncApi'
 // (docs/plans/phone-link.md). See ./phoneApi.ts for which of its secrets may cross this line.
 import { phoneApi } from './phoneApi'
 import { awayAlertsApi } from './awayAlerts'
+import { charactersApi } from './characters'
 // The quest tracker's read/write pair (EQ Zera), split out for the same file-mass reason.
 import { questsApi } from './questsApi'
 // The two reads over the committed item corpus: Crafting's recipe index and the Items tab's lookup.
@@ -250,12 +251,6 @@ export interface ReloadInventoryResult {
   progress?: ProgressState
 }
 
-export interface SetCharacterResult {
-  ok: boolean
-  error?: string
-  character?: CharacterRef
-}
-
 /** Payload of the inventory auto-reload push. */
 export interface InventoryReloadEvent {
   path: string
@@ -346,11 +341,6 @@ const api = {
    * behavior in main).
    */
   isE2E: process.env.EQ_E2E === '1',
-
-  getCharacter: (): Promise<CharacterRef | null> => ipcRenderer.invoke(IPC.getCharacter),
-  listCharacters: (): Promise<CharacterRef[]> => ipcRenderer.invoke(IPC.listCharacters),
-  setCharacter: (logPath: string): Promise<SetCharacterResult> =>
-    ipcRenderer.invoke(IPC.setCharacter, logPath),
 
   // ---- EQ install-dir discovery + override (Settings gear) ----
   /** Read the effective EQ config: install root, how it resolved, log count. */
@@ -503,6 +493,7 @@ const api = {
    *  nobody is at the keyboard. Same rule about the secret — a channel is named by id here, and
    *  the token stays main-side. */
   ...awayAlertsApi,
+  ...charactersApi,
 
   /** Report a renderer-detected event into the live event feed (Task #59) — today only quest
    *  completions, which only the renderer's posky/turn-in detector can see. Fire-and-forget;

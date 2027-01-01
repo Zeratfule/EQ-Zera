@@ -46,6 +46,7 @@ mod module_query;
 mod ops;
 mod scan;
 mod search;
+mod sources;
 mod spawn;
 /// Searching that table by type — the filter/sort/window behind the in-game Actions window's
 /// Category and Subcategory columns. `spells` owns the files; this owns the question.
