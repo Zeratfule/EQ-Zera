@@ -25,7 +25,7 @@ import {
 import { auditQuestPage, PARSER, type ParserView } from '../scripts/sources/questPageAudit'
 import { parseQuestPage } from '../scripts/sources/questPage'
 import { buildQuestCatalog } from '../scripts/sources/questEntry'
-import { cachedItemFilter, cachedQuestPages, checkQuestHealth, loadAllowlist } from '../scripts/check-quest-health.mjs'
+import { cachedItemNames, cachedQuestPages, checkQuestHealth, loadAllowlist } from '../scripts/check-quest-health.mjs'
 import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import type { QuestData } from '../src/shared/types'
 
@@ -154,7 +154,7 @@ test('REPLAY: the 2026-11-23 parser over the REAL cached Nektropos pages fails t
 
 test('LAW: today’s catalog, rebuilt offline from the committed cache, passes the gate against the committed quests.json', () => {
   const committed = (questsJson as unknown as QuestData).quests
-  const rebuilt = buildQuestCatalog(cachedQuestPages(), cachedItemFilter()).quests
+  const rebuilt = buildQuestCatalog(cachedQuestPages(), cachedItemNames()).quests
   const r = checkQuestHealth(committed, rebuilt)
   assert.ok(r.ok, formatHealth(r).join('\n'))
   // …and the committed file IS that rebuild: nobody hand-edited it or forgot to refresh it.

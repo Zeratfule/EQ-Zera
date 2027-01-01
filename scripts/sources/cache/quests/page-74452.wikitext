@@ -1,0 +1,59 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_draz_nurakk.png
+
+| name              = Draz Nurakk
+| race              = [[Iksar]]
+| class             = [[Beastlord]]
+| level             = 55
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Kaesora]]
+| location          = (53, -660, -108)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = Flurry 
+
+| description = Spawns when [[Scout Zydox]] is given the [[Khati Sha Seal of War]]. Part of the [[Beastlord Epic Quest]].
+
+Draz Nurakk is invulnerable to normal melee attacks. He can be damaged with the two [[Jagged Claw of Rending]] (Beastlord only) or with spells, so any class combination that can cast damage spells can kill him.
+
+| known_loot = 
+
+<ul><li> {{:Draz Nurakk's Head}}
+</li><li> {{:Heart of Draz Nurakk}}
+</li><li> {{:Dark Animist's Tunic}}
+</li><li> {{:Dark Animist's Greaves}}
+</li><li> {{:Dark Animist's Bracer}}
+</li><li> {{:Dark Animist's Gloves}}
+</li><li> {{:Elf Bone Snout Ring}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Kaesora]]
+[[Category:Beastlord Quests]]

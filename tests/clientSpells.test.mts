@@ -265,11 +265,11 @@ test('the spell card: labelled with the supplement, not found without it', () =>
   assert.ok(spellStatRows(buildSpellDetail(db, 'Bellow', [], { supplement: SUPPLEMENT })).some((r) => r.id === 'endurance' && r.value === '150'))
   assert.equal(spellSourceLabel(buildSpellDetail(db, 'Bloodbound', [], { supplement: SUPPLEMENT })), 'from game file')
   assert.equal(buildSpellDetail(db, 'Evasive Discipline').found, false)
-  // Manifest Elements: the wiki row, the player's cast time, the wiki's prose.
+  // Manifest Elements: the wiki states a cast time of its own since December 2026, and the wiki wins.
   const me = buildSpellDetail(db, 'Manifest Elements', [], { supplement: SUPPLEMENT })
-  assert.equal(me.castTimeMs, 7000)
+  assert.equal(me.castTimeMs, 8000)
   assert.equal(me.source, undefined)
-  assert.equal(buildSpellDetail(db, 'Manifest Elements').castTimeMs, 0)
+  assert.equal(buildSpellDetail(db, 'Manifest Elements').castTimeMs, 8000)
   // A wiki record says nothing about its source.
   const clarity = buildSpellDetail(db, 'Clarity', [], { supplement: SUPPLEMENT })
   assert.equal('source' in clarity, false)

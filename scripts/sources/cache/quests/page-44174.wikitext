@@ -1,0 +1,33 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Spiroc Bone Dust
+|lucy_img_ID    = 1075
+|statsblock     = 
+Size: TINY  WT: 0.1<br>
+Class: ALL<br>
+Race: ALL<br>
+|merchant_value = 7g 8s 6c
+|notes          = 
+|dropsfrom      = 
+
+[[Timorous Deep]]
+
+* [[a Spiroc Lightbringer]]
+* [[a Spiroc Lightfoot]]
+* [[a Spiroc Proven]]
+* [[a Spiroc Warrior]]
+* [[a Spiroc Watcher]]
+
+|recipes        = 
+|relatedquests  = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+
+[[Category:Quest Items]]
+[[Category:Tradeskill Ingredient]]
+
+[[Category:Timorous Deep]]
+[[Category:Necromancer Quests]]

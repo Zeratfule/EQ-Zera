@@ -40,6 +40,7 @@ import {
   buildSuggestResults,
   filterAlertGroups
 } from '../src/renderer/src/features/alerts/resultSections'
+import { spellCanonKey } from '../src/shared/spellKey'
 import { VERIFIED_ALERT_GROUPS } from '../src/shared/alertGroups'
 import type { SpellCatalogEntry } from '../src/shared/types'
 
@@ -340,23 +341,23 @@ function found(entries: readonly SpellCatalogEntry[], query: string): string[] {
 
 test('S5 THE REPORTED CASE: Snails Healing answers to the possessive the owner typed', () => {
   // THE REPORT (owner, 2026-08-13): the row was invisible in suggested alerts. Nothing was
-  // missing — the DB and the game log both spell it apostrophe-free, and the owner typed what he
-  // says. `snails healing` does not contain `snail's`, and the matcher is a substring test.
+  // missing — the DB and the game log both spelled it apostrophe-free then, and the owner typed what
+  // he says. The December 2026 patch gave it the apostrophe, so both spellings have to keep working.
   const db = loadSpellDb()
-  const spell = db.byKey.get('snails healing')
+  const spell = db.byKey.get(spellCanonKey('Snails Healing'))
   assert.ok(spell, 'the shaman heal-over-time at 14 must still be in the DB')
-  assert.equal(spell.name, 'Snails Healing', "the DB's own spelling carries no apostrophe")
+  assert.equal(spell.name, "Snail's Healing", 'the old key reaches the renamed spell')
   assert.equal(spell.spellType, 'Heal Over Time')
 
   const entries = buildSpellCatalog(db, new Map()).entries
   for (const query of [
-    'snails healing', // as the DB and the game spell it
+    'snails healing', // as the game spelled it until December 2026
     "snail's healing", // as the owner typed it
     "snail's", // …and half-typed, which is what a live search box sees first
     'snails',
     'snail’s healing' // the curly apostrophe a phone or Word substitutes while you type
   ]) {
-    assert.ok(found(entries, query).includes('Snails Healing'), `"${query}" must reach it`)
+    assert.ok(found(entries, query).includes("Snail's Healing"), `"${query}" must reach it`)
   }
 })
 

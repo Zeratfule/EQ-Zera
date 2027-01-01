@@ -1,0 +1,27 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Bag of Iksar Skull Dust
+|lucy_img_ID    = 539
+|statsblock     = 
+No Trade, Quest<br>
+Size: TINY<br>
+Class: NONE<br>
+Race: NONE<br>
+|focus_effect   = 
+|merchant_value = 
+|notes          = 
+|bookcontents   = 
+|dropsfrom      = 
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Shaman Skull Quests|Shaman Skull Quest No. 8]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+
+[[Category:Shaman Quests]]

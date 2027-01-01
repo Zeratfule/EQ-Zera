@@ -7,6 +7,7 @@
  * a refresh actually runs.
  */
 import type { QuestEntry, QuestGroundSpawn } from '../../src/shared/questTypes'
+import type { ItemNames } from './itemRedirects'
 import { groundSpawnsOf } from './questGroundSpawns'
 import { isEmptyParse, parseQuestPage, type ParsedQuestPage } from './questPage'
 import { parsePageEraTag } from '../../src/main/itemLookupParse'
@@ -67,8 +68,14 @@ export interface BuiltCatalog {
   skipped: { page: string; reason: string }[]
 }
 
+/**
+ * A page that opens as an NPC or an item is that, whatever category it is in. Since Rulers of Kunark
+ * the wiki files quest NPCs and turn-in items under the quest categories (23 pages, 2027-01-01).
+ */
+const OTHER_PAGE = /^\s*(?:<onlyinclude>\s*)?(?:\{\{[^{}]*\bEra\}\}\s*)*(?:<onlyinclude>\s*)?\{\{\s*(?:Namedmobpage|MerchantPage|Itempage)\b/i
+
 /** Every page through the parser and the projection, sorted — the catalog a scrape writes. */
-export function buildQuestCatalog(pages: readonly QuestSourcePage[], isItem: (title: string) => boolean): BuiltCatalog {
+export function buildQuestCatalog(pages: readonly QuestSourcePage[], names: ItemNames): BuiltCatalog {
   const quests: QuestEntry[] = []
   const skipped: { page: string; reason: string }[] = []
   for (const p of pages) {
@@ -76,11 +83,16 @@ export function buildQuestCatalog(pages: readonly QuestSourcePage[], isItem: (ti
       skipped.push({ page: p.title, reason: 'no wikitext' })
       continue
     }
-    const parsed = parseQuestPage(p.title, p.wikitext, isItem)
+    if (OTHER_PAGE.test(p.wikitext)) {
+      skipped.push({ page: p.title, reason: 'an NPC or item page filed under a quest category' })
+      continue
+    }
+    const read = parseQuestPage(p.title, p.wikitext, names.isItem)
+    const parsed = { ...read, requiredItems: names.currentAll(read.requiredItems), rewards: names.currentAll(read.rewards) }
     const reason = nonQuestReason(parsed)
     if (reason) skipped.push({ page: p.title, reason })
     else {
-      const entry = toQuestEntry(parsed, groundSpawnsOf(p.wikitext, isItem))
+      const entry = toQuestEntry(parsed, groundSpawnsOf(p.wikitext, names.isItem))
       // The page's era banner (or era category), read by the item corpus's own page reader.
       const eraTag = parsePageEraTag(p.wikitext)
       if (eraTag) entry.eraTag = eraTag

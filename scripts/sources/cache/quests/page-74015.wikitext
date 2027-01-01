@@ -1,0 +1,23 @@
+{{Classic Era}}
+<onlyinclude>{{Itempage
+|itemname = Burning Essence of Rage
+|lucy_img_ID = 1157
+|statsblock = 
+No Trade, Quest<br>
+Size: TINY WT: 0.1<br>
+Class: BER<br>
+Race: ALL<br>
+|dropsfrom = 
+
+* [[Plane of Fear]]
+** [[Ireblind Imp]]
+
+|relatedquests =
+
+* [[Berserker Epic Quest]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+[[Category:Berserker Quests]]
+[[Category:Plane of Fear]]

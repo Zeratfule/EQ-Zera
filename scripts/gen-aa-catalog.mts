@@ -16,6 +16,7 @@
  *
  * The parser is scripts/sources/aaCatalog.ts; the shape is src/shared/aaCatalog.ts.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, join, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -61,7 +62,7 @@ function pageOf(body: RevisionsReply): Page | null {
 
 /** One request: the page, null when the wiki answered without one, or how long to wait. */
 async function attempt(url: string, n: number): Promise<Page | null | { retryMs: number }> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA } })
+  const res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
   if (res.status === 429 || res.status >= 500) return { retryMs: waitFor(res, n) }
   const body = (await res.json()) as RevisionsReply
   if (body.error?.code === 'maxlag') return { retryMs: waitFor(res, n) }

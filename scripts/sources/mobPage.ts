@@ -44,6 +44,24 @@ export function isMobPage(wikitext: string): boolean {
   return MOB_TEMPLATE_RE.test(wikitext)
 }
 
+/** The template's own example value, left in by whoever saved the page. */
+const PLACEHOLDER_ZONE = /^zone[_ ]name$/i
+
+/**
+ * One zone name without the editor's note beside it: `Cabilis (sewers)`, `Griffon (35)`, `Warsliks?`,
+ * `also in Chardok?`, `Lake of Ill Omen - near Cabilis`. A CAPITALIZED parenthetical stays, because
+ * `Chardok (Pre-Revamp)` and `Kelethin (Greater Faydark)` are saying which place it is.
+ */
+function bareZoneName(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^also in\s+/i, '')
+    .replace(/\s+-\s+near\b.*$/i, '')
+    .replace(/\s*\((?![A-Z])[^)]*\)\s*$/, '')
+    .replace(/\s*\?+$/, '')
+    .trim()
+}
+
 /**
  * Split a `|zone` field into zone names. Verified shapes: a single link (`[[Lower Guk]]`), the
  * bare word `Various`, and multi-zone pages that separate with `<br>` or a comma. Zone names in
@@ -52,10 +70,12 @@ export function isMobPage(wikitext: string): boolean {
  */
 export function splitZones(zone: string | undefined): string[] {
   if (!zone) return []
-  return zone
-    .split(/\s*(?:<br\s*\/?>|,|\/)\s*/i)
-    .map((z) => z.trim())
-    .filter((z) => z.length > 0 && z.length < 60)
+  const names = zone
+    .replace(/^various\s*\(([^)]*)\)\s*$/i, '$1')
+    .split(/\s*(?:<br\s*\/?>|,|\/|\bor\b)\s*/i)
+    .map(bareZoneName)
+    .filter((z) => z.length > 0 && z.length < 60 && !PLACEHOLDER_ZONE.test(z))
+  return [...new Set(names)]
 }
 
 /**

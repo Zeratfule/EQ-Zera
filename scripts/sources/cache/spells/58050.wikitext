@@ -1,7 +1,7 @@
 {{Classic Era}}
 {{Spellpagesmart|
 
-| spellname = Tortoises Healing
+| spellname = Tortoise's Healing
 | spellicon = 118
 | description = Imbues your target with the health of a tortoise spirit, healing 120 hit points every 6 seconds for 24s, but vastly decreasing their movement rate.
 | Table = {{{Table|0}}}

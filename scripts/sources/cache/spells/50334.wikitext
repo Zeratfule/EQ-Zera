@@ -1,15 +1,9 @@
-{{Spellpage|
+{{Kunark Era}}
+{{Spellpagesmart|
 
 | spellname = Spirit of the Howler
-| spellicon = L
+| spellicon = 38
 | description = Summons a companion from the spirit world in the form of a great wolf.
-Max Pet Level 39
-Max HP 2050
-HP Regen/tick 30
-Max hit 52*
-Max Kick 24
-Abilities Double Attack, Riposte, Shield
-
 
 | classes = 
 
@@ -17,18 +11,18 @@ Abilities Double Attack, Riposte, Shield
 
 | slots = 
 
-{{SpellSlotRow | 1 | Summon Pet: SpiritWolf237 }}
+{{SpellSlotRow | 1 | Summon Pet: Level 39 [[Spirit_of_the_Howler_Summon|Spirit Wolf]] }}
 
 | skill = [[Skill Conjuration | Conjuration]]
 
-| mana = 850
+| mana = 650
 | range =  
 | casting_time = 12.00
 | fizzle_time = 2.25
 | recast_time = 24.00
 | duration = Instant
 | target_type = Self
-| spell_type = Beneficial
+| spell_type = Pet
 | resist = Unresistable
 
 | msg_cast_on_you = You summon a howling spirit.
@@ -37,6 +31,12 @@ Abilities Double Attack, Riposte, Shield
 
 | where_to_obtain = 
 
-* Drops from Kunark Level 50+ Mobs
+<p>Level 50+ creatures in Kunark can drop this scroll. In [[Old Sebilis]], it drops from the [[skeletal duke]] in the Crypt and the [[spectral revenant]] in [[Emperor Chottal]]'s room.</p>
+
+[[Chardok]]
+* [[An imperial construct]]
+
+[[Old Sebilis]]
+* [[Skeletal harbinger]]
 
 }}

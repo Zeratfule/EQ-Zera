@@ -135,6 +135,33 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The 2027-01-01 wiki refresh (Rulers of Kunark), and the spells the December client patch renamed.
+  {
+    version: '1.31.30',
+    date: '2027-01-01',
+    entries: [
+      {
+        kind: 'new',
+        text: 'The built-in wiki data is up to date for Kunark: 181 more mobs, over 100 more spells, and drop lists for about 450 more mobs. 168 items have corrected stats.'
+      },
+      {
+        kind: 'new',
+        text: 'The Beastlord epic has a step-by-step guide. The other epics the wiki rewrote are updated too, and long quest guides no longer stop at 100 steps.'
+      },
+      {
+        kind: 'fixed',
+        text: "Spells the game renamed in December, such as Slugs Healing becoming Slug's Healing, are tracked under both names. Your older log lines still count."
+      },
+      {
+        kind: 'fixed',
+        text: 'Searching for a mob now lists the mob with that name first. Searching "Cazic Thule" finds the god before the lizards in his temple.'
+      },
+      {
+        kind: 'fixed',
+        text: 'The Build tab no longer counts the attack bonus on Ragebringer and Blade of Tactics twice.'
+      }
+    ]
+  },
   // The wiki closed its API to anonymous apps on 2026-12-31; its daily data file answers instead.
   {
     version: '1.31.29',

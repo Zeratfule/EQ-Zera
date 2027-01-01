@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_the_icebound_spirit.png
+
+| name              = The Icebound Spirit
+| race              = Polar Bear
+| class             = 
+| level             = 55
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Permafrost]]
+| location          = 
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = Flurry 
+
+| description = Found in the ice giant fortress. Spawns when [[Scout Saoirse]] is given the [[Official Seal of the Khati Sha]], and attacks whoever turned in the seal. Part of the [[Beastlord Epic Quest]].
+
+Loot the [[Totem of the Ice Bear]] and return it to [[Scout Saoirse]].
+
+| known_loot = 
+
+<ul><li> {{:Totem of the Ice Bear}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Permafrost]]
+[[Category:Beastlord Quests]]

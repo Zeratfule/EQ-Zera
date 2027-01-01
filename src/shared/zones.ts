@@ -421,7 +421,7 @@ export const ZONES: readonly ZoneEntry[] = [
   // of No Hope and Dreadlands maps label `to_Tomar's_Terrorfields`, and the three port spells were
   // renamed with it. The old name stays an alias: the wiki, older logs and the Lake of Ill Omen's
   // map still say Firiona Vie, and both log names are the one zone.
-  { short: 'firiona', name: "Tomar's Terrorfields", aliases: ['Firiona Vie'], era: 'kunark' }, // in default set
+  { short: 'firiona', name: "Tomar's Terrorfields", aliases: ['Firiona Vie'], mobCatalogNames: ["Tormar's Terrorfields"], era: 'kunark' }, // in default set
   { short: 'frontiermtns', name: 'Frontier Mountains', era: 'kunark' },
   { short: 'kaesora', name: 'Kaesora', era: 'kunark' },
   { short: 'karnor', name: "Karnor's Castle", era: 'kunark' },

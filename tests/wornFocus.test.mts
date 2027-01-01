@@ -320,12 +320,12 @@ test('an exaltation is credited BY NAME as an exaltation', () => {
 })
 
 test('an item the corpus has never heard of contributes nothing, and does not throw', () => {
-  // MEASURED, and it is the owner's own gear: `Djarn's Amethyst Ring` is his most-announced focus
-  // item (19,291 firings in his log) and is MISSING from items.json entirely. Law 1 - the app says
-  // nothing about it rather than guessing.
-  assert.equal(ITEMS.items["djarn's amethyst ring"], undefined, 'the corpus gap this pins')
+  // It was the owner's own `Djarn's Amethyst Ring` (19,291 firings in his log) until the 2027-01-01
+  // rescrape found its page. Law 1 - the app says nothing about an unknown item rather than guessing.
+  assert.equal(ITEMS.items["djarn's amethyst ring"]?.stats?.effects[0]?.name, 'Spell Haste II')
+  assert.equal(ITEMS.items['ring of no such page'], undefined)
   const dump = parseInventoryDump(
-    ['Location\tName\tID\tCount\tSlots', "Fingers\tDjarn's Amethyst Ring +4\t10366\t1\t10"].join('\n')
+    ['Location\tName\tID\tCount\tSlots', 'Fingers\tRing of No Such Page +4\t10366\t1\t10'].join('\n')
   )
   assert.deepEqual(wornFocusFor(dump, ITEMS, LINES), [])
 })

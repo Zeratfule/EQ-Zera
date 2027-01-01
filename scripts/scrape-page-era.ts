@@ -68,6 +68,7 @@
  * re-fetch diffs cleanly. `items.json` and `spells.json` are NOT rewritten — this is a sidecar, and
  * each corpus is a scrape of a different enumeration on its own schedule.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -132,14 +133,11 @@ function requestFor(params: Record<string, string>, method: 'GET' | 'POST'): [st
   // when replication lag exceeds 5s, instead of straining to serve it (owner ruling 2026-08-22).
   const body = new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params })
   if (method === 'GET') return [`${API}?${body.toString()}`, { headers: { 'User-Agent': UA } }]
-  return [
-    API,
-    {
-      method: 'POST',
-      headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: body.toString()
-    }
-  ]
+  return [API, {
+    method: 'POST',
+    headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  }]
 }
 
 async function api<T>(params: Record<string, string>, method: 'GET' | 'POST' = 'GET'): Promise<T> {
@@ -149,7 +147,7 @@ async function api<T>(params: Record<string, string>, method: 'GET' | 'POST' = '
     let res: Response
     try {
       requestsSent++
-      res = await fetch(url, init)
+      res = await fetch(url, withWikiKey(url, init))
     } catch (err) {
       if (attempt >= MAX_RETRIES) throw err
       await sleep(wait)

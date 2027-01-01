@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-15T20:12:16.633Z",
+  "scrapedAt": "2027-01-01T19:15:06.519Z",
   "quests": [
     {
       "className": "Bard",
@@ -37,7 +37,7 @@
       "giver": "Cilin Spellsinger",
       "rune": "Wind Rune Kala",
       "reward": "Mantle of the Songweaver",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 9\nSTR: +7 DEX: +7 CHA: +5 AGI: +5\nSV MAGIC: +5\nEffect: Fury (Must Equip, Casting Time: Instant, Cooldown: 120s) at Level 45\nWT: 2.5 Size: SMALL\nClass: BRD\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 9\nSTR: +7 DEX: +7 CHA: +5 AGI: +5\nSV MAGIC: +5\nEffect: Fury (Must Equip, Casting Time: Instant, Cooldown: 120s) at Level 45\nWT: 2.5 Size: SMALL\nClass: BRD\nRace: ALL",
       "rewardPage": "Mantle of the Songweaver",
       "items": [
         {
@@ -67,7 +67,7 @@
       "giver": "Cilin Spellsinger",
       "rune": "Wind Rune Azia",
       "reward": "Ervaj's Flute of Flight",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nWind Resonance: 12\nSTR: +8 STA: +10 CHA: +10 INT: +5\nWT: 0.1 Size: TINY\nClass: BRD\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nWind Resonance: 12\nSTR: +8 STA: +10 CHA: +10 INT: +5\nWT: 0.1 Size: TINY\nClass: BRD\nRace: ALL",
       "rewardPage": "Ervaj's Flute of Flight",
       "items": [
         {
@@ -97,7 +97,7 @@
       "giver": "Cilin Spellsinger",
       "rune": "Wind Rune Caza",
       "reward": "Amulet of the Fae",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: NECK\nCharges: 4\nAC: 8\nSTR: +5 DEX: +4 STA: +4 HP: +50\nSV DISEASE: +10 SV POISON: +10\nEffect: Healing (Must Equip, Casting Time: Instant) at Level 45\nWT: 0.1 Size: TINY\nClass: BRD\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: NECK\nCharges: 4\nAC: 8\nSTR: +5 DEX: +4 STA: +4 HP: +50\nSV DISEASE: +10 SV POISON: +10\nEffect: Healing (Must Equip, Casting Time: Instant) at Level 45\nWT: 0.1 Size: TINY\nClass: BRD\nRace: ALL",
       "rewardPage": "Amulet of the Fae",
       "items": [
         {
@@ -138,7 +138,7 @@
           "where": "Island 7",
           "count": 1,
           "page": "Glowing Diamond",
-          "stats": "LORE ITEM NO DROP\nWT: 0.1 Size: SMALL\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 0.1 Size: SMALL\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Efreeti War Horn",
@@ -184,7 +184,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti War Spear",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: PRIMARY\nSkill: 1H Piercing Atk Delay: 40\nDMG: 15 BACKSTAB: 15\nSize: MEDIUM WT: 5.0\nClass: WAR BRD ROG SHM BST\nRace: ALLDMG Bonus: 20 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: PRIMARY\nSkill: 1H Piercing Atk Delay: 40\nDMG: 15 BACKSTAB: 15\nSize: MEDIUM WT: 5.0\nClass: WAR BRD ROG SHM BST\nRace: ALLDMG Bonus: 24 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Heda",
@@ -214,7 +214,7 @@
           "where": "Island 5",
           "count": 1,
           "page": "Spiroc Elder's Totem",
-          "stats": "LORE ITEM NO DROP\nWT: 0.2 Size: SMALL\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 0.2 Size: SMALL\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Beza",
@@ -292,7 +292,7 @@
           "where": "",
           "count": 1,
           "page": "Brass Knuckles",
-          "stats": "No Trade, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Blunt Atk Delay: 25\nDMG: 10\nSize: MEDIUM WT: 1.0\nClass: MNK BST\nRace: ALLDMG Bonus: 12 @ lvl 50"
+          "stats": "No Trade, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Blunt Atk Delay: 25\nDMG: 10\nSize: MEDIUM WT: 1.0\nClass: MNK BST\nRace: ALLDMG Bonus: 15 @ lvl 55"
         },
         {
           "name": "Wind Rune Izah",
@@ -311,7 +311,7 @@
       "giver": "Animist Kratho",
       "rune": "Wind Rune Kala",
       "reward": "Griffon-Hide Armguards",
-      "rewardStats": "LORE ITEM NO TRADE\nSlot: ARMS\nClass: BST\nRace: ALL\nAC: 6\nSTA: +4 WIS: +3\nSV MAGIC: +5 SV FIRE: +5 SV COLD: +5 SV DISEASE: +5 SV POISON: +5\nEnd: +15\nWT: 2.5 Size: SMALL\nCustom EQL Plane of Sky reward.",
+      "rewardStats": "Lore Equipped, No Trade\nSlot: ARMS\nClass: BST\nRace: ALL\nAC: 6\nSTA: +4 WIS: +3\nSV MAGIC: +5 SV FIRE: +5 SV COLD: +5 SV DISEASE: +5 SV POISON: +5\nEnd: +15\nWT: 2.5 Size: SMALL\nCustom EQL Plane of Sky reward.",
       "rewardPage": "Griffon-Hide Armguards",
       "items": [
         {
@@ -420,7 +420,7 @@
           "where": "Island 6",
           "count": 1,
           "page": "Pulsating Ruby",
-          "stats": "LORE ITEM NO DROP\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Ena",
@@ -569,7 +569,7 @@
       "giver": "Josin Faithbringer",
       "rune": "Wind Rune Lena",
       "reward": "Truewind Earring",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: EAR\nDEX: +5 WIS: +9\nSV COLD: +10\nWT: 0.1 Size: TINY\nClass: CLR\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: EAR\nDEX: +5 WIS: +9\nSV COLD: +10\nWT: 0.1 Size: TINY\nClass: CLR\nRace: ALL",
       "rewardPage": "Truewind Earring",
       "items": [
         {
@@ -629,7 +629,7 @@
       "giver": "Josin Faithbringer",
       "rune": "Wind Rune Caza",
       "reward": "Pauldrons of Piety",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 11\nSTA: +8 CHA: +2 WIS: +12 MANA: +35\nWT: 4.5 Size: SMALL\nClass: CLR\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 11\nSTA: +8 CHA: +2 WIS: +12 MANA: +35\nWT: 4.5 Size: SMALL\nClass: CLR\nRace: ALL",
       "rewardPage": "Pauldrons of Piety",
       "items": [
         {
@@ -689,7 +689,7 @@
       "giver": "Josin Faithbringer",
       "rune": "Wind Rune Kala",
       "reward": "Theurgist's Star",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 25\nDMG: 15\nWIS: +10 MANA: +40\nSV DISEASE: +25 SV POISON: +25\nEffect: Blessing of the Theurgist (Combat, Casting Time: Instant) at Level 50\nWT: 4.0 Size: MEDIUM\nClass: CLR\nRace: ALLDMG Bonus: 12 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 25\nDMG: 15\nWIS: +10 MANA: +40\nSV DISEASE: +25 SV POISON: +25\nEffect: Blessing of the Theurgist (Combat, Casting Time: Instant) at Level 50\nWT: 4.0 Size: MEDIUM\nClass: CLR\nRace: ALLDMG Bonus: 15 @ lvl 55",
       "rewardPage": "Theurgist's Star",
       "items": [
         {
@@ -708,7 +708,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti Mace",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 1H Blunt Atk Delay: 30\nDMG: 10\nSize: MEDIUM WT: 1.0\nClass: WAR CLR PAL RNG SHD MNK BRD ROG SHM BST\nRace: ALLDMG Bonus: 15 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 1H Blunt Atk Delay: 30\nDMG: 10\nSize: MEDIUM WT: 1.0\nClass: WAR CLR PAL RNG SHD MNK BRD ROG SHM BST\nRace: ALLDMG Bonus: 18 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Kala",
@@ -727,7 +727,7 @@
       "giver": "Josin Faithbringer",
       "rune": "Wind Rune Ena",
       "reward": "Baton of the Sky",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 40\nDMG: 33\nAC: 25\nMana: 75\nSTR: +10 STA: +10 WIS: +15\nEffect: Blessing of the Lord Commander (Must Equip)\nCasting Time: Instant\nRequired Level: 49\nCooldown: 600 seconds\nWT: 8.0 Size: MEDIUM\nClass: CLR\nRace: ALLDMG Bonus: 27 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 40\nDMG: 33\nAC: 25\nMana: 75\nSTR: +10 STA: +10 WIS: +15\nEffect: Blessing of the Lord Commander (Must Equip)\nCasting Time: Instant\nRequired Level: 49\nCooldown: 600 seconds\nWT: 8.0 Size: MEDIUM\nClass: CLR\nRace: ALLDMG Bonus: 33 @ lvl 55",
       "rewardPage": "Baton of the Sky",
       "items": [
         {
@@ -795,7 +795,7 @@
       "giver": "Strandar Pinemist",
       "rune": "Wind Rune Kala",
       "reward": "Nature Walker's Mantle",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 6\nDEX: +4 WIS: +4 AGI: +4 MANA: +50\nWT: 2.5 Size: SMALL\nClass: DRU\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 6\nDEX: +4 WIS: +4 AGI: +4 MANA: +50\nWT: 2.5 Size: SMALL\nClass: DRU\nRace: ALL",
       "rewardPage": "Nature Walker's Mantle",
       "items": [
         {
@@ -825,7 +825,7 @@
       "giver": "Strandar Pinemist",
       "rune": "Wind Rune Azia",
       "reward": "Shillelagh",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 25\nDMG: 10 AC: 2\nCHA: +4 WIS: +9 AGI: +2 MANA: +50\nSV FIRE: +5\nWT: 4.0 Size: LARGE\nClass: DRU\nRace: ALLDMG Bonus: 12 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 25\nDMG: 10 AC: 2\nCHA: +4 WIS: +9 AGI: +2 MANA: +50\nSV FIRE: +5\nWT: 4.0 Size: LARGE\nClass: DRU\nRace: ALLDMG Bonus: 15 @ lvl 55",
       "rewardPage": "Shillelagh",
       "items": [
         {
@@ -874,7 +874,7 @@
           "where": "Island 6",
           "count": 1,
           "page": "Divine Honeycomb",
-          "stats": "LORE ITEM NO DROP\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Dena",
@@ -893,7 +893,7 @@
       "giver": "Strandar Pinemist",
       "rune": "Wind Rune Ena",
       "reward": "Spiroc Banisher Focus",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY SECONDARY\nSTR: -2 DEX: -2 WIS: +20 AGI: -2 MANA: +10\nWT: 1.0 Size: SMALL\nClass: DRU\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY SECONDARY\nSTR: -2 DEX: -2 WIS: +20 AGI: -2 MANA: +10\nWT: 1.0 Size: SMALL\nClass: DRU\nRace: ALL",
       "rewardPage": "Spiroc Banisher Focus",
       "items": [
         {
@@ -914,7 +914,7 @@
           "where": "Island 5",
           "count": 1,
           "page": "Spiroc Elder's Totem",
-          "stats": "LORE ITEM NO DROP\nWT: 0.2 Size: SMALL\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 0.2 Size: SMALL\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Ena",
@@ -933,7 +933,7 @@
       "giver": "Strandar Pinemist",
       "rune": "Wind Rune Izah",
       "reward": "Espri",
-      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 23\nDMG: 10\nWIS: +9 DEX: +9 MANA: +50\nEffect: Combust (Combat) at Level 45\nSize: MEDIUM WT: 2.0\nClass: DRU\nRace: ALLDMG Bonus: 11 @ lvl 50\nItem Lore : Espri, Sword of Fire",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 23\nDMG: 10\nWIS: +9 DEX: +9 MANA: +50\nEffect: Combust (Combat) at Level 45\nSize: MEDIUM WT: 2.0\nClass: DRU\nRace: ALLDMG Bonus: 13 @ lvl 55\nItem Lore : Espri, Sword of Fire",
       "rewardPage": "Espri",
       "items": [
         {
@@ -952,7 +952,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti Scimitar",
-          "stats": "MAGIC ITEM LORE ITEM\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 29\nDMG: 12\nMANA: +10\nWT: 0.1 Size: SMALL\nClass: WAR PAL RNG SHD DRU MNK BRD ROG\nRace: ALLDMG Bonus: 14 @ lvl 50"
+          "stats": "MAGIC ITEM, Lore Equipped\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 29\nDMG: 12\nMANA: +10\nWT: 0.1 Size: SMALL\nClass: WAR PAL RNG SHD DRU MNK BRD ROG\nRace: ALLDMG Bonus: 17 @ lvl 55"
         },
         {
           "name": "Wind Rune Izah",
@@ -971,7 +971,7 @@
       "giver": "Enchanter Jolas",
       "rune": "Wind Rune Meda",
       "reward": "Sphinx Hair Cord",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: WAIST\nAC: 4\nCHA: +5 INT: +5\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10\nWT: 0.2 Size: SMALL\nClass: ENC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: WAIST\nAC: 4\nCHA: +5 INT: +5\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10\nWT: 0.2 Size: SMALL\nClass: ENC\nRace: ALL",
       "rewardPage": "Sphinx Hair Cord",
       "items": [
         {
@@ -982,7 +982,7 @@
           "where": "Island 3",
           "count": 1,
           "page": "Finely Woven Cloth Cord",
-          "stats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: WAIST\nAC: 3\nMANA: +10\nWT: 9.0 Size: LARGE\nClass: ENC\nRace: ALL"
+          "stats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: WAIST\nAC: 3\nMANA: +10\nWT: 9.0 Size: LARGE\nClass: ENC\nRace: ALL"
         },
         {
           "name": "Wind Rune Meda",
@@ -1001,7 +1001,7 @@
       "giver": "Enchanter Jolas",
       "rune": "Wind Rune Ozah",
       "reward": "Wind Walker's Mantle",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 6\nSTR: +5 DEX: +5 CHA: +10 AGI: +2 HP: +50\nWT: 0.3 Size: SMALL\nClass: ENC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 6\nSTR: +5 DEX: +5 CHA: +10 AGI: +2 HP: +50\nWT: 0.3 Size: SMALL\nClass: ENC\nRace: ALL",
       "rewardPage": "Wind Walker's Mantle",
       "items": [
         {
@@ -1031,7 +1031,7 @@
       "giver": "Enchanter Jolas",
       "rune": "Wind Rune Beza",
       "reward": "Ivory Mask",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: FACE\nAC: 6\nCHA: +6 INT: +6 MANA: +30\nWT: 0.5 Size: MEDIUM\nClass: ENC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: FACE\nAC: 6\nCHA: +6 INT: +6 MANA: +30\nWT: 0.5 Size: MEDIUM\nClass: ENC\nRace: ALL",
       "rewardPage": "Ivory Mask",
       "items": [
         {
@@ -1061,7 +1061,7 @@
       "giver": "Enchanter Jolas",
       "rune": "Wind Rune Caza",
       "reward": "Earring of Displacement",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: EAR\nAC: 6\nCHA: +4 INT: +4 MANA: +25\nEffect: Gravity Flux (Must Equip, Casting Time: Instant, Cooldown: 180 seconds) at Level 45\nWT: 0.1 Size: TINY\nClass: ENC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: EAR\nAC: 6\nCHA: +4 INT: +4 MANA: +25\nEffect: Gravity Flux (Must Equip, Casting Time: Instant, Cooldown: 180 seconds) at Level 45\nWT: 0.1 Size: TINY\nClass: ENC\nRace: ALL",
       "rewardPage": "Earring of Displacement",
       "items": [
         {
@@ -1159,7 +1159,7 @@
       "giver": "Magus Frinon",
       "rune": "Wind Rune Lena",
       "reward": "Bracelet of Clarification",
-      "rewardStats": "LORE ITEM NO DROP\nSlot: BACK WRIST\nAC: 6\nCHA: +1 INT: +9 MANA: +10\nWT: 0.5 Size: MEDIUM\nClass: MAG\nRace: ALL",
+      "rewardStats": "Lore Equipped, No Trade\nSlot: BACK WRIST\nAC: 6\nCHA: +1 INT: +9 MANA: +10\nWT: 0.5 Size: MEDIUM\nClass: MAG\nRace: ALL",
       "rewardPage": "Bracelet of Clarification",
       "items": [
         {
@@ -1189,7 +1189,7 @@
       "giver": "Magus Frinon",
       "rune": "Wind Rune Neza",
       "reward": "Mask of Empowerment",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: FACE\nCharges: 5\nAC: 4\nDEX: +7 INT: +7 AGI: +7\nEffect: Burnout III (Must Equip, Casting Time: Instant) at Level 45\nWT: 0.4 Size: SMALL\nClass: MAG\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: FACE\nCharges: 5\nAC: 4\nDEX: +7 INT: +7 AGI: +7\nEffect: Burnout III (Must Equip, Casting Time: Instant) at Level 45\nWT: 0.4 Size: SMALL\nClass: MAG\nRace: ALL",
       "rewardPage": "Mask of Empowerment",
       "items": [
         {
@@ -1219,7 +1219,7 @@
       "giver": "Magus Frinon",
       "rune": "Wind Rune Azia",
       "reward": "Gold White Pendant",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: NECK\nAC: 2\nINT: +5 MANA: +50\nWT: 0.1 Size: TINY\nClass: MAG\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: NECK\nAC: 2\nINT: +5 MANA: +50\nWT: 0.1 Size: TINY\nClass: MAG\nRace: ALL",
       "rewardPage": "Gold White Pendant",
       "items": [
         {
@@ -1260,7 +1260,7 @@
           "where": "Island 6",
           "count": 1,
           "page": "Large Diamond",
-          "stats": "LORE ITEM NO DROP\nWT: 12.0 Size: LARGE\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 12.0 Size: LARGE\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Dena",
@@ -1309,7 +1309,7 @@
       "giver": "Magus Frinon",
       "rune": "Wind Rune Jaka",
       "reward": "Staff of The Magister",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 48\nDMG: 16\nINT: +15 MANA: +75\nSV FIRE: +10 SV COLD: +20 SV POISON: +10\nWT: 4.0 Size: LARGE\nClass: MAG\nRace: ALLDMG Bonus: 33 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 48\nDMG: 16\nINT: +15 MANA: +75\nSV FIRE: +10 SV COLD: +20 SV POISON: +10\nWT: 4.0 Size: LARGE\nClass: MAG\nRace: ALLDMG Bonus: 39 @ lvl 55",
       "rewardPage": "Staff of The Magister",
       "items": [
         {
@@ -1328,7 +1328,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti Magi Staff",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 36\nDMG: 12 AC: 5\nSTA: +2 CHA: +2 INT: +5\nSize: LARGE WT: 2.0\nClass: NEC WIZ MAG ENC\nRace: ALLDMG Bonus: 24 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 36\nDMG: 12 AC: 5\nSTA: +2 CHA: +2 INT: +5\nSize: LARGE WT: 2.0\nClass: NEC WIZ MAG ENC\nRace: ALLDMG Bonus: 29 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Jaka",
@@ -1347,7 +1347,7 @@
       "giver": "Magus Frinon",
       "rune": "Wind Rune Heda",
       "reward": "Staff of Elemental Mastery: Air",
-      "rewardStats": "Lore Equipped, No Trade, Placeable, Quest\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 30\nDMG: 15\nEffect: Reclaim Energy (Any Slot/Can Equip, Casting Time: Instant) at Level 40\nFocus Effect: Servant of Air\nWT: 5.0 Size: LARGE\nClass: MAG\nRace: ALLDMG Bonus: 20 @ lvl 50",
+      "rewardStats": "Lore Equipped, No Trade, Placeable, Quest\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 30\nDMG: 15\nEffect: Reclaim Energy (Any Slot/Can Equip, Casting Time: Instant) at Level 40\nFocus Effect: Servant of Air\nWT: 5.0 Size: LARGE\nClass: MAG\nRace: ALLDMG Bonus: 24 @ lvl 55",
       "rewardPage": "Staff of Elemental Mastery: Air",
       "items": [
         {
@@ -1397,7 +1397,7 @@
       "giver": "Holwin",
       "rune": "Wind Rune Caza",
       "reward": "Back Straps of Mastery",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: BACK WRIST\nAC: 15\nSTR: +7 STA: +7 CHA: +5 HP: +50\nWT: 0.3 Size: SMALL\nClass: MNK\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: BACK WRIST\nAC: 15\nSTR: +7 STA: +7 CHA: +5 HP: +50\nWT: 0.3 Size: SMALL\nClass: MNK\nRace: ALL",
       "rewardPage": "Back Straps of Mastery",
       "items": [
         {
@@ -1487,7 +1487,7 @@
       "giver": "Holwin",
       "rune": "Wind Rune Beza",
       "reward": "Ton Po's Shoulder Wraps",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 8\nSTR: +4 DEX: +4 AGI: +4\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nWT: 0.3 Size: SMALL\nClass: MNK\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 8\nSTR: +4 DEX: +4 AGI: +4\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\nWT: 0.3 Size: SMALL\nClass: MNK\nRace: ALL",
       "rewardPage": "Ton Po's Shoulder Wraps",
       "items": [
         {
@@ -1517,7 +1517,7 @@
       "giver": "Holwin",
       "rune": "Wind Rune Neza",
       "reward": "Wu's Fist of Mastery",
-      "rewardStats": "No Trade, Placeable\nSlot: PRIMARY SECONDARY\nSkill: Hand to Hand Atk Delay: 22\nDMG: 16\nWT: 0.5 Size: TINY\nClass: MNK\nRace: ALLDMG Bonus: 11 @ lvl 50",
+      "rewardStats": "No Trade, Placeable\nSlot: PRIMARY SECONDARY\nSkill: Hand to Hand Atk Delay: 22\nDMG: 16\nWT: 0.5 Size: TINY\nClass: MNK\nRace: ALLDMG Bonus: 13 @ lvl 55",
       "rewardPage": "Wu's Fist of Mastery",
       "items": [
         {
@@ -1536,7 +1536,7 @@
           "where": "",
           "count": 1,
           "page": "Brass Knuckles",
-          "stats": "No Trade, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Blunt Atk Delay: 25\nDMG: 10\nSize: MEDIUM WT: 1.0\nClass: MNK BST\nRace: ALLDMG Bonus: 12 @ lvl 50"
+          "stats": "No Trade, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Blunt Atk Delay: 25\nDMG: 10\nSize: MEDIUM WT: 1.0\nClass: MNK BST\nRace: ALLDMG Bonus: 15 @ lvl 55"
         },
         {
           "name": "Wind Rune Neza",
@@ -1555,7 +1555,7 @@
       "giver": "Holwin",
       "rune": "Wind Rune Lena",
       "reward": "Golden Sash of Tranquility",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: WAIST\nAC: 5\nHaste: +41%\nSTR: +15 DEX: +15 AGI: +15\nWT: 0.1 Size: SMALL\nClass: MNK\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: WAIST\nAC: 5\nHaste: +41%\nSTR: +15 DEX: +15 AGI: +15\nWT: 0.1 Size: SMALL\nClass: MNK\nRace: ALL",
       "rewardPage": "Golden Sash of Tranquility",
       "items": [
         {
@@ -1645,7 +1645,7 @@
       "giver": "Drakis Bloodcaster",
       "rune": "Wind Rune Ozah",
       "reward": "Bloodsoaked Raiment",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 4\nDEX: +3 INT: +5 HP: +30 MANA: +65\nWT: 0.3 Size: SMALL\nClass: NEC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 4\nDEX: +3 INT: +5 HP: +30 MANA: +65\nWT: 0.3 Size: SMALL\nClass: NEC\nRace: ALL",
       "rewardPage": "Bloodsoaked Raiment",
       "items": [
         {
@@ -1675,7 +1675,7 @@
       "giver": "Drakis Bloodcaster",
       "rune": "Wind Rune Azia",
       "reward": "Sphinx Heart Amulet",
-      "rewardStats": "MAGIC ITEM LORE ITEM\nSlot: NECK\nAC: 4\nSTR: +10 CHA: -5 INT: +10 MANA: +25\nSV DISEASE: +5\nEffect: Ultravision (Worn)\nWT: 0.1 Size: TINY\nClass: NEC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped\nSlot: NECK\nAC: 4\nSTR: +10 CHA: -5 INT: +10 MANA: +25\nSV DISEASE: +5\nEffect: Ultravision (Worn)\nWT: 0.1 Size: TINY\nClass: NEC\nRace: ALL",
       "rewardPage": "Sphinx Heart Amulet",
       "items": [
         {
@@ -1686,7 +1686,7 @@
           "where": "Island 6",
           "count": 1,
           "page": "Pulsating Ruby",
-          "stats": "LORE ITEM NO DROP\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
+          "stats": "Lore Equipped, No Trade\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Azia",
@@ -1705,7 +1705,7 @@
       "giver": "Drakis Bloodcaster",
       "rune": "Wind Rune Caza",
       "reward": "Band of Wailing Winds",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: FINGER\nCharges: 3\nAC: 2\nINT: +5 MANA: +50\nEffect: Invoke Fear (Must Equip, Casting Time: Instant) at Level 45\nWT: 0.1 Size: TINY\nClass: NEC\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: FINGER\nCharges: 3\nAC: 2\nINT: +5 MANA: +50\nEffect: Invoke Fear (Must Equip, Casting Time: Instant) at Level 45\nWT: 0.1 Size: TINY\nClass: NEC\nRace: ALL",
       "rewardPage": "Band of Wailing Winds",
       "items": [
         {
@@ -1735,7 +1735,7 @@
       "giver": "Drakis Bloodcaster",
       "rune": "Wind Rune Fana",
       "reward": "Gorgon Head Staff",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 41\nDMG: 14\nINT: +15 MANA: +75\nSV DISEASE: +25\nEffect: Tishan's Clash (Combat, Casting Time: Instant) at Level 50\nWT: 5.0 Size: LARGE\nClass: NEC\nRace: ALLDMG Bonus: 28 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 41\nDMG: 14\nINT: +15 MANA: +75\nSV DISEASE: +25\nEffect: Tishan's Clash (Combat, Casting Time: Instant) at Level 50\nWT: 5.0 Size: LARGE\nClass: NEC\nRace: ALLDMG Bonus: 34 @ lvl 55",
       "rewardPage": "Gorgon Head Staff",
       "items": [
         {
@@ -1805,7 +1805,7 @@
       "giver": "Dason Goldblade",
       "rune": "Wind Rune Ozah",
       "reward": "Aldryn, Blade of the Ocean",
-      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 26\nDMG: 20\nSTR: +10 STA: +10 WIS: +8\nWT: 2.0 Size: MEDIUM\nClass: PAL\nRace: ALL DMG Bonus: 13 @ lvl 50",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Slashing Atk Delay: 26\nDMG: 20\nSTR: +10 STA: +10 WIS: +8\nWT: 2.0 Size: MEDIUM\nClass: PAL\nRace: ALL DMG Bonus: 15 @ lvl 55",
       "rewardPage": "Aldryn, Blade of the Ocean",
       "items": [
         {
@@ -1973,7 +1973,7 @@
       "giver": "Ranger Spirit",
       "rune": "Wind Rune Kala",
       "reward": "Earthshaker's Mantle",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nCharges: 2\nAC: 9\nSTR: +8 DEX: +8 WIS: +8\nSV FIRE: +10 SV MAGIC: +10\nEffect: Earthquake (Must Equip, Casting Time: Instant) at Level 49\nWT: 2.5 Size: SMALL\nClass: RNG\nRace: ALL\nItem Lore : Earthshaker's Mantle - Class 4",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nCharges: 2\nAC: 9\nSTR: +8 DEX: +8 WIS: +8\nSV FIRE: +10 SV MAGIC: +10\nEffect: Earthquake (Must Equip, Casting Time: Instant) at Level 49\nWT: 2.5 Size: SMALL\nClass: RNG\nRace: ALL\nItem Lore : Earthshaker's Mantle - Class 4",
       "rewardPage": "Earthshaker's Mantle",
       "items": [
         {
@@ -2014,7 +2014,7 @@
           "where": "Island 6",
           "count": 1,
           "page": "White Gold Earring",
-          "stats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: EAR\nDEX: +4 STA: +4 CHA: +4\nWT: 9.0 Size: LARGE\nClass: RNG\nRace: ALL"
+          "stats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: EAR\nDEX: +4 STA: +4 CHA: +4\nWT: 9.0 Size: LARGE\nClass: RNG\nRace: ALL"
         },
         {
           "name": "Wind Rune Azia",
@@ -2033,7 +2033,7 @@
       "giver": "Ranger Spirit",
       "rune": "Wind Rune Ena",
       "reward": "Arydryidriyorn",
-      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 21\nDMG: 12\nSTR: +8 WIS: +8 HP: +50\nEffect: Shield of Brambles (Combat) at Level 45\nSize: MEDIUM WT: 1.0\nClass: RNG\nRace: ALLDMG Bonus: 10 @ lvl 50\nItem Lore : Sword of the Dark Cloak",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 21\nDMG: 12\nSTR: +8 WIS: +8 HP: +50\nEffect: Shield of Brambles (Combat) at Level 45\nSize: MEDIUM WT: 1.0\nClass: RNG\nRace: ALLDMG Bonus: 12 @ lvl 55\nItem Lore : Sword of the Dark Cloak",
       "rewardPage": "Arydryidriyorn",
       "items": [
         {
@@ -2052,7 +2052,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti Long Sword",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Slashing Atk Delay: 28\nDMG: 11\nSize: SMALL WT: 0.1\nClass: WAR PAL RNG SHD BRD ROG\nRace: ALLDMG Bonus: 14 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Slashing Atk Delay: 28\nDMG: 11\nSize: SMALL WT: 0.1\nClass: WAR PAL RNG SHD BRD ROG\nRace: ALLDMG Bonus: 16 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Ena",
@@ -2139,7 +2139,7 @@
       "giver": "Thalik Silenthand",
       "rune": "Wind Rune Izah",
       "reward": "Renard's Belt of Quickness",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: WAIST\nAC: 6\nSTR: +5 DEX: +12 CHA: +5 AGI: +12\nHaste: +41%\nWT: 1.0 Size: MEDIUM\nClass: ROG\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: WAIST\nAC: 6\nSTR: +5 DEX: +12 CHA: +5 AGI: +12\nHaste: +41%\nWT: 1.0 Size: MEDIUM\nClass: ROG\nRace: ALL",
       "rewardPage": "Renard's Belt of Quickness",
       "items": [
         {
@@ -2199,7 +2199,7 @@
       "giver": "Thalik Silenthand",
       "rune": "Wind Rune Dena",
       "reward": "Crystal Mask",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: FACE\nAC: 8\nSTR: +6 DEX: +8\nSV MAGIC: +10\nEffect: Gather Shadows (Must Equip, Casting Time: 3.0) at Level 45\nWT: 0.4 Size: SMALL\nClass: ROG\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: FACE\nAC: 8\nSTR: +6 DEX: +8\nSV MAGIC: +10\nEffect: Gather Shadows (Must Equip, Casting Time: 3.0) at Level 45\nWT: 0.4 Size: SMALL\nClass: ROG\nRace: ALL",
       "rewardPage": "Crystal Mask",
       "items": [
         {
@@ -2259,7 +2259,7 @@
       "giver": "Thalik Silenthand",
       "rune": "Wind Rune Jaka",
       "reward": "Thornstinger",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY SECONDARY\nSkill: Piercing Atk Delay: 19\nDMG: 12BACKSTAB: 12\nSTR: +5 DEX: +5 AGI: +5 HP: +50\nEffect: Rampage (Combat, Casting Time: Instant) at Level 45\nWT: 2.0 Size: SMALL\nClass: ROG\nRace: ALLDMG Bonus: 9 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY SECONDARY\nSkill: 1H Piercing Atk Delay: 19\nDMG: 12\nSTR: +5 DEX: +5 AGI: +5 HP: +50\nEffect: Rampage (Combat, Casting Time: Instant) at Level 45\nWT: 2.0 Size: SMALL\nClass: ROG\nRace: ALLDMG Bonus: 11 @ lvl 55",
       "rewardPage": "Thornstinger",
       "items": [
         {
@@ -2270,7 +2270,7 @@
           "where": "Island 6",
           "count": 1,
           "page": "Bixie Stinger (Bixie God's Stinger)",
-          "stats": "Were you looking for Bixie Stinger?\nBixie Stinger (Bixie God's Stinger)\nLore Equipped, Attunable, Quest, Placeable\nSlot: Primary Secondary\nSkill: Piercing Atk Delay: 22\nDMG: 7BACKSTAB: 7\nEffect: Weak Poison (Combat) at Level 46\nSize: MEDIUM WT: 2.0\nClass: ROG\nRace: ALLDMG Bonus: 11 @ lvl 50\nItem Lore : Bixie God's Stinger\nMerchant resale value: absolutely nothing"
+          "stats": "Were you looking for Bixie Stinger?\nBixie Stinger (Bixie God's Stinger)\nLore Equipped, Attunable, Quest, Placeable\nSlot: Primary Secondary\nSkill: 1H Piercing Atk Delay: 22\nDMG: 7\nEffect: Weak Poison (Combat) at Level 46\nSize: MEDIUM WT: 2.0\nClass: ROG\nRace: ALLDMG Bonus: 13 @ lvl 55\nItem Lore : Bixie God's Stinger\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Bloodsky Sapphire",
@@ -2299,7 +2299,7 @@
       "giver": "Sarkis Ebonblade",
       "rune": "Wind Rune Ozah",
       "reward": "Amulet of the Sphinx Eye",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: NECK\nAC: 15\nSTR: +7 CHA: +3 WIS: +3 INT: +14 MANA: +25\nEffect: Ultravision (Worn)\nWT: 0.1 Size: TINY\nClass: SHD\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: NECK\nAC: 15\nSTR: +7 CHA: +3 WIS: +3 INT: +14 MANA: +25\nEffect: Ultravision (Worn)\nWT: 0.1 Size: TINY\nClass: SHD\nRace: ALL",
       "rewardPage": "Amulet of the Sphinx Eye",
       "items": [
         {
@@ -2428,7 +2428,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti War Shield",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Secondary\nAC: 15\nSTR: +5\nSV FIRE: +10\nWT: 2.0 Size: MEDIUM\nSkill: Shield\nClass: WAR CLR PAL RNG SHD\nRace: ALL"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Secondary\nAC: 15\nSTR: +5\nSV FIRE: +10\nWT: 2.0 Size: MEDIUM\nType: Shield\nClass: WAR CLR PAL RNG SHD\nRace: ALL"
         },
         {
           "name": "Wind Rune Heda",
@@ -2458,7 +2458,7 @@
           "where": "Island 7",
           "count": 1,
           "page": "Sphinxian Ring",
-          "stats": "MAGIC ITEM LORE ITEM\nSlot: FINGER\nMANA: +10\nWT: 2.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
+          "stats": "MAGIC ITEM, Lore Equipped\nSlot: FINGER\nMANA: +10\nWT: 2.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Fae Pauldrons",
@@ -2487,7 +2487,7 @@
       "giver": "Sarkis Ebonblade",
       "rune": "Wind Rune Kala",
       "reward": "Khyldorn the Blood Drinker",
-      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 43\nDMG: 36\nSTR: +10 INT: +7\nEffect: Siphon (Combat) at Level 50\nSize: GIANT WT: 8.0\nClass: SHD\nRace: ALLDMG Bonus: 29 @ lvl 50",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 43\nDMG: 36\nSTR: +10 INT: +7\nEffect: Siphon (Combat) at Level 50\nSize: GIANT WT: 8.0\nClass: SHD\nRace: ALLDMG Bonus: 35 @ lvl 55",
       "rewardPage": "Khyldorn the Blood Drinker",
       "items": [
         {
@@ -2525,7 +2525,7 @@
       "giver": "Medicine Man Veetra",
       "rune": "Wind Rune Meda",
       "reward": "Amulet of the Fang",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: NECK\nAC: 8\nCHA: +2 WIS: +8 MANA: +10\nSV FIRE: +10 SV MAGIC: +5\nWT: 0.1 Size: TINY\nClass: SHM\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: NECK\nAC: 8\nCHA: +2 WIS: +8 MANA: +10\nSV FIRE: +10 SV MAGIC: +5\nWT: 0.1 Size: TINY\nClass: SHM\nRace: ALL",
       "rewardPage": "Amulet of the Fang",
       "items": [
         {
@@ -2555,7 +2555,7 @@
       "giver": "Medicine Man Veetra",
       "rune": "Wind Rune Kala",
       "reward": "Bracelet of the Spirits",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: WRIST WAIST\nCharges: 2\nAC: 5\nSTR: +5 DEX: +5 WIS: +5 AGI: +5 MANA: +50\nEffect: Alacrity (Must Equip, Casting Time: Instant) at Level 45\nWT: 1.0 Size: SMALL\nClass: SHM\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: WRIST WAIST\nCharges: 2\nAC: 5\nSTR: +5 DEX: +5 WIS: +5 AGI: +5 MANA: +50\nEffect: Alacrity (Must Equip, Casting Time: Instant) at Level 45\nWT: 1.0 Size: SMALL\nClass: SHM\nRace: ALL",
       "rewardPage": "Bracelet of the Spirits",
       "items": [
         {
@@ -2615,7 +2615,7 @@
       "giver": "Medicine Man Veetra",
       "rune": "Wind Rune Ena",
       "reward": "Warhammer of the Wind",
-      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 24\nDMG: 12\nWIS: +14 HP: +50 MANA: +50\nWT: 3.5 Size: LARGE\nClass: SHM\nRace: ALLDMG Bonus: 12 @ lvl 50",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Blunt Atk Delay: 24\nDMG: 12\nWIS: +14 HP: +50 MANA: +50\nWT: 3.5 Size: LARGE\nClass: SHM\nRace: ALLDMG Bonus: 14 @ lvl 55",
       "rewardPage": "Warhammer of the Wind",
       "items": [
         {
@@ -2634,7 +2634,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti War Club",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 1H Blunt Atk Delay: 26\nDMG: 11\nSize: MEDIUM WT: 1.0\nClass: WAR CLR PAL RNG SHD DRU MNK ROG SHM BST\nRace: ALLDMG Bonus: 13 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 1H Blunt Atk Delay: 26\nDMG: 11\nSize: MEDIUM WT: 1.0\nClass: WAR CLR PAL RNG SHD DRU MNK ROG SHM BST\nRace: ALLDMG Bonus: 15 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Ena",
@@ -2672,7 +2672,7 @@
           "where": "Island 7",
           "count": 1,
           "page": "Spiritualist`s Ring",
-          "stats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: FINGER\nMANA: +10\nSV FIRE: +5 SV DISEASE: +5 SV COLD: +5\nWT: 5.0 Size: MEDIUM\nClass: SHM\nRace: ALL"
+          "stats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: FINGER\nMANA: +10\nSV FIRE: +5 SV DISEASE: +5 SV COLD: +5\nWT: 5.0 Size: MEDIUM\nClass: SHM\nRace: ALL"
         },
         {
           "name": "Wind Rune Heda",
@@ -2691,7 +2691,7 @@
       "giver": "Medicine Man Veetra",
       "rune": "Wind Rune Geza",
       "reward": "Garduk",
-      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: Piercing Atk Delay: 40\nDMG: 23\nWIS: +15 MANA: +75\nEffect: Tagar's Insects (Combat, Casting Time: Instant)\nWT: 6.0 Size: LARGE\nClass: SHM\nRace: ALLDMG Bonus: 20 @ lvl 50",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: PRIMARY\nSkill: 1H Piercing Atk Delay: 40\nDMG: 23\nWIS: +15 MANA: +75\nEffect: Tagar's Insects (Combat, Casting Time: Instant)\nWT: 6.0 Size: LARGE\nClass: SHM\nRace: ALLDMG Bonus: 24 @ lvl 55",
       "rewardPage": "Garduk",
       "items": [
         {
@@ -2759,7 +2759,7 @@
       "giver": "Torgon Blademaster",
       "rune": "Wind Rune Azia",
       "reward": "Runed Wind Amulet",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: NECK\nAC: 6\nSTR: +7 AGI: +7 HP: +40\nWT: 0.1 Size: TINY\nClass: WAR\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: NECK\nAC: 6\nSTR: +7 AGI: +7 HP: +40\nWT: 0.1 Size: TINY\nClass: WAR\nRace: ALL",
       "rewardPage": "Runed Wind Amulet",
       "items": [
         {
@@ -2789,7 +2789,7 @@
       "giver": "Torgon Blademaster",
       "rune": "Wind Rune Beza",
       "reward": "Pauldrons of the Blue Sky",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: SHOULDERS\nAC: 12\nSTR: +8 DEX: +10 STA: +7 AGI: +10\nEffect: Spirit of Cheetah (Must Equip, Casting Time: Instant, Cooldown: 180 sec) at Level 45\nWT: 4.5 Size: MEDIUM\nClass: WAR\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: SHOULDERS\nAC: 12\nSTR: +8 DEX: +10 STA: +7 AGI: +10\nEffect: Spirit of Cheetah (Must Equip, Casting Time: Instant, Cooldown: 180 sec) at Level 45\nWT: 4.5 Size: MEDIUM\nClass: WAR\nRace: ALL",
       "rewardPage": "Pauldrons of the Blue Sky",
       "items": [
         {
@@ -2838,7 +2838,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti Belt",
-          "stats": "MAGIC ITEM LORE ITEM\nSlot: WAIST\nAC: 4\nSTR: +1 WIS: +1 INT: +1\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
+          "stats": "MAGIC ITEM, Lore Equipped\nSlot: WAIST\nAC: 4\nSTR: +1 WIS: +1 INT: +1\nWT: 1.0 Size: MEDIUM\nClass: ALL\nRace: ALL"
         },
         {
           "name": "Wind Rune Fana",
@@ -2857,7 +2857,7 @@
       "giver": "Torgon Blademaster",
       "rune": "Wind Rune Jaka",
       "reward": "Dagas",
-      "rewardStats": "Lore Equipped, No Trade\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 21\nDMG: 11 AC: 20\nSTR: +3 AGI: +2 HP: +100\nWT: 2.5 Size: MEDIUM\nClass: WAR\nRace: ALLDMG Bonus: 10 @ lvl 50",
+      "rewardStats": "Lore Equipped, No Trade\nSlot: PRIMARY SECONDARY\nSkill: 1H Slashing Atk Delay: 21\nDMG: 11 AC: 20\nSTR: +3 AGI: +2 HP: +100\nWT: 2.5 Size: MEDIUM\nClass: WAR\nRace: ALLDMG Bonus: 12 @ lvl 55",
       "rewardPage": "Dagas",
       "items": [
         {
@@ -2897,7 +2897,7 @@
       "giver": "Torgon Blademaster",
       "rune": "Wind Rune Dena",
       "reward": "Fangol",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 35\nDMG: 29\nSTR: +3 DEX: +10 STA: +10\nSV POISON: +5\nEffect: Fangol's Breath (Combat, Casting Time: Instant) at Level 50\nWT: 8.0 Size: GIANT\nClass: WAR\nRace: ALLDMG Bonus: 24 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nSkill: 2H Slashing Atk Delay: 35\nDMG: 29\nSTR: +3 DEX: +10 STA: +10\nSV POISON: +5\nEffect: Fangol's Breath (Combat, Casting Time: Instant) at Level 50\nWT: 8.0 Size: GIANT\nClass: WAR\nRace: ALLDMG Bonus: 29 @ lvl 55",
       "rewardPage": "Fangol",
       "items": [
         {
@@ -2916,7 +2916,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti Battle Axe",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 2H Slashing Atk Delay: 28\nDMG: 15\nSize: SMALL WT: 0.5\nClass: WAR PAL RNG SHD BER\nRace: ALLDMG Bonus: 19 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 2H Slashing Atk Delay: 28\nDMG: 15\nSize: SMALL WT: 0.5\nClass: WAR PAL RNG SHD BER\nRace: ALLDMG Bonus: 23 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Dena",
@@ -2935,7 +2935,7 @@
       "giver": "Wizard Schrock",
       "rune": "Wind Rune Dena",
       "reward": "Augmentor's Mask",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: FACE\nAC: 6\nDEX: +4 INT: +9 AGI: +8 MANA: +9\nWT: 0.5 Size: MEDIUM\nClass: WIZ\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: FACE\nAC: 6\nDEX: +4 INT: +9 AGI: +8 MANA: +9\nWT: 0.5 Size: MEDIUM\nClass: WIZ\nRace: ALL",
       "rewardPage": "Augmentor's Mask",
       "items": [
         {
@@ -2946,7 +2946,7 @@
           "where": "Island 3",
           "count": 1,
           "page": "Grey Damask Cloak",
-          "stats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: BACK\nAC: 4\nINT: +1\nSV FIRE: +3 SV DISEASE: +3\nWT: 1.0 Size: SMALL\nClass: WIZ\nRace: ALL"
+          "stats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: BACK\nAC: 4\nINT: +1\nSV FIRE: +3 SV DISEASE: +3\nWT: 1.0 Size: SMALL\nClass: WIZ\nRace: ALL"
         },
         {
           "name": "Wind Rune Dena",
@@ -2965,7 +2965,7 @@
       "giver": "Wizard Schrock",
       "rune": "Wind Rune Fana",
       "reward": "Al`Kabor's Cap of Binding",
-      "rewardStats": "MAGIC ITEM LORE ITEM NO DROP\nSlot: HEAD\nAC: 6\nSTR: +5 INT: +8 HP: +40 MANA: +20\nSV FIRE: +10 SV COLD: +10\nEffect: Bonds of Force (Must Equip, Casting Time: Instant, Cooldown: 180 seconds) at Level 45\nWT: 0.2 Size: SMALL\nClass: WIZ\nRace: ALL",
+      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: HEAD\nAC: 6\nSTR: +5 INT: +8 HP: +40 MANA: +20\nSV FIRE: +10 SV COLD: +10\nEffect: Bonds of Force (Must Equip, Casting Time: Instant, Cooldown: 180 seconds) at Level 45\nWT: 0.2 Size: SMALL\nClass: WIZ\nRace: ALL",
       "rewardPage": "Al`Kabor's Cap of Binding",
       "items": [
         {
@@ -3093,7 +3093,7 @@
       "giver": "Wizard Schrock",
       "rune": "Wind Rune Caza",
       "reward": "Nargon's Staff",
-      "rewardStats": "MAGIC ITEM NO DROP\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 48\nDMG: 16\nINT: +15 MANA: +75\nSV DISEASE: +25 SV MAGIC: +10\nWT: 4.0 Size: LARGE\nClass: WIZ\nRace: ALLDMG Bonus: 33 @ lvl 50",
+      "rewardStats": "MAGIC ITEM, No Trade\nSlot: PRIMARY\nSkill: 2H Blunt Atk Delay: 48\nDMG: 16\nINT: +15 MANA: +75\nSV DISEASE: +25 SV MAGIC: +10\nWT: 4.0 Size: LARGE\nClass: WIZ\nRace: ALLDMG Bonus: 39 @ lvl 55",
       "rewardPage": "Nargon's Staff",
       "items": [
         {
@@ -3112,7 +3112,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti War Staff",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 2H Blunt Atk Delay: 30\nDMG: 10\nEnd: +10\nSize: MEDIUM WT: 1.0\nClass: ALL\nRace: ALLDMG Bonus: 20 @ lvl 50\nMerchant resale value: absolutely nothing"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Primary\nSkill: 2H Blunt Atk Delay: 30\nDMG: 10\nEnd: +10\nSize: MEDIUM WT: 1.0\nClass: ALL\nRace: ALLDMG Bonus: 24 @ lvl 55\nMerchant resale value: absolutely nothing"
         },
         {
           "name": "Wind Rune Caza",

@@ -3,7 +3,7 @@
 
 | spellname = Whirl Till You Hurl
 | spellicon = M
-| description = Spins a targeted creature up to level 55 in a circle, preventing them from taking any action for 55 seconds.
+| description = The combat log calls this spell '''Whirl Until You Hurl'''. It spins a targeted creature up to level 55 in a circle, preventing them from taking any action for 55 seconds.
 
 | classes = * [[Enchanter]] - Level 9
 | slots = 

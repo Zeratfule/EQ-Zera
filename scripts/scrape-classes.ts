@@ -45,6 +45,7 @@
  * and they do not agree. The prose column is authoritative; every disagreement
  * is emitted into `disputed[]`.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -87,7 +88,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 /** One request, retried with exponential backoff on 429/5xx, honouring Retry-After. */
 async function politeFetch(url: string): Promise<Response | null> {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const res = await fetch(url, { headers: { 'User-Agent': UA } })
+    const res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
     if (res.status !== 429 && res.status < 500) return res
     const retryAfter = Number(res.headers.get('retry-after') ?? '')
     const waitMs =

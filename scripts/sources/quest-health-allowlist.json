@@ -1,7 +1,6 @@
 {
   "about": "REVIEWED exceptions to the quest data health gate (scripts/questHealth.mts). One entry per page + rule, each with the reason it is legitimate, written after reading the cached page. An entry that stops firing FAILS the gate until it is deleted, whatever its rule: an exception to a before/after rule (lost-steps, lost-giver, ...) lives for the one refresh that needed it and is deleted in the same commit. The 11 'known gap' entries of the gate's first run (2026-11-25) were fixed in the parser and deleted; the stale-entry rule made the deletion compulsory.",
   "entries": [
-    { "page": "A sealed letter", "rule": "no-steps", "reason": "An ITEM page ({{Itempage}}: Sealed Letter) filed under Category:Quests. It has no headings and no steps; its quest is Peacekeeper Staff." },
     { "page": "Bone Chips Quests", "rule": "no-steps", "reason": "A {{Disambiguation}} hub: its bullets link nine separate bone-chip turn-in quests, each with its own page and steps." },
     { "page": "Bone Chips Quests", "rule": "unread-list", "reason": "Those bullets are the hub's links to the nine quests, not steps." },
     { "page": "Bread Shipment Quests", "rule": "no-steps", "reason": "A {{Disambiguation}} hub: its bullets link the ten city Bread Shipment pages; the one-line 'hand a Bag of Bread Loaves to the innkeeper' is the whole quest." },

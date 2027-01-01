@@ -3,31 +3,31 @@
     {
       "file": "src/main/data/itemModels.json",
       "bytes": 1185672,
-      "parseMs": 3.5,
+      "parseMs": 3.8,
       "heapMb": 2.7
     },
     {
       "file": "src/main/data/items.json",
-      "bytes": 8992217,
-      "parseMs": 41.4,
-      "heapMb": 20.8
+      "bytes": 9361024,
+      "parseMs": 41.1,
+      "heapMb": 21.6
     },
     {
       "file": "src/main/data/messageOverlay.baseline.json",
       "bytes": 410455,
-      "parseMs": 1.2,
+      "parseMs": 2,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/pageEra.json",
-      "bytes": 236310,
-      "parseMs": 1.8,
+      "bytes": 239398,
+      "parseMs": 2.4,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/resistBaseline.json",
       "bytes": 969398,
-      "parseMs": 3.1,
+      "parseMs": 3,
       "heapMb": 1.7
     },
     {
@@ -38,15 +38,15 @@
     },
     {
       "file": "src/main/data/spells.json",
-      "bytes": 1079348,
-      "parseMs": 1.9,
-      "heapMb": 1
+      "bytes": 1141136,
+      "parseMs": 2.5,
+      "heapMb": 1.2
     },
     {
       "file": "src/renderer/src/data/eqlegends/mobs.json",
-      "bytes": 3184583,
-      "parseMs": 7.6,
-      "heapMb": 4.7
+      "bytes": 3595383,
+      "parseMs": 8.7,
+      "heapMb": 5.3
     }
   ],
   "rendererOnly": [

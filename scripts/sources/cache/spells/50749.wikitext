@@ -3,7 +3,7 @@
 
 | spellname = Dance of the Blade
 | spellicon = R
-| description = Fills your party with the dance of the blade, increasing their attack speed, strength, and attack rating for up to 2.5 mins.
+| description = Fills your party with the dance of the blade, increasing their attack speed, strength, and attack rating for up to 3 mins.
 
 Dance of the Blade is V1 Haste and does not stack with other haste songs or spells. 
 
@@ -28,7 +28,7 @@ This spell is cast by NPCs only.
 | casting_time = 0.00
 | fizzle_time = 0.00
 | recast_time = 0.00
-| duration = 2.5 minutes
+| duration = 3:00 (4:30)
 | target_type = Group v2
 | spell_type = Beneficial
 | resist = Unresistable

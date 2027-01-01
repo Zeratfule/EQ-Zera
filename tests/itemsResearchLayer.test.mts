@@ -192,7 +192,8 @@ const FAMILY_OF: [RegExp, InstrumentFamily][] = [
   [/^(string|stringed)\b/i, 'string'],
   [/^brass\b/i, 'brass'],
   [/^percussion\b/i, 'percussion'],
-  [/^all instrument types$/i, 'all']
+  [/^all instrument types$/i, 'all'],
+  [/^performance\b/i, 'all'] // the focus the Singing Short Sword states beside it
 ]
 const INSTRUMENT_LINE = /resonance|instruments?\b|instrument types/i
 
@@ -239,6 +240,7 @@ test('the GM-event table is exactly what the committed prose clearly marks', () 
   assert.deepEqual([...flagged].sort(), [...derived].sort())
   // Floor lowered 10 → 9 on 2026-08-22: `essence of gukta` retired with its page (rebuilt as the
   // player-crafted "Essence of Gukta (Wormwood)" — the GM-event prose is gone from the corpus).
+  // Back on 2027-01-01: the wiki split the GM item onto a page of its own again.
   assert.ok(flagged.size >= 9, `only ${flagged.size} GM-event entries`)
 
   // Unfarmable is the whole claim — re-asserted on the flagged set itself, not just on the
@@ -360,11 +362,11 @@ test('the slot table is exactly the pages whose slot line the scrape could not k
   for (const [key, slots] of derived) {
     assert.deepEqual(filed.get(key), slots, `${key}: the filed slots disagree with the page`)
   }
-  assert.ok(filed.size >= 3, `only ${filed.size} slot entries`)
+  assert.ok(filed.size >= 2, `only ${filed.size} slot entries`)
 
-  // The report's own item, pinned by name: this is the fact JOS-67 shipped, and an entry that
-  // quietly evaporates from the data is worse than one never filed (the RULED_UNFARMABLE idiom).
-  assert.deepEqual(filed.get('golem metal wand'), ['PRIMARY', 'SECONDARY'])
+  // The report's own item, pinned by name. Its page states a `Slot:` line since the 2027-01-01
+  // rescrape, so the fact JOS-67 filed by hand is the scrape's own now.
+  assert.equal(pages.get('golem metal wand')?.stats?.slot, 'PRIMARY SECONDARY')
 })
 
 test('the curated slots reach the planner index — the wand can be socketed again', () => {

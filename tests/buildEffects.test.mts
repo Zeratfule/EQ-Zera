@@ -203,21 +203,35 @@ test('a Temporary summoned item is never a best-set pick, however well its focus
   for (const r of best.values()) assert.ok(!r || !r.flags.includes('Temporary'), `${r?.name} is Temporary`)
 })
 
+/**
+ * Swiftwind as its page read until December 2026: a worn Swift Spirit (40% haste, 30 ATK) and no `Haste:`
+ * line. The wiki turned the effect into plain stats; the rule needs a row of the old shape.
+ */
+function wornSwiftwind(): GearRow {
+  const now = real('Swiftwind')
+  assert.deepEqual([now.stats.HASTE, now.stats.ATTACK, now.effects.length], [40, 30, 0])
+  const stats = { ...now.stats }
+  delete stats.HASTE
+  delete stats.ATTACK
+  const spirit: GearEffect = { ...effect(real('Ragebringer'), 'Seething Fury'), name: 'Swift Spirit', value: { stats: { HASTE: 40, ATTACK: 30 } } }
+  return { ...now, stats, effects: [spirit] }
+}
+
 // ---- worn --------------------------------------------------------------------------------------
 
 test('a worn haste line counts only what it adds above the row own Haste stat', () => {
-  const rage = real('Ragebringer') // `Haste: 40%` and a worn Seething Fury of 40%, AC 9, ATK 40
+  const rage = real('Ragebringer') // `Attack: +40 Haste: 40%` and a worn Seething Fury of 40%, AC 9, ATK 40
   assert.deepEqual(effect(rage, 'Seething Fury').value?.stats, { HASTE: 40, AC: 9, ATTACK: 40 })
   const rogue = profileWeights('dps', ['ROG'])
-  assert.equal(effectScore(rage, rogue), 9 * (rogue.AC ?? 0) + 40 * (rogue.ATTACK ?? 0))
-  const swiftwind = real('Swiftwind') // no Haste line of its own
+  assert.equal(effectScore(rage, rogue), 9 * (rogue.AC ?? 0), 'the attack is in the item weight already')
+  const swiftwind = wornSwiftwind() // no Haste line of its own
   const ranger = profileWeights('dps', ['RNG'])
   assert.equal(effectScore(swiftwind, ranger), 40 * (ranger.HASTE ?? 0) + 30 * (ranger.ATTACK ?? 0))
 })
 
 test('haste counts once: a Haste stat or worn haste adds nothing beside a set that already holds as much', () => {
   const rage = real('Ragebringer') // Haste: 40%
-  const swiftwind = real('Swiftwind') // worn Swift Spirit, 40% haste and 30 ATK
+  const swiftwind = wornSwiftwind() // worn Swift Spirit, 40% haste and 30 ATK
   const ranger = profileWeights('dps', ['RNG'])
   const h = ranger.HASTE ?? 0
   // Swift Spirit beside Ragebringer's 40% stat haste adds its attack only.

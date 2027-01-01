@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_draz_nurakks_image.png
+
+| name              = Draz Nurakk`s Image
+| race              = [[Iksar]]
+| class             = 
+| level             = 53
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Timorous Deep]]
+| location          = (-9203, 1982, 11)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = Flurry 
+
+| description = Six of these spawn in the ruined building on the island next to [[Scout Shmoj]] when he is given the [[Seal of Elder Dumu]]. Part of the [[Beastlord Epic Quest]].
+
+Each one drops one [[Shards of Broken Glass]]. All six are needed.
+
+| known_loot = 
+
+<ul><li> {{:Shards of Broken Glass}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Timorous Deep]]
+[[Category:Beastlord Quests]]

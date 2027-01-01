@@ -20,6 +20,7 @@
  * contradicts stops the run. A target whose era is later than `CURRENT_ERA` also stops the run:
  * the roster is "what you can raid today", so Velious cannot ship in it before Velious does.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -210,7 +211,7 @@ type Attempt<T> = { ok: true; value: T } | { ok: false; error: string; waitMs: n
 /** One request. `ok` means the wiki ANSWERED (a page, or "no such page"); anything else retries. */
 async function attemptOnce<T>(url: string, read: (json: unknown, waitMs: number) => Attempt<T>): Promise<Attempt<T>> {
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA } })
+    const res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
     // MEASURED 2026-12-09: wiki.project1999.com now answers every API request with HTTP 403 and
     // `cf-mitigated: challenge` (a "Just a moment..." page), whatever the pacing.
     if (res.headers.get('cf-mitigated') === 'challenge') {

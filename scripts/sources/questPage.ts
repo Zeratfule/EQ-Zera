@@ -28,6 +28,7 @@
  * `isItem(title)` predicate (built from the wiki's item-page title set) — that filter is
  * what turns prose links into a trustworthy required-item list.
  */
+import { gatherLines } from './questGather'
 import type { QuestPoint, QuestStepLink, QuestStepLoc } from '../../src/shared/questTypes'
 import { giverLocsOf, renderLocTemplates, stepLinksOf, stepLocsOf } from './questStepRefs'
 
@@ -209,7 +210,7 @@ export const TOP_TABLE_LABELS = {
   startZone: ['start zone', 'starts in'],
   giver: ['quest giver', 'giver'],
   minLevel: ['minimum level', 'min level', 'level'],
-  classes: ['classes'],
+  classes: ['classes', 'reward class'],
   relatedZones: ['related zones'],
   relatedNpcs: ['related npcs', 'related npc', 'related creatures'],
   // Read since the health gate's first run (2026-11-25), each on the page that writes it:
@@ -218,7 +219,7 @@ export const TOP_TABLE_LABELS = {
   /** "Reward: [[Intensify Death]]" (Keeper Rott's Pages, whose only reward it is) */
   reward: ['reward'],
   /** "Items Required" (Bozinite Pestle Quest), "Related Items" (Clurg's New Creation) */
-  items: ['items required', 'related items']
+  items: ['items required', 'related items', 'bring']
 } as const
 
 /** Every label the page's questTopTable gives a value, lowercased (none without the table). */
@@ -235,7 +236,7 @@ export function parseTopTable(wikitext: string): QuestTopTable | null {
   /** First field whose label CONTAINS one of `wants`, in the order given; '' when none. */
   const pick = (wants: readonly string[]): string => {
     for (const want of wants) {
-      for (const [k, v] of Object.entries(fields)) if (k.includes(want)) return v
+      for (const [k, v] of Object.entries(fields)) if (k.includes(want) && !(want === 'reward' && k === 'reward class')) return v
     }
     return ''
   }
@@ -338,8 +339,11 @@ const TABLE_LINE = /^\s*(\{\||\|\}|\|-|\||!)/
 const NPC_DIALOGUE = /^\s*:(?![:\s]*[*#])|^[A-Z][\w'`. -]{0,40}\bsays?\b\s*:?\s*['"]/
 /** The faction and exp lines the wiki pastes after every turn-in, and a bold `'''Faction'''` label heading them. */
 const SIDE_EFFECT = /^\s*\*?\s*your faction standing with\b|you gain experience|^\s*'''\s*faction\s*:?\s*'''\s*:?\s*$/i
-/** 60 until 2026-12-08: the class epics' checklists run 60-90 lines, and the cap cut their endings off. */
-const MAX_STEPS = 100
+/**
+ * A guard against a page that parses into nonsense, not a length a real guide may reach. It was 60,
+ * then 100, and cut off the endings of the class epics and then of Claw of the Spiritual Elder.
+ */
+const MAX_STEPS = 200
 const MAX_STEP_CHARS = 600
 
 const ENTITIES: Record<string, string> = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&#039;': "'", '&lt;': '<', '&gt;': '>' }
@@ -562,7 +566,9 @@ export function parseQuestPage(
   const header: QuestTopTable = top ?? NO_TOP_TABLE
   const withoutTable = wikitext.replace(TOP_TABLE_RE, '\n')
   const { rewards, requiredItems } = pageItems(withoutTable, header, isItem)
-  const stepLines = extractStepLines(withoutTable)
+  const own = extractStepLines(withoutTable)
+  // What to gather first, on the pages that keep it in a table above the checklist (questGather.ts).
+  const stepLines = own.length > 0 ? [...gatherLines(withoutTable, stripMarkup), ...own].slice(0, MAX_STEPS) : own
 
   return {
     page,

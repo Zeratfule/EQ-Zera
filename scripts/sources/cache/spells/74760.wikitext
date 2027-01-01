@@ -1,0 +1,42 @@
+{{Epics Era}}
+{{Spellpage|
+
+| spellname = Two-Handed Bash
+| spellicon = 42
+| description = Wielding this weapon allows you to use the Bash skill without a shield.
+| Table = {{{Table|0}}}
+| TableLevel = {{{TableLevel|}}}
+
+| classes = 
+
+No eligible class
+
+| items_with_effect = 
+
+<ul><li> {{:Innoruuk's Curse}}
+</li></ul>
+
+| slots = 
+
+
+
+| skill = 
+| mana = 
+| range = 
+| casting_time = Instant
+| fizzle_time = 
+| recast_time = 
+| duration = Permanent
+| target_type = Self
+| spell_type = 
+| resist = 
+
+| msg_cast_on_you = 
+| msg_cast_on_other = 
+| msg_wears_off = 
+
+| where_to_obtain = 
+
+}}
+
+[[Category:Worn Effects]]

@@ -447,12 +447,13 @@ mod tests {
                 // Nektropos patch): new buffs (Pet Illusion / Summon Familiar lines, Mana
                 // Preservation III), Greater Immobilize as crowd control, two new debuffs, and the
                 // Familiar: Gelatinous Cube stub whose page states no effects yet.
-                ("Buff", 491),
-                ("CrowdControl", 91),
-                ("Debuff", 125),
-                ("DotHot", 193),
+                // 491/91/125/193/4 -> the numbers below on the 2027-01-01 rescrape: Kunark's spells.
+                ("Buff", 529),
+                ("CrowdControl", 94),
+                ("Debuff", 130),
+                ("DotHot", 201),
                 ("ProcBuff", 1),
-                ("Unstated", 4),
+                ("Unstated", 5),
             ]
         );
         // The reported spell: its page lists a curse counter and no damage line, so the catalog

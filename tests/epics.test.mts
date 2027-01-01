@@ -38,10 +38,10 @@ test('every class has a weapon and an eqprogression.com epic 1.0 link the app wi
   assert.equal(allowedExternalUrl('https://www.eqprogression.com/bard-class-guides/'), null)
 })
 
-test('the committed catalog: 15 classes have a walkthrough, Beastlord has none', () => {
+test('the committed catalog: all 16 classes have a walkthrough', () => {
   const byClass = epicQuestsByClass(QUEST_CATALOG)
-  assert.equal(byClass.size, 15)
-  assert.equal(byClass.has('Beastlord'), false)
+  assert.equal(byClass.size, 16)
+  assert.equal(byClass.get('Beastlord')?.page, 'Beastlord Epic Quest')
   for (const [cls, q] of byClass) assert.equal(epicClassOf(q.page), cls)
 })
 

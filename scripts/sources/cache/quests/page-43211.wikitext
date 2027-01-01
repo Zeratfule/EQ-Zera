@@ -1,0 +1,41 @@
+<onlyinclude>{{Itempage
+|notes       = 
+|itemname    = Blue Slumber Fungus
+|lucy_img_ID = 854
+|statsblock  = 
+WT: 1.0  Size: TINY<br>
+Class: ALL<br>
+Race: ALL<br>
+|merchant_value = 9s 5c
+|dropsfrom = 
+
+[[Old Sebilis]]
+
+* [[Myconid Adept]]
+* [[Myconid Priest]]
+* [[myconid reaver]]
+* [[myconid warrior]]
+* [[Myconid Spore King]]
+
+Also is a ground spawn at the pixie camp in [[Lesser Faydark]] (#2 on the map).
+
+|relatedquests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+|recipes = 
+
+* [[Alchemy]] (Trivial: 36)
+** In [[Medicine Bag]], [[Reinforced Medicine Bag]]:
+** '''Yield: [[Black Extract]]''' x1
+:: {{SmIcon|585}} 1 x [[Empty Vial]] - Crafted, Bought, Returned on Failure
+:: {{SmIcon|584}} 1 x [[Water Flask]] - Foraged, Crafted, Summoned, Bought, Quested, Dropped
+:: {{SmIcon|733}} 1 x [[Charcoal]] - Dropped
+
+}}</onlyinclude>
+
+
+[[Category:Old Sebilis]]
+[[Category:Tradeskill Ingredient]]
+[[Category:Quest Items]]
+[[Category:Necromancer Quests]]

@@ -41,6 +41,10 @@ const dbIndex = buildItemDbIndex(
     readFileSync(join(import.meta.dirname, '..', 'src', 'main', 'data', 'items.json'), 'utf8')
   ) as ItemDbFile
 )
+
+// The wiki gave this ring a page by 2027-01-01. It stays unknown here, as it was when the fixture was
+// pinned: an item the database has not got is a case these tests are about.
+dbIndex.delete(itemKey("Djarn's Amethyst Ring"))
 const cells: SheetCellView[] = sheetCells(dump).cells.map((cell) => {
   if (!cell.item) return { ...cell, item: null }
   const record = dbIndex.get(itemKey(cell.item.baseName))

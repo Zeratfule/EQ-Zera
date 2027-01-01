@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_the_spirit_of_malevolence.png
+
+| name              = The Spirit of Malevolence
+| race              = [[Wolf]]
+| class             = 
+| level             = 55
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Lesser Faydark]]
+| location          = (-267, -1649, 4)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found over the hill to the south of [[Scout Rauntiq]]. Spawns when [[Scout Rauntiq]] is given the [[Official Seal of the Khati Sha]], and attacks whoever turned in the seal. Part of the [[Beastlord Epic Quest]].
+
+Loot the [[Totem of the Wolf]] and return it to [[Scout Rauntiq]].
+
+| known_loot = 
+
+<ul><li> {{:Totem of the Wolf}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Lesser Faydark]]
+[[Category:Beastlord Quests]]

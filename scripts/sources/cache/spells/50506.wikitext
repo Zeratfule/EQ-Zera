@@ -1,6 +1,6 @@
 <noinclude>{{Classic Era}}</noinclude>{{Spellpagesmart|
 
-| spellname = Markar's Relocation
+| spellname = Emerald Jungle Portal
 | spellicon = V
 | description = Opens an arcane portal that teleports your entire group to the [[Emerald Jungle]]. 
 | Table = {{{Table|0}}}

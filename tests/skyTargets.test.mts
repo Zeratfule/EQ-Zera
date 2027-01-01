@@ -240,15 +240,14 @@ test('a missing Wind Rune lands in the collective entry and never on a mob (AE5,
 })
 
 test('a missing item with no known dropper lands in the no-known-source list (AE6, real data)', () => {
-  // Bixie Stinger: posky states a source in words ("BZ", Island 6), the Sky-gated catalog
-  // resolves nobody. (This was Azarack Blood until 2026-08-22, when the Protector of Sky page
+  // A Sky row stating a source in words ("BZ", Island 6) that the Sky-gated catalog resolves nobody for. (This was Azarack Blood until 2026-08-22, when the Protector of Sky page
   // began listing it, then Large Sky Lapis until the 2026-10-07 rescrape, when the Eye of
-  // Veeshan page began listing THAT. Bixie Stinger is the one non-rune gap left.)
+  // Veeshan page began listing THAT. Bixie Stinger held it until 2027-01-01, when Bazzt
+  // Zzzt's page did too. No real gap is left, so the droppers are withheld here.)
   const row = QUESTS.flatMap((q) => q.items).find((it) => it.name === 'Bixie Stinger')
   assert.ok(row, 'Bixie Stinger is in the committed data')
-  const droppers = skyDroppersFor(row.name, row.who)
-  assert.equal(droppers.length, 0, 'still unresolved in the committed catalog')
-  const q = quest({ name: 'Test of Azarack', items: [item({ name: row.name, where: row.where, who: row.who, droppers })] })
+  assert.equal(skyDroppersFor(row.name, row.who).length, 1, 'the committed catalog names Bazzt Zzzt')
+  const q = quest({ name: 'Test of Azarack', items: [item({ name: row.name, where: row.where, who: row.who, droppers: [] })] })
   const model = skyTargets([q])
   assert.equal(model.mobs.length, 0)
   assert.equal(model.unsourced.length, 1)

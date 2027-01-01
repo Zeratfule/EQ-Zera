@@ -83,8 +83,8 @@ const ROW_NAME = '[data-testid="suggest-row-name"]'
  * of them was missing it just as silently.
  */
 const APOSTROPHE_QUERIES: readonly (readonly [string, string])[] = [
-  ["snail's healing", 'Snails Healing'], // the reported query, verbatim
-  ['snails healing', 'Snails Healing'], // …and the DB's own spelling still lands
+  ["snail's healing", "Snail's Healing"], // the reported query, verbatim
+  ['snails healing', "Snail's Healing"], // …and the game's spelling until December 2026 still lands
   ['aanyas animation', "Aanya's Animation"] // the other way: the DB punctuates, the user does not
 ]
 

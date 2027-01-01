@@ -92,7 +92,8 @@ test('the vocabularies have the floors the corpus has always met', () => {
 
 test('the era dropdown merges banner spellings that mean one era, and keeps the ones that differ', () => {
   const eras = new Map(FACETS.eras.map((o) => [o.value, o]))
-  assert.ok(!eras.has('chardok') && eras.has('chardok revamp'), 'Chardok files under Chardok Revamp')
+  // No page carries a Chardok banner since the 2027-01-01 rescrape: the wiki files them all under Kunark.
+  assert.ok(!eras.has('chardok'), 'Chardok files under Chardok Revamp')
   assert.ok(!eras.has('epicquests') && eras.has('epics'), 'EpicQuests files under Epics')
   assert.ok(!eras.has('unknown'), 'Unknown files under No era stated')
   assert.equal(eras.get('fearhaterevamp')?.label, 'Fear/Hate Revamp')

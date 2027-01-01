@@ -16,7 +16,7 @@
  *
  * WHY IT CAN STATE EXACT NUMBERS where a live-log spec must state floors: nothing here is read off
  * the player's log. The drop table is the COMMITTED catalog (`data/eqlegends/mobs.json`) and the
- * era evidence is the COMMITTED item corpus (`main/data/items.json`), so 18 = 11 + 7 is a fact
+ * era evidence is the COMMITTED item corpus (`main/data/items.json`), so 21 = 14 + 7 is a fact
  * about bytes in the repo. `tests/mobDropEra.test.mts` pins the same split without a browser; this
  * spec is about what a READER sees, which is the half a unit test cannot reach.
  *
@@ -67,8 +67,8 @@ const DROPS_STAT = '[data-testid="mob-stat-drops"]'
 
 /** The mob the report was about, spelled as the catalog spells it. */
 const MOB = 'Cazic Thule'
-/** What the committed data says about it: 18 listed, 7 of them out of era. */
-const LISTED = 18
+/** What the committed data says about it: 21 listed, 7 of them out of era. */
+const LISTED = 21
 const OUT_OF_ERA = 7
 const IN_ERA = LISTED - OUT_OF_ERA
 /** One of the seven, chosen because its name cannot collide with an in-era row's. */
@@ -165,8 +165,8 @@ async function openMobPage(page: Page): Promise<boolean> {
   // about WHICH mob ranks first, so the assertion below still has something to prove.
   await settle(() => countOf(page, ZONE_ROSTER), (n) => n === 0, { timeoutMs: 10_000 })
   if (!(await appears(page, RESULT_ROW))) return check(`the catalog finds ${MOB}`, false)
-  // The catalog's own ranking puts the God page first (score ties break on drop count, and 18 is
-  // the most of any Cazic-Thule row) — asserted rather than assumed, because the whole spec is
+  // The catalog's own ranking puts the God page first (score ties break on a match in the NAME
+  // before the zone) — asserted rather than assumed, because the whole spec is
   // about THAT page's table.
   const first = await textOf(page, RESULT_ROW)
   if (!check('the top hit is the creature itself, not something in its temple', first.startsWith(MOB), first)) {

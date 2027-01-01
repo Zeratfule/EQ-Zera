@@ -1,0 +1,52 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_marinda_flockwings.png
+
+| name              = Marinda Flockwings
+| race              = Drixie
+| class             = [[Ranger]]
+| level             = 48
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Tomar's Terrorfields]]
+| location          = Roams
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+| known_loot = 
+
+<ul>
+<li> {{:Pure Essence}}</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}
+
+[[Category:Tomar's Terrorfields]]
+[[Category:Necromancer Quests]]

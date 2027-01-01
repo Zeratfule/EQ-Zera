@@ -49,6 +49,7 @@
  * this script rewrites spells.json wholesale, so a hand-edit into it is lost on the next run and
  * the diff of that run stops being readable.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -87,7 +88,7 @@ async function api<T>(params: Record<string, string>): Promise<T> {
   if (requests > 0) await sleep(THROTTLE_MS)
   requests++
   const q = new URLSearchParams({ format: 'json', formatversion: '2', ...params })
-  const res = await fetch(`${API}?${q}`, { headers: { 'User-Agent': UA } })
+  const res = await fetch(`${API}?${q}`, withWikiKey(API, { headers: { 'User-Agent': UA } }))
   if (!res.ok) throw new Error(`${params.action ?? 'query'} failed: ${res.status}`)
   return (await res.json()) as T
 }

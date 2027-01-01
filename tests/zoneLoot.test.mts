@@ -156,7 +156,7 @@ test('zoneLootSummary: mobs are DISTINCT pages, drops are rows, seen is a sum', 
 
 const REAL: MobEntry[] = (mobsJson as unknown as { mobs: MobEntry[] }).mobs
 
-test('zoneOptions over the REAL catalog: 158 zones, Cazic Thule folded to one 30-mob option', () => {
+test('zoneOptions over the REAL catalog: 153 zones, Cazic Thule folded to one 30-mob option', () => {
   const opts = zoneOptions(REAL)
   // 185 -> 186 on the 2026-10-07 rescrape, and the one new option is a SPELLING, not a place:
   // `The Lair of the Splitpaw` (one row, Nisch Mal Gnoll), which is `shared/zones.ts`'s own `paw`
@@ -176,7 +176,10 @@ test('zoneOptions over the REAL catalog: 158 zones, Cazic Thule folded to one 30
   // 159 -> 158 with the 2026-12-01 Kunark patch, again with no catalog change: Cabilis is one city
   // now, so `East Cabilis` and `West Cabilis` merge into the table's `Cabilis` (and `Firiona Vie`
   // is listed under its new name, `Tomar's Terrorfields`, one option either way).
-  assert.equal(opts.length, 158, 'the committed catalog stopped yielding 158 zones')
+  // 158 -> 153 on the 2027-01-01 rescrape: `splitZones` separates links the page ran together and drops
+  // an editor's note beside a name (`Cabilis (sewers)`, `Warsliks?`), so the typo above is gone too.
+  assert.equal(opts.length, 153, 'the committed catalog stopped yielding 153 zones')
+  for (const o of opts) assert.doesNotMatch(o.zone, /zone_name|[?:~\d]|\((?![A-Z])/i, 'a page\'s note reached the zone list')
   // The corpus spells it `Cazic Thule` (28 rows) AND `Cazic-Thule` (2); both resolve to the
   // table's `Temple of Cazic-Thule` (the log's spelling), and 30 is the number the picker states.
   const ct = opts.find((o) => o.zone === 'Temple of Cazic-Thule')
@@ -187,7 +190,7 @@ test('zoneOptions over the REAL catalog: 158 zones, Cazic Thule folded to one 30
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)))
 })
 
-test('zoneLootRows over the REAL catalog: Cazic Thule is 63 drops across 22 mobs', () => {
+test('zoneLootRows over the REAL catalog: Cazic Thule is 112 drops across 26 mobs', () => {
   // 42/15 -> 47/14 on the 2026-10-07 rescrape, all of it the wiki's own edits: `a lizard
   // ritualist` gained five Rubicite drops (1 -> 6), `Cazic Cenobite` and `Tae Ew Templar`/`Diviner`
   // gained Lizard Meat/Tail rows (+4), and `Tae Ew Archon` LEFT the table - its page (rev
@@ -200,13 +203,15 @@ test('zoneLootRows over the REAL catalog: Cazic Thule is 63 drops across 22 mobs
   // 61/21 -> 63/22 on the 2026-11-25 rescrape, both the wiki's own edits: `a lizard page` and
   // `a lizard probationer` (no drops before) each gained a `{{:Lizardman Fang}}` loot entry.
   const rows = zoneLootRows({ zone: 'Cazic Thule', catalog: REAL, seenByItem: NO_SEEN })
-  assert.deepEqual(zoneLootSummary(rows), { mobs: 22, drops: 63, outOfEra: 0, seen: 0, upgrades: 0 })
+  // 63/22 -> 112/26 on 2027-01-01: drops the ITEM pages state joined the mob pages' own
+  // (scripts/sources/itemSideDrops.ts). The same join moves the two zones below.
+  assert.deepEqual(zoneLootSummary(rows), { mobs: 26, drops: 112, outOfEra: 0, seen: 0, upgrades: 0 })
   assert.ok(rows.every((r) => r.item.trim() !== ''), 'a drop row carried an empty item name')
   assert.ok(rows.every((r) => r.mobPage !== '' && r.era.key === r.itemKey))
   assert.equal(new Set(rows.map((r) => r.key)).size, rows.length, 'a row key collided')
 })
 
-test('zoneLootRows over the REAL catalog: Kaesora is in era since Kunark, every one of its 117 drops', () => {
+test('zoneLootRows over the REAL catalog: Kaesora is in era since Kunark, every one of its 180 drops', () => {
   // 111/67/44 -> 117/72/45 when `parseMobLoot` learned to read item-page loot LINKS: the only new
   // mob is `Strathbone spider` (Kaesora/Temple of Droga/Mines of Nurga), whose list is six links,
   // all hand-checked list entries; five fold out of era (the Strathbone/Truesilver set its siblings
@@ -216,25 +221,25 @@ test('zoneLootRows over the REAL catalog: Kaesora is in era since Kunark, every 
   // asked of a Velious zone in the next test.
   const rows = zoneLootRows({ zone: 'Kaesora', catalog: REAL, seenByItem: NO_SEEN })
   const summary = zoneLootSummary(rows)
-  assert.equal(summary.drops, 117)
+  assert.equal(summary.drops, 180)
   assert.equal(summary.outOfEra, 0)
   const shown = filterRows(rows, '', false)
-  assert.equal(shown.length, 117)
+  assert.equal(shown.length, 180)
   for (const r of rows) assert.equal(eraChip(r.era), null, `Kaesora: ${r.item} should read in era`)
 })
 
-test('zoneLootRows over the REAL catalog: Thurgadin folds 32 of its 43 drops out of era', () => {
-  // Measured 2026-12-08 (Rulers of Kunark). A Velious city: its own loot folds, and the 11 shown
+test('zoneLootRows over the REAL catalog: Thurgadin folds 52 of its 72 drops out of era', () => {
+  // Measured 2026-12-08 (Rulers of Kunark). A Velious city: its own loot folds, and the 20 shown
   // are drops the catalog also places in a zone this server runs (any reachable source wins).
   const rows = zoneLootRows({ zone: 'Thurgadin', catalog: REAL, seenByItem: NO_SEEN })
   const summary = zoneLootSummary(rows)
-  assert.equal(summary.drops, 43)
-  assert.equal(summary.outOfEra, 32)
+  assert.equal(summary.drops, 72)
+  assert.equal(summary.outOfEra, 52)
   // The DISCLOSURE, not a deletion: hidden + folded = the wiki's whole claim, always.
   const shown = filterRows(rows, '', false)
   const all = filterRows(rows, '', true)
-  assert.equal(shown.length, 11)
-  assert.equal(all.length, 43)
+  assert.equal(shown.length, 20)
+  assert.equal(all.length, 72)
   assert.equal(shown.length + summary.outOfEra, all.length)
   // …and nothing shown is one of the folded ones.
   assert.ok(!shown.some((r) => r.outOfEra))

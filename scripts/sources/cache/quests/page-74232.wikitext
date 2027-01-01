@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+| imagefilename     = npc_child_of_charasis.png
+
+| name              = child of Charasis
+| race              = [[Iksar]] ghost
+| class             = [[Warrior]]
+| level             = 50
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[The Overthere]]
+| location          = (100, -1048, -539)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+The final mob fight for the [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]] quest
+
+| known_loot = 
+
+<ul>
+<li> {{:Child of Charasis Remains}}</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}
+
+[[Category:The Overthere]]
+[[Category:Necromancer Quests]]

@@ -105,7 +105,10 @@ test('a real page: A Sebilite Golem drops Spell: Cripple, in page order', () => 
 
 test('the committed catalog carries the scroll drops, joined to their item records', () => {
   const golem = MOBS.find((m) => m.page === 'A Sebilite Golem')
-  assert.deepEqual(golem?.drops, ['Froglok Scale Chestplate', 'Spell: Cripple', 'Worn Cloth Mantle', 'Fire Opal', 'Fire Emerald'])
+  // Floors by name: since 2027-01-01 the list also holds what the ITEM pages say it drops.
+  for (const drop of ['Froglok Scale Chestplate', 'Spell: Cripple', 'Worn Cloth Mantle', 'Fire Opal', 'Fire Emerald', 'Deepwater Bracer']) {
+    assert.ok(golem?.drops?.includes(drop), `A Sebilite Golem lost ${drop}`)
+  }
   // Admiral Tylix's `[[Tears of Prexus|Spell: Tears of Prexus]]` is not the research component.
   assert.ok(!MOBS.find((m) => m.page === 'Admiral Tylix')?.drops?.includes('Tears of Prexus'))
   // Every `Spell:`/`Song:` drop in the catalog names a record in the item corpus (measured 322 edges

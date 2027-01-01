@@ -38,6 +38,9 @@
  * scripts/sources/cache/mobs so a re-run is nearly free, and partial runs resume rather than
  * duplicating work. Output is sorted by page title, so a re-scrape produces a clean diff.
  */
+import { itemNames, loadRedirects } from './sources/itemRedirects'
+import { withItemSideDrops } from './sources/itemSideDrops'
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -65,7 +68,7 @@ const reparse = process.argv.slice(2).includes('--reparse')
 if (refresh && reparse) throw new Error('--refresh and --reparse are contradictory')
 
 const corpus = (JSON.parse(readFileSync(ITEMS_PATH, 'utf8')) as ItemDbFile).items
-const isItem = corpusItemTest(corpus)
+const names = itemNames(corpusItemTest(corpus), loadRedirects())
 const isScroll = corpusScrollTest(corpus)
 
 // ---- polite API client (identical contract to scrape-quests.ts) ------------------
@@ -91,7 +94,7 @@ async function api<T>(params: Record<string, string>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let res: Response
     try {
-      res = await fetch(url, { headers: { 'User-Agent': UA } })
+      res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
     } catch (err) {
       if (attempt >= MAX_RETRIES) throw err
       await sleep(wait)
@@ -326,7 +329,9 @@ async function readMobPage(p: Member): Promise<MobEntry | 'not-mob' | PageSkip> 
   // Expected and NUMEROUS: `embeddedin` reports indirect transclusions, so quest/zone/index
   // pages that merely show a mob box land in the candidate list. Counted, not enumerated.
   if (!isMobPage(wt)) return 'not-mob'
-  return parseMobPage(p.title, wt, { isItem, isScroll }) ?? { reason: 'mob template present but nothing parsed' }
+  const mob = parseMobPage(p.title, wt, { isItem: names.isItem, isScroll })
+  if (!mob) return { reason: 'mob template present but nothing parsed' }
+  return mob.drops ? { ...mob, drops: names.currentAll(mob.drops) } : mob
 }
 
 interface RunSummary {
@@ -389,7 +394,7 @@ async function main(): Promise<void> {
     scrapedAt: prior?.scrapedAt ?? new Date().toISOString(),
     source:
       'eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template',
-    mobs: merged.mobs
+    mobs: withItemSideDrops(merged.mobs, corpus)
   }
   mkdirSync(dirname(OUT_PATH), { recursive: true })
   writeFileSync(OUT_PATH, JSON.stringify(out, null, 2))

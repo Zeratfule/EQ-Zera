@@ -30,6 +30,8 @@
 // key, which is the one class of edit this file must never carry. The originals re-export from here
 // until they are deleted, so the doomed files need no edit and the tree stays buildable throughout.
 
+import { currentSpellKey } from './spellRenames'
+
 /**
  * Canonical identity key for an entity name. EQ writes the same mob with
  * different casing (charm lines lowercase the article, damage lines capitalize
@@ -84,7 +86,7 @@ const CANON_CACHE_MAX = 20_000
 export function spellCanonKey(spell: string): string {
   const hit = CANON_CACHE.get(spell)
   if (hit !== undefined) return hit
-  const key = spell.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase()
+  const key = currentSpellKey(spell.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase())
   if (CANON_CACHE.size < CANON_CACHE_MAX) CANON_CACHE.set(spell, key)
   return key
 }

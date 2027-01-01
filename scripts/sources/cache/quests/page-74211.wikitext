@@ -1,0 +1,29 @@
+{{Classic Era}}
+<onlyinclude>{{Itempage
+|itemname       = Poisoned Soul
+|lucy_img_ID    = 1006
+|statsblock     = 
+No Trade<br>
+Size: TINY  WT: 0.1<br>
+Class: NONE<br>
+Race: NONE<br>
+|focus_effect   = 
+|merchant_value = absolutely nothing
+|notes          = 
+|bookcontents   = 
+|dropsfrom      = 
+
+* [[An angered spirit]]
+
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+[[Category:Emerald Jungle]]
+[[Category:Necromancer Quests]]

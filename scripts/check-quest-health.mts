@@ -14,6 +14,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { QuestData, QuestEntry } from '../src/shared/questTypes'
+import { itemNames, loadRedirects, type ItemNames } from './sources/itemRedirects'
 import { buildQuestCatalog, type QuestSourcePage } from './sources/questEntry'
 import { auditQuestPage, type PageFinding } from './sources/questPageAudit'
 import { formatHealth, judgeQuestHealth, type AllowEntry, type HealthResult } from './questHealth.mjs'
@@ -45,10 +46,10 @@ export function cachedQuestPages(cache: string = CACHE): QuestSourcePage[] {
   })
 }
 
-/** The wiki's item-title set, the same filter the scraper uses. */
-export function cachedItemFilter(cache: string = CACHE): (title: string) => boolean {
+/** The wiki's item titles, old ones included: the same reading the scraper uses. */
+export function cachedItemNames(cache: string = CACHE): ItemNames {
   const titles = new Set(JSON.parse(readFileSync(join(cache, 'item-titles.json'), 'utf8')) as string[])
-  return (t) => titles.has(t.toLowerCase().replace(/\s+/g, ' ').trim())
+  return itemNames((t) => titles.has(t.toLowerCase().replace(/\s+/g, ' ').trim()), loadRedirects(join(cache, 'item-redirects.json')))
 }
 
 /** The page checks, for every cached page that is a quest in `next`. */
@@ -67,7 +68,7 @@ export function checkQuestHealth(prev: readonly QuestEntry[] | null, next: reado
 
 function main(): void {
   const onDisk = existsSync(QUESTS_JSON) ? (JSON.parse(readFileSync(QUESTS_JSON, 'utf8')) as QuestData).quests : null
-  const rebuilt = buildQuestCatalog(cachedQuestPages(), cachedItemFilter()).quests
+  const rebuilt = buildQuestCatalog(cachedQuestPages(), cachedItemNames()).quests
   console.log(`check:quests - ${String(rebuilt.length)} quests rebuilt offline from the cache, judged against ${onDisk === null ? 'nothing (no quests.json)' : `the ${String(onDisk.length)} in quests.json`}`)
   const result = checkQuestHealth(onDisk, rebuilt)
   for (const line of formatHealth(result)) console.log(line)

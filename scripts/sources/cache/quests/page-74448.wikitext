@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_the_spirit_of_decay.png
+
+| name              = The Spirit of Decay
+| race              = Giant Spider
+| class             = 
+| level             = 55
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[The Feerrott]]
+| location          = (1066, -2709, -4)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found at the ruins north of [[Scout Noglak]]. Spawns when [[Scout Noglak]] is given the [[Official Seal of the Khati Sha]], and attacks whoever turned in the seal. Part of the [[Beastlord Epic Quest]].
+
+Loot the [[Totem of the Spider]] and return it to [[Scout Noglak]].
+
+| known_loot = 
+
+<ul><li> {{:Totem of the Spider}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:The Feerrott]]
+[[Category:Beastlord Quests]]

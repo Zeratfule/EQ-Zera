@@ -51,6 +51,8 @@ export function itemKey(name: string): string {
  */
 export interface ItemDbEntry extends Partial<Omit<ItemKnowledge, 'cached' | 'page'>> {
   page: string
+  /** On a record filed under a name the wiki has since dropped: that name (scripts/sources/keepItemNames.ts). */
+  formerName?: string
 }
 
 /** The committed file: `src/main/data/items.json`. */
@@ -64,7 +66,7 @@ export interface ItemDbFile {
   /**
    * `itemKey(name)` → record. A page contributes up to TWO keys: its title and, when the
    * `|itemname` field differs, that name too — a loot line spells the in-game name, which is
-   * not always what someone titled the page.
+   * not always what someone titled the page. A name an earlier scrape shipped keeps its key too.
    */
   items: Record<string, ItemDbEntry>
 }

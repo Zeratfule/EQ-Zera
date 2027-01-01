@@ -271,13 +271,16 @@ function focusScore(e: GearEffect, w: BuildWeights, cover: FocusCover): number {
 
 /**
  * A worn effect's lines as the stats they state, its haste counted only above `hasteFloor`: the
- * best haste already applying (haste does not stack, see the header).
+ * best haste already applying (haste does not stack, see the header). Attack the row states to the
+ * same number is this effect printed twice (Ragebringer: `Attack: +40`, Seething Fury's ATK 40), and
+ * the item weight has it already.
  */
-function wornScore(e: GearEffect, w: BuildWeights, hasteFloor: number): number {
+function wornScore(e: GearEffect, w: BuildWeights, hasteFloor: number, ownAttack: number | undefined): number {
   const stats = e.value?.stats
   if (stats === undefined) return 0
   const adjusted: GearStats = { ...stats }
   if (adjusted.HASTE !== undefined) adjusted.HASTE = Math.max(0, adjusted.HASTE - hasteFloor)
+  if (adjusted.ATTACK === ownAttack) delete adjusted.ATTACK
   // The vector never carries a weapon block, so RATIO reads nothing here.
   return itemScore(adjusted, w)
 }
@@ -290,7 +293,7 @@ function wornHasteFloor(row: GearRow, cover: FocusCover): number {
 /** One effect's score under these weights; 0 where it states nothing this profile weighs. */
 function partScore(row: GearRow, e: GearEffect, w: BuildWeights, cover: FocusCover): number {
   if (e.kind === 'combat' || e.kind === 'proc') return procScore(row, e, w)
-  if (e.kind === 'worn') return wornScore(e, w, wornHasteFloor(row, cover))
+  if (e.kind === 'worn') return wornScore(e, w, wornHasteFloor(row, cover), row.stats.ATTACK)
   return focusScore(e, w, cover)
 }
 
@@ -376,7 +379,7 @@ export function setEffectScore(rows: Iterable<GearRow | null>, weights: BuildWei
     for (const e of row.effects) {
       if (focusEntry(e) !== null) continue
       // Every worn line's haste is set aside here and added once below.
-      total += e.kind === 'worn' ? wornScore(e, weights, Number.POSITIVE_INFINITY) : partScore(row, e, weights, NO_COVER)
+      total += e.kind === 'worn' ? wornScore(e, weights, Number.POSITIVE_INFINITY, row.stats.ATTACK) : partScore(row, e, weights, NO_COVER)
     }
   }
   const hasteGap = Math.max(0, (cover.get(HASTE_WORN) ?? 0) - (cover.get(HASTE_STAT) ?? 0))

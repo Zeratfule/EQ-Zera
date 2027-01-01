@@ -101,7 +101,8 @@ async function stepBeastlord(page: Page): Promise<void> {
   await page.click(NAV)
   await appears(page, VIEW)
   await pickClass(page, 'Beastlord')
-  check('Beastlord says the wiki has no walkthrough', await appears(page, '[data-testid="epics-empty"]', 5000))
+  // The wiki wrote the walkthrough in December 2026; until then this class had the empty state.
+  check('Beastlord has its walkthrough', (await page.locator('[data-testid="epics-empty"]').count()) === 0)
   check('…names the weapon', (await textOf(page, '[data-testid="epics-weapon"]')) === 'Claw of the Savage Spirit')
   const guide = await attrOf(page, '[data-testid="epics-link-eqprogression"]', 'href')
   check('…and still links its guide', guide === 'https://www.eqprogression.com/beastlord-1-0-epic-quest/', guide)

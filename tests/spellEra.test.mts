@@ -27,6 +27,10 @@
 //
 // No Electron, no network, no log: the committed JSON in the tree is what ships.
 //
+// THE EXAMPLE SPELL MOVED (2027-01-01 rescrape). The report was about `Sloths Healing`; Kunark opened on
+// EQ Legends, the wiki made it a level-58 spell of an era this server has, and it is rightly offered now.
+// `Cannibalize IV` (Shaman 58, Velious) is the badged row in its place, one level list with the sloth.
+//
 // Run: `npm test`.
 
 import test from 'node:test'
@@ -58,7 +62,7 @@ const combo = (...resolved: ClassAbbr[]): ComboClasses => ({ resolved, candidate
 test('the spells table is the same fetch as the pages and mobs beside it', () => {
   // One file, one `eraRevision` — the citation the item corpus already stands on. A spells table
   // fetched at a different revision of `Template:PageEra` would be a second opinion.
-  assert.equal(SIDECAR.eraRevision, 156232)
+  assert.equal(SIDECAR.eraRevision, 203758)
   const size = Object.keys(SIDECAR.spells).length
   assert.ok(size >= 2000, `only ${size} spell pages carry a verdict`)
   // Every value is a BOOLEAN. The mobs table's shape, for the mobs table's reason: only the OUT
@@ -74,12 +78,9 @@ test('the spells table is the same fetch as the pages and mobs beside it', () =>
   )
 })
 
-test('the ticket sanity rows: Sloths Healing out, Snails Healing in', () => {
-  assert.equal(verdict('Sloths Healing'), true)
-  assert.equal(verdict('Snails Healing'), false)
-  // Its third sibling too — the three shaman heal-over-times differ ONLY in era, which is why the
-  // report was about the panel rather than about one page.
-  assert.equal(verdict('Slugs Healing'), false)
+test('the ticket sanity rows: Cannibalize IV out, the shaman heal ladder in', () => {
+  assert.equal(verdict('Cannibalize IV'), true)
+  for (const name of ["Snail's Healing", "Slug's Healing", "Sloth's Healing"]) assert.equal(verdict(name), false, name)
 })
 
 test('the CLASSIC SUB-ERAS stay in era — Sky, Paineel and Hate are content this server has', () => {
@@ -105,11 +106,11 @@ test('the catalog reaches the table: all but a handful of its names carry a verd
 test('applySpellEra marks the badged rows and says nothing about the rest', () => {
   const { spells, report } = applySpellEra(RAW)
   const by = new Map(spells.map((s) => [s.name, s]))
-  assert.equal(by.get('Sloths Healing')?.outOfEra, true)
+  assert.equal(by.get('Cannibalize IV')?.outOfEra, true)
   // NOT `false` — absent. A `false` here is the field inviting a surface to write "in era" over a
   // page nobody has classified.
-  assert.equal('outOfEra' in (by.get('Snails Healing') ?? {}), false)
-  assert.ok(report.marked >= 200, `only ${report.marked} rows marked`)
+  assert.equal('outOfEra' in (by.get("Snail's Healing") ?? {}), false)
+  assert.ok(report.marked >= 100, `only ${report.marked} rows marked`)
   assert.ok(report.silent <= 5, `${report.silent} rows with no verdict`)
   assert.equal(report.table, Object.keys(SIDECAR.spells).length)
   // The marked set IS the badged set, name for name — the join invents nothing and drops nothing.
@@ -158,13 +159,13 @@ test('the join is non-mutating and idempotent, like the overlays it runs beside'
 
 test('the loaded DB and the spell card both carry the verdict', () => {
   const db = loadSpellDb()
-  const sloths = db.spells.find((s) => s.name === 'Sloths Healing')
+  const sloths = db.spells.find((s) => s.name === 'Cannibalize IV')
   assert.equal(sloths?.outOfEra, true)
-  const snails = db.spells.find((s) => s.name === 'Snails Healing')
+  const snails = db.spells.find((s) => s.name === "Snail's Healing")
   assert.equal(snails?.outOfEra, undefined)
   // The card's record — positive-only across the IPC too, so the chip cannot be drawn on silence.
-  assert.equal(buildSpellDetail(db, 'Sloths Healing').outOfEra, true)
-  assert.equal('outOfEra' in buildSpellDetail(db, 'Snails Healing'), false)
+  assert.equal(buildSpellDetail(db, 'Cannibalize IV').outOfEra, true)
+  assert.equal('outOfEra' in buildSpellDetail(db, "Snail's Healing"), false)
 })
 
 // ---------------------------------------------------------------------------------------------
@@ -174,26 +175,27 @@ test('the loaded DB and the spell card both carry the verdict', () => {
 const data = buildLevelUnlocks()
 
 test('the unlock dataset carries the verdict, positive-only', () => {
-  const sloths = data.spells.find((s) => s.name === 'Sloths Healing')
+  const sloths = data.spells.find((s) => s.name === 'Cannibalize IV')
   assert.equal(sloths?.outOfEra, true)
-  assert.deepEqual(sloths?.at, [{ cls: 'SHM', level: 50 }])
-  assert.equal('outOfEra' in (data.spells.find((s) => s.name === 'Snails Healing') ?? {}), false)
+  assert.deepEqual(sloths?.at, [{ cls: 'SHM', level: 58 }])
+  assert.equal('outOfEra' in (data.spells.find((s) => s.name === "Snail's Healing") ?? {}), false)
   const marked = data.spells.filter((s) => s.outOfEra === true).length
-  assert.ok(marked >= 100, `only ${marked} rows of the unlock dataset are badged`)
+  assert.ok(marked >= 40, `only ${marked} rows of the unlock dataset are badged`)
 })
 
-test('THE REPORT: a shaman at 50 is not offered Sloths Healing, and is still told it exists', () => {
-  const at50 = unlocksAtLevel(data, combo('SHM'), 50)
-  const shown = at50.spells.map((r) => r.name)
-  const folded = at50.outOfEraSpells.map((r) => r.name)
-  assert.equal(shown.includes('Sloths Healing'), false, 'the level list still offers it')
-  assert.equal(folded.includes('Sloths Healing'), true, 'the disclosure does not hold it either')
+test('THE REPORT: a shaman at 58 is not offered a Velious spell, and is still told it exists', () => {
+  const at58 = unlocksAtLevel(data, combo('SHM'), 58)
+  const shown = at58.spells.map((r) => r.name)
+  const folded = at58.outOfEraSpells.map((r) => r.name)
+  assert.equal(shown.includes("Sloth's Healing"), true, 'Kunark is in era: the sloth is a spell to buy now')
+  assert.equal(shown.includes('Cannibalize IV'), false, 'the level list still offers it')
+  assert.equal(folded.includes('Cannibalize IV'), true, 'the disclosure does not hold it either')
   // FOLDED, NOT DELETED — and the row behind the disclosure is the same row, card fields intact.
-  const row = at50.outOfEraSpells.find((r) => r.name === 'Sloths Healing')
+  const row = at58.outOfEraSpells.find((r) => r.name === 'Cannibalize IV')
   assert.equal(row?.spell?.outOfEra, true)
   assert.deepEqual(row?.classes, ['SHM'])
   // The headline number is what the player can actually go and buy — the folded row is not in it.
-  assert.equal(unlockCounts(at50).spells, at50.spells.length)
+  assert.equal(unlockCounts(at58).spells, at58.spells.length)
   assert.equal(shown.includes(folded[0]), false)
 })
 
@@ -224,11 +226,11 @@ test('every folded row is one the sidecar BADGED — the fold never runs on sile
 })
 
 test('the SEARCH still answers for a badged spell, and marks it (JOS-392 rows, JOS-393 chip)', () => {
-  const results = searchUnlockSpells(data.spells, tokenizeSpellQuery('sloths healing'), {
+  const results = searchUnlockSpells(data.spells, tokenizeSpellQuery('cannibalize iv'), {
     classes: [],
     currentLevel: null
   })
-  const row = results.rows.find((r) => r.name === 'Sloths Healing')
+  const row = results.rows.find((r) => r.name === 'Cannibalize IV')
   assert.ok(row, 'a search for the spell by name does not find it')
   // The row the panel draws reads the flag off the spell it carries — the chip's whole input.
   assert.equal(row.spell?.outOfEra, true)
@@ -236,6 +238,6 @@ test('the SEARCH still answers for a badged spell, and marks it (JOS-392 rows, J
   const snails = searchUnlockSpells(data.spells, tokenizeSpellQuery('snails healing'), {
     classes: [],
     currentLevel: null
-  }).rows.find((r) => r.name === 'Snails Healing')
+  }).rows.find((r) => r.name === "Snail's Healing")
   assert.equal(snails?.spell?.outOfEra, undefined)
 })

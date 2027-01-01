@@ -46,6 +46,7 @@
  * resume batch-by-batch instead of duplicating work (a batch file is written only after its
  * response arrived intact). Output keys are sorted, so a re-scrape produces a clean diff.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -91,7 +92,7 @@ async function api<T>(params: Record<string, string>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let res: Response
     try {
-      res = await fetch(url, { headers: { 'User-Agent': UA } })
+      res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
     } catch (err) {
       if (attempt >= MAX_RETRIES) throw err
       await sleep(wait)

@@ -36,6 +36,10 @@ const dbIndex = buildItemDbIndex(
   ) as ItemDbFile
 )
 
+// The wiki gave this ring a page by 2027-01-01. It stays unknown here, as it was when the fixture was
+// pinned: an item the database has not got is a case these tests are about.
+dbIndex.delete(itemKey("Djarn's Amethyst Ring"))
+
 /** `joinCell`'s three contributions, re-done here so these stay Electron-free node tests. */
 export const cells: SheetCellView[] = sheetCells(dump).cells.map((cell) => {
   if (!cell.item) return { ...cell, item: null }

@@ -1,0 +1,54 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_ixpacan.png
+
+| name              = Ixpacan
+| race              = [[Iksar]]
+| class             = [[Wizard]]
+| level             = 61
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[The Overthere]]
+| location          = (51, -1066, -564)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+Starts the quest for the [[Demi Lich Skullcap]].
+
+| known_loot = 
+
+<ul>
+<li> None</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer Skullcap 9th Rank]]
+
+}}
+
+[[Category:The Overthere]]
+[[Category:Necromancer Quests]]

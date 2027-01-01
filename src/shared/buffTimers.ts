@@ -78,6 +78,7 @@ import { buffAllowAllowed, buffAllowIsDefault, type BuffAllowPrefs } from './buf
 // node tests as a pure module, so the reference is erased at compile time and nothing follows it.
 import type { OverlayConfig, OverlayKind } from './types'
 import type { SpellLockoutsSnap } from './spellLockouts'
+import { currentSpellKey } from './spellRenames'
 
 // ----- the two TIMER SURFACES (JOS-119) -----
 
@@ -585,7 +586,7 @@ const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
  * are built from, which is the point of sharing it rather than writing a third copy.
  */
 export function timerNameKey(name: string): string {
-  return timerNameBase(name).toLowerCase()
+  return currentSpellKey(timerNameBase(name).toLowerCase())
 }
 
 /**

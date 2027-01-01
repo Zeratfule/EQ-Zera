@@ -8,7 +8,8 @@
 | classes = * [[Necromancer]] - Level 9
 | items_with_effect = 
 
-<ul><li> {{:Soulfiend Lance}} </li></ul>
+<ul><li> {{:Jade Reaver}} </li>
+<li> {{:Soulfiend Lance}} </li></ul>
 
 | slots = 
 

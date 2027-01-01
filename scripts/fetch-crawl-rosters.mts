@@ -32,6 +32,7 @@
  * from `index.php?action=raw`, which would be one request per zone: the law says pull in bulk through
  * the site's API where one exists, and one batched query fetches every zone page at once.
  */
+import { withWikiKey } from './sources/wikiKey'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -103,7 +104,7 @@ async function api<T>(params: Record<string, string>): Promise<T> {
     const last = attempt >= MAX_RETRIES
     let res: Response
     try {
-      res = await fetch(url, { headers: { 'User-Agent': UA } })
+      res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
     } catch (err) {
       if (last) throw err
       await sleep(wait)

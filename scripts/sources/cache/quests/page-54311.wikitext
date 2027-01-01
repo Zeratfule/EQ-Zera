@@ -1,0 +1,20 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Note to Oxyn
+|lucy_img_ID    = 861
+|statsblock     = 
+No Trade, Quest<br>
+Size: SMALL  WT: 1.5<br>
+Class: ALL<br>
+Race: ALL<br>
+|notes          = {{Item Lore|A note to Oxyn}}
+|relatedquests  = 
+
+* [[Crusader's Tests|Crusaders of Greenmist]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+
+[[Category:Cabilis]]
+[[Category:Shadow Knight Quests]]

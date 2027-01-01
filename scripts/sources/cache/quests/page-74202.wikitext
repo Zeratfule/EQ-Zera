@@ -1,0 +1,52 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_an_iksar_hermit.png
+
+| name              = an Iksar Hermit
+| race              = [[Iksar]]
+| class             = [[Necromancer]] GM
+| level             = 70
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Cabilis]]
+| location          = (-728, 502, 5)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+| known_loot = 
+
+<ul>
+<li> None</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_8th_Rank|Necromancer Skullcap]]
+
+}}
+
+[[Category:Cabilis]]
+[[Category:Necromancer Quests]]

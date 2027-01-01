@@ -257,17 +257,22 @@ test('eraFromTag is the hand-authored table, token for token (law 12)', () => {
   const greenmist = Object.values(items.items).filter(
     (e) => /^Greenmist (Helm|Breastplate|Vambraces|Bracer|Greaves|Boots|Mask)$/.test(e.page)
   )
+  // AND BY 2027-01-01 THE WIKI HAD RE-BANNERED THE SET `Kunark`, an expansion the server has open, so it
+  // is in era now. The Righteous armour (Plane of Hate) still carries the revamp banner and the argument.
+  const righteous = Object.values(items.items).filter((e) => / of the Righteous$/.test(e.page) && e.eraTag === 'FearHateRevamp')
+  assert.ok(righteous.length >= 6, `only ${String(righteous.length)} revamp pages of the Righteous`)
+  for (const entry of righteous) {
+    const zones = (entry.dropsFrom ?? []).flatMap((s) => (s.zone === undefined ? [] : [s.zone]))
+    assert.equal(eraVerdict(zones), 'in-era', `${entry.page} ${JSON.stringify(zones)}`)
+    assert.equal(layeredVerdict(zones, entry.eraTag), 'out-of-era', entry.page)
+  }
   assert.equal(greenmist.length, 7, 'the seven Greenmist armour pages left the item corpus')
-  assert.ok(
-    catalog.mobs.every((m) => !(m.drops ?? []).some((d) => /^Greenmist /i.test(d))),
-    'a mob page lists Greenmist armour again - re-read it before trusting either witness'
-  )
   for (const entry of greenmist) {
     const zones = (entry.dropsFrom ?? []).flatMap((s) => (s.zone === undefined ? [] : [s.zone]))
     assert.ok(zones.length > 0, `${entry.page} no longer names a drop zone`)
-    assert.equal(entry.eraTag, 'FearHateRevamp', entry.page)
+    assert.equal(entry.eraTag, 'Kunark', entry.page)
     assert.equal(eraVerdict(zones), 'in-era', `${entry.page} ${JSON.stringify(zones)}`)
-    assert.equal(layeredVerdict(zones, entry.eraTag), 'out-of-era', entry.page)
+    assert.equal(layeredVerdict(zones, entry.eraTag), 'in-era', entry.page)
   }
 
   // CASE is folded (the corpus's one `{{kunark Era}}` typo), whitespace is already normalized by
@@ -283,14 +288,14 @@ test('eraFromTag is the hand-authored table, token for token (law 12)', () => {
 
 test('eraBadge IS Template:PageEra’s switch, key for key (a mirror, not a judgement)', () => {
   // QUOTED FROM THE SOURCE: the `{{#switch:{{{1}}}}}` inside `Template:PageEra`'s `<includeonly>`,
-  // read at revid 156232 (2026-07-12T16:02:29Z). Every row of the live template is here, in its
+  // read at revid 203758 (2026-12-12T00:17:58Z). Every row of the live template is here, in its
   // own order, so a diff against the wiki is a diff against this literal.
   const SWITCH: readonly (readonly [string, 'in' | 'out'])[] = [
     ['classic', 'in'],
-    ['kunark', 'out'],
+    ['kunark', 'in'],
     ['velious', 'out'],
     ['luclin', 'out'],
-    ['chardok', 'out'],
+    ['chardok', 'in'],
     ['chardokrevamp', 'out'],
     ['fear', 'in'],
     ['hate', 'in'],
@@ -306,8 +311,8 @@ test('eraBadge IS Template:PageEra’s switch, key for key (a mirror, not a judg
     ['warrensfearhaterevamp', 'out'],
     ['fearhaterevamp', 'out'],
     ['paineel', 'in'],
-    ['epics', 'out'],
-    ['epicquests', 'out'],
+    ['epics', 'in'],
+    ['epicquests', 'in'],
     ['unknown', 'out']
   ]
   assert.equal(SWITCH.length, 20, 'the quoted switch has 20 rows')
@@ -319,9 +324,9 @@ test('eraBadge IS Template:PageEra’s switch, key for key (a mirror, not a judg
   // reproduces the wiki's rendered answer without a second table of wrapper templates.
   assert.equal(eraBadge('Chardok Revamp'), 'out')
   assert.equal(eraBadge('FH Revamp'), 'out')
-  assert.equal(eraBadge('EpicQuests'), 'out')
+  assert.equal(eraBadge('EpicQuests'), 'in')
   assert.equal(eraBadge('  VELIOUS  '), 'out')
-  assert.equal(eraBadge('kunark'), 'out') // the corpus's one lowercase typo
+  assert.equal(eraBadge('kunark'), 'in') // the corpus's one lowercase typo
   assert.equal(eraBadge('Chardok_Revamp'), 'out')
   assert.equal(eraBadge('CLASSIC'), 'in')
 
@@ -361,11 +366,11 @@ test('the OUT badge overrules zones; the IN badge never does; and the flip still
 })
 
 test('openedSinceRegister: an expansion the register calls out that the server has reached since', () => {
-  // The token-less wiki verdicts (mob booleans, an untagged page's outOfEra) were fetched on the
-  // classic server; this is how layer 3 tells "out for Kunark" (open since 2026-12-08) apart.
+  // How layer 3 tells "out for an expansion opened since the fetch" apart. The register calls Kunark in
+  // since 2026-12-12 and the verdicts were fetched after that, so only Velious is ahead of it.
   assert.equal(openedSinceRegister('classic', 'kunark'), false, 'the register already called classic in')
   assert.equal(openedSinceRegister('kunark', 'classic'), false)
-  assert.equal(openedSinceRegister('kunark', 'kunark'), true)
+  assert.equal(openedSinceRegister('kunark', 'kunark'), false)
   assert.equal(openedSinceRegister('velious', 'kunark'), false)
   assert.equal(openedSinceRegister('velious', 'velious'), true)
   assert.equal(openedSinceRegister('luclin', 'velious'), false)

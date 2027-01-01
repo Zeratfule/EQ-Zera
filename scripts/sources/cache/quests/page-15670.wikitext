@@ -1,4 +1,5 @@
-[[File:npc_lord_qyzar.png|frame|Lord Qyzar]]
+{{Kunark Era}}
+[[File:npc_lord_qyzar.png|thumb|Lord Qyzar]]
 {| class="questTopTable"
 ! ''' Start Zone: '''
 | [[Cabilis|East Cabilis]]
@@ -16,7 +17,7 @@
 | [[Crypt of Dalnir]]
 |-
 ! ''' Related NPCs: '''
-| [[a kly imprecator]], [[a spectral crusader]], [[an undead blacksmith]]
+| [[a wry kly imprecator]], [[a shy kly imprecator]], [[a sly kly imprecator]], [[a spectral crusader]], [[an undead blacksmith]]
 |}
 
 == Reward ==
@@ -143,15 +144,15 @@ You say, 'Grand forge?'
 
 : a spectral crusader points to the ground. 'Beyond the doors lies a forge unlike any other.'
 
-'''You need to collect three parts of the dagger and the hammer used to reunite them.  The three parts of the dagger drop from three different versions of a kly imprecator, each of which may be found in a different part of the dungeon.'''
+Collect the three dagger pieces and the [[Forge Hammer of Dalnir]]. Each [[A Kly Imprecator|Kly imprecator]] drops a different piece.
 
-* The first imprecator spawns on the second floor, in an alcove at +260, -885, -80.  From where you drop down to the level, head east, then north as though to get to the portal that exits the dungeon from that level.  Where you would turn west to go to the portal, go east instead, and follow the passage north, then west at the next junction, and the path will lead to the room where the next imprecator spawns.  This one drops a [[Dagger Hilt]] (identifies as "Hilt of Visceral Dagger").
+* On the second floor, find [[a wry kly imprecator]] in the Shackle Room alcove at +260, -885, -80.  From where you drop down to the level, head east, then north as though to get to the portal that exits the dungeon from that level.  Where you would turn west to go to the portal, go east instead, and follow the passage north, then west at the next junction, and the path will lead to the Shackle Room.  The imprecator drops a [[Dagger Hilt]] (identifies as "Hilt of Visceral Dagger").
 
 * Next, drop to the third floor and head south from the landing spot to reach a room with three decapitated statues to find an undead blacksmith.  His placeholder is by the north wall of the room at -45, -685, -190 (the same location as one of the journal scraps).  He drops a [[Forge Hammer of Dalnir]].
 
-* The second imprecator spawns at the altar in the church area, at +205, -610, -190.  He drops a [[Sharp Metal Shard]] (identifies as "Shard of Dagger"). '''PH will de-spawn after 8 minutes and then respawn after 12 minutes, making a 20 minute cycle with no player interaction.'''
+* Find [[a shy kly imprecator]] at the church altar on the third floor, at +205, -610, -190.  This imprecator drops a [[Sharp Metal Shard]] (identifies as "Shard of Dagger"). '''PH will de-spawn after 8 minutes and then respawn after 12 minutes, making a 20 minute cycle with no player interaction.'''
 
-* The third imprecator spawns in the last room on the left just before the dining room as you're heading south to where the Kly himself spawns, at +10, -155, -180.  The placeholder is whatever mob is standing near the lab table in that room.  He drops a [[Jagged Metal Shard]] (identifies as "Fragment of Dagger"). '''PH will de-spawn after 8 minutes and then respawn after 12 minutes, making a 20 minute cycle with no player interaction.'''
+* Find [[a sly kly imprecator]] by the lab table at +10, -155, -178.  Heading south toward the Kly, the laboratory is the last room on the left before the dining room.  If the imprecator is absent, the creature at the table is its placeholder.  The imprecator drops a [[Jagged Metal Shard]] (identifies as "Fragment of Dagger"). '''PH will de-spawn after 8 minutes and then respawn after 12 minutes, making a 20 minute cycle with no player interaction.'''
 
 * The [[Grand Forge]] is in a room down a passage on the right just before the Kly's room, at -230, +30, -180.  Remember this location if you're planning to do the Greenmist quest, since you'll have to use the forge and the nearby tormented tradesman for that as well.  The tradesman sees invis but is indifferent to all.
 

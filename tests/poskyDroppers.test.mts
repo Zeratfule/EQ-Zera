@@ -119,10 +119,10 @@ test('resolved droppers carry the level and zone the catalog states, verbatim', 
   const [dojorn] = skyDroppersFor('Efreeti War Maul')
   assert.equal(dojorn.name, 'Noble Dojorn')
   assert.equal(dojorn.page, 'Noble Dojorn')
-  // A RANGE-ish string, not a number — passed through exactly as the page writes it.
-  assert.equal(dojorn.level, '63+')
+  // A string, not a number — passed through exactly as the page writes it (`63+` until 2027-01-01).
+  assert.equal(dojorn.level, '63')
   assert.deepEqual(dojorn.zones, ['Plane of Sky'])
-  assert.equal(dropperFacts(dojorn), 'Noble Dojorn · level 63+ · Plane of Sky')
+  assert.equal(dropperFacts(dojorn), 'Noble Dojorn · level 63 · Plane of Sky')
 })
 
 // =============================================================================
@@ -138,24 +138,24 @@ test('isSkyMob matches the zone exactly — Skyfire/Skyshrine are NOT the Plane 
   assert.equal(isSkyMob({}), false)
 })
 
-test('Bixie Stinger: the unrestricted index answers with the WRONG item, the Sky gate refuses', () => {
+test('Bixie Stinger: the unrestricted index answers with the overworld bixies too, the Sky gate refuses them', () => {
   // Same name, different item. The catalog's hits are ordinary overworld bixies.
   const loose = droppersFor('Bixie Stinger', FULL_INDEX)
   assert.ok(loose.length > 0, 'the unrestricted index does resolve this name')
   assert.ok(
-    loose.every((m) => !isSkyMob(m)),
-    'and not one of its hits lives in the Plane of Sky'
+    loose.some((m) => !isSkyMob(m)),
+    'and some of its hits live outside the Plane of Sky'
   )
-  // Sky-gated: nothing. The tracker shows posky's own "BZ" instead of a wrong mob.
-  assert.deepEqual(skyDroppersFor('Bixie Stinger'), [])
+  // Sky-gated: posky's own "BZ", whose page has named the stinger since the 2027-01-01 rescrape.
+  assert.deepEqual(names(skyDroppersFor('Bixie Stinger')), ['Bazzt Zzzt'])
 })
 
-test('the Sky gate costs exactly ONE distinct item across the whole dataset', () => {
+test('the Sky gate costs no item in the whole dataset', () => {
   const items = new Set(QUESTS.flatMap((q) => q.items.map((i) => i.name)))
   const lost = [...items].filter(
     (n) => droppersFor(n, FULL_INDEX).length > 0 && skyDroppersFor(n).length === 0
   )
-  assert.deepEqual(lost, ['Bixie Stinger'])
+  assert.deepEqual(lost, [], 'Bixie Stinger was the one until Bazzt Zzzt listed it')
 })
 
 // =============================================================================
@@ -206,10 +206,7 @@ test('an item with no known dropper resolves EMPTY', () => {
   assert.deepEqual(skyDroppersFor('Wind Rune Meda'), [])
   assert.deepEqual(skyDroppersFor('Wind Rune Azia'), [])
   assert.deepEqual(skyDroppersFor('Wind Rune Ozah'), [])
-  // No Plane of Sky page lists this one (only same-named non-Sky items do; the gate test below).
-  // Large Sky Lapis held this line until the 2026-10-07 rescrape: the Eye of Veeshan page now
-  // lists it, which the positive assertion keeps honest.
-  assert.deepEqual(skyDroppersFor('Bixie Stinger'), [])
+  // Large Sky Lapis held this line until the 2026-10-07 rescrape: the Eye of Veeshan page lists it.
   assert.deepEqual(names(skyDroppersFor('Large Sky Lapis')), ['Eye of Veeshan'])
   // A name nothing in EverQuest has ever heard of.
   assert.deepEqual(skyDroppersFor('Sword of Nonexistence'), [])
@@ -251,21 +248,21 @@ test('itemCountKey variant folding: a `+N` upgrade resolves its BASE item droppe
 })
 
 test('more droppers than the cap fold into "+N more"', () => {
-  // Four Sky mobs drop this one — the only item in the dataset that overflows a cap of 3.
-  const four = skyDroppersFor('Crown Of Elemental Mastery')
-  assert.equal(four.length, 4)
-  const disp = dropperDisplay(four)
+  // Five Sky mobs drop this one — the only item in the dataset that overflows a cap of 3.
+  const five = skyDroppersFor('Crown Of Elemental Mastery')
+  assert.equal(five.length, 5)
+  const disp = dropperDisplay(five)
   assert.equal(disp.shown.length, DROPPER_DISPLAY_CAP)
-  assert.equal(disp.more, 1)
+  assert.equal(disp.more, 2)
   assert.equal(
-    dropperLabel(four),
-    'a fatestealer drake, a greater sphinx, a heartsbane drake +1 more'
+    dropperLabel(five),
+    'a fatestealer drake, a greater sphinx, a heartsbane drake +2 more'
   )
   // Under the cap: no overflow clause at all.
   assert.equal(dropperLabel(skyDroppersFor('Ceremonial Belt')), 'The Spiroc Lord')
   assert.equal(dropperLabel([]), '')
   // An explicit cap of 1 collapses the rest.
-  assert.equal(dropperLabel(four, 1), 'a fatestealer drake +3 more')
+  assert.equal(dropperLabel(five, 1), 'a fatestealer drake +4 more')
 })
 
 // =============================================================================
@@ -515,7 +512,7 @@ test('the item hover lists EVERY dropper, uncapped — the card has no line to b
   assert.deepEqual(itemDropFacts(itemFromScrape('Efreeti Mace')), {
     where: '',
     droppers: [
-      'Noble Dojorn · level 63+ · Plane of Sky',
+      'Noble Dojorn · level 63 · Plane of Sky',
       'Overseer of Air · level 63 · Plane of Sky',
       'the Hand of Veeshan · level 63 · Plane of Sky'
     ]

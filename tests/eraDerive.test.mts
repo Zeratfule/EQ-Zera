@@ -416,18 +416,16 @@ test('the CATALOG counts as a dropper witness beside the page (both, or neither 
   assert.equal(deriveEra(loot, corpusOf(loot), catalogs(catalog, SIDECAR)), null)
 })
 
-test('a dropper fetched OUT for an expansion the server has since opened does not decide (Kunark)', () => {
-  // The mob booleans carry no token and were fetched on the classic server, when every Kunark mob
-  // was out. A dropper standing in a zone the server opened since (Warsliks Woods, 2026-12-08) is
-  // reachable, so the every-dropper rule fails, from the page's zone heading or the catalog's.
+test('a dropper the wiki badges out with Kunark OPEN is out wherever it stands', () => {
+  // Until the 2027-01-01 fetch these booleans came from the classic server, when every Kunark mob was
+  // out, and a dropper in a Kunark zone decided nothing. The wiki has called Kunark in since 2026-12-12,
+  // so a mob it still badges out is out for being revamp or Velious content.
   const byPage = item('Sarnak Fang', { dropsFrom: [{ mob: 'a sarnak', zone: 'Warsliks Woods' }] })
-  assert.equal(deriveEra(byPage, corpusOf(byPage), catalogs(NO_MOBS, SIDECAR)), null)
+  assert.equal(deriveEra(byPage, corpusOf(byPage), catalogs(NO_MOBS, SIDECAR))?.verdict, 'out-of-era')
   const byCatalog = item('Sarnak Hide', { dropsFrom: [{ mob: 'a sarnak' }] })
-  assert.equal(deriveEra(byCatalog, corpusOf(byCatalog), catalogs(MOBS, SIDECAR)), null)
-  // An epic-chain piece a classic-zone spawn drops: its OWN banner names Kunark, the same reason.
+  assert.equal(deriveEra(byCatalog, corpusOf(byCatalog), catalogs(MOBS, SIDECAR))?.verdict, 'out-of-era')
   const piece = item('Epic Piece', { eraTag: 'EpicQuests', dropsFrom: [{ mob: 'an epic spawn', zone: 'Najena' }] })
-  assert.equal(deriveEra(piece, corpusOf(piece), catalogs(NO_MOBS, SIDECAR)), null)
-  // The revamp mob in a classic zone is untouched: Life's Guard above still reads out.
+  assert.equal(deriveEra(piece, corpusOf(piece), catalogs(NO_MOBS, SIDECAR))?.basis, 'drop-mob')
 })
 
 // ---- which edge gets reported -------------------------------------------------------------------

@@ -194,14 +194,12 @@ test('explicit class lists keep their order, dedupe, and drop annotations', () =
 test('the class table covers the whole committed corpus', () => {
   const seen = new Set<string>()
   let allRows = 0
-  let exceptRows = 0
   let noneRows = 0
   for (const entry of pages()) {
     const classes = entry.stats?.classes
     if (!classes) continue
     for (const t of classes) seen.add(t)
-    if (classes.includes('except')) exceptRows++
-    else if (classes.some((c) => c.toUpperCase() === 'ALL')) allRows++
+    if (classes.some((c) => c.toUpperCase() === 'ALL')) allRows++
     else if (classes.some((c) => c.toUpperCase() === 'NONE')) noneRows++
     const out = normalizeClasses(classes)
     assert.ok(out.length <= CLASS_ABBRS.length, `${entry.page} produced more than 16 classes`)
@@ -209,7 +207,8 @@ test('the class table covers the whole committed corpus', () => {
   }
   // Floors under the 2026-08-04 measurement (ALL 4752 bare rows, except 757, NONE 227).
   assert.ok(allRows >= 4000, `only ${allRows} plain ALL rows`)
-  assert.ok(exceptRows >= 700, `only ${exceptRows} 'except' rows`)
+  // The 757 `ALL except` rows are gone: by 2027-01-01 the wiki spells every class list out. The reader
+  // stays (an older share or a live page can still say it) and is pinned on its own above.
   assert.ok(noneRows >= 150, `only ${noneRows} NONE rows`)
   // The measured token inventory: 16 codes + ALL/All + NONE/None + except + two annotations —
   // plus `War`, the one Title Case class code the 2026-08-22 rescrape added (the case fold
@@ -227,8 +226,9 @@ test('the RND typo reads as Ranger, and the page it is on keeps all nine classes
   // RNG falls in the class order, and the 2026-08-22 scrape of the same page said
   // `ALL except SHD NEC WIZ MAG ENC`, which includes Ranger.
   assert.deepEqual(normalizeClasses(['PAL', 'RND', 'DRU']), ['PAL', 'RNG', 'DRU'])
+  // The wiki had fixed the typo itself by the 2027-01-01 rescrape.
   const bracers = index.get('bracers of erollisi')
-  assert.ok(bracers?.stats?.classes?.includes('RND'), 'the corpus still states the typo verbatim')
+  assert.ok(bracers?.stats?.classes?.includes('RNG'), 'Bracers of Erollisi lost its Ranger')
   assert.deepEqual(normalizeClasses(bracers.stats.classes), ['WAR', 'CLR', 'PAL', 'RNG', 'DRU', 'MNK', 'BRD', 'ROG', 'SHM'])
 })
 

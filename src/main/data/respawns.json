@@ -1,13 +1,7 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-11-25",
+ "scrapedAt": "2027-01-01",
  "rows": [
-  {
-   "key": "a alchemist`s acolyte",
-   "page": "A Alchemist`s Acolyte",
-   "text": "18 minutes",
-   "seconds": 1080
-  },
   {
    "key": "a bandit",
    "page": "A bandit (Eastern Karana)",
@@ -126,12 +120,6 @@
    "seconds": 1080
   },
   {
-   "key": "a dracoliche",
-   "page": "A dracoliche",
-   "text": "7 Days (+/- 8 Hours)",
-   "seconds": 604800
-  },
-  {
    "key": "a dusty werebat",
    "page": "A Dusty Werebat",
    "text": "22 min",
@@ -170,6 +158,12 @@
    "page": "A froglok crusader",
    "text": "10 min",
    "seconds": 600
+  },
+  {
+   "key": "a froglok exile",
+   "page": "A froglok exile",
+   "text": "12:13",
+   "seconds": 733
   },
   {
    "key": "a froglok guk shaman",
@@ -228,6 +222,11 @@
    "text": "Triggered"
   },
   {
+   "key": "a goblin aggressor",
+   "page": "A goblin aggressor",
+   "text": "?"
+  },
+  {
    "key": "a goblin headmaster",
    "page": "A Goblin Headmaster",
    "text": "6 mins",
@@ -262,6 +261,11 @@
    "text": "?"
   },
   {
+   "key": "a greater war boned skeleton",
+   "page": "A greater war boned skeleton",
+   "text": "?"
+  },
+  {
    "key": "a guard",
    "page": "A Guard",
    "text": "7m 30s",
@@ -272,6 +276,11 @@
    "page": "A Guardian Wurm",
    "text": "13 minutes",
    "seconds": 780
+  },
+  {
+   "key": "a gyrating goo",
+   "page": "A gyrating goo",
+   "text": "?"
   },
   {
    "key": "a halfling skeleton",
@@ -330,6 +339,11 @@
    "seconds": 360
   },
   {
+   "key": "a mortuary fungus",
+   "page": "A mortuary fungus",
+   "text": "?"
+  },
+  {
    "key": "a plasmatic priest",
    "page": "A Plasmatic Priest",
    "text": "Triggered"
@@ -351,6 +365,11 @@
    "page": "A reanimated hand (Unrest)",
    "text": "7:30",
    "seconds": 450
+  },
+  {
+   "key": "a reflective soul",
+   "page": "A reflective soul",
+   "text": "?"
   },
   {
    "key": "a ry'gorr messenger",
@@ -409,6 +428,16 @@
    "seconds": 72
   },
   {
+   "key": "a shai`din savant",
+   "page": "A Shai`din Savant",
+   "text": "?"
+  },
+  {
+   "key": "a shy kly imprecator",
+   "page": "A shy kly imprecator",
+   "text": "20-minute cycle reported (placeholder despawns after 8 minutes, next spawn 12 minutes later)"
+  },
+  {
    "key": "a silverflank guardian",
    "page": "A Silverflank guardian",
    "text": "10 minutes",
@@ -433,9 +462,19 @@
    "seconds": 10800
   },
   {
+   "key": "a sly kly imprecator",
+   "page": "A sly kly imprecator",
+   "text": "20-minute cycle reported (placeholder despawns after 8 minutes, next spawn 12 minutes later)"
+  },
+  {
    "key": "a soul tamer",
    "page": "A soul tamer",
    "text": "Triggered"
+  },
+  {
+   "key": "a spectral courier",
+   "page": "A spectral courier",
+   "text": "?"
   },
   {
    "key": "a spectral shimmer",
@@ -479,8 +518,8 @@
   {
    "key": "a teir`dal priest",
    "page": "A Teir`Dal priest",
-   "text": "4:27",
-   "seconds": 267
+   "text": "2:34",
+   "seconds": 154
   },
   {
    "key": "a teir`dal priestess",
@@ -505,6 +544,12 @@
    "page": "A Teir`Dal shadowknight",
    "text": "4:27",
    "seconds": 267
+  },
+  {
+   "key": "a teir`dal spellbinder",
+   "page": "A Teir`Dal Spellbinder",
+   "text": "2:56",
+   "seconds": 176
   },
   {
    "key": "a tesch mas gnoll",
@@ -562,6 +607,12 @@
    "text": "Triggered"
   },
   {
+   "key": "a tottering ape",
+   "page": "A tottering ape",
+   "text": "About 5 minutes",
+   "seconds": 300
+  },
+  {
    "key": "a treant",
    "page": "A Treant",
    "text": "4 min (South Karana) - 6 min 30 sec (West Karana)"
@@ -575,8 +626,8 @@
   {
    "key": "a troll marauder",
    "page": "A Troll Marauder",
-   "text": "2m 27s",
-   "seconds": 147
+   "text": "3:00",
+   "seconds": 180
   },
   {
    "key": "a tundra yeti",
@@ -655,6 +706,12 @@
    "key": "an agitated snowfang",
    "page": "An Agitated Snowfang",
    "text": "Triggered"
+  },
+  {
+   "key": "an alchemist`s acolyte",
+   "page": "An Alchemist`s Acolyte",
+   "text": "18 minutes",
+   "seconds": 1080
   },
   {
    "key": "an ancient croc",
@@ -785,6 +842,11 @@
    "seconds": 720
   },
   {
+   "key": "arisen commander",
+   "page": "Arisen Commander",
+   "text": "?"
+  },
+  {
    "key": "arisen thaumaturgist",
    "page": "Arisen Thaumaturgist",
    "text": "4:30",
@@ -795,6 +857,11 @@
    "page": "Asaka L`Rei",
    "text": "4:27",
    "seconds": 267
+  },
+  {
+   "key": "assistant t`os",
+   "page": "Assistant T`os",
+   "text": "(2155, 1589, -37)"
   },
   {
    "key": "atdehim sqonci",
@@ -1280,10 +1347,9 @@
    "seconds": 3600
   },
   {
-   "key": "dread",
-   "page": "Dread",
-   "text": "Every 72 hours +- 8 hours",
-   "seconds": 259200
+   "key": "dread wraith",
+   "page": "Dread Wraith",
+   "text": "?"
   },
   {
    "key": "drosco",
@@ -1296,18 +1362,6 @@
    "page": "Dru Razbind",
    "text": "400 sec",
    "seconds": 400
-  },
-  {
-   "key": "drusella sathir",
-   "page": "Drusella Sathir",
-   "text": "24 hours",
-   "seconds": 86400
-  },
-  {
-   "key": "druushk",
-   "page": "Druushk",
-   "text": "7 days +/- 8(?) hours",
-   "seconds": 604800
   },
   {
    "key": "dyrna nlith",
@@ -1374,6 +1428,11 @@
    "seconds": 540
   },
   {
+   "key": "enraged pawbuster",
+   "page": "Enraged Pawbuster",
+   "text": "?"
+  },
+  {
    "key": "entariz",
    "page": "Entariz",
    "text": "8 Hours",
@@ -1417,8 +1476,7 @@
   {
    "key": "faydedar",
    "page": "Faydedar",
-   "text": "7 Days (+/- 8 Hours Variance)",
-   "seconds": 604800
+   "text": "N/A"
   },
   {
    "key": "fire goblin bartender",
@@ -1461,12 +1519,6 @@
    "page": "Frebin Tinderhue",
    "text": "7 min",
    "seconds": 420
-  },
-  {
-   "key": "fright",
-   "page": "Fright",
-   "text": "Every 72 hours +- 8 hours",
-   "seconds": 259200
   },
   {
    "key": "froglok chef",
@@ -1553,8 +1605,8 @@
   {
    "key": "glubbsink",
    "page": "Glubbsink",
-   "text": "6:40",
-   "seconds": 400
+   "text": "~9 minutes",
+   "seconds": 540
   },
   {
    "key": "glynda smeltpot",
@@ -1569,6 +1621,12 @@
    "seconds": 400
   },
   {
+   "key": "gnashing kobold",
+   "page": "Gnashing Kobold",
+   "text": "5:00",
+   "seconds": 300
+  },
+  {
    "key": "goblin drunkard",
    "page": "Goblin Drunkard",
    "text": "7 min 12s",
@@ -1579,12 +1637,6 @@
    "page": "Goblin Janitor",
    "text": "1 hour",
    "seconds": 3600
-  },
-  {
-   "key": "gorenaire",
-   "page": "Gorenaire",
-   "text": "7 Days (+/- 8 hours)",
-   "seconds": 604800
   },
   {
    "key": "gozzrem",
@@ -1921,6 +1973,11 @@
    "seconds": 960
   },
   {
+   "key": "gyrating green slime",
+   "page": "Gyrating Green Slime",
+   "text": "?"
+  },
+  {
    "key": "hadden",
    "page": "Hadden",
    "text": "6 to 8 minutes"
@@ -1956,8 +2013,7 @@
   {
    "key": "hoshkar",
    "page": "Hoshkar",
-   "text": "7 days +/- 8(?) hours",
-   "seconds": 604800
+   "text": "N/A"
   },
   {
    "key": "ice goblin caster",
@@ -2059,6 +2115,12 @@
    "page": "Kazen Fecae",
    "text": "2 hours",
    "seconds": 7200
+  },
+  {
+   "key": "keeper of the tombs",
+   "page": "Keeper of the Tombs",
+   "text": "~20 minutes",
+   "seconds": 1200
   },
   {
    "key": "keljemor",
@@ -2327,6 +2389,11 @@
    "seconds": 259200
   },
   {
+   "key": "mighty golem",
+   "page": "Mighty Golem",
+   "text": "?"
+  },
+  {
    "key": "miragul",
    "page": "Miragul",
    "text": "Triggered"
@@ -2340,7 +2407,7 @@
   {
    "key": "mortificator syythrak",
    "page": "Mortificator Syythrak",
-   "text": "2 hours",
+   "text": "2 hours (probably not)",
    "seconds": 7200
   },
   {
@@ -2361,6 +2428,12 @@
    "seconds": 3600
   },
   {
+   "key": "myconid spore king",
+   "page": "Myconid Spore King",
+   "text": "22 minutes",
+   "seconds": 1320
+  },
+  {
    "key": "nanzata the warder",
    "page": "Nanzata the Warder",
    "text": "?"
@@ -2373,8 +2446,7 @@
   {
    "key": "nexona",
    "page": "Nexona",
-   "text": "7 days +/- 8(?) hours",
-   "seconds": 604800
+   "text": "N/A"
   },
   {
    "key": "nyzil bloodforge",
@@ -2418,6 +2490,11 @@
    "seconds": 7200
   },
   {
+   "key": "packleader tomar",
+   "page": "Packleader Tomar",
+   "text": "?"
+  },
+  {
    "key": "pained soul",
    "page": "Pained Soul",
    "text": "6 min 40 sec",
@@ -2443,8 +2520,7 @@
   {
    "key": "phara dar",
    "page": "Phara Dar",
-   "text": "7 days +/- 8(?) hours",
-   "seconds": 604800
+   "text": "N/A"
   },
   {
    "key": "phenocryst",
@@ -2459,6 +2535,11 @@
   {
    "key": "pietro drast",
    "page": "Pietro Drast",
+   "text": "?"
+  },
+  {
+   "key": "plaguebone warlord",
+   "page": "Plaguebone Warlord",
    "text": "?"
   },
   {
@@ -2494,12 +2575,6 @@
    "page": "Rahotep",
    "text": "6:40",
    "seconds": 400
-  },
-  {
-   "key": "reckless efreeti",
-   "page": "Reckless efreeti",
-   "text": "70 min",
-   "seconds": 4200
   },
   {
    "key": "refugee splitpaw",
@@ -2593,12 +2668,6 @@
    "seconds": 604800
   },
   {
-   "key": "severilous",
-   "page": "Severilous",
-   "text": "7 Days (+/- 8 Hours Variance)",
-   "seconds": 604800
-  },
-  {
    "key": "shadow treebright",
    "page": "Shadow Treebright",
    "text": "6:40",
@@ -2649,12 +2718,6 @@
    "page": "Siltria Marwind",
    "text": "6:40 min",
    "seconds": 400
-  },
-  {
-   "key": "silverwing",
-   "page": "Silverwing",
-   "text": "7 days +/- 8(?) hours",
-   "seconds": 604800
   },
   {
    "key": "singe",
@@ -2762,12 +2825,6 @@
    "seconds": 1080
   },
   {
-   "key": "talendor",
-   "page": "Talendor",
-   "text": "7 Days (+/- 8 Hours Variance)",
-   "seconds": 604800
-  },
-  {
    "key": "tani n`mar",
    "page": "Tani N`Mar",
    "text": "15:00",
@@ -2820,10 +2877,9 @@
    "seconds": 604800
   },
   {
-   "key": "terror",
-   "page": "Terror",
-   "text": "Every 72 hours +- 8 hours",
-   "seconds": 259200
+   "key": "terror wraith",
+   "page": "Terror Wraith",
+   "text": "?"
   },
   {
    "key": "thar kelgand",
@@ -2932,8 +2988,7 @@
   {
    "key": "trakanon",
    "page": "Trakanon",
-   "text": "3 Days (+/- 8 hours)",
-   "seconds": 259200
+   "text": "Raid Instance"
   },
   {
    "key": "troll mercenary",
@@ -3029,8 +3084,7 @@
   {
    "key": "venril sathir",
    "page": "Venril Sathir",
-   "text": "3 Days (+/- 8 Hours Variance)",
-   "seconds": 259200
+   "text": "N/A"
   },
   {
    "key": "venril sathir's remains",
@@ -3094,6 +3148,12 @@
    "seconds": 400
   },
   {
+   "key": "warder cecilia",
+   "page": "Warder Cecilia",
+   "text": "15 minutes",
+   "seconds": 900
+  },
+  {
    "key": "warlord skargus",
    "page": "Warlord Skargus",
    "text": "Triggered"
@@ -3123,6 +3183,11 @@
    "seconds": 604800
   },
   {
+   "key": "wurm",
+   "page": "Wurm",
+   "text": "?"
+  },
+  {
    "key": "xalgoz",
    "page": "Xalgoz",
    "text": "30 minutes",
@@ -3136,8 +3201,7 @@
   {
    "key": "xygoz",
    "page": "Xygoz",
-   "text": "7 days +/- 8(?) hours",
-   "seconds": 604800
+   "text": "Never"
   },
   {
    "key": "ymmeln",

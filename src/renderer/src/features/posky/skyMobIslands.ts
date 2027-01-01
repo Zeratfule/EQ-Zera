@@ -33,8 +33,8 @@
 // it agrees with the derivation everywhere it overlaps. But its strings are a DIFFERENT vocabulary
 // ("Plane of Sky - Island 1.5" for Noble Dojorn, "Efreeti Cycle (Island 4)" for Overseer of Air),
 // and `islandOf`'s `\d+` would read `Island 1.5` as `Island 1` — inventing a precision the source
-// does not have, on rows nobody reported and nobody has checked. This table therefore carries the
-// ONE row that was verified, and `tests/skyMobIslands.test.mts` proves the other twenty-odd Sky
+// does not have, on rows nobody reported and nobody has checked. This table therefore carries only
+// rows that were verified, and `tests/skyMobIslands.test.mts` proves the other twenty-odd Sky
 // mobs' islands are byte-identical with the overlay in place.
 //
 // THE ENTRY STATES WHAT IT REPLACES, the `SpellCorrection` idempotence rule: `derived` is what the
@@ -54,29 +54,16 @@ export interface SkyMobIsland {
   evidence: string
 }
 
-export const SKY_MOB_ISLANDS: readonly SkyMobIsland[] = [
-  {
-    page: 'Protector of Sky',
-    island: 'Island 2',
-    // 2026-08-22 rescrape: the mob page (edited 2026-08-21) now lists Azarack Skin/Blood in its
-    // loot, so the join derives Island 2 AS WELL AS the spurious Island 7 - the row is still
-    // needed to trim the 7, and "droppable when derived equals [island] exactly" is the audit
-    // test's rule for when it stops being needed.
-    derived: ['Island 2', 'Island 7'],
-    evidence:
-      'eqlwiki Protector of Sky states "Location: 2nd Island"; the Rogue Test of Thievery page ' +
-      'writes its Gem of Invigoration as "(Protector of Sky - Island 2 Boss)"; posky\'s own two ' +
-      'PoS rows (Azarack Skin, Azarack Blood) say Island 2; bosses.json says "Plane of Sky - ' +
-      'Island 2". The derived Island 7 comes from Gem of Invigoration, which its item page calls ' +
-      'a drop off "any trash on island 7 (SotS)" - true about the item, not about this mob.'
-  }
-]
-
-const BY_PAGE: ReadonlyMap<string, SkyMobIsland> = new Map(SKY_MOB_ISLANDS.map((e) => [e.page, e]))
+/**
+ * EMPTY SINCE THE 2027-01-01 RESCRAPE. Its one row was Protector of Sky (on Island 2, derived as
+ * Island 7 through Gem of Invigoration); the wiki took that gem off the mob's page, so the join says
+ * Island 2 by itself and the audit rule retired the row. The next such mob is one entry here.
+ */
+export const SKY_MOB_ISLANDS: readonly SkyMobIsland[] = []
 
 /** The overlay row for a mob page, or undefined. Exported for the audit test. */
 export function skyMobIslandFor(page: string): SkyMobIsland | undefined {
-  return BY_PAGE.get(page)
+  return SKY_MOB_ISLANDS.find((e) => e.page === page)
 }
 
 /**
@@ -88,7 +75,11 @@ export function skyMobIslandFor(page: string): SkyMobIsland | undefined {
  * somebody else's trash. The item's own `where` is untouched and still reads verbatim on the
  * item's hover card (`itemDropFacts`), which is the surface that is actually about the item.
  */
-export function mobIslands(page: string, derived: readonly string[]): string[] {
-  const hit = BY_PAGE.get(page)
+export function mobIslands(
+  page: string,
+  derived: readonly string[],
+  rows: readonly SkyMobIsland[] = SKY_MOB_ISLANDS
+): string[] {
+  const hit = rows.find((e) => e.page === page)
   return hit ? [hit.island] : [...derived]
 }

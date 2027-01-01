@@ -168,7 +168,7 @@ test('step sources: a heading step gives way to the step that says who; a hand-i
   const rogue = byName('Rogue Epic Quest')
   const locs = questLocations(rogue, index)
   const pouch = itemNeed("Stanos' Pouch", ctx(rogue, locs), false).from
-  assert.equal(pouch?.step, 2, 'step 1 is the bare heading "Obtain Stanos\' Pouch"')
+  assert.equal(pouch?.step, 5, 'step 4 is the bare heading "Stage 1: Stanos\' Pouch"')
   assert.equal(pouch?.npc, 'Malka Rale')
   const parchment = itemNeed('Combined Parchment', ctx(rogue, locs), false).from
   assert.equal(parchment?.npc, 'Stanos Herkanor')

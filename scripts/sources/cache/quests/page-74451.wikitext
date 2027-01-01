@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_the_spirit_of_sorrow.png
+
+| name              = The Spirit of Sorrow
+| race              = [[Alligator]]
+| class             = 
+| level             = 55
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Swamp of No Hope]]
+| location          = (-2900, 2187, -11)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found near the surface of the water northeast of [[Scout ODyer]]. Spawns when [[Scout ODyer]] is given the [[Official Seal of the Khati Sha]], and attacks whoever turned in the seal. Part of the [[Beastlord Epic Quest]].
+
+Loot the [[Totem of the Alligator]] and return it to [[Scout ODyer]]. Magic resist of 150 or more is recommended because of its Death Roll ability.
+
+| known_loot = 
+
+<ul><li> {{:Totem of the Alligator}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Swamp of No Hope]]
+[[Category:Beastlord Quests]]

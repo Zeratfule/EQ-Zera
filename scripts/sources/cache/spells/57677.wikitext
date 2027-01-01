@@ -10,6 +10,11 @@
 * [[Beastlord]] - Level 23
 
 
+| items_with_effect = 
+
+<ul><li> {{:Drolvarg Warbow}}
+</li></ul>
+
 | slots = 
 
 {{SpellSlotRow | 1 | Decrease Current Hit Points by 136 }}
@@ -27,8 +32,8 @@
 | spell_type = Direct Damage
 | resist = Cold (0)
 
-| msg_cast_on_you = You stagger as spirits of frost slam against you.
-| msg_cast_on_other = Someone staggers as spirits of frost slam against them.
+| msg_cast_on_you = You stagger as a dagger of frost slams into you.
+| msg_cast_on_other = Soandso staggers as a dagger of frost slams into them.
 | msg_wears_off = 
 
 | where_to_obtain = <ul><li>[[Beastlord#Spell Vendors|Beastlord Spell Vendors]]</li></ul>

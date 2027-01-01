@@ -57,6 +57,8 @@ export const MOB_SCRAPED_AT: string = catalog.scrapedAt ?? ''
 export interface MobHit {
   entry: MobEntry
   score: number
+  /** How well the NAME alone answers the query; 0 when the match needed the zone. */
+  named: number
 }
 
 /** How many hits the UI lists. A ranked list, not a page of 7,866. */
@@ -77,7 +79,8 @@ function haystacks(): string[][] {
 /**
  * Search the catalog by name + zone.
  *
- * ORDER. Score desc, then DROP COUNT desc — with names as ambiguous as EQ's ("a bandit" is
+ * ORDER. Score desc, then a match on the NAME over one that needed the zone (`Cazic Thule` is a god
+ * before it is the temple's hundred lizards), then DROP COUNT desc — with names as ambiguous as EQ's ("a bandit" is
  * nine pages), the row that can actually answer "what does it drop" is the more useful one —
  * then page title, so the ranking is fully deterministic and never depends on scrape order.
  *
@@ -93,11 +96,12 @@ export function searchMobs(text: string, limit: number = DEFAULT_LIMIT): MobHit[
   for (let i = 0; i < MOB_CATALOG.length; i++) {
     const score = scoreQuery(query, hay[i])
     if (score == null) continue
-    hits.push({ entry: MOB_CATALOG[i], score })
+    hits.push({ entry: MOB_CATALOG[i], score, named: scoreQuery(query, tokenize(MOB_CATALOG[i].name)) ?? 0 })
   }
   hits.sort(
     (a, b) =>
       b.score - a.score ||
+      b.named - a.named ||
       (b.entry.drops?.length ?? 0) - (a.entry.drops?.length ?? 0) ||
       (a.entry.page < b.entry.page ? -1 : a.entry.page > b.entry.page ? 1 : 0)
   )

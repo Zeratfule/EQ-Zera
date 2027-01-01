@@ -91,9 +91,7 @@ test('the per-item stats FOLD BACK into the totals, to the digit', () => {
 
 test('an item the database never had says so, and states nothing for it', () => {
   const profile = profileOf()
-  // MEASURED, and it is the same one the sheet's own totals count as unknown: the wiki page for
-  // `Djarn's Amethyst Ring` is titled without the apostrophe (law 12 forbids closing that with a
-  // matcher). The cell still draws, and the body says why it is empty rather than looking empty.
+  // The ring the fixture withholds from the database. The cell still draws, and the body says why it is empty rather than looking empty.
   const unknown: string[] = []
   for (const cell of profile.cells) if (!cell.known) unknown.push(cell.item)
   assert.deepEqual(unknown, ["Djarn's Amethyst Ring +1"])

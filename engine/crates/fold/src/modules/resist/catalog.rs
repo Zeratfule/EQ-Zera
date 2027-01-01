@@ -371,8 +371,8 @@ mod tests {
     #[test]
     fn the_committed_mob_catalog_answers_by_either_spelling() {
         // The page's `|name` is the spelling a `/con` prints; the folded key finds it any casing.
-        assert!(catalog_knows("a Alchemist`s Acolyte"));
-        assert!(catalog_knows("A ALCHEMIST'S ACOLYTE"));
+        assert!(catalog_knows("an Alchemist`s Acolyte"));
+        assert!(catalog_knows("AN ALCHEMIST'S ACOLYTE"));
         assert!(!catalog_knows("Dranix"));
     }
 

@@ -41,7 +41,7 @@ Compare to the necromancer's [[Dead Man Floating]].
 | where_to_obtain = 
 
 {{SpellWhereTable|
-{{SpellWhereRowB | [[Cabilis|East Cabilis]] | [[Lord Vizaroth]] | Temple of Terror (West Tower - Basement) | (1128,-98) }}
+{{SpellWhereRowB | [[Cabilis|East Cabilis]] | [[Lord Vizaroth]] | Lower Level of the Palace) | (966, 251) }}
 {{SpellWhereRow  | [[The Overthere]] | [[Grubmar Hartblak]] | Outpost | (2748,2351) }}
 }}
 

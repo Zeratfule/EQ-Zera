@@ -1,0 +1,24 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Essence of Rathe
+|lucy_img_ID    = 836
+|statsblock     = 
+Size: TINY  WT: 0.1<br>
+Class: ALL<br>
+Race: ALL<br>
+|merchant_value = 1p 7g 1s 4c
+|notes          = In EQ Live, this is used for [[Spell Research]], but is just vendor treasure in EQ Legends except for a couple of quests.
+|dropsfrom      = 
+
+Various Level 40 - 50 Mobs
+
+|relatedquests  = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+
+[[Category:Necromancer Quests]]
+[[Category:Tradeskill Ingredient]]

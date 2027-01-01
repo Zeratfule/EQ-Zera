@@ -1,0 +1,42 @@
+{{EpicQuests Era}}
+{{Spellpage|
+
+| spellname = Rage of Keras
+| spellicon = 10
+| description = Grants the following effects to yourself: increases additional attack speed by 10%.
+| Table = {{{Table|0}}}
+| TableLevel = {{{TableLevel|}}}
+
+| classes = 
+
+No eligible class
+
+| items_with_effect = 
+
+<ul><li> {{:Kerasian Axe of Ire}}
+</li></ul>
+
+| slots = 
+
+{{SpellSlotRow | 1 | Increase Additional Attack Speed by 10% }}
+
+| skill = 
+| mana = 
+| range = 100
+| casting_time = Instant
+| fizzle_time = 
+| recast_time = 
+| duration = 7:30 (11:12)
+| target_type = Self
+| spell_type = 
+| resist = 
+
+| msg_cast_on_you = The rage of Keras kindles your spirit.
+| msg_cast_on_other = Soandso's body is filled with the rage of Keras.
+| msg_wears_off = The rage of Keras leaves you.
+
+| where_to_obtain = 
+
+}}
+
+[[Category:Worn Effects]]

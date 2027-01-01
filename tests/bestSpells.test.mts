@@ -353,10 +353,10 @@ test('JOS-445 acceptance, now in the DD tab: a wizard at 35 finds Garrisons in t
   assert.equal(row.gainedAt, 18)
   assert.equal(row.metrics.damage, 333, 'the L34 end of the ramp, not the L18 end')
   // THE TWO READERS AGREE (the JOS-444 ∩ JOS-445 seam, closed at merge): the re-evaluation
-  // divides by the same sustained cycle main's own fold does — 333 over 4.5s (3.0 cast + 1.5
-  // recast), never the cast-only 111 a wire without `recastMs` would have produced.
-  assert.equal(row.metrics.dps, 74, 'sustained dps, recast included, matching the unlock fold')
-  assert.equal(row.metrics.recastMs, 1500)
+  // divides by the same sustained cycle main's own fold does — 333 over 4.0s (3.0 cast + 1.0
+  // recast; the wiki said 1.5 until December 2026), never the cast-only 111 a wire without `recastMs` would have produced.
+  assert.equal(row.metrics.dps, 83.3, 'sustained dps, recast included, matching the unlock fold')
+  assert.equal(row.metrics.recastMs, 1000)
 })
 
 test('the committed dataset carries the re-evaluation inputs the readout needs', () => {

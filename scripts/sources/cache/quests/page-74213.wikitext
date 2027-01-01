@@ -1,0 +1,54 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_an_angered_spirit.png
+
+| name              = An angered spirit
+| race              = [[Iksar]] ghost
+| class             = [[Warrior]]
+| level             = 49
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Emerald Jungle]]
+| location          = (3480, 1290, -340)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+This ghost is in the ruins at the north end of [[Emerald Jungle]].
+
+| known_loot = 
+
+<ul>
+<li> {{:Poisoned Soul}}</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}
+
+[[Category:Emerald Jungle]]
+[[Category:Necromancer Quests]]

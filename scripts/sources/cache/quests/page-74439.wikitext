@@ -1,0 +1,54 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_weapons_master_paqas.png
+
+| name              = Weapons Master Paqas
+| race              = [[Kerran]]
+| class             = 
+| level             = 50
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Butcherblock Mountains]]
+| location          = (-1163, -1955, 3)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found near the [[Greater Faydark]] zone entrance. Part of the [[Beastlord Epic Quest]].
+
+* Give him [[Zimor's Receipt]] to receive [[Paqas's Collection Box]].
+* Combine two [[Gem of the Void]], one [[Chunk of Dense Fungal Padding]] and one [[Shard of Skyiron]] in the box to make the [[Sealed Collection Box]].
+* Give him the [[Sealed Collection Box]] to receive two [[Jagged Claw of Rending]]. Do not hand him the four components directly.
+
+| known_loot = 
+
+* None
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Butcherblock Mountains]]
+[[Category:Beastlord Quests]]

@@ -1,0 +1,20 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Bottle of Liquid Deklium
+|lucy_img_ID    = 694
+|statsblock     = 
+No Trade, Quest<br>
+Size: SMALL  WT: 1.0<br>
+Class: ALL<br>
+Race: ALL<br>
+|notes          = 
+|relatedquests  = 
+
+* [[Crusader's Tests|Crusaders of Greenmist (#8)]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+
+[[Category:Cabilis]]
+[[Category:Shadow Knight Quests]]

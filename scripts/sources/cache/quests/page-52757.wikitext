@@ -1,0 +1,27 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Chunk of Tynnonium
+|lucy_img_ID    = 1138
+|statsblock     = 
+No Trade, Quest<br>
+Size: LARGE  WT: 20.0<br>
+Class: ALL<br>
+Race: ALL<br>
+|notes          = 
+|dropsfrom      = 
+
+[[The Overthere]]
+
+* [[a glowing cliff golem]]
+
+|relatedquests  = 
+
+* [[Crusader's Tests|Crusaders of Greenmist (#8)]]
+
+}}</onlyinclude>
+
+
+[[Category:Quest Items]]
+
+[[Category:Shadow Knight Quests]]
+[[Category:The Overthere]]

@@ -1,0 +1,131 @@
+{{Kunark Era}}
+In ''Rulers of Kunark'' there are many spells that only drop from monsters around Kunark.  Additionally the seven primary caster classes - [[Cleric]], [[Druid]], [[Enchanter]], [[Magician]], [[Necromancer]], [[Shaman]], and [[Wizard]] - have spells that are acquired by collecting duplicates of some dropped spells and turning them into NPCs for spells that cannot be acquired any other way.
+
+In original Kunark, these quests were split between The Overthere and Firiona Vie, but in EQ Legends there is only one NPC per class and they are all conveniently located together in Cabilis, near the Lake of Ill Omen city gates (-175, 300).
+
+A list of the spells accepted, rewarded, and the NPC can be found below.
+
+[[File:npc_frist_furtun.png|thumb|[[Frist Furtun]]]]
+== Cleric ==
+
+'''Accepted Spells'''
+* [[Death Pact]]
+* [[Reckoning]]
+* [[Upheaval]]
+* [[Yaulp IV]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Heroic Bond]]
+* [[Sunskin]]
+* [[Unswerving Hammer of Faith]]
+* [[Word of Vigor]]
+{{End}}
+
+[[File:npc_samitha_lightheart.png|thumb|[[Samitha Lightheart]]]]
+
+== Druid ==
+
+'''Accepted Spells'''
+* [[Circle of Summer]]
+* [[Circle of Winter]]
+* [[Form of the Howler]]
+* [[Spirit of Scale]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Call of Karana]]
+* [[Egress]]
+* [[Glamour of Tunare]]
+* [[Upheaval]]
+{{End}}
+
+[[File:npc_siladdarae_n`riese.png|thumb|[[Siladdarae N`Riese]]]]
+
+== Enchanter ==
+
+'''Accepted Spells'''
+* [[Color Slant]]
+* [[Cripple]]
+* [[Dementia]]
+* [[Theft of Thought]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Boon of the Clear Mind]]
+* [[Clarity II]]
+* [[Recant Magic]]
+* [[Wake of Tranquility]]
+{{End}}
+
+[[File:npc_hiptal_frizzleboth.png|thumb|[[Hiptal Frizzleboth]]]]
+
+== Magician ==
+
+'''Accepted Spells'''
+* [[Bristlebane's Bundle]]
+* [[Gift of Xev]]
+* [[Quiver of Marr]]
+* [[Scars of Sigil]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Boon of Immolation]]
+* [[Scintillation]]
+* [[Vocarate: Air]]
+* [[Vocarate: Fire]]
+{{End}}
+
+[[File:npc_izarod_fristan.png|thumb|250px|[[Izarod Fristan]]]]
+
+== Necromancer ==
+
+'''Accepted Spells'''
+* [[Convergence]]
+* [[Defoliation]]
+* [[Splurt]]
+* [[Thrall of Bones]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Minion of Shadows]]
+* [[Sacrifice (spell)|Sacrifice]]
+* [[Scent of Terris]]
+* [[Shadowbond]]
+{{End}}
+
+[[File:npc_himart_kichith.png|thumb|[[Himart Kichith]]]]
+
+== Shaman ==
+
+'''Accepted Spells'''
+* [[Cannibalize III]]
+* [[Cripple]]
+* [[Spirit of Scale]]
+* [[Talisman of Jasinth]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Insidious Decay]]
+* [[Shroud of the Spirits]]
+* [[Talisman of Shadoo]]
+* [[Torrent of Poison]]
+{{End}}
+
+[[File:npc_utandar_rizndown.png|thumb|[[Utandar Rizndown]]]]
+
+== Wizard ==
+
+'''Accepted Spells'''
+* [[Atol's Spectral Shackles]]
+* [[Inferno of Al'Kabor]]
+* [[Pillar of Frost]]
+* [[Tears of Druzzil]]
+
+{{CheckboxList}}
+'''Spell Rewards'''
+* [[Abscond]]
+* [[Tears of Solusek]]
+* [[Thunderbolt]]
+* [[Tishan's Discord]]
+{{End}}

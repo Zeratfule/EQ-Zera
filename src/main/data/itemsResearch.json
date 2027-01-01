@@ -52,6 +52,11 @@
     "source": "eqlwiki.com/Denon's Horn of Disaster — stats block: \"Brass Resonance: 14\"",
     "checkedAt": "2026-08-06"
   },
+  "drolvarg warcaller": {
+    "instrument": "brass",
+    "source": "eqlwiki.com/Drolvarg Warcaller — |focus_effect: \"Brass Resonance 15\"",
+    "checkedAt": "2027-01-01"
+  },
   "drums of the beast": {
     "instrument": "percussion",
     "source": "eqlwiki.com/Drums of the Beast — stats block: \"Percussion Resonance: 16\"",
@@ -72,6 +77,12 @@
     "instrument": "wind",
     "source": "eqlwiki.com/Ervaj's Flute of Flight — stats block: \"Wind Resonance: 12\"",
     "checkedAt": "2026-08-06"
+  },
+  "essence of gukta": {
+    "gmEvent": true,
+    "note": "unfarmable: the page states a GM event item and names no drop source, quest or recipe",
+    "source": "eqlwiki.com/Essence of Gukta — |notes: \"GM Event Item.\"",
+    "checkedAt": "2027-01-01"
   },
   "faun flute": {
     "instrument": "wind",
@@ -97,12 +108,6 @@
     "gmOnly": true,
     "note": "unfarmable: the page states a GM item and names no drop source, quest or recipe (owner ruling JOS-64: GM-only is as unfarmable as GM-event)",
     "source": "eqlwiki.com/Gnome Sandwich — |notes: \"GM item occasionally handed out.\"",
-    "checkedAt": "2026-08-06"
-  },
-  "golem metal wand": {
-    "slots": ["PRIMARY", "SECONDARY"],
-    "note": "the page states its slot on an unkeyed stats-block line, so the scrape files it under flags and its Pillage Enchantment click was hidden from the effect browser (feedback 01KZCGXY8WC6YCD8W44W7EAS5H)",
-    "source": "eqlwiki.com/Golem Metal Wand — stats block: \"Attunable\\n\\nCharges: Unlimited\\n\\nEffect: [[Pillage Enchantment]] (Any Slot, Casting Time: 1.5)\\n\\nWT: 0.1 Size: TINY\\n\\nClass: ALL\\n\\nRace: ALL\\n\\nPrimary Secondary\"",
     "checkedAt": "2026-08-06"
   },
   "gypsy lute": {
@@ -277,6 +282,11 @@
     "note": "unfarmable: the page states a GM hand-out and names no drop source, quest or recipe",
     "source": "eqlwiki.com/The Butcherblock Hammer — |notes: \"Obtained during a GM event.\"; |gmitem: \"* Given out in a GM event.\"",
     "checkedAt": "2026-08-06"
+  },
+  "tambourine of rituals": {
+    "instrument": "percussion",
+    "source": "eqlwiki.com/Tambourine of Rituals — |focus_effect: \"Percussion Resonance 12\"",
+    "checkedAt": "2027-01-01"
   },
   "trumpet valves": {
     "instrument": "brass",

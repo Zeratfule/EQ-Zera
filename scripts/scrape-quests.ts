@@ -38,6 +38,8 @@
  * exponential backoff honouring Retry-After on 429/5xx, disk cache so a re-run is nearly
  * free, and partial runs resume instead of duplicating work.
  */
+import { itemNames, loadRedirects } from './sources/itemRedirects'
+import { withWikiKey } from './sources/wikiKey'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -99,7 +101,7 @@ async function api<T>(params: Record<string, string>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let res: Response
     try {
-      res = await fetch(url, { headers: { 'User-Agent': UA } })
+      res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
     } catch (err) {
       if (attempt >= MAX_RETRIES) throw err
       await sleep(wait)
@@ -460,7 +462,7 @@ function printSummary(quests: QuestEntry[], skipped: { page: string; reason: str
 
 async function main(): Promise<void> {
   const itemTitles = await collectItemTitles()
-  const isItem = (title: string): boolean => itemTitles.has(title.toLowerCase().replace(/\s+/g, ' ').trim())
+  const names = itemNames((title) => itemTitles.has(title.toLowerCase().replace(/\s+/g, ' ').trim()), loadRedirects())
 
   const pages = await questUniverse()
   // Pages re-fetched even though cached: the --pages titles, and with --epics every included epic.
@@ -488,7 +490,7 @@ async function main(): Promise<void> {
     if (wt !== null || !fetchFailed.some((s) => s.page === p.title)) sources.push({ title: p.title, wikitext: wt })
     if (++done % 100 === 0) console.log(`  ${done}/${pages.length}`)
   }
-  const { quests, skipped } = buildQuestCatalog(sources, isItem)
+  const { quests, skipped } = buildQuestCatalog(sources, names)
 
   const out: QuestData = {
     scrapedAt: new Date().toISOString(),

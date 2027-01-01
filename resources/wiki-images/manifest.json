@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-15T20:19:28.115Z",
+  "generatedAt": "2027-01-01T19:28:47.621Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
     "https://wiki.project1999.com/"
   ],
   "totals": {
-    "files": 818,
-    "bytes": 4503569
+    "files": 837,
+    "bytes": 4527433
   },
   "images": [
     {
@@ -1292,6 +1292,13 @@
       "sha256": "f228366157ef55398717b1759cc70cc77b7451497f150b4cf55524d413f56903"
     },
     {
+      "file": "item-11805.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_11805.png",
+      "kind": "item",
+      "bytes": 721,
+      "sha256": "650bb8c81b8f6da6d67284198eb28a64dda79ce0901947e3ae70a54a581d494b"
+    },
+    {
       "file": "item-1181.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1181.png",
       "kind": "item",
@@ -1670,6 +1677,13 @@
       "sha256": "98d425b3e90234eec22ea0b309f20bc46582d2aa753e05ce84080b579fff2dde"
     },
     {
+      "file": "item-1250.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1250.png",
+      "kind": "item",
+      "bytes": 1323,
+      "sha256": "402462a14683768dec0ba28cf8a0139da5744aa77c67db620665730b90eee171"
+    },
+    {
       "file": "item-1252.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1252.png",
       "kind": "item",
@@ -1682,6 +1696,13 @@
       "kind": "item",
       "bytes": 1216,
       "sha256": "0da2404160831b864f8e1a4209619ffb750de709724277930db09e62a5dfa280"
+    },
+    {
+      "file": "item-1266.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1266.png",
+      "kind": "item",
+      "bytes": 332,
+      "sha256": "93abb9e201c94b2811947d35d4b2f1abe8d35e28bd8cfebd115c321c53d4c3a2"
     },
     {
       "file": "item-1282.png",
@@ -1719,6 +1740,13 @@
       "sha256": "bce8529eb3221d58e81d17cdb4a5e67c27ec1a16939b0594ed67d09822945f53"
     },
     {
+      "file": "item-1394.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1394.png",
+      "kind": "item",
+      "bytes": 638,
+      "sha256": "0ebd4316d72eb3c57f2b200948733e6d01d8e4d31ed7bcb738c73a91cfc8b9c7"
+    },
+    {
       "file": "item-1396.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1396.png",
       "kind": "item",
@@ -1726,11 +1754,32 @@
       "sha256": "b83f5800b9378ccc25a53a1c2822771b7ab463ff0eb228585c994d9c97c962d9"
     },
     {
+      "file": "item-1402.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1402.png",
+      "kind": "item",
+      "bytes": 698,
+      "sha256": "dcd2751c46f74f0c18138d8d9f24861648aac23ad2404d45287035f81c521d32"
+    },
+    {
+      "file": "item-1420.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1420.png",
+      "kind": "item",
+      "bytes": 1208,
+      "sha256": "4bd2ac0e36c789d891b89f053ddd8ed9573a1e8b851e5c04eed5c8308e727256"
+    },
+    {
       "file": "item-1430.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1430.png",
       "kind": "item",
       "bytes": 1215,
       "sha256": "55f19a3ffe5da6da9b51581a45cc5dd956e61dd5e15878db70e77c16942954b2"
+    },
+    {
+      "file": "item-1431.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1431.png",
+      "kind": "item",
+      "bytes": 726,
+      "sha256": "f223f06da127aa50e54d0c75c299f7f840b3a1a1f38c03a1dff7e8551c00ec69"
     },
     {
       "file": "item-1444.png",
@@ -1766,6 +1815,13 @@
       "kind": "item",
       "bytes": 1151,
       "sha256": "d61ffd5490e6c22c99f257d7b6f2b68538cebfff5d60a7ac439e44cae51d7058"
+    },
+    {
+      "file": "item-1556.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1556.png",
+      "kind": "item",
+      "bytes": 1249,
+      "sha256": "9512c640c09af3d82894df537843d4e6edd445a93913c404efc976cf3011f88b"
     },
     {
       "file": "item-1566.png",
@@ -1845,6 +1901,13 @@
       "sha256": "9ae681e0a14a3b1506e37ad75209eea8c811749ee66035337da4f802545eeb9a"
     },
     {
+      "file": "item-1994.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1994.png",
+      "kind": "item",
+      "bytes": 1984,
+      "sha256": "d49bf3a54aa5bd71e620191b3da633a1820c2dc635c5813b4e6d4ffd0ffd20de"
+    },
+    {
       "file": "item-2002.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2002.png",
       "kind": "item",
@@ -1864,6 +1927,13 @@
       "kind": "item",
       "bytes": 1993,
       "sha256": "746789eb37d037044310a062bf762e4446839a69e5fd5ab3befb1347eed2dded"
+    },
+    {
+      "file": "item-2087.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2087.png",
+      "kind": "item",
+      "bytes": 1736,
+      "sha256": "20e59e4f735a2c49cb4ea7c0811aff82b3a8058c1d43d266e629e2640a33a0eb"
     },
     {
       "file": "item-2200.png",
@@ -1894,6 +1964,13 @@
       "sha256": "467b3089e9fc508d8d5b252f4fa083680efa67807ed840e021cf481dc9cd698b"
     },
     {
+      "file": "item-2839.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2839.png",
+      "kind": "item",
+      "bytes": 1837,
+      "sha256": "c05d46e57259b33d1fa3513f516d91a4604b8d234c45e47d87c9ea341683e43f"
+    },
+    {
       "file": "item-2864.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2864.png",
       "kind": "item",
@@ -1908,6 +1985,13 @@
       "sha256": "785a470b3a6c85d5e89f7df232c874c08c70c64ca50789f4accb43c801da8363"
     },
     {
+      "file": "item-2868.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2868.png",
+      "kind": "item",
+      "bytes": 823,
+      "sha256": "4319cc90d6fc83b95f442927c9c5857f4de4d6af252bd4391b0e8ccde86f8a02"
+    },
+    {
       "file": "item-2869.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2869.png",
       "kind": "item",
@@ -1920,6 +2004,13 @@
       "kind": "item",
       "bytes": 1113,
       "sha256": "430c5e06b02e38990cf288e3107835fd657233a8b4b3e5760f887bdf2a36ea0d"
+    },
+    {
+      "file": "item-2872.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2872.png",
+      "kind": "item",
+      "bytes": 710,
+      "sha256": "3b3ab2c67b2ea09d225cdc4b0e54c736fdd7ebb93d12544a5a4519f91f6425b4"
     },
     {
       "file": "item-2873.png",
@@ -2496,6 +2587,13 @@
       "sha256": "048799cb026e0fa598337f4af98de42c2c242a9a2ac3fe8008cc00b0ad1263b0"
     },
     {
+      "file": "item-5718.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_5718.png",
+      "kind": "item",
+      "bytes": 1487,
+      "sha256": "589b3d9a5cc293580148c8edf4dcd71dfc9c8ae22bbff83c3dbfcfc60fb37249"
+    },
+    {
       "file": "item-572.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_572.png",
       "kind": "item",
@@ -3028,6 +3126,13 @@
       "sha256": "7bce394fb15a6f8ac50a9b9c2b8f57563ac2feab989ebda5d027725d5d7c0510"
     },
     {
+      "file": "item-6383.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6383.png",
+      "kind": "item",
+      "bytes": 2333,
+      "sha256": "91a2d58dcccd60c6e91c5c3d480f7ce2cb69f0499ad0a770b44607f6dcf6ebf7"
+    },
+    {
       "file": "item-639.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_639.png",
       "kind": "item",
@@ -3047,6 +3152,13 @@
       "kind": "item",
       "bytes": 1505,
       "sha256": "d71432974682a7414ef2fa4aa9dd83b0d0dac69a8ec43e7f02bcb8341415942a"
+    },
+    {
+      "file": "item-6411.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6411.png",
+      "kind": "item",
+      "bytes": 2003,
+      "sha256": "4c24c9df1af03076dae63f8c2692c32f81831ccf216eb376a075522b96eea3d4"
     },
     {
       "file": "item-6413.png",
@@ -3287,6 +3399,13 @@
       "sha256": "d6a688d5fba63c91e7f9b83261056378e736802e97620e338c1db3f23548bf19"
     },
     {
+      "file": "item-6718.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6718.png",
+      "kind": "item",
+      "bytes": 1338,
+      "sha256": "f25eb44b6702db70b993db6ef288a13c3812e6454e96d1afe179d496766249d3"
+    },
+    {
       "file": "item-672.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_672.png",
       "kind": "item",
@@ -3327,6 +3446,13 @@
       "kind": "item",
       "bytes": 1620,
       "sha256": "796dbd846925d94eee6bbcdcdced4c39764b011b6fe73cf94c505b79058a7154"
+    },
+    {
+      "file": "item-6771.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6771.png",
+      "kind": "item",
+      "bytes": 1685,
+      "sha256": "b8959fb5f0f038a3e61ada737cae5ba20c518b7a25b28240498c657c786070fb"
     },
     {
       "file": "item-678.png",
@@ -5406,6 +5532,13 @@
       "kind": "item",
       "bytes": 612,
       "sha256": "b6c87948d77b3782b6b38ac8261df276bbb77b8be0626cfb2bf31ec1ba294817"
+    },
+    {
+      "file": "item-9773.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_9773.png",
+      "kind": "item",
+      "bytes": 1033,
+      "sha256": "3c720117ff1daacafaf49424fb7722e7a384a775b6a26ad207fe588f03dcaff5"
     },
     {
       "file": "item-978.png",

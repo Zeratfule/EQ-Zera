@@ -15,6 +15,7 @@ This is a '''recommended''' quad-kiting spell for Wizards, replacing [[Pillar of
 | slots = 
 
 {{SpellSlotRowSmart | 1 | Decrease Hitpoints by 937 (L57) to 952 (L60) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}
+{{SpellSlotRowSmart | 2 | Hits up to 4 targets | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}
 
 | skill = [[Skill Evocation | Evocation]]
 
@@ -35,6 +36,10 @@ This is a '''recommended''' quad-kiting spell for Wizards, replacing [[Pillar of
 | where_to_obtain = 
 
 * Drops from Level 50+ Kunark Mobs
+
+[[Old Sebilis]]
+* [[Sebilite Juggernaut]]
+
 | TableLocations = Level 50+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 

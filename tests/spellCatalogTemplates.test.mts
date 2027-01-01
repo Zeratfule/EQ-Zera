@@ -178,7 +178,8 @@ test('the dead-lands gate actually removed something, and the count is measured 
     if (castOnOtherSuffix(s.msgCastOnOther) === null) dead += 1
   }
   // 40 -> 45 on the 2026-11-15 rescrape (the Oct 22 Castle Nektropos patch): new spell pages whose lands template names no message.
-  assert.equal(dead, 45, 'the measured population the `lands` gate now excludes')
+  // 45 -> 66 on the 2027-01-01 rescrape: the Kunark spell pages, same template, same missing subject.
+  assert.equal(dead, 66, 'the measured population the `lands` gate now excludes')
 })
 
 test('`landsOnOther` always travels with the pattern it needs', () => {
@@ -237,10 +238,10 @@ function nulledRows(): string[] {
  * from "blanked" to "answered".
  */
 const CORRECTED_STUBS = [
-  'Slugs Healing/msgCastOnYou',
-  'Slugs Healing/msgCastOnOther',
-  'Snails Healing/msgCastOnYou',
-  'Snails Healing/msgCastOnOther'
+  "Slug's Healing/msgCastOnYou",
+  "Slug's Healing/msgCastOnOther",
+  "Snail's Healing/msgCastOnYou",
+  "Snail's Healing/msgCastOnOther"
 ]
 
 test('THE CENSUS: the stub fields no correction answers, verbatim', () => {
@@ -258,8 +259,8 @@ test('THE CENSUS: the stub fields no correction answers, verbatim', () => {
     // anywhere has ever printed a line of. It stays blanked rather than extrapolated, which is the
     // awaiting-sample law — and the `healsOverTime` alert template covers it anyway, off the healing
     // engine's tick line instead of off a message the wiki never wrote.
-    'Sloths Healing/msgCastOnYou = "You ."',
-    'Sloths Healing/msgCastOnOther = "Someone ."'
+    `Sloth's Healing/msgCastOnYou = "You ."`,
+    `Sloth's Healing/msgCastOnOther = "Someone ."`
   ])
   assert.equal(spellPlaceholdersReport()?.nulled, 6)
 })
@@ -320,12 +321,12 @@ test('THE REPORTED SPELL: Sloths Healing carries no stub anywhere downstream', (
     'the stub really did author a pattern — this is what the pass exists to remove'
   )
 
-  const spell = db.byKey.get('sloths healing')
+  const spell = db.byKey.get("sloth's healing")
   assert.ok(spell, 'the row is still in the DB — the pass blanks fields, it never drops a spell')
   assert.equal(spell.msgCastOnYou, undefined, 'absent, rather than the string "You ."')
   assert.equal(spell.msgCastOnOther, undefined, 'absent, rather than the string "Someone ."')
 
-  const entry = byKey.get('sloths healing')
+  const entry = byKey.get("sloth's healing")
   assert.ok(entry, 'and still in the catalog: Heal Over Time is Beneficial, so `fade` stands')
   assert.equal(entry.templates.fade, true)
   assert.equal(entry.templates.landsOnOther, false, 'the junk capture is gone')
@@ -355,7 +356,7 @@ test('JOS-318: the corrected ladder rungs carry real sentences, and earn the chi
   // The other side of the row that moved. Snails and Slugs are the two rungs the owner's log can
   // witness, so their stubs are ANSWERED rather than blanked, and the template flags follow from the
   // sentences without anything being taught a new rule.
-  for (const [key, animal] of [['snails healing', 'snail'], ['slugs healing', 'slug']] as const) {
+  for (const [key, animal] of [["snail's healing", 'snail'], ["slug's healing", 'slug']] as const) {
     const s = db.byKey.get(key)
     assert.ok(s, `${key} must still be in the DB`)
     assert.equal(s.msgCastOnYou, `You being to feel healed by the ${animal}.`)

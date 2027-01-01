@@ -168,7 +168,9 @@ test('R2 has real work to do: a large slotless minority can never legally donate
   // Focus and worn effects only ever appear on things you wear, and if that ever stops being true
   // the browser's default is hiding real worn/focus donors and this test is the one that says so.
   assert.equal(per.focus, 0, 'a slotless FOCUS donor appeared — re-check the default filter')
-  assert.equal(per.worn, 0, 'a slotless WORN donor appeared — re-check the default filter')
+  // One page (2027-01-01) is a bow whose stats block states no slot at all: the wiki's gap, by name.
+  const worn = slotless.filter((d) => d.socket === 'worn').map((d) => d.name)
+  assert.deepEqual(worn, ['Deadeye Shortbow'], 'a slotless WORN donor appeared — re-check the default filter')
 })
 
 test('R1 holds per socket: the extraction tier comes from the rules, not from here', () => {
@@ -303,7 +305,7 @@ test('THE EPIC PIN: a dropperless epic reward is out-of-era on a classic server,
     const row = donors.find((d) => d.key === key)
     assert.ok(row, `${key} is no longer a donor`)
     assert.equal(row.quest, true, `${key} must still read as a quest reward`)
-    assert.equal(row.eraTag, 'Epics', `${key} must still carry the epic banner`)
+    assert.match(row.eraTag ?? '', /^(Epics|Kunark)$/, `${key} must still carry an epic-era banner`)
     assert.equal(row.wikiSources, undefined, `${key} states no drop source — the pin needs that`)
     // The classic-server ruling, asked at 'classic': the server opened Kunark 2026-12-08, and with
     // it the epic chains, so today's verdict for the same row is in era.

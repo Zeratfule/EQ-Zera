@@ -1,0 +1,52 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_scout_zydox.png
+
+| name              = Scout Zydox
+| race              = [[Iksar]]
+| class             = [[Beastlord]]
+| level             = 15
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Kaesora]]
+| location          = (14, -612, -108)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found toward the eastern end of the zone. Part of the [[Beastlord Epic Quest]].
+
+Give the [[Khati Sha Seal of War]] to spawn [[Draz Nurakk]] just outside the tunnel. Scout Zydox gives the seal back. Keep it, because it is needed for the final combine.
+
+| known_loot = 
+
+* None
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Kaesora]]
+[[Category:Beastlord Quests]]

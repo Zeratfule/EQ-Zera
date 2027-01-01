@@ -17,11 +17,11 @@
 
 | skill = [[Skill Evocation | Evocation]]
 
-| mana = 320
+| mana = 310
 | range = 200
 | casting_time = 4.50
-| fizzle_time = 2.50
-| recast_time = 2.25
+| fizzle_time = 1.50
+| recast_time = 1.0
 | duration = Instant
 | target_type = Single
 | spell_type = Detrimental
@@ -34,10 +34,38 @@
 | where_to_obtain = 
 
 {{SpellWhereTable|
-{{SpellWhereRowB | [[Firiona Vie]] | [[Selien Nartoise]] | Outpost | (-3980,2626) }}
-{{SpellWhereRow  | [[The Overthere]] | [[Tyrin F'Linz]] | Outpost | (2812,2405) }}
+{{SpellWhereRowB | [[New Sebilis Expedition]] | [[Defector Jabitzu]] | Rooted Library | (146,-92) }}
 }}
-| TableLocations = Firiona Vie<br/>The Overthere
+| TableLocations = New Sebilis Expedition
 | TableEra = {{{TableEra|Kunark}}}
 
 }}
+
+== Spell Level Scaling ==
+{| class="wikitable sortable" style="text-align:center;"
+! Spell Level !! Raw Damage !! Mana Cost !! Cast Time !! Resist Adjust
+|-
+| 0 (Base) || 680 || 310 || 4.50s || -300
+|-
+| 1 || 721 || 303.8 || 4.41s || -315
+|-
+| 2 || 761 || 297.6 || 4.32s || -330
+|-
+| 3 || 802 || 291.4 || 4.23s || -345
+|-
+| 4 || 843 || 285.2 || 4.14s || -360
+|-
+| 5 || 883 || 279 || 4.05s || -375
+|-
+| 6 || 924 || 272.8 || 3.96s || -390
+|-
+| 7 || 965 || 266.6 || 3.87s || -405
+|-
+| 8 || 1005 || 260.4 || 3.78s || -420
+|-
+| 9 || 1046 || 254.2 || 3.69s || -435
+|-
+| 10 || 1087 || 248 || 3.60s || -450
+|-
+| 11 || 1127 || 241.8 || 3.51s || -465
+|}

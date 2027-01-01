@@ -8,7 +8,7 @@
  *
  * WHY IT CAN STATE EXACT NUMBERS. Nothing asserted below is read off the player's log. The mob
  * roster and the drop list are the COMMITTED catalog (`data/eqlegends/mobs.json`) and the era
- * verdict is the COMMITTED item corpus, so "43 drops, 32 of them out of era" is a fact about bytes
+ * verdict is the COMMITTED item corpus, so "72 drops, 52 of them out of era" is a fact about bytes
  * in the repo. `tests/zoneLoot.test.mts` pins the same split without a browser; this spec is about
  * what a READER sees, which is the half a unit test cannot reach.
  *
@@ -17,7 +17,7 @@
  * drop in the Cazic Thule zone reads in-era and there would be no disclosure to click. Thurgadin is
  * a Velious city whose table this server's era genuinely does not open, from the zone layer alone.
  * (It was Kaesora, a Kunark crypt, until Rulers of Kunark opened Kunark on 2026-12-08: Kaesora now
- * reads 117 of 117 in era, pinned in tests/zoneLoot.test.mts.)
+ * reads 180 of 180 in era, pinned in tests/zoneLoot.test.mts.)
  *
  * COUNTS COME FROM THE FOOTER, NOT FROM THE DOM. The table is WINDOWED (`lib/useWindowedRows`), so
  * only the slice a scroll box can paint is ever mounted - counting `zoneloot-row` nodes would count
@@ -53,16 +53,16 @@ const LOOT = '[data-testid="loot-detail"]'
 
 /** The zone this spec drives, and what the committed corpus says about it. */
 const ZONE = 'Thurgadin'
-// Measured 2026-12-08 (Rulers of Kunark) over the committed catalog: 43 listed, 32 out of era.
-const LISTED = 43
-const OUT_OF_ERA = 32
+// Measured 2027-01-01 over the committed catalog: 72 listed, 52 out of era (43 and 32 before).
+const LISTED = 72
+const OUT_OF_ERA = 52
 const IN_ERA = LISTED - OUT_OF_ERA
 /** Mobs with at least one drop, in each half — the footer's first number. */
-const MOBS_IN_ERA = 10
-const MOBS_LISTED = 22
-/** A search that matches ITEMS only — seven Velium Round Shield drops off seven mobs, all in era. */
+const MOBS_IN_ERA = 13
+const MOBS_LISTED = 26
+/** A search that matches ITEMS only — nine Velium Round Shield drops off nine mobs, all in era. */
 const NEEDLE = 'velium round'
-const NEEDLE_DROPS = 7
+const NEEDLE_DROPS = 9
 
 /** Wait for a selector to be mounted; false rather than a throw, so a step can report instead. */
 function appears(page: Page, sel: string, ms = 20_000): Promise<boolean> {
@@ -143,7 +143,7 @@ async function stepEraFold(page: Page): Promise<void> {
  * 3. THE SEARCH, over the zone that is on screen.
  *
  * It narrows the TABLE, and it narrows what the disclosure is counting with it — a chip offering
- * "+32 out of era" beside a few rows would be describing a table nobody is looking at.
+ * "+52 out of era" beside a few rows would be describing a table nobody is looking at.
  */
 async function stepSearch(page: Page): Promise<void> {
   await page.fill(SEARCH, NEEDLE, { timeout: 15_000 })

@@ -1,0 +1,65 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Mt. Death Mineral Salts
+|lucy_img_ID    = 1015
+|statsblock     = 
+Quest<br>
+Size: TINY  WT: 0.1<br>
+Class: ALL<br>
+Race: ALL<br>
+|merchant_value = 7g 3s 8c
+|notes          = '''Released later in Velious with Chardok revamp.'''
+|dropsfrom      = 
+
+[[Firiona Vie]]
+
+* [[A goblin blightcaller]]
+
+[[Frontier Mountains]] (most actually in Temple of Droga)
+
+* [[a goblin adept]]
+* [[A Goblin Backbiter]]
+* [[a goblin blightcaller]]
+* [[a goblin bodyguard]]
+* [[a goblin cavehunter]]
+* [[a goblin depredator]]
+* [[A Goblin Dustscryer]]
+* [[a goblin fanatic]]
+* [[a goblin flamedrowser]]
+* [[a goblin flashdrowser]]
+* [[a goblin slavedriver]]
+* [[a goblin soothsayer]]
+* [[a goblin stalagknight]]
+* [[a goblin taskmaster]]
+* [[a goblin whipcracker]]
+
+[[Mines of Nurga]]
+
+* goblins
+
+[[Temple of Droga]]
+
+* [[a goblin blightcaller]]
+* [[a goblin boneseer]]
+* [[a goblin boneslaver]]
+* [[a goblin depredator]]
+* [[a goblin dirttracer]]
+* [[a goblin stalagknight]]
+* [[a goblin taskmaster]]
+
+|recipes        = 
+|relatedquests  = 
+
+* [[Di'Zok Signet of Service Quest]]
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+
+[[Category:Quest Items]]
+[[Category:Tradeskill Ingredient]]
+
+[[Category:Temple of Droga]]
+[[Category:Necromancer Quests]]
+[[Category:Firiona Vie]]
+[[Category:Mines of Nurga]]

@@ -1,0 +1,30 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = The History of the Greenmist
+|lucy_img_ID    = 789
+|statsblock     = 
+Quest<br>
+Size: MEDIUM  WT: 5.0<br>
+Class: ALL<br>
+Race: ALL<br>
+|merchant_value = 1g 9s
+|notes          = 
+|dropsfrom      = 
+
+[[Chardok]]
+
+* [[Grand Lorekeeper Kino Shai`din]]
+* [[Loremaster Piza`tak]]
+* [[a Chokidai Fleshripper]]
+
+|relatedquests  = 
+
+* [[Crusader's Tests|Crusaders of Greenmist]]
+
+}}</onlyinclude>
+
+
+[[Category:Quest Items]]
+
+[[Category:Shadow Knight Quests]]
+[[Category:Chardok]]

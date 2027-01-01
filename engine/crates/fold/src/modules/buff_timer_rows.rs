@@ -226,7 +226,7 @@ pub fn timer_name_base(name: &str) -> String {
 /// The same fold, case-folded. What row ids are built from.
 #[must_use]
 pub fn timer_name_key(name: &str) -> String {
-    timer_name_base(name).to_lowercase()
+    eqlog::names::current_spell_key(timer_name_base(name).to_lowercase())
 }
 
 /// The rank a row may print — the numeral off the cast line, or nothing.

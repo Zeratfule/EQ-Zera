@@ -59,7 +59,7 @@ test('a wiki page with the same name supersedes the curated row', () => {
     { page: 'B Mob', name: 'b mob' },
     { page: 'Investigator Zeroszh', name: 'Investigator Zeroszh', level: '55' }
   ]
-  const r = withCuratedMobs(scraped)
+  const r = withCuratedMobs(scraped, [{ page: 'Investigator Zeroszh', name: 'Investigator Zeroszh' }])
   assert.deepEqual(r.superseded, ['Investigator Zeroszh'])
   assert.equal(r.mobs.filter((m) => m.name === 'Investigator Zeroszh').length, 1)
   assert.equal(r.mobs.find((m) => m.name === 'Investigator Zeroszh')?.level, '55')

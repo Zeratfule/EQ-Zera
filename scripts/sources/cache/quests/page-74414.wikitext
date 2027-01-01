@@ -1,0 +1,54 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_scout_saoirse.png
+
+| name              = Scout Saoirse
+| race              = [[Barbarian]]
+| class             = [[Beastlord]]
+| level             = 15
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Permafrost]]
+| location          = (-221, -10, 5)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found just inside the zone. Part of the [[Beastlord Epic Quest]].
+
+* Give the [[Official Seal of the Khati Sha]] to spawn [[The Icebound Spirit]]. The spirit attacks whoever turned in the seal.
+* Bring back the [[Totem of the Ice Bear]] to receive the [[Wrapped Ice Bear Totem]] and get the seal back.
+* After the seal is turned in, the scout is replaced by a version that only accepts the totem. That version despawns after the totem is turned in.
+
+| known_loot = 
+
+* None
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Permafrost]]
+[[Category:Beastlord Quests]]

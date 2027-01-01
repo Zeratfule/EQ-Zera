@@ -1,0 +1,40 @@
+{{Classic Era}}
+{{Spellpage|
+
+| spellname = Unrighteous Bash
+| spellicon = 42
+| description = Your aura of fatalism allows you to bash aggressively.
+| Table = {{{Table|0}}}
+| TableLevel = {{{TableLevel|}}}
+
+| classes = 
+
+No eligible class
+
+| items_with_effect = 
+
+<ul><li> {{:Torrid Corruptor}}
+</li></ul>
+
+| slots = 
+
+| skill = 
+| mana = 
+| range = 
+| casting_time = Instant
+| fizzle_time = 
+| recast_time = 
+| duration = Permanent
+| target_type = Self
+| spell_type = 
+| resist = 
+
+| msg_cast_on_you = 
+| msg_cast_on_other = 
+| msg_wears_off = 
+
+| where_to_obtain = 
+
+}}
+
+[[Category:Worn Effects]]

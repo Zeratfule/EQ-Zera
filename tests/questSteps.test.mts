@@ -48,8 +48,9 @@ test('Checklist: the {{CheckboxList}} template vanishes and each item line is a 
 
 test('PRECEDENCE: a Checklist beats a Short Walkthrough beats a Walkthrough; sub-headings become lines', () => {
   const steps = extractSteps(page(15165))
-  assert.equal(steps[0], "Maestro's Symphony Page 24 Top:")
-  assert.ok(steps[1].startsWith('Talk to Konia Swiftfoot in Western Karana'))
+  // The Bard epic as the wiki rewrote it in December 2026: a checklist per stage.
+  assert.equal(steps[1], 'Stage 1: Page 24, Top Half')
+  assert.ok(steps[2].startsWith('Tell Konia Swiftfoot in Western Plains of Karana'))
   assert.ok(!steps.some((s) => s.startsWith('The Quest starts in the Dreadlands')), 'the Short Walkthrough prose was not used')
   // A heading VARIANT still counts: "High-level Checklist" wins over that page's Short Walkthrough.
   const ragebringer = extractSteps(page(15202))
@@ -158,16 +159,16 @@ test('a level-1 Walkthrough still counts when there is no Summary', () => {
 })
 
 test('NESTED BULLETS (`:*` / `::*`) are sub-steps, not NPC dialogue; an indented reply still is', () => {
-  // The Druid epic's checklist (page-15164) nests every turn-in one level down. Read as dialogue, the
-  // page kept only its six bold headline lines.
+  // The Druid epic's checklist (page-15164) used to nest every turn-in one level down, and read as
+  // dialogue the page kept only its six bold headline lines. Flat since December 2026; still whole.
   const druid = extractSteps(page(15164))
-  assert.ok(druid.length > 50, `druid epic steps: ${String(druid.length)}`)
-  assert.ok(druid.includes('Speak with Telin Darkforest in Burning Wood and say "I will take action" to receive a Worn note.'))
-  assert.ok(druid.includes('Chilled Tundra Root from Everfrost.'), 'a `::*` line two levels down')
-  assert.equal(
-    druid[druid.length - 1],
-    'Give Xanuusus in North Karana the Elaborate Scimitar and three cleansed spirits to receive the Nature Walkers Scimitar.'
-  )
+  assert.ok(druid.length >= 40, `druid epic steps: ${String(druid.length)}`)
+  assert.ok(druid.includes('Say I will take action to Telin Darkforest in Burning Woods and receive the Worn Note'))
+  assert.match(druid[druid.length - 1], /receive the Nature Walkers Scimitar/)
+  assert.deepEqual(extractSteps('== Checklist ==\n* **Get it**\n:* Hand in the [[Thing]].\n::* Roots from Everfrost.\n').slice(1), [
+    'Hand in the Thing.',
+    'Roots from Everfrost.'
+  ])
   assert.deepEqual(extractSteps("== Walkthrough ==\nHail [[Vurgo]].\n:Vurgo says, 'Go away.'\n:* Then hand him the [[Thing]].\n"), [
     'Hail Vurgo.',
     'Then hand him the Thing.'
@@ -175,11 +176,11 @@ test('NESTED BULLETS (`:*` / `::*`) are sub-steps, not NPC dialogue; an indented
 })
 
 test('A STAGED PAGE (one quest per top-level section, each with its own Checklist) reads every stage', () => {
-  // Monk Shackle Quests (page-15184): seven shackles, one `== Shackle Quest No. N ==` each, the
+  // Monk Shackle Quests (page-15184): eight shackles, one `== Shackle Quest No. N ==` each, the
   // Checklists nested under them. Only the first nested Checklist was read: 3 steps.
   const steps = extractSteps(page(15184))
   const stages = steps.filter((s) => /^Shackle Quest No\. \d/.test(s))
-  assert.equal(stages.length, 7, stages.join(' | '))
+  assert.equal(stages.length, 8, stages.join(' | '))
   assert.ok(steps.length > 40, `steps: ${String(steps.length)}`)
   assert.ok(steps.includes('Obtain two Iksar Bandit Masks'), 'the Stone stage reads its "Checkbox" heading')
   assert.ok(steps.includes('Give all three hands to Master Niska to receive Shackle of Rock'))

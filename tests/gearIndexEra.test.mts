@@ -98,7 +98,8 @@ test("LIFE'S GUARD: the dropper edge overrules the zone, and the chip names the 
     verdict: 'out-of-era',
     definitive: true,
     target: 'Agent of Innoruuk',
-    detail: 'Agent of Innoruuk'
+    // The item page's spelling and the mob page's: one mob, badged under the first.
+    detail: 'Agent of Innoruuk, an Agent of Innoruuk'
   })
   const chip = eraChip(guard)
   assert.equal(chip?.unknown, false)

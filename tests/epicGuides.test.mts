@@ -40,11 +40,11 @@ test('all 16 classes, the loadout first, a missing page is a row with no quest',
   )
 })
 
-test('the committed catalog: 15 epics, the Beastlord one still unwritten on the wiki', () => {
+test('the committed catalog: all 16 epics, Beastlord since the wiki wrote it in December 2026', () => {
   const rows = epicGuides(QUEST_CATALOG, [])
   assert.deepEqual(
     rows.filter((r) => r.quest === null).map((r) => r.cls),
-    ['Beastlord']
+    []
   )
   // The shortest is the Paladin epic's 19-line checklist (it builds on the Fiery Avenger quest).
   for (const r of rows) if (r.quest) assert.ok((r.quest.steps?.length ?? 0) >= 15,`${r.cls}: ${String(r.quest.steps?.length ?? 0)} steps`)

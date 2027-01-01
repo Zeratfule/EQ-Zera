@@ -124,11 +124,11 @@ test('LAW 1 — a quest with no resolvable dropper names NO boss, and keeps the 
   assert.equal(bossless.length, 0, `boss-less quests: ${bossless.length}`)
   // The synthetic no-dropper quest: an island stated in words, an item no Plane of Sky page
   // lists. (Large Sky Lapis until the 2026-10-07 rescrape, when the Eye of Veeshan page began
-  // listing it; Bixie Stinger is the one non-rune Sky item the catalog still resolves nobody for.)
+  // listing it, then Bixie Stinger until Bazzt Zzzt did; only the wind runes resolve nobody now.)
   const synthetic = {
-    items: [{ where: 'Island 2', droppers: skyDroppersFor('Bixie Stinger') }]
+    items: [{ where: 'Island 2', droppers: skyDroppersFor('Wind Rune Meda') }]
   }
-  assert.deepEqual(synthetic.items[0].droppers, [], 'Bixie Stinger still resolves no Sky dropper')
+  assert.deepEqual(synthetic.items[0].droppers, [], 'Wind Rune Meda still resolves no Sky dropper')
   assert.deepEqual(questBosses(synthetic), [])
   assert.deepEqual(questIslands(synthetic), ['Island 2'])
   assert.equal(matchesFacets(synthetic, { islands: ['Island 2'], bosses: [] }), true)

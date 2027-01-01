@@ -1,0 +1,40 @@
+{{Epics Era}}
+{{Spellpage|
+
+| spellname = Nem Ankh's Mark
+| spellicon = 132
+| description = Inflicts the following effects to your area: heals attackers for 27% of their primary weapon delay per melee hit.
+| Table = {{{Table|0}}}
+| TableLevel = {{{TableLevel|}}}
+
+| classes = 
+
+No eligible class
+
+| items_with_effect = 
+
+<ul><li> {{:Water Sprinkler of Nem Ankh}}
+</li></ul>
+
+| slots = 
+
+{{SpellSlotRow | 1 | Heals attackers for 27% of their primary weapon delay per melee hit }}
+
+| skill = 
+| mana = 
+| range = 60 (AE)
+| casting_time = Instant
+| fizzle_time = 
+| recast_time = 
+| duration = 0:18
+| target_type = PB AE
+| spell_type = 
+| resist = Magic (-50)
+
+| msg_cast_on_you = Your skin gleams with a pure aura.
+| msg_cast_on_other = Soandso's skin gleams with a pure aura.
+| msg_wears_off = The aura fades.
+
+| where_to_obtain = 
+
+}}

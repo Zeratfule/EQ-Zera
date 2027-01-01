@@ -1,0 +1,54 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_scout_shmoj.png
+
+| name              = Scout Shmoj
+| race              = [[Ogre]]
+| class             = [[Beastlord]]
+| level             = 15
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Timorous Deep]]
+| location          = (-8963, 2957, 257)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found on a small island southwest of the zone. Part of the [[Beastlord Epic Quest]].
+
+* Give him the [[Seal of Elder Dumu]] to receive the [[Black Silk Sack]] and spawn six of [[Draz Nurakk`s Image]] in the ruined building on the neighboring island.
+* Loot one [[Shards of Broken Glass]] from each image and combine all six in the sack to make the [[Sack of Broken Glass]].
+* Show him the [[Sack of Broken Glass]]. He sends you back to [[Elder Animist Dumu]] with it.
+
+| known_loot = 
+
+* None
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Timorous Deep]]
+[[Category:Beastlord Quests]]

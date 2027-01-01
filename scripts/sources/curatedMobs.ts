@@ -15,21 +15,8 @@
  */
 import type { MobEntry } from '../../src/shared/mobTypes'
 
-export const CURATED_MOBS: readonly MobEntry[] = [
-  // Discord #bug-reports, Kremmel, 2026-12-21: killed in Howling Stones, Guise of the Hunter
-  // looted off him, missing from the Mobs tab. Wiki state that day:
-  //   Guise of the Hunter      |dropsfrom = [[Howling Stones]] * [[Investigator Zeroszh]]
-  //   Boots of Concentration   |dropsfrom = [[Howling Stones]] * [[Investigator Zeroszh]]
-  //   Investigator Zeroszh     page does not exist; a full-text search finds only the two above.
-  // No page states his level or a location, so neither is given.
-  {
-    page: 'Investigator Zeroszh',
-    name: 'Investigator Zeroszh',
-    zones: ['Howling Stones'],
-    drops: ['Boots of Concentration', 'Guise of the Hunter'],
-    docPages: ['Guise of the Hunter', 'Boots of Concentration']
-  }
-]
+// Empty since 2027-01-01: Investigator Zeroszh (Discord, Kremmel) has a wiki page of his own now.
+export const CURATED_MOBS: readonly MobEntry[] = []
 
 /**
  * The catalog with the hand-built rows merged in, sorted by page like the scrape. A curated row

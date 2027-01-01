@@ -1,6 +1,6 @@
 <noinclude>{{Kunark Era}}</noinclude>{{Spellpagesmart|
 
-| spellname = Wind of the North
+| spellname = Circle of Skyfire Mountains
 | spellicon = V
 | description = Opens a mystical portal that transports your group to the [[Skyfire Mountains]]. This spell no longer has a Kunark dungeon requirement; it can currently be cast from anywhere in the world.
 

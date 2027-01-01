@@ -508,6 +508,9 @@ function nameList(names: readonly string[]): string {
   return names.length <= 3 ? names.join(', ') : `${names.slice(0, 3).join(', ')} +${String(names.length - 3)} more`
 }
 
+/** A mob's name for comparing two spellings of it on two pages. */
+const withoutArticle = (name: string): string => pageEraKey(name).replace(/^(?:an?|the) /, '')
+
 /**
  * EDGE 6 — `drop-mob`: EVERY mob that drops this is one the wiki badges out of era. The owner's
  * Life's Guard addition, and the only DEFINITIVE edge (see `EraDerivation.definitive`).
@@ -544,9 +547,12 @@ function dropMobEdge(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDeriva
     ])
   ]
   if (names.length === 0) return null
-  // `?? false` and not `=== true`: a mob ABSENT from the table was never asked about, and law 1
+  // `?? false`: a mob ABSENT from the table was never asked about, and law 1
   // makes that silence rather than a `false` the edge could read past.
-  if (!names.every((n) => catalogs.pageEra.mobs[pageEraKey(n)] ?? false)) return null
+  // The item page writes `Agent of Innoruuk` where the mob page is `An Agent of Innoruuk`, and the
+  // wiki badges only one of the two. They are one mob, so a badge on either spelling is its badge.
+  const badged = new Set(names.filter((n) => catalogs.pageEra.mobs[pageEraKey(n)] ?? false).map(withoutArticle))
+  if (!names.every((n) => badged.has(withoutArticle(n)))) return null
   // THE MOB VERDICTS ARE TOKEN-LESS and were fetched on the classic server, when the wiki called
   // every Kunark mob out. A dropper standing in a zone of an expansion opened since (Kunark, from
   // 2026-12-08) is out for THAT reason, and is reachable now, so the every-dropper rule fails. A

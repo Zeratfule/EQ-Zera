@@ -311,7 +311,7 @@ export function parseStatsBlock(raw: string): ItemStatBlock {
   const out: ItemStatBlock = { flags: [], stats: [], saves: [], effects: [], exaltationSlots: [], extras: [] }
   const lines = stripWikiMarkup(raw)
     .split('\n')
-    .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+    .map((l) => respelled(l.replace(/[ \t]+/g, ' ').trim()))
     .filter(Boolean)
 
   for (const line of lines) {
@@ -370,6 +370,14 @@ export function withQualifiedDamage(block: ItemStatBlock, statsBlock: string | u
 
 /** A flag the scrape-time parser filed only because it did not know the key (see `PUNCTUATED_VOID`). */
 const FLAG_FILED_KEY = new RegExp(`^(?:${PUNCTUATED_VOID}|ACCURACY)\\s*:`, 'i')
+
+/** Lines a page words its own way, in the spelling the rest of the wiki uses: `SV. Fire`, `Bane DMG (Undead): 10`, `Focus:`. */
+function respelled(line: string): string {
+  return line
+    .replace(/\bSV\.\s*(?=(?:fire|cold|magic|poison|disease)\s*:)/gi, 'SV ')
+    .replace(/\bBane DMG \((\w+)\):\s*\+?(?=\d)/gi, 'Bane DMG: $1 +')
+    .replace(/^Focus\s*:\s*(?=\S)/i, 'Focus Effect: ')
+}
 
 /**
  * A STORED block whose `SV. Void: +1` / `Accuracy: +2.5%` line the scrape-time parser filed as a

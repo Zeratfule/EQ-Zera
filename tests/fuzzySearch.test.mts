@@ -233,3 +233,8 @@ test('M11: FAST — the whole catalog stays inside a per-keystroke budget', () =
   const perCall = (performance.now() - t) / 10
   assert.ok(perCall < 40, `too slow: ${perCall.toFixed(2)} ms/call over ${MOB_CATALOG.length} mobs`)
 })
+
+test('M8: a mob named for a zone comes before the zone\'s other mobs, however many drops they have', () => {
+  // A Lizard Ritualist (21 drops, in Cazic Thule) led this list once the item pages' drops joined.
+  assert.equal(searchMobs('cazic thule')[0]?.entry.page, 'Cazic-Thule (God)')
+})

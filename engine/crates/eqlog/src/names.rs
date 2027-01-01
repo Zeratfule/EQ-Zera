@@ -5,6 +5,7 @@
 
 use crate::jsstr::js_trim;
 use regex::Regex;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 /// 'you'/'yourself'/'your' fold to the canonical `You`; everything else is trimmed.
@@ -63,7 +64,27 @@ fn rank_tail() -> &'static Regex {
 pub fn spell_canon_key(spell: &str) -> String {
     let t = js_trim(spell);
     let stripped = strip_rank_tail(t);
-    js_trim(&stripped).to_lowercase()
+    current_spell_key(js_trim(&stripped).to_lowercase())
+}
+
+/// A lowercased, rank-stripped spell key under the name the game uses today: the backtick and the
+/// curly quote are the apostrophe, and a spell the December 2026 patch renamed answers to its new
+/// name. The mirror of `src/shared/spellRenames.ts`, reading the same file.
+pub fn current_spell_key(key: String) -> String {
+    static RENAMED: OnceLock<HashMap<String, String>> = OnceLock::new();
+    let renamed = RENAMED.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../../src/shared/spellRenames.json"))
+            .expect("spellRenames.json is a flat string map")
+    });
+    let plain = if key.contains(['`', '\u{2019}']) {
+        key.replace(['`', '\u{2019}'], "'")
+    } else {
+        key
+    };
+    match renamed.get(&plain) {
+        Some(now) => now.clone(),
+        None => plain,
+    }
 }
 
 /// The case-sensitive rank strip on its own, without the lowercasing [`spell_canon_key`] adds: the
@@ -80,7 +101,7 @@ pub fn db_canon_key(name: &str) -> String {
     let re = RE.get_or_init(|| Regex::new(r"(?i) (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$").unwrap());
     let t = js_trim(name);
     let stripped = re.replace(t, "");
-    js_trim(&stripped).to_lowercase()
+    current_spell_key(js_trim(&stripped).to_lowercase())
 }
 
 /// The rank the key throws away: `Scorching Arrow IV` -> 4, a name with no numeral -> 0.
@@ -177,5 +198,21 @@ mod id_key_tests {
         assert_eq!(id_key_ref("yourself"), "you");
         // An uppercase name is the case that genuinely has to build a new string.
         assert!(matches!(id_key_ref("A Large Rat"), Cow::Owned(_)));
+    }
+
+    #[test]
+    fn a_spell_the_client_renamed_is_one_spell_under_both_names() {
+        for (old, now) in [
+            ("Slugs Healing VII", "Slug's Healing IV"),
+            ("Tishan's Relocation", "Skyfire Mountains Portal"),
+            ("Tunare`s Request", "Tunare's Request"),
+        ] {
+            assert_eq!(super::spell_canon_key(old), super::spell_canon_key(now));
+            assert_eq!(super::db_canon_key(old), super::db_canon_key(now));
+        }
+        assert_ne!(
+            super::spell_canon_key("Slugs Healing"),
+            super::spell_canon_key("Snails Healing")
+        );
     }
 }

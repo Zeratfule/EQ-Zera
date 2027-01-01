@@ -1,0 +1,53 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_the_spirit_of_rage.png
+
+| name              = The Spirit of Rage
+| race              = [[Gorilla]]
+| class             = 
+| level             = 55
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Emerald Jungle]]
+| location          = (-688, 4065, -53)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found in the ruins just south of [[Scout Vyrak]]. Spawns when [[Scout Vyrak]] is given the [[Official Seal of the Khati Sha]], and attacks whoever turned in the seal. Part of the [[Beastlord Epic Quest]].
+
+Loot the [[Totem of the Gorilla]] and return it to [[Scout Vyrak]].
+
+| known_loot = 
+
+<ul><li> {{:Totem of the Gorilla}}
+</li></ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Emerald Jungle]]
+[[Category:Beastlord Quests]]

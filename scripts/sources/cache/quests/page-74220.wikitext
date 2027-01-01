@@ -1,0 +1,52 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_a_rogue_marauder.png
+
+| name              = a rogue marauder
+| race              = [[Iksar]]
+| class             = [[Warrior]]
+| level             = 49
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Trakanon's Teeth]]
+| location          = (-2037, 1545, -320)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+| known_loot = 
+
+<ul>
+<li> {{:Rogue Marauder's Head}}</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}
+
+[[Category:Trakanon's Teeth]]
+[[Category:Necromancer Quests]]

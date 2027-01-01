@@ -237,6 +237,10 @@ function refreshOne(source: Source, passthrough: readonly string[]): SourceResul
   console.log(`\n===== ${source.id}: ${relative(ROOT, source.out)} =====`)
   const before = readSnapshot(source.out)
   runScraper(source, passthrough)
+  // Old item titles, for the mob and quest pages read next (scripts/sources/itemRedirects.ts).
+  if (source.id === 'items') {
+    for (const script of ['fetch-item-redirects.mts', 'keep-item-names.mts']) runScraper({ ...source, script: join(ROOT, 'scripts', script) }, [])
+  }
   const after = readSnapshot(source.out)
   if (after === null) throw new Error(`scrape:${source.id} left no ${source.out}.`)
   const report = source.report(before?.data ?? null, after.data)

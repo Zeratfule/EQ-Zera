@@ -1,0 +1,54 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_scout_rauntiq.png
+
+| name              = Scout Rauntiq
+| race              = [[Troll]]
+| class             = [[Beastlord]]
+| level             = 15
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Lesser Faydark]]
+| location          = (197, -1889, -51)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = Found on the east side of the zone. Part of the [[Beastlord Epic Quest]].
+
+* Give the [[Official Seal of the Khati Sha]] to spawn [[The Spirit of Malevolence]]. The spirit attacks whoever turned in the seal.
+* Bring back the [[Totem of the Wolf]] to receive the [[Wrapped Wolf Totem]] and get the seal back.
+* After the seal is turned in, the scout is replaced by a version that only accepts the totem. That version despawns after the totem is turned in.
+
+| known_loot = 
+
+* None
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Beastlord Epic Quest]]
+
+}}
+
+[[Category:Lesser Faydark]]
+[[Category:Beastlord Quests]]

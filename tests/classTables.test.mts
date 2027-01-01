@@ -234,10 +234,12 @@ test('the per-class counts reproduce the design measurement, per spell entry', (
   // CLR 206 -> 207 and NEC 192/86 -> 196/89 (2026-11-15 rescrape, the Oct 22 Castle Nektropos
   // patch), PAL 91 -> 92, SHM 209 -> 210, WIZ 234/193 -> 235/194: the new Necromancer pages (Night Fire, Soul Orb, Funeral Pyre of Kelador, ...),
   // a Cleric and a Paladin spell (The Unbreakable Word line), each stated on its own wiki page.
+  // 2027-01-01 rescrape: the Kunark spell pages (118 rows). Beastlord gains most (77 -> 112); Shaman
+  // keeps its 210 and loses 7 exclusives to it.
   const expected: Record<string, [number, number]> = {
-    BRD: [90, 90], BST: [77, 27], CLR: [207, 82], DRU: [268, 152],
-    ENC: [238, 184], MAG: [201, 161], NEC: [196, 89], PAL: [92, 17],
-    RNG: [92, 20], SHD: [91, 23], SHM: [210, 102], WIZ: [235, 194]
+    BRD: [101, 101], BST: [112, 46], CLR: [219, 96], DRU: [278, 161],
+    ENC: [250, 196], MAG: [213, 172], NEC: [197, 89], PAL: [93, 17],
+    RNG: [95, 20], SHD: [94, 24], SHM: [210, 95], WIZ: [245, 203]
   }
   for (const [abbr, [total, excl]] of Object.entries(expected)) {
     assert.deepEqual([RAW.get(abbr)?.total, RAW.get(abbr)?.excl], [total, excl], `${abbr} drifted`)
@@ -286,9 +288,10 @@ test('the SHIPPED index is keyed by canon key, so rank variants collapse', () =>
   // pages.
   // 1412 -> 1417 on the 2026-11-15 rescrape (the Oct 22 Castle Nektropos patch): five new class spells (Greater Immobilize, Night Fire, Soul
   // Orb, Funeral Pyre of Kelador, Mana Preservation III and their rank variants fold by canon key).
-  assert.equal(spellClassIndex().size, 1417)
-  assert.equal(CANON.get('ENC')?.excl, 176)
-  assert.equal(RAW.get('ENC')?.excl, 184)
+  // 1417 -> 1501 on the 2027-01-01 rescrape: the Kunark spells.
+  assert.equal(spellClassIndex().size, 1501)
+  assert.equal(CANON.get('ENC')?.excl, 188)
+  assert.equal(RAW.get('ENC')?.excl, 196)
   assert.deepEqual(classesForSpell('Clarity II'), classesForSpell('Clarity'))
   assert.deepEqual(classesForSpell('Swift Like the Wind IV'), ['ENC'])
 })

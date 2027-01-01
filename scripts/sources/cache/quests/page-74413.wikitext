@@ -1,0 +1,36 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = SkyIron Cudgel of the Arisen
+|lucy_img_ID    = 578
+|statsblock     = 
+Lore Equipped, No Trade, Quest, Placeable<br>
+Slot: RANGE PRIMARY<br>
+Skill: 1H Blunt  Atk Delay: 24<br>
+DMG: 10<br>
+STA: +5  INT: +5  WIS: +10  CHA: +5  HP: +30  MANA: +20<br>
+SV Disease: +10  SV Magic: +10  SV Poison: +10<br>
+Effect: [[Tainted Breath|<span class='itemeff'>Tainted Breath</span>]] (Combat) at Level 45<br>
+Size: MEDIUM  WT: 4.0<br>
+Class: SHM<br>
+Race: ALL<br>
+|focus_effect   = 
+|merchant_value = 
+|notes          = {{Item Lore|Cudgel of the Arisen}}
+|bookcontents   = 
+|dropsfrom      = 
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Shaman Skull Quests|Shaman Skull Quest No. 7]]
+
+}}</onlyinclude>
+
+[[Category:Shaman Equipment]]
+
+[[Category:Primary]]
+[[Category:Range]]
+
+[[Category: Shaman Quests]]

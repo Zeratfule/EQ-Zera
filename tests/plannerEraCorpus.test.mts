@@ -171,15 +171,17 @@ test('THE BREASTPLATE: the row the owner reported, decided from its own committe
   // the classic server the report was made on. Since Rulers of Kunark (2026-12-08) the Greenmist
   // rows bannered `Kunark` or `Chardok Revamp` name an expansion the server has opened, so today
   // they are in era; every revamp and Velious row the family carries is still out.
+  // The Legionnaire set joined the Greenmist one in that by 2027-01-01 (re-bannered `Kunark`), and
+  // `Book of the Righteous` is a Kunark book that shares the words, not a piece of the armour.
   for (const family of ['of the righteous', 'of the untamed', 'legionnaire scale', 'greenmist']) {
-    const rows = CORPUS.filter((r) => r.key.includes(family) && r.tag !== undefined)
+    const rows = CORPUS.filter((r) => r.key.includes(family) && r.tag !== undefined && r.key !== 'book of the righteous')
     assert.ok(rows.length >= 4, `only ${String(rows.length)} rows match "${family}"`)
     for (const row of rows) {
       const at = `${row.page} [${String(row.tag)}]`
       assert.equal(layeredVerdictAt(row.zones, row.tag, 'classic'), 'out-of-era', `${at} on the classic server`)
       const open = !eraBadgeOverrides(row.tag, CURRENT_ERA)
       assert.equal(layeredVerdict(row.zones, row.tag), open ? 'in-era' : 'out-of-era', at)
-      if (family !== 'greenmist') assert.equal(open, false, `${at}: a revamp family stopped being out`)
+      if (family.startsWith('of the')) assert.equal(open, false, `${at}: a revamp family stopped being out`)
     }
   }
 })
@@ -222,8 +224,11 @@ test('the override is ONE-DIRECTIONAL over the whole corpus: it hides, it never 
   // sides of the comparison read Kunark, Chardok and Epics banners as open, so those rows no longer
   // differ. 97 remain, every one still a hide: FearHateRevamp 53 · Velious 38 · Luclin 4 ·
   // Unknown 2, 72 of them AC-bearing.
-  assert.ok(FLIPPED.length >= 90, `only ${String(FLIPPED.length)} verdicts changed`)
-  assert.ok(FLIPPED.filter((r) => r.ac > 0).length >= 70, 'the AC-bearing damage stopped reproducing')
+  //
+  // 2027-01-01 rescrape: 72. The wiki re-bannered the 15 Legionnaire and Greenmist revamp pages `Kunark`
+  // and a handful of Velious ones `Classic` or `Kunark`.
+  assert.ok(FLIPPED.length >= 60, `only ${String(FLIPPED.length)} verdicts changed`)
+  assert.ok(FLIPPED.filter((r) => r.ac > 0).length >= 45, 'the AC-bearing damage stopped reproducing')
 })
 
 test('no banner token in the corpus reaches the register default (the new-template tripwire)', () => {
@@ -366,12 +371,10 @@ test('THE FOUR OWNER EXAMPLES, by name, off the committed corpus', () => {
     target: 'Cultural Tradeskills: Human',
     detail: 'Epics'
   })
-  assert.deepEqual(of('mana battery - class five'), {
-    basis: 'page',
-    verdict: 'out-of-era',
-    target: 'Cultural Tradeskills: Gnome',
-    detail: 'Velious'
-  })
+  //    Its riders (the Mana Batteries) state their own era since 2027-01-01, so the page edge has none
+  //    left that say OUT; the hub still does, and tests/eraDerive.test.mts drives the edge itself.
+  assert.equal(of('mana battery - class five'), undefined)
+  assert.equal(SIDECAR.pages[pageEraKey('Cultural Tradeskills: Gnome')]?.outOfEra, true)
   const sfb = CORPUS.find((r) => r.key === 'silver full breastplate')
   assert.ok(sfb, 'Silver Full Breastplate left the corpus')
   assert.equal(sfb.tag, undefined, 'its own page states no era')
@@ -388,7 +391,7 @@ test('THE FOUR OWNER EXAMPLES, by name, off the committed corpus', () => {
     verdict: 'out-of-era',
     definitive: true,
     target: 'Agent of Innoruuk',
-    detail: 'Agent of Innoruuk'
+    detail: 'Agent of Innoruuk, an Agent of Innoruuk'
   })
   const guard = CORPUS.find((r) => r.key === "life's guard")
   assert.ok(guard, "Life's Guard left the corpus")
@@ -429,9 +432,10 @@ test('layer 3 speaks into silence — and over it for exactly one edge', () => {
       ...(CATALOG_DROPPERS.get(key) ?? [])
     ])
     assert.ok(droppers.size > 0, `${row.page} derived a dropper edge with no droppers`)
-    for (const mob of droppers) {
-      assert.equal(SIDECAR.mobs[pageEraKey(mob)], true, `${row.page}: ${mob} is not badged out`)
-    }
+    // Two spellings of one mob (`Agent of Innoruuk`, `an Agent of Innoruuk`) are badged once between them.
+    const bare = (mob: string): string => pageEraKey(mob).replace(/^(an?|the) /, '')
+    const badged = new Set([...droppers].filter((m) => SIDECAR.mobs[pageEraKey(m)] === true).map(bare))
+    for (const mob of droppers) assert.ok(badged.has(bare(mob)), `${row.page}: ${mob} is not badged out`)
   }
   // Re-measured for Kunark 2026-12-08: 1,455 (2,395 on the classic server). The 900-odd that left
   // drop in a Kunark zone, or carry a Kunark/Epics banner of their own: `openedSinceRegister`.
@@ -536,7 +540,8 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   // zones ∪ banner). The derivations the catalog overrules are the safety valve, not a defect.
   const stillUnknown = CORPUS.filter((r) => layeredVerdict(r.zones, r.tag) === 'unknown')
   const resolved = stillUnknown.filter((r) => derivations.has(r.key))
-  assert.ok(resolved.length >= 700, `layer 3 only resolved ${String(resolved.length)} era? rows`)
+  // 683 on 2027-01-01, of half as many era? rows: 1,926 pages gained a banner of their own.
+  assert.ok(resolved.length >= 600, `layer 3 only resolved ${String(resolved.length)} era? rows`)
   assert.ok(
     resolved.length < stillUnknown.length,
     'layer 3 resolved EVERY era? row, which means it stopped refusing anything'
@@ -548,15 +553,13 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   // Compared by KEY, not by spelling (law 2): the recipes write `Teir\`Dal Smithy Hammer` while the
   // page is titled `Teir\`dal Smithy Hammer`, and the edge carries the recipe's spelling verbatim.
   // RULERS OF KUNARK (2026-12-08) EMPTIED THAT SHELF: the hammers are `{{Epics Era}}` and the hide
-  // `{{Kunark Era}}`, still badged out by the register (a classic-server mirror) but naming an
-  // expansion the server has opened, so no page rides on them today. The shelf that is left is
+  // `{{Kunark Era}}`, which name an expansion the server has opened, so no page rides on them today. The shelf that is left is
   // Velious, and Imbued Topaz carries the most of it.
   for (const target of ['Elven Smithy Hammer', 'Teir`dal Smithy Hammer', 'Brute Hide']) {
     const riders = [...derivations.values()].filter((d) => itemKey(d.target) === itemKey(target))
     assert.equal(riders.length, 0, `${String(riders.length)} pages still ride on ${target}`)
     const page = CORPUS.find((r) => r.key === itemKey(target))
     assert.ok(page, `${target} is not in the corpus`)
-    assert.equal(eraBadge(page.tag ?? ''), 'out', `${target} [${String(page.tag)}] is not badged out`)
     assert.equal(eraBadgeOverrides(page.tag, CURRENT_ERA), false, `${target} [${String(page.tag)}] is still closed`)
   }
   const topaz = [...derivations.values()].filter((d) => itemKey(d.target) === itemKey('Imbued Topaz'))
@@ -603,7 +606,7 @@ test('era? means the page said NOTHING — the state carries no token to have mi
   // silently dropped a claim on the floor. Zero of them do — which is also the reason no era? row
   // can be carrying a badge this corpus knows about: there is nothing on the page to badge.
   const unknown = CORPUS.filter((r) => layeredVerdict(r.zones, r.tag) === 'unknown')
-  assert.ok(unknown.length >= 2000, `only ${String(unknown.length)} era? rows — the state vanished`)
+  assert.ok(unknown.length >= 1000, `only ${String(unknown.length)} era? rows — the state vanished`)
   const withTag = unknown.filter((r) => r.tag !== undefined && r.tag !== '')
   assert.deepEqual(
     withTag.map((r) => `${r.page} [${String(r.tag)}]`).slice(0, 5),

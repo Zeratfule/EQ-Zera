@@ -1,6 +1,6 @@
 <noinclude>{{Classic Era}}</noinclude>{{Spellpagesmart|
 
-| spellname = Tishan's Relocation
+| spellname = Skyfire Mountains Portal
 | spellicon = V
 | description = Opens an arcane portal that teleports your entire group to the [[Skyfire Mountains]]. This spell no longer has a Kunark dungeon requirement; it can currently be cast from anywhere in the world.
 

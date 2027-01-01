@@ -1,9 +1,10 @@
 {{Kunark Era}}
 __NOTOC__
-[[File:npc_hierophant_oxyn.png|frame|Hierophant Oxyn]]
-[[File:npc_heirophant_zand.png|frame|Heirophant Zand]]
-[[File:npc_crusader_quarg.png|frame|Crusader Quarg]]
-[[File:npc_mystic_dovan.png|frame|Mystic Dovan]]
+[[File:npc_hierophant_oxyn.png|thumb|Hierophant Oxyn]]
+[[File:npc_hierophant_zand.png|thumb|Hierophant Zand]]
+[[File:npc_crusader_quarg.png|thumb|Crusader Quarg]]
+[[File:npc_mystic_dovan.png|thumb|Mystic Dovan]]
+[[File:npc_hierophant_dexl.png|thumb|Hierophant Dexl]]
 {| class="questTopTable"
 ! ''' Start Zone: '''
 | [[Cabilis|East Cabilis]]
@@ -32,16 +33,22 @@ __NOTOC__
 </li><li> {{:Iron Cudgel of the Mystic}} (#3)
 </li><li> {{:Iron Cudgel of the Prophet}} (#4)
 </li><li> {{:Iron Cudgel of the Channeler}} (#5)
+</li><li> {{:Iron Cudgel of the Hierophant}} (#6)
+</li><li> {{:SkyIron Cudgel of the Arisen}} (#7)
+</li><li> {{:Skyiron Cudgel of the Ancients}} (#8)
 </li></ul>
 
 == Skull Quest No. 1 ==
 
-After completing the [[Cursed Wafers Quest]], Heirophant Oxyn mentions [lost skulls] and the [iron cudgel of the clairvoyant]. (Note: You do not actually need to complete the cursed wafers quest to begin the shaman skull quests. The completion dialogue in the cursed wafers quest just points you in the direction of the skull quests.)
+After completing the [[Cursed Wafers Quest]], Heirophant Oxyn mentions [lost skulls] and the [iron cudgel of the clairvoyant]. (Note: You do not actually need to complete the cursed wafers quest to begin the shaman skull quests. The completion dialogue in the cursed wafers quest just points you in the direction of the skull quests. However, you ''do'' need the [[Iron Cudgel of the Petitioner]], so you may need to do [[The Penance]] quest.)
 
-;You say, 'What Iron Cudgel of the Clairvoyant?'
-:Hierophant Oxyn shakes his head and waves a finger in your face. 'If you are looking to be handed the Iron Cudgel of the Clairvoyant then you are sadly mistaken. Perhaps if you were to gather a few [lost skulls] for the temple we may find you worthy to wield one.'
-;You say, 'What lost skulls?'
-:Hierophant Oxyn says, 'You must have heard of the Trilac Brotherhoods disappearance. They are the skulls of three soon to be ancients. They were taken from this temple by a silent intruder. Crusaders are always on duty. I do not know how they got into our vault. Every petitioner is ordered to search for the three skulls and return them to me along with their petitioner cudgel and then they shall become clairvoyants.'
+You say, 'What Iron Cudgel of the Clairvoyant?'
+
+: Hierophant Oxyn shakes his head and waves a finger in your face. 'If you are looking to be handed the Iron Cudgel of the Clairvoyant then you are sadly mistaken. Perhaps if you were to gather a few [lost skulls] for the temple we may find you worthy to wield one.'
+
+You say, 'What lost skulls?'
+
+: Hierophant Oxyn says, 'You must have heard of the Trilac Brotherhoods disappearance. They are the skulls of three soon to be ancients. They were taken from this temple by a silent intruder. Crusaders are always on duty. I do not know how they got into our vault. Every petitioner is ordered to search for the three skulls and return them to me along with their petitioner cudgel and then they shall become clairvoyants.'
 
 The three skulls drop from [[an iksar outcast]], found in the [[Cabilis|East Cabilis]] sewers or in the [[Swamp of No Hope]].
 *[[Logrin Skull]]
@@ -56,9 +63,9 @@ To reach the Iksar in the sewers, watch the video found in Vessel Drozlin's wiki
 
 Note 2: It may not be possible currently to jump up to the ledge because setting max frames to 30 no longer works. However, it is easy enough to aggro the outcast simply by swimming beneath him through the tunnel and fighting him in the water. Alternatively, you can use the pit in the shaman's guild to reach the area. At level 4 I was able to survive the fall from the pit, though barely, and it is possible to take no damage, though very difficult. There are two fake walls you must pass through after falling into the pit in order to reach the area of the catacombs the iksar outcast is in. If you fall through a second pit before reaching him, you missed the second fake wall.
 
-Give all three skulls and your [[Iron Cudgel of the Petitioner]] to Heirophant Oxyn
+Give all three skulls and your [[Iron Cudgel of the Petitioner]] to Heirophant Oxyn:
 
-:Heirophant Oxyn says, 'Excellent!! You have proven yourself worthy to wield the iron cudgel of the clairvoyant. As a clairvoyant, I feel I can trust you, so I will tell you that the issue of the missing skulls is a [much larger problem] than last stated.'
+: Heirophant Oxyn says, 'Excellent!! You have proven yourself worthy to wield the iron cudgel of the clairvoyant. As a clairvoyant, I feel I can trust you, so I will tell you that the issue of the missing skulls is a [much larger problem] than last stated.'
 
 <div class='facblock'>
 Your faction standing with ScaledMystics got better.<br>
@@ -79,7 +86,7 @@ The rogue shaman in Warslik's Woods spawns at #4 on the map at (+2815,-2855),nea
 
 <blockquote><i>Shaman, I have sent another of your ilk to retrieve the mandible which was taken from us. He will meet up with you at Bone Run around midnight. When you have them, find a way to get some Mendglow Clay and a wheel from Cabilis so we can mend this skull. I am enroute to find the Giant Barracuda who swallowed the other skull at the lake.</i></blockquote>
 
-The rogue shaman in Field of Bone spawns northeast of Kurn's Tower, in a wide area around (+1100, +400). His placeholders are [[an iksar brigand]] and possibly [[an iksar marauder]]. Note: [[A scaled wolf tracker]] will attack and kill iksar and burynai in this area, and can easily kill the shaman before you get to him. When killed, this shaman will drop [[A Mandible]].
+The rogue shaman in Field of Bone spawns northeast of Kurn's Tower, in a wide area around (+1100, +400). His placeholders are [[an iksar brigand]] and possibly [[an iksar marauder]]. Note: [[A scaled wolf tracker]] will attack and kill iksar and burynai in this area, and can easily kill the shaman before you get to him. When killed, this shaman will drop [[Mandible]] (tradeable).
 
 [[Mendglow Clay]] can be foraged in [[Burning Wood]]. It is tradeable, so can be bought if you are unwilling to make the run (rather dangerous at low levels).
 
@@ -122,7 +129,7 @@ Your faction with LegionofCabilis got better.
 
 Crusader Quarg gives you [[A Skull Chest]].
 
-Go to [[Kurns tower|Kurn's Tower]] and kill [[undead crusader]]. Keep killing him until you have collected one [[Iksar Skull with an 'X' (Leader)|Iksar Skull with an 'X']] (LORE, identifies as 'Leader of Bone Brethren') and five [[Iksar Skull with an 'X' (Caste)|Iksar Skull with an 'X']] (not lore, identifies as 'Caste of Bone Brethren'). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.B.B. Chest]].
+Go to [[Kurns tower|Kurn's Tower]] and kill [[undead crusader]]. Keep killing him until you have collected one [[Iksar Skull with an 'X' (Leader)|Iksar Skull with an 'X']] (LORE, identifies as 'Leader of Bone Brethren') and five [[Iksar Skull with an 'X' (Caste)|Iksar Skull with an 'X']] (not lore, identifies as 'Caste of Bone Brethren', tradeable). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.B.B. Chest]].
 
 Give the [[Full C.O.B.B. Chest]] and your [[Iron Cudgel of the Seer]] to Crusader Quarg.
 :Crusader Quarg says 'I require the full C.O.B.B. chest and your iron cudgel of the seer.'
@@ -148,7 +155,7 @@ You receive [[A Skull Chest]].
 
 If you are interested, the story of the Crusaders of Rok Nilok can be found in a book called [[The Crusade of 1312 A.G.]], which can be purchased from [[War Historian Kobl]] in [[East Cabilis]].
 
-Go to [[Warslik's Woods]] and kill [[a goblin bloodtracer]] (placeholder [[a goblin battlemaster]]), at the ruins marked #2, #6, and #7 on the map. Bloodtracers can also be found wandering around near the #6 ruins, but this area is significantly more dangerous than the other two, with wandering giants and higher-level goblins. Keep killing until you have collected the six [[Tiny Glowing Skull]]s. You need 1 LORE skull (identifies as 'Skull of Rok Nolok') and 5 non-lore skulls (identifies as 'Crusader of Rok Nolok'). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.R.N. Chest]].
+Go to [[Warslik's Woods]] and kill [[a goblin bloodtracer]] (placeholder [[a goblin battlemaster]]), at the goblin fort #1 and at the ruins marked #2, #6, and #7 on the map. Bloodtracers can also be found wandering around near the #6 ruins, but this area is significantly more dangerous than the other two, with wandering giants and higher-level goblins. Keep killing until you have collected the six [[Tiny Glowing Skull]]s (tradeable). You need 1 LORE skull (identifies as 'Skull of Rok Nolok') and 5 non-lore skulls (identifies as 'Crusader of Rok Nolok'). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.R.N. Chest]].
 
 Give the [[Full C.O.R.N. Chest]] and your [[Iron Cudgel of the Mystic]] to Mystic Dovan.
 
@@ -172,9 +179,36 @@ The first is [[Iksar Skull Helm]], which identifies as 'Skull of Die Nozok'. It 
 
 The second requires a multi-step subquest.
 
-You need to kill [[Overseer Dlubish]] in Nurga or Droga and get the [[Dai Nozok skull canopic]]. You also need to get the two keys of Dai. The first drops as a complete [[Ton Warrior Totem]] off [[Froglok Ton Warrior]]s. Froglok Ton Warriors also drop three distinct [[Piece of Totem]] items, each of which identifies as a different portion of the Dai key. Combine these three pieces with some mendglow clay in a pottery wheel (no-fail combine) to get the second Ton Warrior Totem. You then hand the totems/keys and the canopic and 400 gp to [[Galdon Vok Nir]] in the Overthere to get an [[Iksar Skull]] (identifies as "Skull of Dai Nozok"). Be careful of your faction here. You may need an enchanter to help you do this part.
+You need to kill [[Overseer Dlubish]] in Nurga or Droga and get the [[Dai Nozok skull canopic]]. You also need to get the two keys of Dai. The first drops as a complete [[Ton Warrior Totem]] off [[Froglok Ton Warrior]]s. Froglok Ton Warriors also drop three distinct [[Piece of Totem]] items, each of which identifies as a different portion of the Dai key. Combine these three pieces with some mendglow clay in a pottery wheel (no-fail combine) to get the second Ton Warrior Totem. You then hand the totems/keys and the canopic and 400 gp to [[Galdon Vok Nir]] in [[Tomar's Terrorfields]] (just north-northwest of the bridge to Tomar's fort/port) to get an [[Iksar Skull]] (identifies as "Skull of Dai Nozok"). Be careful of your faction here. You may need an enchanter to help you do this part.
 
 Turn in both skulls and your Cudgel of the Prophet to Hierophant Zand and you will get {{:Iron Cudgel of the Channeler}}.
+
+
+== Skull Quest No. 6 ==
+
+{{CheckboxList}}
+*Loot [[Pouch of Dust]] from [[A sarnak partisan]] in Frontier Mountains
+*Forage [[Gorge Moss]] in Gorge of King Xorbb
+*Forage [[Sponge Mushroom]] in Mines of Nurga
+**Combine in an alchemy bag to create [[Opal Slush]]
+*Loot [[Firiona Drixie Dust]] from drixie in Tomar's Terrorfields
+*Loot [[Stoneleer Emerald Plume]] from [[a stoneleer cockatrice]] in The Overthere
+*Loot [[Chant Rock]] (with item lore Slate Chant Rock, not the other kinds) from [[a goblin stonechanter]] in Mines of Nurga
+**Combine in an alchemy bag to create [[Dristilate]]
+***Combine [[Opal Slush]] and [[Dristilate]] in an alchemy bag to create [[Potion of Swirling Liquid]]
+*Give [[Potion of Swirling Liquid]] to [[a coerced channeler]] in Crypt of Dalnir to receive [[Iksar Skull]]
+
+*Loot [[Iksar Skull]] (Skull of Digalis) from an iksar slave at -2171, 1632, 433 in Frontier Mountains
+*Give [[Iksar Skull]] (Skull of Digalis) to [[Atheling Plague]] in Burning Woods. This spawns Clerk Doval
+*Kill Clerk Doval and loot [[Iksar Skull]] from his body
+
+*Loot [[Sarnak Dragoon Helm]] from [[A Sarnak Dragoon]] in Lake of Ill Omen
+*Give [[Sarnak Dragoon Helm]] to [[Klok Sargin]] in Lake of Ill Omen. This spawns [[Bruiser Noz]]
+*Kill [[Bruiser Noz]] and loot [[Iksar Skull]] from his body
+
+*Give all 3 Iksar Skulls and [[Iron Cudgel of the Channeler]] to [[Hierophant Dexl]]
+
+You receive [[Iron Cudgel of the Hierophant]]
 
 [[Category:Quests]]
 [[Category:East Cabilis]]

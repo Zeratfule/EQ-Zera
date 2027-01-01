@@ -52,8 +52,11 @@ test("Torrid Corruptor's combat effect resolves to its spell page", () => {
   assert.equal(resolveEffectSpell("Oathbreaker's Curse", has), "Oathbreaker's Curse")
   // The page exists but its effect list is the wiki's placeholder: no description is known.
   assert.deepEqual(knownSpellEffectLines(BY_NAME.get("oathbreaker's curse")?.effects), [])
+  // Its worn effect has had a page since 2026-12, with no effect list on it yet.
+  assert.equal(resolveEffectSpell('Unrighteous Bash', has), 'Unrighteous Bash')
+  assert.deepEqual(knownSpellEffectLines(BY_NAME.get('unrighteous bash')?.effects), [])
   // A worn effect no spell page carries resolves to nothing - the UI says so instead of guessing.
-  assert.equal(resolveEffectSpell('Unrighteous Bash', has), undefined)
+  assert.equal(resolveEffectSpell('Unwritten Bash', has), undefined)
 })
 
 test('the line states its socket, level, timing and proc rate - each only when written', () => {

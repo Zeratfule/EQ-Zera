@@ -30,6 +30,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { SpellDbFile, SpellEntry } from '../src/shared/types.ts'
+import { spellCanonKey } from '../src/shared/spellKey.ts'
 import spellsJson from '../src/main/data/spells.json' with { type: 'json' }
 import {
   EFFECT_RULES,
@@ -54,7 +55,7 @@ const RAW: SpellEntry[] = (spellsJson as SpellDbFile).spells
 function names(klass: Parameters<typeof effectRoster>[1], opts?: Parameters<typeof effectRoster>[2]): string[] {
   const keys = effectRoster(RAW, klass, opts)
   const out = new Set<string>()
-  for (const s of RAW) if (keys.has(s.name.toLowerCase())) out.add(s.name)
+  for (const s of RAW) if (keys.has(spellCanonKey(s.name)) && !/ [IVX]+$/.test(s.name)) out.add(s.name)
   return [...out].sort()
 }
 
@@ -87,6 +88,7 @@ const RESEARCH_CHARMS = [
   "Solon's Bravura", // Bard 39 — the JOS-200 reversal, and the wiki carries the page twice
   "Solon's Song of the Sirens", // Bard 27 — the JOS-250 contested item, ruled a CHARM by the owner
   'Thrall of Bones', // Necromancer 54
+  'Ordinance', // Enchanter 52, a Kunark page
   'Tunare`s Request' // Druid 55 — a 2h45m hold whose break was silent; missed by every stem
 ].sort()
 
@@ -95,13 +97,13 @@ const NPC_CHARMS = ['Alluring Whispers', 'Dragon Charm', 'Vampire Charm']
 
 test('JOS-251 R1: the derived charm roster IS the researched roster, name for name', () => {
   assert.deepEqual(names('charm'), RESEARCH_CHARMS)
-  assert.equal(RESEARCH_CHARMS.length, 20, 'twenty player-castable charms')
+  assert.equal(RESEARCH_CHARMS.length, 21, 'the twenty researched charms and Ordinance')
 })
 
 test('JOS-251 R1b: …and its class breakdown is the research`s, re-derived from the DB', () => {
   const per = (cls: string): string[] =>
     names('charm').filter((n) => RAW.some((s) => s.name === n && new RegExp(`\\*\\s*\\[*${cls}`).test(s.classes ?? '')))
-  assert.equal(per('Enchanter').length, 6, 'Charm 11 → Dictate 60')
+  assert.equal(per('Enchanter').length, 7, 'Charm 11 → Dictate 60')
   assert.equal(per('Druid').length, 7, 'three of these had no stem at all')
   assert.deepEqual(per('Shaman'), ['Befriend Animal', 'Charm Animals'], 'both shared with the druid list')
   assert.equal(per('Necromancer').length, 5)
@@ -288,15 +290,16 @@ test('JOS-251 R4d: the per-class membership counts, pinned', () => {
   // below — so it still sees both pages and still counts 20. A future re-scrape that drops the
   // duplicate page UPSTREAM is what moves this number to 19, and it will be a diff of spells.json
   // rather than of the overlay.
+  // 2027-01-01 rescrape: the Kunark spell pages move eight of these up by one to six. Snare loses one.
   const all = (k: Parameters<typeof effectRoster>[1]): number =>
     effectRoster(RAW, k, { castableOnly: false, targetOnly: false }).size
   assert.deepEqual(
     Object.fromEntries(EFFECT_RULES.map((r) => [r.klass, all(r.klass)])),
     {
-      charm: 23, summonPet: 102, mez: 16, root: 25, snare: 31, slow: 34, haste: 45, fear: 15,
-      stun: 92, blind: 12, pacify: 12, memblur: 17, invisibility: 20, feignDeath: 2,
-      // JOS-318, the class the alert catalog reads. 67 rows / 66 canonical names.
-      healOverTime: 66
+      charm: 24, summonPet: 102, mez: 17, root: 26, snare: 30, slow: 34, haste: 51, fear: 15,
+      stun: 95, blind: 12, pacify: 12, memblur: 17, invisibility: 22, feignDeath: 2,
+      // JOS-318, the class the alert catalog reads.
+      healOverTime: 70
     }
   )
 })
@@ -337,7 +340,7 @@ test('JOS-318 R9b: the roster answers for every HoT the OWNER`S LOG has printed 
     ['Stoicism', 3], ['Blooming Heal', 3], ['Impassivity', 1]
   ]
   const roster = effectRoster(RAW, 'healOverTime', { castableOnly: false, targetOnly: false })
-  const missing = LOGGED.filter(([n]) => !roster.has(n.toLowerCase())).map(([n]) => n)
+  const missing = LOGGED.filter(([n]) => !roster.has(spellCanonKey(n))).map(([n]) => n)
   assert.deepEqual(missing, [], 'a spell the log ticks for that the effect read cannot see')
   // THE ONE THE LOG PRINTS AND NO ROSTER CAN EVER HOLD, stated rather than quietly dropped: five
   // `Harm Touch IX` ticks. `Harm Touch` is not in spells.json at all, so it is out of every derived
@@ -356,9 +359,9 @@ test('JOS-258 R8: the summon class reads what the spell DOES, not how the wiki F
   // the roster is keyed canonically, so a name-vs-key comparison would report a phantom gap.
   const byType = RAW.filter((s) => s.spellType === 'Pet').map((s) => s.name)
   const byEffect = RAW.filter((s) => spellHasEffect(s, 'summonPet')).map((s) => s.name)
-  assert.equal(byType.length, 83, 'the type column')
+  assert.equal(byType.length, 85, 'the type column')
   assert.equal(byEffect.length, 104, 'the effect lines')
-  // Every typed row is found by the effect read; the reverse is 21 rows the type column misses —
+  // Every typed row is found by the effect read; the reverse is 19 rows the type column misses —
   // the magician's whole Vocarate/Greater Vocaration top end, and the necromancer's three
   // differently-spelled pets.
   assert.deepEqual(byType.filter((n) => !byEffect.includes(n)), [], 'the effect read is a superset')
@@ -376,14 +379,12 @@ test('JOS-258 R8: the summon class reads what the spell DOES, not how the wiki F
     'Nature Walkers Behest',
     'Rage of Zomm',
     'Servant of Bones',
-    'Spirit of the Howler',
     'Summon Golin',
     'Unswerving Hammer',
     'Vocarate: Air',
     'Vocarate: Earth',
     'Vocarate: Fire',
-    'Vocarate: Water',
-    'Zumaik`s Animation'
+    'Vocarate: Water'
   ])
 })
 
@@ -407,12 +408,13 @@ test('JOS-258 R8c: the roster gate is INVERTED against the charm one, and on pur
   // `petSummonRoster` turns `targetOnly` OFF. Its consumer is `You begin casting <Spell>.`, a
   // sentence about the CASTER, and 103 of the 104 rows are `targetType: Self` — the charm reader's
   // gate would throw away essentially the whole family.
-  assert.equal(petSummonRoster(RAW).size, 99, 'castable, either target type')
+  assert.equal(petSummonRoster(RAW).size, 100, 'castable, either target type')
   assert.equal(effectRoster(RAW, 'summonPet').size, 1, 'the default gate keeps only Flaming Sword of Xuzl')
   // The castable gate stays ON: no player prints a cast line for an NPC-only spell.
   assert.deepEqual(
     names('summonPet', { castableOnly: false, targetOnly: false }).filter((n) => !names('summonPet', { targetOnly: false }).includes(n)),
-    ['Manifest Elements', 'Mistwalker', 'Summon Golin']
+    // Manifest Elements left this list when its page named the Magician (2027-01-01 rescrape).
+    ['Mistwalker', 'Summon Golin']
   )
 })
 
@@ -431,9 +433,14 @@ test('JOS-251 R4e: the scrape captured an effect list for all but four spells', 
   assert.deepEqual(
     RAW.filter((s) => !s.effects?.length).map((s) => s.name).sort(),
     // + Familiar: Gelatinous Cube (2026-11-15): a new familiar page whose effect list is still blank on the wiki.
-    ['Familiar: Gelatinous Cube', 'Improved Vampirism II', 'Improved Vampirism III', 'Instill']
+    // + twelve new Kunark pages (2027-01-01) nobody has filled in yet.
+    [
+      'Drake Breath', 'Drolvarg Disguise', 'Familiar: Gelatinous Cube', 'Improved Vampirism II', 'Improved Vampirism III',
+      'Instill', 'Perfect Self', 'Performance Resonance 8', 'Shared Purity', 'Summon Brilliant Bauble',
+      'Summon Iron Bracelet', 'Summon Ruby Bracelet', 'Table Flip', 'Throw Pool Ball', 'Two-Handed Bash', 'Unrighteous Bash'
+    ]
   )
-  assert.equal(RAW.length - file.withEffects!, 4, 'exactly four pages state no slot table at all')
+  assert.equal(RAW.length - file.withEffects!, 16, 'exactly sixteen pages state no slot table at all')
   assert.equal(RAW.filter((s) => s.instrumentEnhanced).length, 79, 'the bard pages')
 })
 
@@ -487,7 +494,7 @@ test('JOS-251 R7: THE SEPARATION — the roster comes off the RAW scrape, and th
   // Half one: the derivation needs no overlay. `RAW` is the committed JSON exactly as the scrape
   // wrote it — no corrections, no derived durations, no learned message overlay — and it produces
   // the whole roster.
-  assert.deepEqual([...charmRoster(RAW)].sort(), RESEARCH_CHARMS.map((n) => n.toLowerCase()).sort())
+  assert.deepEqual([...charmRoster(RAW)].sort(), RESEARCH_CHARMS.map((n) => spellCanonKey(n)).sort())
 
   // Half two: the overlay is not load-bearing for the derivation either. The corrections rename and
   // re-message rows (JOS-161 renames both Bravura rows), and the roster is IDENTICAL apart from the

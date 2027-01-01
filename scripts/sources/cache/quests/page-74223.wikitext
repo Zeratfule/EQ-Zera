@@ -1,0 +1,28 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Glosk's Sack
+|lucy_img_ID    = 582
+|statsblock     = 
+No Trade<br>
+Size: MEDIUM  WT: 3.0<br>
+Capacity: 6  Size Capacity: MEDIUM<br>
+Class: ALL<br>
+Race: ALL<br>
+|focus_effect   = 
+|merchant_value = 
+|notes          = 
+|bookcontents   = 
+|dropsfrom      = 
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+[[Category:Necromancer Quests]]
+[[Category:Cabilis]]

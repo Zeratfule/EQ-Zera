@@ -186,7 +186,7 @@ export const SUBJECT_DRIFTS: readonly SubjectDrift[] = [
     from: 'speaks with the voice of darkness.',
     to: 'Someone speaks with the voice of darkness.',
     hits: 1 },
-  { spells: ['Tortoises Healing'],
+  { spells: ["Tortoise's Healing"],
     from: 'is healed by the spirit of the tortoise.',
     to: 'Someone is healed by the spirit of the tortoise.',
     hits: 1,

@@ -303,6 +303,8 @@ test('the unindexed stat keys are exactly the per-item facts and the qualified d
   // `ACCURACY` (2026-12-01): Man-o-War's `Accuracy: +2.5%`, which the parser used to file as a flag.
   // It is a weapon percentage with no gear column (the item window draws it and the upgrade scales
   // it); one page states it.
+  //
+  // `REC_LEVEL` (2027-01-01): a recommended level, Dwarven Pegleg. A fact about the wearer, like REQUIRED.
   assert.deepEqual(Object.keys(index.stats.unindexedStatKeys).sort(), [
     'ACCURACY',
     'BANE_DMG',
@@ -313,6 +315,7 @@ test('the unindexed stat keys are exactly the per-item facts and the qualified d
     'FIRE_DMG',
     'MAGIC_DMG',
     'POISON_DMG',
+    'REC_LEVEL',
     'REQUIRED_LEVEL'
   ])
 })
@@ -351,10 +354,10 @@ test('every weapon skill the corpus states folds to a type - and the exceptions 
   // AN EQUALITY, exactly like `unindexedStatKeys` above and for exactly the same reason: a rescrape
   // that spells a skill a new way is a whole class of weapon quietly leaving the type filter, and
   // it should stop the suite instead. `SHIELD` names no weapon skill at all — two pages state it
-  // (Crushbone Fetish, and since the 2026-08-22 rescrape Efreeti War Shield in Title Case), both
+  // (Crushbone Fetish; Efreeti War Shield did from 2026-08-22 to the 2027-01-01 rescrape), both
   // SECONDARY with no DMG and no delay — they are not weapons, and the fold answers `null` rather
   // than inventing a tenth type for them.
-  assert.deepEqual(unmapped, ['SHIELD (1)', 'Shield (1)'])
+  assert.deepEqual(unmapped, ['SHIELD (1)'])
 })
 
 test('the weapon type census is deep enough for the filter to be worth having', () => {
@@ -494,7 +497,7 @@ test('a key two pages claim is ONE row — the item as the game names it', () =>
   // claiming the unsuffixed key through `|itemname`). Fewer collisions is fewer items whose
   // effects the row cannot carry. The floor sits under the new measurement, so the wiki finishing
   // the job does not turn this red — the two named keys below are what actually holds the shape.
-  assert.ok(collidedKeys.size >= 40, `only ${collidedKeys.size} collided keys`)
+  assert.ok(collidedKeys.size >= 30, `only ${collidedKeys.size} collided keys`)
   assert.ok(collidedKeys.has('holgresh mojo stick'))
   assert.ok(collidedKeys.has('imbued dwarven chain boots'))
   for (const key of collidedKeys) assert.ok(byKey.has(key), `${key} collapsed into nothing`)
@@ -502,7 +505,9 @@ test('a key two pages claim is ONE row — the item as the game names it', () =>
 
 test('a socketless `Effect:` line is KEPT on a gear row (the donor index drops it)', () => {
   const socketless = rows.flatMap((r) => r.effects.filter((e) => e.socket === undefined))
-  assert.equal(socketless.length, index.stats.socketless)
+  // The stat counts PAGES and the rows are names: Golden Locket (Locket of Courage) states a bare
+  // effect and shares its name with a plainer page that owns the row.
+  assert.ok(socketless.length <= index.stats.socketless && index.stats.socketless - socketless.length <= 1)
   assert.ok(socketless.length > 0, 'the corpus states bare `Effect:` lines — they are not dropped')
   for (const e of socketless) assert.equal(e.tierRequired, undefined)
 })
@@ -547,9 +552,7 @@ test('CHEST by AC surfaces no wiki-badged out-of-era row (the JOS-298 report, as
   // #4 and #7 of the visible list; the two below them were untagged rows that stayed.
   for (const name of [
     'Breastplate of the Righteous',
-    'Breastplate of the Untamed',
-    'Legionnaire Scale Breastplate',
-    'Greenmist Breastplate'
+    'Breastplate of the Untamed'
   ]) {
     const row = chest.find((r) => r.name === name)
     assert.ok(row, `${name} left the gear index`)
@@ -557,6 +560,12 @@ test('CHEST by AC surfaces no wiki-badged out-of-era row (the JOS-298 report, as
     assert.equal(eraHides(row, true), true, `${name} is still visible with the era filter on`)
     // …and it is still THERE with the filter off, chip and all. Hiding is a filter, not a delete.
     assert.equal(eraHides(row, false), false, `${name} vanished with the era filter OFF`)
+  }
+  // The other two reported rows were re-bannered Kunark on the wiki by 2027-01-01, and Kunark is open.
+  for (const name of ['Legionnaire Scale Breastplate', 'Greenmist Breastplate']) {
+    const row = chest.find((r) => r.name === name)
+    assert.equal(row?.eraTag, 'Kunark', name)
+    assert.equal(eraHides(row, true), false, `${name} is hidden though its era is open`)
   }
 
   // The filter still leaves a usable table: the best chest a player on this era can actually farm

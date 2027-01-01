@@ -27,6 +27,7 @@
  */
 import type { SpellEntry } from '../../shared/types'
 import { kunarkIsOut } from '../../shared/kunarkLaunch'
+import { currentSpellKey } from '../../shared/spellRenames'
 
 /** The fields an override may set. Numbers and target text only: the wiki keeps its prose. */
 export type ClientOverrideField = 'name' | 'castTimeMs' | 'recastMs' | 'targetType' | 'mana'
@@ -59,7 +60,8 @@ export interface ClientMergeReport {
 }
 
 const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
-const canon = (n: string): string => n.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase()
+const canon = (n: string): string =>
+  currentSpellKey(n.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase())
 
 function applyOverride(list: SpellEntry[], o: ClientOverride, report: ClientMergeReport): SpellEntry[] {
   const tag = `${o.spell}.${o.field}`

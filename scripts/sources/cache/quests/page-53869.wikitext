@@ -1,0 +1,28 @@
+{{Kunark Era}}
+
+<onlyinclude>{{Itempage
+|notes       = 
+|itemname    = Eye of RokGus
+|lucy_img_ID = 953
+|statsblock  = 
+No Trade<br>
+WT: 0.1  Size: TINY<br>
+Class: ALL<br>
+Race: ALL<br>
+|dropsfrom = 
+
+[[Temple of Droga]]
+
+* [[Chief RokGus]]
+
+|relatedquests = 
+
+* [[Necromancer Skullcap Quests|Necromancer 7th Rank]]
+
+}}</onlyinclude>
+
+
+[[Category:Temple of Droga]]
+
+[[Category:Quest Items]]
+[[Category:Necromancer Quests]]

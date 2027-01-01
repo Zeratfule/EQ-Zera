@@ -16,13 +16,13 @@ This spell is cast by NPCs only.
 
 | slots = 
 
-{{SpellSlotRow | 3 | Ticks in order 5,10,15,20,25,30 (total 105) }}
+{{SpellSlotRow | 3 | Decreases Health by 4 to 24 per tick<br>Siphons 4 to 24 Health per tick }}
 
 | skill = 
 | mana = 360
 | range = 200
 | casting_time = 7.00
-| fizzle_time = 2.50
+| fizzle_time = 1.50
 | recast_time = 10.00
 | duration = 1 ticks @L1 to 5 ticks @L9
 | target_type = Lifetap

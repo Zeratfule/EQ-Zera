@@ -1,6 +1,6 @@
 <noinclude>{{Kunark Era}}</noinclude>{{Spellpagesmart|
 
-| spellname = Wind of the South
+| spellname = Circle of the Emerald Jungle
 | spellicon = V
 | description = Opens a mystical portal that transports your group to the [[Emerald Jungle]].  This spell no longer has a Kunark dungeon requirement; it can currently be cast from anywhere in the world.
 
@@ -9,7 +9,7 @@
 
 | classes = 
 
-* [[Druid]] - Level 39
+* [[Druid]] - Level 37
 
 | slots = 
 

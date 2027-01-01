@@ -158,7 +158,8 @@ test('Castle Nektropos gear is in the candidate pool and in era', () => {
 
 test('the new items take the slots their numbers earn', () => {
   const war = bestBuild(rows, BUILD_CELLS, ctxFor(['WAR'], 'tank'))
-  assert.equal(war.get('HANDS')?.name, 'Bloodsoaked Gauntlets')
+  // Cobalt Gauntlets stated AC alone until the 2027-01-01 rescrape gave them STA, DEX and HP +50.
+  assert.equal(war.get('HANDS')?.name, 'Cobalt Gauntlets')
   assert.equal(war.get('ARMS')?.name, 'Layered Guards')
   // RE-MEASURED FOR KUNARK 2026-12-08: the in-era pool now holds Kunark loot, and two Kunark items
   // out-score the Nektropos pair for a wizard: Staff of the Four (the wizard epic, `{{Epics Era}}`)

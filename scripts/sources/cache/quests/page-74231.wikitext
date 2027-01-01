@@ -1,0 +1,34 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Demi Lich Skullcap
+|lucy_img_ID    = 1070
+|statsblock     = 
+Lore Equipped, No Trade<br>
+Slot: HEAD<br>
+AC: 10<br>
+STA: +10  INT: +15  DEX: +10  CHA: -5  HP: +50  MANA: +75<br>
+SV Magic: +10<br>
+Effect: [[Morternum|<span class='itemeff'>Morternum</span>]] (Clicky, Can Equip, Casting Time: 10.0) at Level 50<br>
+Size: SMALL  WT: 0.6<br>
+Class: NEC<br>
+Race: ALL<br>
+|focus_effect   = 
+|merchant_value = 
+|notes          = {{Item Lore|Necro of the 50th Circle}}
+|bookcontents   = 
+|dropsfrom      = 
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+[[Category:Necromancer Equipment]]
+
+[[Category:Head]]
+
+[[Category:Necromancer Quests]]

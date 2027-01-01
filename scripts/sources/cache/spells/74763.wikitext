@@ -1,0 +1,40 @@
+{{Epics Era}}
+{{Spellpage|
+
+| spellname = Performance Resonance 8
+| spellicon = 51
+| description = Increase the power of bard songs by up to 80%.
+| Table = {{{Table|0}}}
+| TableLevel = {{{TableLevel|}}}
+
+| classes = 
+
+No eligible class
+
+| items_with_effect = 
+
+<ul><li> {{:Singing Short Sword}}
+</li></ul>
+
+| slots = 
+
+
+
+| skill = 
+| mana = 
+| range = 100
+| casting_time = Instant
+| fizzle_time = 
+| recast_time = 
+| duration = 2:45:00 (4:07:30)
+| target_type = Self
+| spell_type = 
+| resist = 
+
+| msg_cast_on_you = 
+| msg_cast_on_other = 
+| msg_wears_off = 
+
+| where_to_obtain = 
+
+}}

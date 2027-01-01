@@ -151,6 +151,7 @@ test('R2 the casing and spelling variants the thirteen scrape passes left behind
   assert.equal(read('Increase Hitpoints v2 by 175 per tick', 1).direction, 'up')
   assert.equal(read('Increases hitpoints by 4 per tick', 1).perTick, true)
   assert.equal(amount('Decrease Hit Points by 154', 1), 154)
+  assert.equal(amount('Increase Hitpoints by 1,044', 1), 1044, 'a thousands comma, as the Kunark pages write it')
   assert.equal(amount('Decrease hitpoints by 20 per tick', 1), 20)
   // `@L` is the same statement as `(L…)`
   assert.equal(amount('Decrease Hitpoints by 6 @L1 to 70 @L60', 60), 70)
@@ -203,12 +204,12 @@ test('R4 the metrics arithmetic — damage, dps and per mana, on the real rows',
 
   // Chloroplast: a pure HoT — 16 per tick at L50 over 16 minutes (160 ticks), 200 mana, 6s cast.
   const hot = metrics(entry('Chloroplast'), 50)
-  // hps is over cast PLUS the whole duration: 2560 / (6 + 960) = 2.65. Its 1.5s recast is carried
+  // hps is over cast PLUS the whole duration: 2480 / (6 + 960) = 2.57. Its 1.5s recast is carried
   // on the record but changes nothing — a re-use timer inside the duration buys no extra ticks.
   assert.deepEqual(hot, {
-    heal: 2560,
-    healPerMana: 12.8,
-    hps: 2.7,
+    heal: 2480,
+    healPerMana: 12.4,
+    hps: 2.6,
     hot: true,
     overSec: 960,
     recastMs: 1500
@@ -297,7 +298,7 @@ test('R7 the whole committed catalog reads without producing a number nobody can
   for (const shape of declined) {
     assert.match(
       shape,
-      /max\s+hit\s?points?|Stacking:|UNKNOWN CALC|\(pet_level\)/i,
+      /max\s+hit\s?points?|\bup to N\b|Stacking:|UNKNOWN CALC|\(pet_level\)/i,
       `unread hitpoint shape: ${shape}`
     )
   }
@@ -484,22 +485,22 @@ test('R13 the client fold: a flat nuke, a heal, an unknown formula, and a rate w
 // casting cycle rather than of the cast.
 //
 // GARRISON'S MIGHTY MANA SHOCK IS THE PIN the ticket named, and it is the interesting shape: a
-// 3.0s cast with a 1.5s recast, so the re-use timer is SHORTER than the cast and still lengthens
-// the cycle to 4.5s, because it starts when the cast completes. 333 damage at L35 therefore reads
-// 74 dps where the cast-only window read 111.
+// 3.0s cast with a 1.0s recast (1.5s until the December 2026 pages), so the re-use timer is SHORTER
+// than the cast and still lengthens the cycle to 4.0s, because it starts when the cast completes.
+// 333 damage at L35 therefore reads 83.3 dps where the cast-only window read 111.
 
 /** The wizard nuke the ticket pins, verbatim from spells.json (schema 3). */
 const GARRISON = "Garrison's Mighty Mana Shock"
 
 test('R14 THE TICKET: a sustained dps divides by the whole casting cycle', () => {
   // The ramp is `272 (L18) to 333 (L34)`, so L35 reads the clamped top of it: 333 damage, 105
-  // mana, a 3.0s cast and a 1.5s recast. 333 / 4.5 = 74, and 333 / 105 = 3.17.
+  // mana, a 3.0s cast and a 1.0s recast. 333 / 4.0 = 83.3, and 333 / 105 = 3.17.
   const g = metrics(entry(GARRISON), 35)
-  assert.deepEqual(g, { damage: 333, damagePerMana: 3.2, dps: 74, recastMs: 1500 })
+  assert.deepEqual(g, { damage: 333, damagePerMana: 3.2, dps: 83.3, recastMs: 1000 })
   // For the record, what the cast-only window used to answer here: 333 / 3.0 = 111.
   // 1.5s is the game's global cooldown, so the ROW prints no word about it — only the arithmetic
   // moved. (`spellMetricsParts`' floor, pinned in R8.)
-  assert.deepEqual(spellMetricsParts(g), ['dmg 333', 'dps 74', '3.2 dmg/mana'])
+  assert.deepEqual(spellMetricsParts(g), ['dmg 333', 'dps 83', '3.2 dmg/mana'])
 })
 
 test('R15 the window is cast plus the LONGER of the duration and the recast', () => {

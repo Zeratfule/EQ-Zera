@@ -11,7 +11,7 @@
  *   * BEFORE launch day: the spell card does not know Evasive Discipline, the Leveling dataset
  *     carries no client row, and Manifest Elements keeps the wiki's cast time.
  *   * AFTER: the card finds it, labelled "discipline, from game file", the Leveling dataset carries
- *     it as a client-sourced discipline, and Manifest Elements reads the file's cast time.
+ *     it as a client-sourced discipline, and Manifest Elements reads the wiki's own cast time (stated since December 2026).
  *
  * Run: node --import tsx tests/e2e/run-all.mts kunark-disciplines
  */
@@ -65,11 +65,11 @@ async function oneLaunch(label: string, nowIso: string, open: boolean): Promise<
       check(`${label}: …at the file's level`, evasive.classLevels.some((c) => c.cls === 'WAR' && c.level === 52), JSON.stringify(evasive.classLevels))
       check(`${label}: Leveling carries the client disciplines`, rows.includes('Evasive Discipline|discipline') && rows.includes('Bellow|discipline'), rows.join(', '))
       check(`${label}: …and the patch spell no class scribes is not a Leveling row`, !rows.some((r) => r.startsWith('Bloodbound')), rows.join(', '))
-      check(`${label}: Manifest Elements reads the file's cast time`, manifest.castTimeMs === 7000, String(manifest.castTimeMs))
+      check(`${label}: Manifest Elements reads the wiki's cast time`, manifest.castTimeMs === 8000, String(manifest.castTimeMs))
     } else {
       check(`${label}: the card does not know Evasive Discipline`, !evasive.found, JSON.stringify(evasive).slice(0, 200))
       check(`${label}: Leveling carries no client row`, rows.length === 0, rows.join(', '))
-      check(`${label}: Manifest Elements keeps the wiki's cast time`, manifest.castTimeMs === 0, String(manifest.castTimeMs))
+      check(`${label}: Manifest Elements keeps the wiki's cast time`, manifest.castTimeMs === 8000, String(manifest.castTimeMs))
     }
     if (failures.length) await dumpArtifacts(page, `kunark-disciplines-${label}-FAIL`)
   } finally {

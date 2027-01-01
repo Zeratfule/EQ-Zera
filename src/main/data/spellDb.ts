@@ -28,6 +28,7 @@ import type { SpellCatalog, SpellCatalogEntry, SpellDbFile, SpellEntry } from '.
 // Line/rank model + the level-keeping twin of spellClasses.ts's class parse (shared/, so the
 // renderer compiles against the SAME implementation the catalog was built with).
 import { parseSpellClassLevels, parseSpellRank } from '../../shared/spellLines'
+import { currentSpellKey } from '../../shared/spellRenames'
 // THE source of truth for which cast-on-other emotes are rogue-poison Strike procs. Imported,
 // never copied: the suffix list belongs to shared/poisons.ts and a second copy would drift.
 import { POISON_PROCS } from '../../shared/poisons'
@@ -138,7 +139,7 @@ export interface SuffixEntry {
 /** Rank tail (mirrors parser.spellCanonKey — kept local to avoid a cycle). */
 const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
 function canonKey(name: string): string {
-  return name.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase()
+  return currentSpellKey(name.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase())
 }
 
 /**

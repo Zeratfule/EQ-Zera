@@ -1,0 +1,32 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Glowing Kunzar Amulet
+|lucy_img_ID    = 1002
+|statsblock     = 
+No Trade, Quest<br>
+Size: TINY<br>
+Class: NONE<br>
+Race: NONE<br>
+|focus_effect   = 
+|merchant_value = 
+|notes          = 
+|bookcontents   = 
+|dropsfrom      = 
+
+* [[Swamp of No Hope]]
+** [[Kaggy Krup]]
+
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Shaman Skull Quests|Shaman Skull Quest No. 8]]
+
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+
+[[Category:Swamp of No Hope]]
+[[Category:Shaman Quests]]

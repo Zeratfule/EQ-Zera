@@ -23,8 +23,6 @@ import {
 import {
   islandNumber,
   islandOf,
-  killTargetFacts,
-  questKillTargets,
   skyDroppersFor,
   type KillTargetItem
 } from '../src/renderer/src/features/posky/poskyDroppers'
@@ -107,24 +105,11 @@ test('the committed scrape still produces the island each entry says it produces
   }
 })
 
-test('Protector of Sky: the join says island 7, the mob is on island 2', () => {
-  // The reported defect (5DZGYM, 1.4.0): "Protector of Sky is listed as Island 7, its island 2."
-  // The 7 comes from Gem of Invigoration, which the Warrior Test of Smash states as `(7-Trash)`
-  // and whose own item page calls a drop off "any trash on island 7 (SotS)" — true about the item,
-  // false about this mob, whose eqlwiki page opens "Location: 2nd Island".
-  const entry = skyMobIslandFor('Protector of Sky')
-  assert.ok(entry)
-  assert.equal(entry.island, 'Island 2')
-  // Island 2 joined the derivation with the 2026-08-22 rescrape (the mob page now lists the two
-  // Azarack items, both stated Island 2); the spurious Island 7 is still there and still trimmed.
-  assert.deepEqual([...entry.derived], ['Island 2', 'Island 7'])
-
-  const smash = QUESTS.find((q) => q.name === 'Warrior Test of Smash')
-  assert.ok(smash, 'Warrior Test of Smash is not in the committed scrape')
-  const target = questKillTargets(questRows(smash)).find((t) => t.mob.page === 'Protector of Sky')
-  assert.ok(target, 'Protector of Sky is no longer a kill target for the Warrior test')
-  assert.deepEqual(target.islands, ['Island 2'])
-  assert.equal(killTargetFacts(target), 'Protector of Sky · level 55 · Plane of Sky · Island 2')
+test('Protector of Sky: the reported mob reads Island 2, now without a correction', () => {
+  // The reported defect (5DZGYM, 1.4.0): "Protector of Sky is listed as Island 7, its island 2." The 7
+  // came from Gem of Invigoration, which the wiki took off the mob's page by 2027-01-01.
+  assert.equal(skyMobIslandFor('Protector of Sky'), undefined)
+  assert.deepEqual(sorted(derivedIslandsByPage().get('Protector of Sky') ?? new Set()), ['Island 2'])
 })
 
 // =============================================================================
@@ -155,6 +140,7 @@ test('a mob the table does not name passes its derived islands through untouched
   assert.deepEqual(mobIslands('Gorgalosk', ['Island 3']), ['Island 3'])
   assert.deepEqual(mobIslands('Gorgalosk', []), [])
   // A replacement, not a union: the mob is in one place.
-  assert.deepEqual(mobIslands('Protector of Sky', ['Island 7']), ['Island 2'])
-  assert.deepEqual(mobIslands('Protector of Sky', []), ['Island 2'])
+  const rows = [{ page: 'A Listed Mob', island: 'Island 2', derived: ['Island 2', 'Island 7'], evidence: 'synthetic' }]
+  assert.deepEqual(mobIslands('A Listed Mob', ['Island 2', 'Island 7'], rows), ['Island 2'])
+  assert.deepEqual(mobIslands('A Listed Mob', [], rows), ['Island 2'])
 })

@@ -63,8 +63,10 @@ test('every key is canonical, and derived from the record it points at', () => {
     // addressable, pointing at the record under its CURRENT name — a log line or a share bundle
     // predating the rename must still resolve. Only a key the table names may miss the derivation.
     const fromRename = isRenamedItem(key) && itemKey(renameItemName(key)) === itemKey(entry.page)
+    // …and a name an earlier scrape shipped (scripts/sources/keepItemNames.ts), which the record states.
+    const fromFormer = entry.formerName !== undefined && itemKey(entry.formerName) === key
     assert.ok(
-      fromTitle || fromName || fromRename,
+      fromTitle || fromName || fromRename || fromFormer,
       `key ${key} matches neither page ${entry.page} nor name ${entry.name}`
     )
   }

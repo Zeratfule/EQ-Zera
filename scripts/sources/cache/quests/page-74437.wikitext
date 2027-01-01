@@ -1,0 +1,52 @@
+{{Kunark Era}}
+{{Namedmobpage
+
+| imagefilename     = npc_oracle_vauris.png
+
+| name              = Oracle Vauris
+| race              = [[Iksar]]
+| class             = GM [[Shaman]]
+| level             = 61
+| agro_radius       = 
+| run_speed         = 
+
+| zone              = [[Field of Bone]]
+| location          = (-1380, -365, -53)
+| respawn_time      = 
+
+| AC                = 
+| HP                = 
+| HP_regen          = 
+| mana_regen        = 
+
+| attacks_per_round = 
+| attack_speed      = 
+| damage_per_hit    = 
+| special           = 
+
+| description = 
+
+| known_loot = 
+
+<ul>
+<li> None</li>
+</ul>
+
+| common_loot = 
+
+| factions = 
+
+* None
+
+| opposing_factions = 
+
+* None
+
+| related_quests = 
+
+* [[Shaman Skull Quests|Shaman Skull Quest No. 8]]
+
+}}
+
+[[Category:Field of Bone]]
+[[Category:Shaman Quests]]

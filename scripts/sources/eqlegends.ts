@@ -5,6 +5,7 @@
  *   [Quest, Quest Giver, Trigger, Rune, Quest Items, Reward]
  * and enriches each item with an EQ-style stat block from its item page.
  */
+import { withWikiKey } from './wikiKey'
 import * as cheerio from 'cheerio'
 import type { AnyNode } from 'domhandler'
 import type { PoskyData, PoskyItem, PoskyQuest } from '../../src/shared/types'
@@ -38,7 +39,7 @@ async function fetchParsedHtml(title: string): Promise<string | null> {
   const url = `${API}?action=parse&page=${encodeURIComponent(
     title
   )}&prop=text&format=json&formatversion=2&redirects=1`
-  const res = await fetch(url, { headers: { 'User-Agent': UA } })
+  const res = await fetch(url, withWikiKey(url, { headers: { 'User-Agent': UA } }))
   if (!res.ok) return null
   const json = (await res.json()) as { parse?: { text?: string }; error?: unknown }
   if (json.error || !json.parse?.text) return null

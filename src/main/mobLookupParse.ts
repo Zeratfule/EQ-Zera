@@ -309,10 +309,13 @@ export function parseMobWikitext(wikitext: string, opts?: MobLootOptions): MobPa
   }
   const zone = templateField(wikitext, 'zone')
   if (zone) {
-    const t = unlink(zone)
+    // Two links with nothing between them are two zones, so they get the comma the page left out.
+    const t = unlink(zone.replace(/\]\]\s*\[\[/g, ']], [['))
     if (t) out.zone = t
   }
-  const loot = templateField(wikitext, 'known_loot')
+  // `|common_loot` (527 pages, first seen 2027-01-01) is where the wiki moved the drops a mob shares
+  // with its neighbours. On 30-odd pages it holds every drop and `|known_loot` is left empty.
+  const loot = ['known_loot', 'common_loot'].flatMap((field) => templateField(wikitext, field) ?? []).join('\n')
   if (loot) {
     const drops = parseMobLoot(loot, opts)
     if (drops.length) out.dropsWiki = drops

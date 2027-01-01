@@ -1,0 +1,30 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname       = Child of Charasis Remains
+|lucy_img_ID    = 804
+|statsblock     = 
+No Trade, Quest<br>
+Size: TINY  WT: 0.1<br>
+Class: NONE<br>
+Race: NONE<br>
+|focus_effect   = 
+|merchant_value = 
+|notes          = 
+|bookcontents   = 
+|dropsfrom      = 
+
+* [[The Overthere]]
+** [[child of Charasis]]
+
+|soldby         = 
+|foraged        = 
+|playercrafted  = 
+|recipes        = 
+|relatedquests  = 
+
+* [[Necromancer Skullcap Quests#Necromancer_9th_rank|Necromancer skullcap 9th rank]]
+
+}}</onlyinclude>
+
+[[Category:The Overthere]]
+[[Category:Necromancer Quests]]

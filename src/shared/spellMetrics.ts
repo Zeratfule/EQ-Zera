@@ -508,7 +508,7 @@ const TICK_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, 
  * Torpor's and Celestial Cleansing's spelling (`Increase Hitpoints v2 by 300 per tick`), and the
  * trailing `s` is `Increases hitpoints by 2 per tick` (Extended Regeneration).
  */
-const HP_HEAD_RE = /^(increase|decrease)s?\s+(?:current\s+)?hit\s?points?(?:\s+v\d+)?\b/i
+const HP_HEAD_RE = /^(increase|decrease|reduce)s?\s+(?:current\s+)?hit\s?points?(?:\s+v\d+)?\b/i
 
 /**
  * `@L44` is the same statement as `(L44)`, and a `per tick` sitting BETWEEN a value and its
@@ -602,7 +602,8 @@ function statedTicksOf(tail: string): number | undefined {
  * and carries its own count. Everything else marked `per tick` takes its count from the duration.
  */
 export function parseHpLine(line: string, level: number): HpLine | null {
-  const s = line.trim()
+  // The Kunark pages write `1,044`; read as it stands, that is a 1.
+  const s = line.trim().replace(/(\d),(?=\d{3}\b)/g, '$1')
   const head = HP_HEAD_RE.exec(s)
   if (!head) return null
   const tail = s.slice(head[0].length)

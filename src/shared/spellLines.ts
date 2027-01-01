@@ -29,6 +29,7 @@
 import type { AlertDef, AlertTrigger, AlertTriggerPrimitive, PoisonSlowRecency } from './alertTypes'
 import { POISON_SLOW_ALERT_ID } from './alertGroups'
 import type { ClassAbbr } from './classCombo'
+import { currentSpellKey } from './spellRenames'
 
 /**
  * The rank tail, MIRRORING `spellCanonKey` in src/main/log/parseCommon.ts (I–X, case
@@ -90,7 +91,7 @@ export interface SpellLine {
 
 /** The line key for a spell display name — mirrors parseCommon.spellCanonKey exactly. */
 export function spellLineKey(name: string): string {
-  return name.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase()
+  return currentSpellKey(name.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase())
 }
 
 /** Split a display name into its base + rank ordinal. Unsuffixed names are rank 1. */

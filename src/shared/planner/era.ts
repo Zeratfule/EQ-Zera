@@ -337,7 +337,8 @@ export function eraFromTag(tag: string): Era | null {
 //
 // SOURCE, cited because this table is a MIRROR and not a judgement (law 1):
 //   https://eqlwiki.com/Template:PageEra — the `{{#switch:{{{1}}}}}` inside its `<includeonly>`,
-//   read at revid 156232 (2026-07-12T16:02:29Z). Every `{{X Era}}` banner is a two-line wrapper
+//   read at revid 203758 (2026-12-12T00:17:58Z), the edit that opened Kunark, Chardok and the epics
+//   (156232 was the classic-server one). Every `{{X Era}}` banner is a two-line wrapper
 //   that calls `{{PageEra|<key>|<Category>|<dates>}}`; PageEra compares the switch's answer to
 //   `in` and, when it is anything else, renders the red `Out of Era` badge the owner was looking
 //   at when JOS-298 was filed. The keys and values below are that switch, verbatim.
@@ -365,10 +366,10 @@ export function eraFromTag(tag: string): Era | null {
 // of silently hiding a shelf of items.
 const PAGE_ERA: Readonly<Record<string, 'in' | 'out'>> = {
   classic: 'in',
-  kunark: 'out',
+  kunark: 'in',
   velious: 'out',
   luclin: 'out',
-  chardok: 'out',
+  chardok: 'in',
   chardokrevamp: 'out',
   fear: 'in',
   hate: 'in',
@@ -381,8 +382,8 @@ const PAGE_ERA: Readonly<Record<string, 'in' | 'out'>> = {
   warrensfearhaterevamp: 'out',
   fearhaterevamp: 'out',
   paineel: 'in',
-  epics: 'out',
-  epicquests: 'out',
+  epics: 'in',
+  epicquests: 'in',
   unknown: 'out'
 }
 
@@ -427,25 +428,25 @@ export function eraBadge(tag: string): EraBadge {
  * Does this banner's OUT claim outrank the zones? — the predicate behind FIX 1 (see
  * `layeredVerdictAt`), exported because the chip has to name the same witness the verdict used.
  *
- * `true` only for an `out` badge, and then only while the expansion the token names (if it names
- * one at all) has not shipped. That second clause is what keeps `CURRENT_ERA` the single line that
+ * A token that names an expansion is out while that expansion has not shipped, whatever the register
+ * said on the day it was read; a token that names none is out when the register says so. That second clause is what keeps `CURRENT_ERA` the single line that
  * moves: a `{{Kunark Era}}` page stops being overridden the day the server opens Kunark, exactly
  * as the rank comparison always handled it, while the tokens that name no expansion —
  * `FearHateRevamp`, `HoleVP`, `WarrensFearHateRevamp`, `Unknown` — have only the register to speak
  * for them and it keeps speaking.
  */
 export function eraBadgeOverrides(tag: string | undefined, era: Era): boolean {
-  if (tag === undefined || tag === '' || eraBadge(tag) !== 'out') return false
+  if (tag === undefined || tag === '') return false
   const named = eraFromTag(tag)
-  return named === null || eraRank(named) > eraRank(era)
+  return named === null ? eraBadge(tag) === 'out' : eraRank(named) > eraRank(era)
 }
 
 /**
  * HAS THE SERVER OPENED THIS EXPANSION SINCE THE REGISTER WAS READ? (Rulers of Kunark, 2026-12-08.)
  *
  * The committed wiki verdicts that carry NO era token (`pageEra.json`'s per-mob booleans, and a
- * page's `outOfEra` when it states no token) were all fetched while the register above answered
- * `kunark = out`, so on their own they cannot say whether a page was out for being Kunark content
+ * page's `outOfEra` when it states no token) were fetched while the register above called some
+ * expansion out. When `era` has passed it since, they cannot say on their own whether a page was out for being Kunark content
  * (open now) or for being a revamp (still out). An expansion this answers `true` for is exactly
  * the first case: the register called it out, and `era` has reached it since. Layer 3 asks this so
  * that flipping `CURRENT_ERA` stays the one edit, rather than waiting on a re-fetch of the sidecar.
