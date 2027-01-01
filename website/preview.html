@@ -276,7 +276,7 @@ body:has(.eqz-page){background:#0c0a1f}
         <a class="eqz-btn eqz-btn-primary" href="https://github.com/Zeratfule/EQ-Zera/releases/latest/download/eq-zera-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM4 19h16v2H4z"/></svg>Download for Windows</a>
         <a class="eqz-btn eqz-btn-ghost" href="https://github.com/Zeratfule/EQ-Zera/releases">All releases</a>
       </div>
-      <p class="eqz-meta"><span><b>v1.31.28</b></span><span>Windows 10 / 11, 64-bit</span><span>140 MB</span><span>Free, source on GitHub</span><span>Updates itself</span></p>
+      <p class="eqz-meta"><span><b>v1.31.29</b></span><span>Windows 10 / 11, 64-bit</span><span>140 MB</span><span>Free, source on GitHub</span><span>Updates itself</span></p>
     </div>
 
     <figure class="eqz-shot">
@@ -298,7 +298,7 @@ body:has(.eqz-page){background:#0c0a1f}
 <section class="eqz-trust">
   <div class="eqz-wrap">
     <div><h3>Reads your log only</h3><p>Nothing is injected into EverQuest, no game files are touched, no memory is read, nothing is automated. Type <code>/log on</code> and it has something to show.</p></div>
-    <div><h3>Nothing leaves your PC</h3><p>No telemetry endpoint is compiled in. The only network calls are the ones you can see: the EQ Legends wiki for item and mob data, and GitHub for updates.</p></div>
+    <div><h3>Nothing leaves your PC</h3><p>No telemetry endpoint is compiled in. The only network calls are the ones you can see: GitHub for updates and the EQ Legends wiki's daily data file, and the wiki for item icons.</p></div>
     <div><h3>Source available</h3><p>The whole app, including the Rust log engine, is on GitHub under the Functional Source License. Read it, build it, file an issue.</p></div>
   </div>
 </section>
@@ -449,7 +449,7 @@ body:has(.eqz-page){background:#0c0a1f}
       <div><h3>Does it work on Mac or Linux?</h3><p>The installer is Windows 10 and 11 only. Players have run it under Wine and CrossOver; the engine now learns your time zone so timers are right there too, but it is not a supported platform.</p></div>
       <div><h3>Is the installer signed?</h3><p>Yes. Releases since 1.20.1 are code signed through Azure Trusted Signing and the Windows prompt names the publisher. If SmartScreen still warns while the certificate is new, click More info, then Run anyway. The download is also verified against a SHA-512 hash before it installs.</p></div>
       <div><h3>Do the overlays work in fullscreen?</h3><p>In windowed and borderless windowed mode, yes. Exclusive fullscreen cannot be overlaid by any program, so switch to borderless if you want meters over the game.</p></div>
-      <div><h3>Where do the item, mob and quest data come from?</h3><p>From the EQ Legends wiki, fetched on demand and cached. Quest steps for the tracker are built from the wiki's walkthrough pages.</p></div>
+      <div><h3>Where do the item, mob and quest data come from?</h3><p>From the EQ Legends wiki. Most of it ships with the app, and newer pages come from the wiki's daily data file. Quest steps for the tracker are built from the wiki's walkthrough pages.</p></div>
       <div><h3>Does it send my data anywhere?</h3><p>No. No telemetry endpoint is compiled in. Feedback goes out only when you choose to send it, through your own mail app or a GitHub issue, and you see the report first.</p></div>
       <div><h3>How do I report a bug or ask for a feature?</h3><p>Post it in the <a href="https://discord.gg/ekKTXN7PMa">EQ Zera Discord</a>, open a <a href="https://github.com/Zeratfule/EQ-Zera/issues">GitHub issue</a>, or use Send feedback inside the app, which fills the report in for you.</p></div>
     </div>
@@ -479,6 +479,13 @@ body:has(.eqz-page){background:#0c0a1f}
     <h2>Recent releases</h2>
     <div class="eqz-releases">
       <div class="eqz-release">
+        <div class="v">1.31.29<small>2027-01-01</small></div>
+        <ul>
+          <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Items and mobs newer than your version of EQ Zera show their wiki details again instead of "Offline". The wiki changed how apps connect to it on December 31.</li>
+          <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Raid bosses now show their EQ Legends level, zone and drops. Gorenaire, Severilous and Talendor are listed in Skyfire Mountains, and Faydedar in Lake of Ill Omen.</li>
+        </ul>
+      </div>
+      <div class="eqz-release">
         <div class="v">1.31.28<small>2027-01-01</small></div>
         <ul>
           <li><span class="eqz-tag eqz-tag-new">New</span>You can now read more than one character log together, for example your main character and an alias. Turn it on in Preferences under Game, in Combine character logs.</li>
@@ -491,13 +498,6 @@ body:has(.eqz-page){background:#0c0a1f}
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Beastlord warders now count from their first swing, with no order needed. Damage they did before your first order used to be lost.</li>
           <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>If you have two or three warders out and one dies, the others keep counting. They could stop until your next order.</li>
           <li><span class="eqz-tag eqz-tag-changed">Changed</span>Pet help now explains why two or three warders show as one row. The game log gives them all the same name, so their damage is added together.</li>
-        </ul>
-      </div>
-      <div class="eqz-release">
-        <div class="v">1.31.26<small>2026-12-29</small></div>
-        <ul>
-          <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Armor that goes straight to your Collections window now counts as looted, including second copies that merge there. EQ Zera reads your log again after this update, so pieces it missed before should show up.</li>
-          <li><span class="eqz-tag eqz-tag-fixed">Fixed</span>Loot from a chest that is just called Chest now shows under the right item name. It used to read like "Curio of Rage from Chest".</li>
         </ul>
       </div>
     </div>
