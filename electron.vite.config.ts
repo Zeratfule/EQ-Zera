@@ -90,12 +90,15 @@ export default defineConfig({
         //     main does not. Two threads late in the same half second means the MACHINE stalled;
         //     only main late means we did. A rollup into index.js would leave the verdict
         //     unmeasurable, which is the strongest form of "this needs its own entry".
+        //   * wikiDataWorker — the wiki's daily data file (src/main/wikiData.ts). 157 MB of JSON once
+        //     unpacked, which main must neither parse nor hold.
         input: {
           index: resolve(__dirname, 'src/main/index.ts'),
           speechWorker: resolve(__dirname, 'src/main/speech/worker.ts'),
           presenceWorker: resolve(__dirname, 'src/main/presenceWorker.ts'),
           perfProbeWorker: resolve(__dirname, 'src/main/perfProbeWorker.ts'),
-          resistTableWorker: resolve(__dirname, 'src/main/resistTableWorker.ts')
+          resistTableWorker: resolve(__dirname, 'src/main/resistTableWorker.ts'),
+          wikiDataWorker: resolve(__dirname, 'src/main/wikiDataWorker.ts')
         }
       }
     }

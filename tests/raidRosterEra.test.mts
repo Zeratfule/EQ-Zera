@@ -111,7 +111,7 @@ test('the default view sections Classic then Kunark, each in progression order',
     groups.map((g) => g.categories.map((c) => c.category)),
     [
       ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky'],
-      ['Kunark Open World', "Karnor's Castle", 'Chardok', 'Sebilis', "Veeshan's Peak"]
+      ['Kunark Dragons', "Karnor's Castle", 'Chardok', 'Sebilis', "Veeshan's Peak"]
     ]
   )
   // Nothing dropped or doubled by the sectioning.

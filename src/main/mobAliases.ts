@@ -35,7 +35,7 @@
 // bundle (a path-relative readFile would miss in out/main/ — AGENTS.md toolchain note).
 
 import { mobKey } from './mobLookupParse'
-import type { BossData } from '../shared/types'
+import type { BossData, RaidTarget } from '../shared/types'
 import bossesJson from '../renderer/src/data/eqlegends/bosses.json'
 
 /**
@@ -98,43 +98,8 @@ export function resolveMobIdentity(name: string): MobIdentity {
   return { canonical: name, keys: key ? [key] : [], aliased: false }
 }
 
-/** The one fact the cache repair below needs about a stored wiki record. */
-export interface CachedVerdict {
-  notFound?: boolean
-  offline?: boolean
-}
-
-/**
- * WHICH CACHED ENTRIES THIS IDENTITY POISONED (JOS-142; JOS-137 constraint 8).
- *
- * Before the boundary existed, opening a raid god's page BY THE LOG SPELLING resolved the
- * roster/wiki page, failed the identity gate against the hyphenated key, and persisted a
- * `notFound` that stood for SEVEN DAYS. Resolving through the canonical name already ROUTES
- * AROUND those entries, but a wrong answer left sitting in a user's userData is not repaired by
- * not reading it, so mobLookup deletes exactly what this returns.
- *
- * Two deliberate limits. Only NON-canonical keys: the canonical name's own negative is a real
- * verdict about the name the wiki actually knows. And only NEGATIVES — `notFound` or an
- * `offline` miss, the two things the old gate could have written wrongly here. A cached POSITIVE
- * under an alias key is a page somebody really fetched and parsed; nothing about this defect
- * makes it false, so it is left alone.
- *
- * Pure and structural (a plain key → `{ data }` reader) so it is node-testable — mobLookup.ts
- * imports electron's `app` for the cache path and cannot be loaded under tsx.
- */
-export function poisonedAliasKeys(
-  id: MobIdentity,
-  cache: ReadonlyMap<string, { data: CachedVerdict }>
-): string[] {
-  if (!id.aliased) return []
-  const canonical = mobKey(id.canonical)
-  const out: string[] = []
-  for (const key of id.keys) {
-    if (key === canonical) continue
-    const stale = cache.get(key)
-    if (!stale) continue
-    if (stale.data.notFound !== true && stale.data.offline !== true) continue
-    out.push(key)
-  }
-  return out
+/** The raid target this name is the roster's own name for, if it is one. */
+export function raidTargetNamed(name: string): RaidTarget | undefined {
+  const key = mobKey(name)
+  return bossData.targets.find((t) => mobKey(t.name) === key)
 }

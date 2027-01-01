@@ -119,11 +119,12 @@ const TARGETS: Curated[] = [
   // Sathir in Karnor's and three Veeshan's Peak dragons EQ Legends has already killed off.
   // Slain-line spellings are the wiki's and mostly not yet seen in a log.
   //
-  // Open-world dragons, in level order (Faydedar 55, then the three 60s).
-  { name: 'Faydedar', category: 'Kunark Open World', match: ['Faydedar'], zone: 'Timorous Deep' },
-  { name: 'Gorenaire', category: 'Kunark Open World', match: ['Gorenaire'], zone: 'Dreadlands' },
-  { name: 'Severilous', category: 'Kunark Open World', match: ['Severilous'], zone: 'Emerald Jungle' },
-  { name: 'Talendor', category: 'Kunark Open World', match: ['Talendor'], zone: 'Skyfire Mountains' },
+  // The four classic open-world dragons, in level order. EQ Legends moved each into a raid instance:
+  // Faydedar to Lake of Ill Omen, the three 60s to Skyfire Mountains.
+  { name: 'Faydedar', category: 'Kunark Dragons', match: ['Faydedar'], zone: 'Lake of Ill Omen' },
+  { name: 'Gorenaire', category: 'Kunark Dragons', match: ['Gorenaire'], zone: 'Skyfire Mountains' },
+  { name: 'Severilous', category: 'Kunark Dragons', match: ['Severilous'], zone: 'Skyfire Mountains' },
+  { name: 'Talendor', category: 'Kunark Dragons', match: ['Talendor'], zone: 'Skyfire Mountains' },
 
   // Karnor's Castle, in raid-map order. The Protectors are ONE fight of three mobs (one chest).
   { name: 'Watch Captain Troveg', category: "Karnor's Castle", match: ['Watch Captain Troveg'], zone: "Karnor's Castle" },

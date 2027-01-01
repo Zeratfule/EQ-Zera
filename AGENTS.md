@@ -1323,9 +1323,11 @@ the full per-lane evidence lives in docs/agents-archive.md.
   reused, and wiki.project1999.com sits behind a Cloudflare challenge
   since 2026-12-09, so Kunark targets ship portrait-less),
   `scrape:spells`, `gen:message-overlay`, `gen:icon`.
-- Item knowledge: `itemLookup.ts` — local-first (posky) → wiki
-  `{{Itempage}}` (`statsblock` flags / `relatedquests` / `notes`), userData
-  cache with negative caching, live-loot background prefetch.
+- EQLWIKI'S API NEEDS A KEY SINCE 2026-12-31 (403 `eql-key-required`): the scrapers above cannot run
+  without one, and the APP never calls it. Names the shipped corpus lacks, and raid targets, come
+  from the wiki's public daily file (`wikiData.ts` + worker; e2e serves one via `EQ_WIKI_DATA_URL`).
+- Item knowledge: `itemLookup.ts` — shipped corpus (+ posky and quest joins) → the daily file,
+  with a live-loot background prefetch.
 - **THE WIKI ART SHIPS IN THE BOX, AND THE FETCH IS THE FALLBACK** (JOS-198,
   `src/main/bundledImages.ts` + `resources/wiki-images/`): every distinct
   item iconId + all 29 boss portraits (780 files, 3.75 MB), COMMITTED — a

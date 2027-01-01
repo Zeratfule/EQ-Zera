@@ -135,6 +135,21 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // The wiki closed its API to anonymous apps on 2026-12-31; its daily data file answers instead.
+  {
+    version: '1.31.29',
+    date: '2027-01-01',
+    entries: [
+      {
+        kind: 'fixed',
+        text: 'Items and mobs newer than your version of EQ Zera show their wiki details again instead of "Offline". The wiki changed how apps connect to it on December 31.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Raid bosses now show their EQ Legends level, zone and drops. Gorenaire, Severilous and Talendor are listed in Skyfire Mountains, and Faydedar in Lake of Ill Omen.'
+      }
+    ]
+  },
   // Combined character logs (Discord, KnineDHP) and the EQ Legends Kunark raid bosses (Discord, Kremmel).
   {
     version: '1.31.28',

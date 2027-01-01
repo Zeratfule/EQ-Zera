@@ -20,7 +20,7 @@ export const CATEGORY_ORDER: readonly string[] = [
   'Plane of Fear',
   'Plane of Hate',
   'Plane of Sky',
-  'Kunark Open World',
+  'Kunark Dragons',
   "Karnor's Castle",
   'Chardok',
   'Sebilis',

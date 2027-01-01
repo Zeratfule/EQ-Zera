@@ -326,34 +326,34 @@
     },
     {
       "name": "Faydedar",
-      "category": "Kunark Open World",
+      "category": "Kunark Dragons",
       "match": [
         "Faydedar"
       ],
-      "zone": "Timorous Deep",
+      "zone": "Lake of Ill Omen",
       "era": "kunark"
     },
     {
       "name": "Gorenaire",
-      "category": "Kunark Open World",
+      "category": "Kunark Dragons",
       "match": [
         "Gorenaire"
       ],
-      "zone": "Dreadlands",
+      "zone": "Skyfire Mountains",
       "era": "kunark"
     },
     {
       "name": "Severilous",
-      "category": "Kunark Open World",
+      "category": "Kunark Dragons",
       "match": [
         "Severilous"
       ],
-      "zone": "Emerald Jungle",
+      "zone": "Skyfire Mountains",
       "era": "kunark"
     },
     {
       "name": "Talendor",
-      "category": "Kunark Open World",
+      "category": "Kunark Dragons",
       "match": [
         "Talendor"
       ],

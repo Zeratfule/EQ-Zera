@@ -79,35 +79,20 @@ test('THE FOUR LIVE-PATH WRITERS all reach disk asynchronously', () => {
   }
 })
 
-test('THE ITEM-KNOWLEDGE CACHE writes atomically and off the thread, on its existing debounce', () => {
-  // This one was not just synchronous, it was a bare `writeFileSync` onto the LIVE path — which
-  // truncates first, so a process killed mid-write left a torn file that `loadCache` reads as an
-  // EMPTY one. The async durable write cannot produce that, and the debounce that was already
-  // there is what serialises it.
+test('THE WIKI DATA is saved atomically and off the thread, and the lookups write nothing', () => {
+  // wikiData.ts replaced the item and mob lookups' own caches (2027-01-01). They were once a bare
+  // `writeFileSync` onto the LIVE path (JOS-460), which a kill mid-write turned into an empty cache.
+  const data = read('src/main/wikiData.ts')
+  assert.match(data, /await writeFileDurableAsync\(app\.getPath\('userData'\), storedPath\(\),/)
+  for (const file of ['src/main/wikiData.ts', 'src/main/itemLookup.ts', 'src/main/mobLookup.ts']) {
+    assert.equal(/\bwriteFileSync\s*\(/.test(read(file)), false, `${file}: no bare truncating write`)
+  }
+  // ...and the three DERIVED indexes itemLookup used to build during main's module evaluation are
+  // built on first use, which is only ever a live lookup.
   const src = read('src/main/itemLookup.ts')
-  assert.equal(/\bwriteFileSync\s*\(/.test(src), false, 'no bare truncating write on a live path')
-  assert.match(src, /void writeFileDurableAsync\(dirname\(path\), path,/)
-  assert.match(src, /let saving = false/)
-  assert.match(src, /if \(saving\) \{/, 'a save asked for mid-write re-arms rather than racing the temp')
-
-  // …and the three DERIVED indexes this module used to build during main's module evaluation are
-  // built on first use now, which is only ever a live lookup — see the file's own header for the
-  // measurement and for why the 8.6 MB corpus itself cannot leave from here.
   for (const lazy of ['function itemDb(', 'function poskyByItem(', 'function questsByItem(']) {
     assert.ok(src.includes(lazy), `${lazy} must be a function, not a module-scope constant`)
   }
-})
-
-test('THE MOB-KNOWLEDGE CACHE writes atomically and off the thread, on its existing debounce', () => {
-  // JOS-460: mobLookup.ts was written field for field against itemLookup.ts and inherited the same
-  // defect — a bare `writeFileSync` onto the LIVE path, which truncates first, so a process killed
-  // mid-write left a torn file that `loadCache` reads as an EMPTY one: every mob this install ever
-  // resolved, silently gone. Same fix, same shape, asserted the same way.
-  const src = read('src/main/mobLookup.ts')
-  assert.equal(/\bwriteFileSync\s*\(/.test(src), false, 'no bare truncating write on a live path')
-  assert.match(src, /void writeFileDurableAsync\(dirname\(path\), path,/)
-  assert.match(src, /let saving = false/)
-  assert.match(src, /if \(saving\) \{/, 'a save asked for mid-write re-arms rather than racing the temp')
 })
 
 test('EVERY SYNC SURVIVOR ON THESE PATHS IS A NAMED FINAL, and there are no others', () => {

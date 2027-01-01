@@ -120,6 +120,10 @@ export function DataCreditsSetting(): JSX.Element {
       >
         eqmaps.info
       </Link>
+      <Typography variant="body2" data-testid="prefs-data-credits-wiki">
+        Item and mob pages newer than this version come from the EverQuest Legends Wiki&apos;s daily
+        data file (eqlwiki.com and its contributors, CC BY-NC-SA 4.0), cut down to what the app shows.
+      </Typography>
       <Typography variant="body2">
         The Level Guide is built from what players have measured and written down: eqlwiki.com,
         and the guide writers, video makers and forum posters each card links as its sources.
