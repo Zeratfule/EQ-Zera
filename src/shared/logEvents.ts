@@ -218,12 +218,15 @@ export interface AaPotionEvent extends LogEventBase {
  * when the killing blow had no attacker to name (a damage-over-time tick). `killer` is absent
  * rather than guessed; it is the ONLY case where bySelf is false and killer is undefined, and
  * it means "this died, the log does not say by whose hand", never "a third party killed it".
+ * Venril Sathir has the same shape: he gives up rather than dies, and the shout that says so is his.
  */
 export interface DeathEvent extends LogEventBase {
   kind: 'death'
   name: string
   bySelf: boolean
   killer?: string
+  /** The boss left the fight beaten instead of dying (Venril Sathir). Present only when true. */
+  gaveUp?: true
 }
 
 /**

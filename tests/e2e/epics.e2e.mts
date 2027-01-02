@@ -5,7 +5,7 @@
  * starts, a "0 of N steps" bar, the key pieces and both guide links (the eqprogression.com one is the
  * class's own epic page); tracking it and ticking step 1 moves the bar to "1 of N"; the Quests tab
  * then lists the epic as tracked and its page shows the same step ticked (ONE store, not two);
- * Beastlord, which has no wiki walkthrough, says so and still links its guide; the Quests tab's epic
+ * Beastlord has its walkthrough too and links its guide; the Quests tab's epic
  * guides row for Wizard opens this tab on Wizard, and that pick survives leaving the tab.
  *
  * Run: node --import tsx tests/e2e/run-all.mts epics

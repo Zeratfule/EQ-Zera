@@ -360,6 +360,7 @@ pub enum Key {
     AutoAttack,
     By,
     BySelf,
+    GaveUp,
     Camped,
     Candidates,
     Cap,
@@ -457,6 +458,7 @@ impl Key {
             Key::AutoAttack => "autoAttack",
             Key::By => "by",
             Key::BySelf => "bySelf",
+            Key::GaveUp => "gaveUp",
             Key::Camped => "camped",
             Key::Candidates => "candidates",
             Key::Cap => "cap",
@@ -555,6 +557,7 @@ impl Key {
             "autoAttack" => Key::AutoAttack,
             "by" => Key::By,
             "bySelf" => Key::BySelf,
+            "gaveUp" => Key::GaveUp,
             "camped" => Key::Camped,
             "candidates" => Key::Candidates,
             "cap" => Key::Cap,
@@ -642,7 +645,7 @@ impl Key {
     }
 
     /// Every key, for the round-trip test.
-    pub const ALL: [Key; 89] = [
+    pub const ALL: [Key; 90] = [
         Key::Ability,
         Key::Action,
         Key::Amount,
@@ -650,6 +653,7 @@ impl Key {
         Key::AutoAttack,
         Key::By,
         Key::BySelf,
+        Key::GaveUp,
         Key::Camped,
         Key::Candidates,
         Key::Cap,

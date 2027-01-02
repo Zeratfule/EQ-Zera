@@ -9,6 +9,7 @@ pub mod acquire;
 pub mod casts;
 pub mod combat;
 pub mod data;
+pub mod gives_up;
 pub mod group;
 pub mod loc;
 pub mod quest;
@@ -168,6 +169,7 @@ impl Parser {
             || casts::classify_ally_pet_leader(&self.casts, name, c, out)
             || quest::classify_hail(&self.quest, c, out)
             || world::classify_death(&self.world, c, out)
+            || gives_up::classify_gives_up(c, out)
             || world::classify_zone(&self.world, c, out)
             || loc::classify_loc(c, out)
             || world::classify_instance_create(&self.world, c, out)

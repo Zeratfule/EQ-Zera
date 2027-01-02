@@ -270,6 +270,10 @@ impl ProgressionModule {
 
     /// Self kill / bound-pet kill (credited) vs everybody else's (witnessed).
     fn on_death(&mut self, ev: &Event) {
+        // A boss that gives up is no kill and pays nothing (`kills.rs` counts the win).
+        if ev.bool("gaveUp") {
+            return;
+        }
         let ts = ev.ts();
         let exp = self.take_exp(ts);
         let name = ev.str("name").unwrap_or_default().to_string();

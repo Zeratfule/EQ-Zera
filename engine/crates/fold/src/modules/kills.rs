@@ -255,7 +255,9 @@ impl EqModule for KillsModule {
         // Consumed BEFORE the counted filter, as progression.ts does: the line belongs to the kill
         // it precedes whoever landed the blow, and leaving it pending would hand your experience to
         // the next mob that dies near you.
-        let credited = self.take_exp(ev.ts());
+        // A boss that gives up pays no experience, so he claims none.
+        let gave_up = ev.bool("gaveUp");
+        let paid = !gave_up && self.take_exp(ev.ts());
         if !is_counted_kill(ev) {
             return;
         }
@@ -265,6 +267,9 @@ impl EqModule for KillsModule {
         if tier == TIER_OPEN_WORLD && self.inside_a_remembered_instance(zone, ev.ts()) {
             tier = 0;
         }
+        // His instance says whose win it was instead: nobody but your own side can be in there to
+        // hear him. In the open world the shout is somebody's, and credits nobody.
+        let credited = paid || won_here(gave_up, tier);
         // Key by the canonical lowercase name so the two casings EQ emits for one mob fold into a
         // single entry; keep the raw name for display.
         let name = ev.str("name").unwrap_or_default();
@@ -290,6 +295,11 @@ impl EqModule for KillsModule {
             "state": { "v": KILLS_SHAPE_VERSION, "mobs": self.kills }
         })
     }
+}
+
+/// A boss gave up, and in an instance: that is the listener's own win.
+fn won_here(gave_up: bool, tier: i64) -> bool {
+    gave_up && tier >= 0
 }
 
 /// `main/log/reducers.ts isCountedKill` — self-slain always counts; slain-by counts only when the
