@@ -52,7 +52,7 @@ import StarIcon from '@mui/icons-material/Star'
 import LinkIcon from '@mui/icons-material/Link'
 import { skyQuestPage, wikiPageUrl } from '@shared/wiki'
 // The turn-in badge and the manual counter (JOS-131), in their own file.
-import { TurnInBadge, TurnInCounter } from './TurnInControls'
+import { TurnInBadge, TurnInCounter, TurnInQuickMark } from './TurnInControls'
 import type { QuestProgress } from './useProgress'
 import { ItemNameLink, QuestItemsTable } from './QuestItemsTable'
 import type { SetItemCount } from './ItemOverrides'
@@ -450,7 +450,16 @@ function QuestAccordionRow({
             onToggleIgnore={() => onToggleIgnore(q.key)}
             onOpenLoot={onOpenLoot}
           />
-          <QuestItemChips q={q} isFavorite={isFavorite} toggleFavorite={toggleFavorite} />
+          {/* On the chip line, not the header line: the header is already full in a narrow window,
+              and one more fixed-width control there pushed the star off its left edge. */}
+          <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+            <QuestItemChips q={q} isFavorite={isFavorite} toggleFavorite={toggleFavorite} />
+            <TurnInQuickMark
+              q={q}
+              onRecordTurnIn={() => onRecordTurnIn(q.key)}
+              onUndoTurnIn={() => onUndoTurnIn(q.key)}
+            />
+          </Stack>
         </Stack>
       </AccordionSummary>
       <AccordionDetails>

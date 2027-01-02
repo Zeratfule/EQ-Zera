@@ -41,7 +41,7 @@
  *
  * Run: `npm run test:e2e -- sky-turnin`.
  */
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
@@ -53,6 +53,10 @@ const HIDE_COMPLETED = '[data-testid="posky-hide-completed"]'
 /** The JOS-145 box beside it: the OTHER reading of done, has-ever-turned-in. */
 const HIDE_TURNED_IN = '[data-testid="posky-hide-turned-in"]'
 const BADGE = '[data-testid="posky-turned-in"]'
+/** The row's own worded button, and the take-back that replaces it (2027-01-01). */
+const MARK = '[data-testid="posky-mark-turnin"]'
+const UNMARK = '[data-testid="posky-unmark-turnin"]'
+const DETAILS = '[data-testid="posky-record-turnin"]'
 const ROW = '.MuiAccordion-root'
 const COUNTS = '[data-testid="posky-counts"]'
 /** JOS-147's Ready tab and its pane: the list of quests you are holding every item for. */
@@ -165,6 +169,26 @@ async function stepBefore(page: Page): Promise<void> {
   check('a quest never turned in shows NO badge', (await countOf(page, BADGE)) === 0)
   const held = await settle(() => itemsHeld(page), (v) => v !== null, { timeoutMs: 15_000 })
   check('…and reads 0 of the 2 items it needs', held === '0/2', `held=${String(held)}`)
+}
+
+/**
+ * THE ROW'S OWN BUTTON, in words, on the COLLAPSED row: mark by hand, see the badge, take it back.
+ * Neither click may expand the row, because the summary it sits in is itself a button. Left as it
+ * was found, so the log-driven arc below still starts from a quest never handed in.
+ */
+async function stepMarkByHand(page: Page): Promise<void> {
+  const label = await page.evaluate((sel) => document.querySelector(sel)?.textContent ?? '', MARK)
+  if (!check('a quest never turned in offers "Mark as turned in" on its row', label === 'Mark as turned in', label)) return
+  await page.click(MARK, { timeout: 15_000 })
+  const marked = await settle(() => badgeCount(page), (n) => n === 1, { timeoutMs: 15_000 })
+  check('…one click marks it turned in', marked === 1, `count=${String(marked)}`)
+  check('…without expanding the row', (await countOf(page, DETAILS)) === 0)
+  check('…and the button is replaced by Undo', (await countOf(page, MARK)) === 0 && (await countOf(page, UNMARK)) === 1)
+  await page.focus(UNMARK)
+  await page.keyboard.press('Enter')
+  const back = await settle(() => badgeCount(page), (n) => n === null, { timeoutMs: 15_000 })
+  check('…which takes it back, from the keyboard too', back === null, `count=${String(back)}`)
+  check('…still without expanding the row', (await countOf(page, DETAILS)) === 0)
 }
 
 /** Loot both items, live, and watch the row fill up. */
@@ -328,6 +352,7 @@ async function stepTurnIn(page: Page, log: FixtureLog, at: Date): Promise<void> 
   log.appendAt(at, ...TURN_IN)
   const count = await settle(() => badgeCount(page), (n) => n === 1, { timeoutMs: 30_000 })
   if (!check('a turn-in in the log puts a badge on the quest', count === 1, `count=${String(count)}`)) return
+  check('…with no Undo on the row: the log would only say it again', (await countOf(page, UNMARK)) === 0)
   check('…reading "Turned in"', (await badgeLabel(page)) === 'Turned in')
   const held = await settle(() => itemsHeld(page), (v) => v === '0/2', { timeoutMs: 15_000 })
   check(
@@ -394,6 +419,33 @@ async function stepRemembered(page: Page): Promise<void> {
   )
 }
 
+/**
+ * THE FRESHNESS LINE FITS WHEN THE FILTER BAR WRAPS. In a narrow window the count-source dropdown
+ * lands on a row of its own, and the line under it, which grows leftward from the dropdown's right
+ * edge, used to lose its first words off the left of the tab. The counts line marks that edge.
+ */
+async function stepNarrowWindow(app: ElectronApplication, page: Page): Promise<void> {
+  await app.evaluate(({ BrowserWindow }) => {
+    const win = BrowserWindow.getAllWindows().find((x) => !x.webContents.getURL().includes('overlay'))
+    win?.setSize(1000, 800)
+  })
+  await settle(() => page.evaluate(() => window.innerWidth), (w) => w <= 1040, { timeoutMs: 10_000 })
+  const offset = await settle(
+    () =>
+      page.evaluate(
+        (s) => {
+          const line = document.querySelector(s.line)?.getBoundingClientRect().left
+          const edge = document.querySelector(s.counts)?.getBoundingClientRect().left
+          return line === undefined || edge === undefined ? null : Math.round(line - edge)
+        },
+        { line: '[data-testid="posky-inventory-fresh"]', counts: COUNTS }
+      ),
+    (v) => v !== null && v >= 0,
+    { timeoutMs: 8_000 }
+  )
+  check('IN A NARROW WINDOW THE FRESHNESS LINE STAYS INSIDE THE TAB', offset !== null && offset >= 0, `offset=${String(offset)}`)
+}
+
 async function main(): Promise<void> {
   buildIfStale()
 
@@ -412,6 +464,7 @@ async function main(): Promise<void> {
         throw new Error('never reached the quest row — nothing below can be asserted')
       }
       await stepBefore(page)
+      await stepMarkByHand(page)
       await stepReadyBefore(page)
       await stepLoot(page, log, new Date(now - 120_000))
       await stepReadyHolding(page)
@@ -432,6 +485,7 @@ async function main(): Promise<void> {
       restarted = await mainWindow(second.app)
       await restarted.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
       await stepRemembered(restarted)
+      await stepNarrowWindow(second.app, restarted)
       if (failures.length) await dumpArtifacts(restarted, 'sky-turnin-restart-FAIL')
     } finally {
       await second.close()

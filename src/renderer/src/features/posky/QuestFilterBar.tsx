@@ -388,7 +388,11 @@ export const InventorySource = memo(function InventorySource({
     void window.eq.reloadInventory().catch(() => undefined)
   }, [])
   return (
-    <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+    // `ml: auto` KEEPS IT ON THE RIGHT WHEN THE BAR WRAPS. The freshness line below is anchored to
+    // this box's right edge and grows leftward, so a dropdown that wrapped to the START of a row
+    // pushed the line's first words off the left edge of the tab. The spacer before this control
+    // cannot prevent that: it stays behind on the row above.
+    <Box sx={{ position: 'relative', display: 'inline-flex', ml: 'auto' }}>
       {/* This one carried a three-sentence popper explaining what each source counted, and it
           was the WORST anchor on the row: the widest control, at the wrapping end of the bar,
           directly over the accordion. It is gone rather than restated, and deliberately not

@@ -1,10 +1,15 @@
-// posky/TurnInControls.tsx — the two surfaces that speak about TURN-INS (JOS-131).
+// posky/TurnInControls.tsx — the surfaces that speak about TURN-INS (JOS-131).
 //
 // A Sky turn-in stopped being a terminal flag and became an event with a count: handing a quest
 // in spends the items it required, so the progress bar drops back to what you are holding and
-// these two controls are the only things that remember you did it. They live in their own file
+// these controls are the only things that remember you did it. They live in their own file
 // because they are read in two places (the quest row and the Ignored list) and because
 // QuestAccordion.tsx was at its measured 400-line ceiling.
+//
+// THE ROW CARRIES A WORDED BUTTON (2027-01-01). The manual counter used to be a bare +/- inside the
+// expanded panel, and a player with a token-unlocked class could not find it even when told to
+// "press +". `TurnInQuickMark` puts the action on the collapsed row, in words, and the expanded
+// counter says "Undo" and "Add a turn-in" rather than two symbols.
 //
 // NO POPPER (JOS-143). The badge sits in the collapsed summary row and the counter in the expanded
 // panel's own toolbar, so both are candidates to open a card over the tab's dropdowns; the whole
@@ -12,10 +17,11 @@
 // guard can hold. Every sentence below survives verbatim as a native `title` — an OS tooltip that
 // is not in the DOM and has no hit area, so it cannot intercept a click.
 
-import type { JSX } from 'react'
-import { Chip, IconButton, Stack, Typography } from '@mui/material'
+import type { JSX, MouseEvent } from 'react'
+import { Button, Chip, Stack, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
-import RemoveIcon from '@mui/icons-material/Remove'
+import CheckIcon from '@mui/icons-material/Check'
+import UndoIcon from '@mui/icons-material/Undo'
 import { turnInBadgeLabel, type DerivedEvidence } from '@shared/questTurnIns'
 import type { QuestProgress } from './useProgress'
 
@@ -119,11 +125,65 @@ export function TurnInBadge({
   )
 }
 
+/**
+ * Can the most recent turn-in be taken back? Only one recorded by hand can. A DERIVED count (issue
+ * #27, any rung of JOS-429's ladder) cannot for the same reason a log-detected one cannot: the
+ * evidence would simply re-assert it on the next read.
+ */
+function canUndoTurnIn(q: QuestProgress): boolean {
+  return q.completionEvidence === undefined && q.turnIns > q.logTurnIns
+}
+
+/**
+ * THE ROW'S OWN CONTROL, visible without expanding anything: "Mark as turned in" on a quest with no
+ * turn-in, and "Undo" on one whose last turn-in was recorded by hand. A quest the log or an export
+ * vouches for shows neither, because its badge already says it and nothing here could take it back.
+ *
+ * `component="span"` and `stopPropagation` for the reasons favorites/QuestFlagButtons.tsx states:
+ * the summary is a real <button>, and a click here must not also expand the row. ButtonBase turns
+ * Enter and Space on a span into a click, so the key presses are stopped too.
+ */
+export function TurnInQuickMark({
+  q,
+  onRecordTurnIn,
+  onUndoTurnIn
+}: {
+  q: QuestProgress
+  onRecordTurnIn: () => void
+  onUndoTurnIn: () => void
+}): JSX.Element | null {
+  const marking = q.turnIns === 0
+  if (!marking && !canUndoTurnIn(q)) return null
+  const act = (e: MouseEvent): void => {
+    e.stopPropagation()
+    if (marking) onRecordTurnIn()
+    else onUndoTurnIn()
+  }
+  return (
+    <Button
+      component="span"
+      size="small"
+      variant={marking ? 'outlined' : 'text'}
+      color={marking ? 'primary' : 'inherit'}
+      startIcon={marking ? <CheckIcon /> : <UndoIcon />}
+      data-testid={marking ? 'posky-mark-turnin' : 'posky-unmark-turnin'}
+      title={
+        marking
+          ? 'Already handed this quest in? Click to mark it as turned in. You can undo it.'
+          : 'Take back the most recent turn-in you recorded by hand'
+      }
+      onClick={act}
+      onKeyDown={(e) => e.stopPropagation()}
+      sx={{ flexShrink: 0, whiteSpace: 'nowrap', textTransform: 'none' }}
+    >
+      {marking ? 'Mark as turned in' : 'Undo'}
+    </Button>
+  )
+}
+
 /** The undo button, with the one thing it has to say for itself when it cannot act. */
 function UndoTurnIn({ q, onUndo }: { q: QuestProgress; onUndo: () => void }): JSX.Element {
-  // A DERIVED count (issue #27, any rung of JOS-429's ladder) cannot be taken back for the same
-  // reason a log-detected one cannot: the evidence would simply re-assert it on the next read.
-  const canUndo = q.completionEvidence === undefined && q.turnIns > q.logTurnIns
+  const canUndo = canUndoTurnIn(q)
   return (
     // The span outlives the tooltip that needed it, for the same reason: a DISABLED button
     // swallows no mouse events, and "why is this dead" is exactly the question the words answer.
@@ -138,9 +198,17 @@ function UndoTurnIn({ q, onUndo }: { q: QuestProgress; onUndo: () => void }): JS
               : 'This count comes from your log, so it cannot be taken back here'
       }
     >
-      <IconButton size="small" data-testid="posky-undo-turnin" disabled={!canUndo} onClick={onUndo}>
-        <RemoveIcon fontSize="inherit" />
-      </IconButton>
+      <Button
+        size="small"
+        color="inherit"
+        startIcon={<UndoIcon />}
+        data-testid="posky-undo-turnin"
+        disabled={!canUndo}
+        onClick={onUndo}
+        sx={{ textTransform: 'none' }}
+      >
+        Undo
+      </Button>
     </span>
   )
 }
@@ -149,7 +217,7 @@ function UndoTurnIn({ q, onUndo }: { q: QuestProgress; onUndo: () => void }): JS
  * THE MANUAL COUNTER, which replaced a "Turned in / complete" checkbox: a turn-in is an event you
  * can have more than one of, and a checkbox can only ever say "at least one".
  *
- * "+1" records one, dated now. "-1" takes back the most recent turn-in THIS APP DID NOT READ OUT
+ * "Add a turn-in" records one, dated now. "Undo" takes back the most recent turn-in THIS APP DID NOT READ OUT
  * OF THE LOG, and is disabled when there is no such turn-in — the log is evidence, and the next
  * snapshot would simply re-assert whatever the log still says. The hover text says that outright
  * rather than leaving a dead-looking button to be discovered.
@@ -169,14 +237,17 @@ export function TurnInCounter({
         {q.turnIns > 0 ? turnInBadgeLabel(q.turnIns) : 'Not turned in yet'}
       </Typography>
       <UndoTurnIn q={q} onUndo={onUndoTurnIn} />
-      <IconButton
+      <Button
         size="small"
+        variant="outlined"
+        startIcon={<AddIcon />}
         data-testid="posky-record-turnin"
-        title="Record another turn-in. The items it required are subtracted, so the quest goes back to what you hold toward running it again."
+        title="Record a turn-in. The items it required are subtracted, so the quest goes back to what you hold toward running it again."
         onClick={onRecordTurnIn}
+        sx={{ textTransform: 'none' }}
       >
-        <AddIcon fontSize="inherit" />
-      </IconButton>
+        Add a turn-in
+      </Button>
     </Stack>
   )
 }
