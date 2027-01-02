@@ -135,6 +135,25 @@ export interface ReleaseNote {
  * still sees exactly the releases above it.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  // Venril Sathir gives up instead of dying, and hand-marking a Sky quest in words (both Kremmel's reports).
+  {
+    version: '1.31.31',
+    date: '2027-01-01',
+    entries: [
+      {
+        kind: 'new',
+        text: 'Every Plane of Sky quest has a "Mark as turned in" button on its row, with an Undo if you misclick. Use it for quests you finished before you had logging on, or in a class you unlocked with a token.'
+      },
+      {
+        kind: 'fixed',
+        text: 'Raid Targets tracks Venril Sathir. He gives up instead of dying, so his wins were never counted, and past wins still in your log now show up too. This is confirmed in Solo; if a raid win does not count, please send us that log.'
+      },
+      {
+        kind: 'fixed',
+        text: 'On the Plane of Sky tab, the line under "Count items from" is no longer cut off in a narrow window.'
+      }
+    ]
+  },
   // The 2027-01-01 wiki refresh (Rulers of Kunark), and the spells the December client patch renamed.
   {
     version: '1.31.30',
